@@ -424,7 +424,8 @@ pub unsafe fn da_en_line_birikyu_execute(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let line = DaEnLineBirikyu::at(actor);
     let sup = DaEnBirikyu::at(actor);
-    let linked = get_player_link_80abc9a0(actor) as usize;
+    let linked =
+        crate::platform::call1(crate::platform::rel(0x80AB_C9A0usize), actor as u32) as usize;
     let linked_obj = AmpLineLinked::at(linked as usize);
     if linked == 0 {
         call1(F_BASE_DELETE_REQUEST, actor as u32);
@@ -438,7 +439,7 @@ pub unsafe fn da_en_line_birikyu_execute(actor: usize) -> u32 {
     );
 
     if !act.unk_390() && (platform::read_u8(DAT_80429CFA) & 8) == 0 {
-        platform::in_frame(crate::platform::rel(0x80AB_C940u32), || line_birikyu_move_along_line_80abc940(actor));
+        crate::platform::call1(crate::platform::rel(0x80AB_C940usize), actor as u32);
     }
     call1(crate::platform::rel(W101_FN_80A19DF0), actor as u32);
 
@@ -458,10 +459,7 @@ pub unsafe fn da_en_line_birikyu_execute(actor: usize) -> u32 {
         if hits == 0 {
             let holder = platform::read_u32(sup.anm_clr_addr() as usize) as usize;
             let holder_obj = AmpLineHolder::at(holder as usize);
-            call1(
-                holder_obj.unk_14() as usize,
-                sup.anm_clr_addr(),
-            );
+            call1(holder_obj.unk_14() as usize, sup.anm_clr_addr());
             restart = false;
         }
     }

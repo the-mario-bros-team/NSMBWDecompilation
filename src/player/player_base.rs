@@ -5460,7 +5460,7 @@ pub unsafe fn da_pl_base_change_demo_state(player: usize, iface: usize, param_3:
 /// # Confidence
 /// high - all branches were checked in `main.elf`.
 pub unsafe fn da_pl_base_execute_demo_state(player: usize) -> u32 {
-    da_pl_base_off_status(player, 0x79);
+    crate::platform::call2(0x8005_6CB0, player as u32, 0x79);
 
     let timer = crate::game::layouts::DaPlBase::at(player as usize).unk_145c();
     if timer != 0 {
@@ -5469,19 +5469,19 @@ pub unsafe fn da_pl_base_execute_demo_state(player: usize) -> u32 {
 
     let _ = call_interface_slot0(player + 0x1418, 0x10);
 
-    if da_pl_base_is_status(player, 0x71) != 0 {
+    if crate::platform::call2(0x8005_6CF0, player as u32, 0x71) != 0 {
         let iface = call_interface_slot0(player + 0x1418, 0x28) as usize;
         if call_interface_slot(iface, 0x10, IFACE_8035476C as u32) != 0 {
-            da_pl_base_change_demo_state(player, IFACE_80354BEC, 0);
+            crate::platform::call3(0x8004_E290, player as u32, IFACE_80354BEC as u32, 0);
         }
     }
 
-    if crate::runtime::cpp::da_pl_base_is_demo_mode(player) == 0 {
+    if crate::platform::call1(0x8004_DE30, player as u32) == 0 {
         return 0;
     }
 
-    if da_pl_base_is_status(player, 0x79) != 0 {
-        da_pl_base_on_status(player, 0x77);
+    if crate::platform::call2(0x8005_6CF0, player as u32, 0x79) != 0 {
+        crate::platform::call2(0x8005_6C70, player as u32, 0x77);
     }
     1
 }

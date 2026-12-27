@@ -214,9 +214,9 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
     // Block Q - `+0x100C` ends up 1.0 on all three paths. The two 1.0 cells are
     // distinct (`0x807CAB54` and `0x807CABD4`) but hold the same value, and both
     // `bl` sites pass `this` (r3 is never rewritten before them).
-    let rate = if extract_third_nibble_806b7830(this) == 0 {
+    let rate = if crate::platform::call1(crate::platform::rel(0x806B_7830usize), this as u32) == 0 {
         platform::read_f32(crate::platform::rel(0x807C_AB54))
-    } else if extract_third_nibble_806b7830(this) == 1 {
+    } else if crate::platform::call1(crate::platform::rel(0x806B_7830usize), this as u32) == 1 {
         platform::read_f32(crate::platform::rel(0x807C_ABD4))
     } else {
         platform::read_f32(crate::platform::rel(0x807C_AB54))
@@ -235,7 +235,10 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
     ];
     for (index, cell) in periods.iter().enumerate() {
         let period = platform::read_u32(*cell) as i32;
-        platform::write_u32(this + DaKokoopaRing::OFFSET_CURSORS + index * 4, ((120 - period) % 120) as u32);
+        platform::write_u32(
+            this + DaKokoopaRing::OFFSET_CURSORS + index * 4,
+            ((120 - period) % 120) as u32,
+        );
     }
 
     // Block S - fifteen unrolled groups of eight slots, i.e. 120 pose vectors
@@ -256,7 +259,8 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
 
     // Block T - the ring direction. `extract_second_nibble_806b7800` returns 0 or 1 and indexes the
     // two-entry 1.2 float pair at `0x807CAB7C`.
-    let variant = extract_second_nibble_806b7800(this) as usize;
+    let variant =
+        crate::platform::call1(crate::platform::rel(0x806B_7800usize), this as u32) as usize;
     let radius = platform::read_f32(crate::platform::rel(0x807C_AB7C) + variant * 4);
     // observed: `rlwinm r0,r0,13,0,18` is `slwi r0,r0,13`, so only the low three
     // bits of `+0x1048` survive in the halfword that `sth`/`extsh` handle.
@@ -270,7 +274,9 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
     let sine = f32_of_f32(0x8023_7BD0, radians);
     DBaseActor::at(this as usize).speed().set_x(radius * cosine);
     DBaseActor::at(this as usize).speed().set_y(radius * sine);
-    DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_AB48)));
+    DBaseActor::at(this as usize)
+        .speed()
+        .set_z(platform::read_f32(crate::platform::rel(0x807C_AB48)));
     // observed: `addi -0x4000` + `clrlwi 16` + `cmplwi 0x7fff` + `cntlzw` is the
     // halfword test `(u16)(half - 0x4000) <= 0x7FFF`.
     DActor::at(this as usize).set_facing((half.wrapping_sub(0x4000) <= 0x7FFF) as u8);
@@ -280,10 +286,15 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
     let records = (DaKokoopaRing::at(this as usize).record_count() as u32);
     for record in 0..records as usize {
         let base = this + DaKokoopaRing::OFFSET_RECORDS + record * 0xA4;
-        abi_call3!(0x8008_C3E0, base, this, crate::platform::rel(0x807F_5D94u32));
+        abi_call3!(
+            0x8008_C3E0,
+            base,
+            this,
+            crate::platform::rel(0x807F_5D94u32)
+        );
         let table = platform::read_u32(this + DaKokoopaRing::OFFSET_CURSORS + record * 4) as usize;
-        let scale =
-            platform::read_f32(crate::platform::rel(0x807C_AB84) + record * 4) * platform::read_f32(crate::platform::rel(0x807C_ABCC));
+        let scale = platform::read_f32(crate::platform::rel(0x807C_AB84) + record * 4)
+            * platform::read_f32(crate::platform::rel(0x807C_ABCC));
         let value = platform::read_f32(this + DaKokoopaRing::OFFSET_WEIGHTS + table * 4) * scale;
         platform::write_f32(this + DaKokoopaRing::OFFSET_OFFSET + record * 0xA4, value);
         platform::write_f32(this + DaKokoopaRing::OFFSET_UNK_CFC + record * 0xA4, value);
@@ -292,9 +303,12 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
 
     // Block V - twelve counters. Three are copied raw from the `0x807F5DB8..`
     // block; the other nine go through the 0x43300000 signed-int ladder.
-    DaKokoopaRing::at(this as usize).set_unk_1010(platform::read_u32(crate::platform::rel(0x807F_5DB8)));
-    DaKokoopaRing::at(this as usize).set_unk_1020(platform::read_u32(crate::platform::rel(0x807F_5DC8)));
-    DaKokoopaRing::at(this as usize).set_unk_1030(platform::read_u32(crate::platform::rel(0x807F_5DD8)));
+    DaKokoopaRing::at(this as usize)
+        .set_unk_1010(platform::read_u32(crate::platform::rel(0x807F_5DB8)));
+    DaKokoopaRing::at(this as usize)
+        .set_unk_1020(platform::read_u32(crate::platform::rel(0x807F_5DC8)));
+    DaKokoopaRing::at(this as usize)
+        .set_unk_1030(platform::read_u32(crate::platform::rel(0x807F_5DD8)));
     let ladder = platform::read_f32(crate::platform::rel(0x807C_AB6C)); // 4096.0
     let weight = platform::read_f32(crate::platform::rel(0x807C_AB84)); // 0.75
     let sources = [
@@ -309,7 +323,15 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
         crate::platform::rel(0x807F_5DE4),
     ];
     let targets = [
-        0x1014usize, 0x1018, 0x101C, 0x1024, 0x1028, 0x102C, 0x1034, 0x1038, 0x103C,
+        0x1014usize,
+        0x1018,
+        0x101C,
+        0x1024,
+        0x1028,
+        0x102C,
+        0x1034,
+        0x1038,
+        0x103C,
     ];
     for index in 0..9 {
         // observed: `xoris 0x8000` with the 2^52 magic double at `0x807CAB70`
@@ -338,13 +360,13 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
         0,
     );
     DaKokoopaRing::at(this as usize).set_unk_1040((hit == 1) as u8);
-    platform::in_frame(crate::platform::rel(0x806B_7340u32), || reorient_display_objects_806b7340(this));
+    crate::platform::call1(crate::platform::rel(0x806B_7340usize), this as u32);
 
     // Block X - the two ring effects. Each is a `+0xA0` virtual of a distinct
     // NW4R handle (`+0x1274` and `+0x1388`) receiving `f1 = +0xE0`,
     // `f2 = +0xDC`, the effect name, two zeros, the record written by
     // `0x800E78E0` and (first call only) the `{+0xDC, +0xE0, +0xE4}` vector.
-    let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut record = crate::platform::GuestLocal::new([0u32; 4]);
     abi_call4!(
         0x800E_78E0,
         record.as_mut_ptr() as usize,
@@ -352,7 +374,7 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
         crate::platform::rel(0x807F_5E00u32),
         0x8037_7DC8
     );
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::new([
         DBaseActor::at(this as usize).scale().x(),
         DBaseActor::at(this as usize).scale().y(),
         DBaseActor::at(this as usize).scale().z(),
@@ -391,7 +413,7 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
         || abi_call2!(0x8006_EF40, this + DActor::OFFSET_BC, 0) != 0
         || abi_call1!(0x8006_DB30, this + DActor::OFFSET_BC) != 0
     {
-        platform::in_frame(crate::platform::rel(0x806B_7690u32), || emit_ringburst_effects_806b7690(this));
+        crate::platform::call1(crate::platform::rel(0x806B_7690usize), this as u32);
     }
 
     // Block Z.

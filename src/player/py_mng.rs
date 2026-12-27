@@ -2002,7 +2002,7 @@ pub unsafe fn da_py_mng_inc_rest_all(flag: u32) {
     let mut slot = 0usize;
     while slot < 4 {
         if RecW88SlotHandles80354e50::at(W88_SLOT_HANDLES_80354E50).arr_0_x4(slot) != 0 {
-            da_py_mng_add_rest(slot as u32, 1, flag as i32);
+            crate::platform::call3(0x8006_0460, slot as u32, 1, flag as u32);
         }
         slot += 1;
     }

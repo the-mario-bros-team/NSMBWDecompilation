@@ -1346,16 +1346,19 @@ pub unsafe fn pokey_call_child_hook_9c_80afba70(this: usize) {
 pub unsafe fn pokey_update_sand_emitter_80afbae0(actor: usize) {
     let sanbo = DaEnSanbo::at(actor);
     let body = DBaseActor::at(actor);
-    let count = pokey_count_live_segments_80afa480(actor);
+    let count = crate::platform::call1(crate::platform::rel(0x80AF_A480usize), actor as u32);
     if (count as i32) <= 1 {
         return;
     }
 
-    let mut position = GuestLocal::new([
-        body.pos().x(),
-        body.pos().y() + ro_f32(F_8) * count as f32,
-        ro_f32(F_5500),
-    ]);
+    let mut position = GuestLocal::at_frame(
+        0x14,
+        [
+            body.pos().x(),
+            body.pos().y() + ro_f32(F_8) * count as f32,
+            ro_f32(F_5500),
+        ],
+    );
     let holder = sanbo.sand_emitter_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call6(
@@ -1368,13 +1371,18 @@ pub unsafe fn pokey_update_sand_emitter_80afbae0(actor: usize) {
         0,
     );
 
-    let mut scale = GuestLocal::new([
-        ro_f32(F_1),
-        read_f32(rel(F_0_5) + count as usize * 4),
-        ro_f32(F_1),
-    ]);
+    let mut scale = GuestLocal::at_frame(
+        8,
+        [
+            ro_f32(F_1),
+            read_f32((rel(F_0_5) as u32).wrapping_add(count << 2) as usize),
+            ro_f32(F_1),
+        ],
+    );
     call4(
-        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_SET_VECTOR_80) as usize,
+        platform::read_u32(
+            platform::read_u32(holder) as usize + vslot::M_EF_LEVEL_EFFECT_SET_VECTOR_80,
+        ) as usize,
         holder as u32,
         scale.as_mut_ptr() as u32,
         0,

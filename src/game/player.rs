@@ -2399,9 +2399,9 @@ pub(crate) const W289_IFACE_NAME_803544DC: u32 = 0x8035_44DC;
 ///
 /// Symbol: `daPlBase_c::HipAction_Ground()`
 pub unsafe fn da_pl_base_hip_action_ground(player: usize) {
-    let moving = d_ac_py_key_button_down((player + ACTOR_MOVE_STATE) as usize) != 0;
+    let moving = crate::platform::call1(0x8005_E500, (player + ACTOR_MOVE_STATE) as u32) != 0;
     if moving || (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) != 0 {
-        da_pl_base_set_hip_attack_stand_normal(player);
+        crate::platform::call1(0x8004_9050, player as u32);
     } else {
         let _ = call_actor_slot3(player, 0x294, IFACE_NAME_8035431C, 0);
     }
@@ -15806,8 +15806,10 @@ pub unsafe fn da_pl_base_initialize_state_player_jump_dai(player: usize) {
 ///
 /// Symbol: `daPlBase_c::executeState_PlayerJumpDai()`
 pub unsafe fn da_pl_base_execute_state_player_jump_dai(player: usize) {
-    let target =
-        crate::resource::registry::f_manager_search_base_by_id(crate::game::layouts::DaPlBase::at(player as usize).unk_1008()) as usize;
+    let target = crate::platform::call1(
+        0x8016_2D00,
+        crate::game::layouts::DaPlBase::at(player as usize).unk_1008() as u32,
+    ) as usize;
     if target == 0 {
         let _ = call_actor_slot3(player, 0x294, IFACE_NAME_8035431C, 0);
         return;
@@ -15818,12 +15820,12 @@ pub unsafe fn da_pl_base_execute_state_player_jump_dai(player: usize) {
         return;
     }
 
-    da_pl_base_set_no_hit_player(player, target as u32, 5);
+    crate::platform::call3(0x8005_41E0, player as u32, target as u32, 5);
     let _ = call_actor_slot1(player, 0x448);
 
     let interface = w22_effect_interface(player);
     if DPyMdlBase::at(interface as usize).unk_154() == 7
-        && crate::resource::registry::m3d_fanm_is_stop(interface + 0x28)
+        && (crate::platform::call1(0x8016_9020, (interface + 0x28) as u32) != 0)
     {
         let _ = call_actor_slot(player, 0x378, 1);
     }
@@ -15833,7 +15835,7 @@ pub unsafe fn da_pl_base_execute_state_player_jump_dai(player: usize) {
         // observed 0x8004a0a8..0x8004a170
         0 => {
             if counter >= 5 {
-                if da_pl_base_is_mame_action(player) != 0 {
+                if crate::platform::call1(0x8005_6BD0, player as u32) != 0 {
                     let _ = e242_call_effect_3fc(
                         player,
                         read_f32(W91_HIT_STRENGTH_AIR_8042B8E4),
@@ -15841,7 +15843,9 @@ pub unsafe fn da_pl_base_execute_state_player_jump_dai(player: usize) {
                         0,
                         0,
                     );
-                } else if d_ac_py_key_button_jump(player + ACTOR_MOVE_STATE) != 0 {
+                } else if crate::platform::call1(0x8005_E740, (player + ACTOR_MOVE_STATE) as u32)
+                    != 0
+                {
                     let _ = e242_call_effect_3fc(
                         player,
                         E242_EFFECT_STRENGTH_8042B8E8,
@@ -15861,14 +15865,15 @@ pub unsafe fn da_pl_base_execute_state_player_jump_dai(player: usize) {
                 // 0x8004a108/144/170: `b 0x8004a1ec`, the epilogue; the
                 // target's +0x110 call and the counter increment are skipped.
                 return;
-            } else if d_ac_py_key_trigger_jump(player + ACTOR_MOVE_STATE) {
+            } else if (crate::platform::call1(0x8005_E6F0, (player + ACTOR_MOVE_STATE) as u32) != 0)
+            {
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a4(1);
             }
         }
         // observed 0x8004a174..0x8004a1c0
         1 => {
             if counter > 5 {
-                let strength = if da_pl_base_is_mame_action(player) != 0 {
+                let strength = if crate::platform::call1(0x8005_6BD0, player as u32) != 0 {
                     E242_EFFECT_STRENGTH_8042B8E8
                 } else {
                     E242_EFFECT_STRENGTH_8042B8F0
@@ -15888,7 +15893,11 @@ pub unsafe fn da_pl_base_execute_state_player_jump_dai(player: usize) {
         crate::game::layouts::DaPlBase::at(player as usize).unk_14ac(),
         5,
     );
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_14ac(crate::game::layouts::DaPlBase::at(player as usize).unk_14ac().wrapping_add(1));
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_14ac(
+        crate::game::layouts::DaPlBase::at(player as usize)
+            .unk_14ac()
+            .wrapping_add(1),
+    );
 }
 
 // ---------------------------------------------------------------------------

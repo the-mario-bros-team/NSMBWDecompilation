@@ -129,7 +129,7 @@ pub unsafe fn da_py_demo_mng_start_control_demo_all() -> u32 {
         let bit = 1u32.checked_shl(index).unwrap_or(0);
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
             let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
-            if object != 0 && da_pl_base_start_control_demo(object) == 0 {
+            if object != 0 && crate::platform::call1(0x8005_1E70, object as u32) == 0 {
                 blocked = false;
             }
         }
@@ -294,8 +294,8 @@ pub unsafe fn da_py_demo_mng_on_land_stop_req() {
         let bit = 1u32.checked_shl(index).unwrap_or(0);
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
             let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
-            if object != 0 && da_pl_base_is_demo_type(object, 4) == 0 {
-                da_pl_base_on_status(object, 0x5F);
+            if object != 0 && crate::platform::call2(0x8004_DB40, object as u32, 4) == 0 {
+                crate::platform::call2(0x8005_6C70, object as u32, 0x5F);
             }
         }
         index += 1;
@@ -445,7 +445,7 @@ pub unsafe fn da_py_demo_mng_undef_8005_ce50(_manager: usize, selector: u32) {
         if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
             let object = platform::call1(SLOT_LOOKUP_8005FB90, index) as usize;
             if object != 0 {
-                da_pl_base_set_anime_play_standard_type(object, selector);
+                crate::platform::call2(0x8005_2290, object as u32, selector as u32);
             }
         }
         index += 1;

@@ -965,17 +965,26 @@ pub unsafe fn remocon_cannon_latch_player_in_reach_80af3950(this: usize, player:
     if player_act.kind() != 1 {
         return;
     }
-    let owner_fn = platform::read_u32(platform::read_u32(multi.state_mgr_addr() as usize) as usize + 0x28) as usize;
+    let owner_fn =
+        platform::read_u32(platform::read_u32(multi.state_mgr_addr() as usize) as usize + 0x28)
+            as usize;
     // observed: `lwzu r12,0x394(r3)`: r3 = this + 0x394 at the `bctrl`.
     let owner = call1(owner_fn, multi.state_mgr_addr()) as usize;
     let owner_test = platform::read_u32(platform::read_u32(owner) as usize + 0x14) as usize;
     let matched = call2(owner_test, owner as u32, rel(BURST_STATE_FIRST));
     if matched != 0
         && cannon.latched() == 0
-        && call1(D_AC_PY_KEY_BUTTON_DOWN, (player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
-        && remocon_cannon_player_in_x_reach_80af30c0(this, player) != 0
+        && call1(
+            D_AC_PY_KEY_BUTTON_DOWN,
+            (player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
+        ) != 0
+        && crate::platform::call2(
+            crate::platform::rel(0x80AF_30C0usize),
+            this as u32,
+            player as u32,
+        ) != 0
     {
-        let mut position = GuestLocal::new([0u32; 3]);
+        let mut position = GuestLocal::at_frame_unwritten(8, [0u32; 3]);
         call2(
             rel(BURST_FN_80AF3570),
             position.as_mut_ptr() as u32,
@@ -988,11 +997,14 @@ pub unsafe fn remocon_cannon_latch_player_in_reach_80af3950(this: usize, player:
             0,
         ) != 0
         {
-            let slot_fn =
-                platform::read_u32(player_sup.unk_60() as usize + 0x6C) as usize;
+            let slot_fn = platform::read_u32(player_sup.unk_60() as usize + 0x6C) as usize;
             let slot = call1(slot_fn, player as u32) as usize;
             // observed 0x80AF3A20: `extsb r4,r0` before the call, so 0xFF is -1.
-            remocon_cannon_enqueue_player_80af32b0(this, platform::read_u8(slot) as i8 as i32 as u32);
+            crate::platform::call2(
+                crate::platform::rel(0x80AF_32B0usize),
+                this as u32,
+                platform::read_u8(slot) as i8 as i32 as u32,
+            );
             cannon.set_latched(1);
         }
     }

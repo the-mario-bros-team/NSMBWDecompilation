@@ -22086,7 +22086,7 @@ pub unsafe fn nand_get_type_801dae70(path: u32, file: u32) -> u32 {
         return 0xFFFF_FF80;
     }
     let result = platform::call5(ISFS_OPEN_CORE, path, file, 0, 0, 0);
-    map_isfs_error(result)
+    crate::platform::call1(0x801D_A570, result as u32)
 }
 
 /// Opens a flash file asynchronously.
@@ -32152,14 +32152,8 @@ pub unsafe fn async_routine(status: i32) {
                 nand_log_callback(callback, 0);
             } else {
                 platform::write_u32(SDA_NAND_ERROR_LATCH, status as u32);
-                let result = platform::call5(
-                    ISFS_OP_27810,
-                    status as u32,
-                    0,
-                    0,
-                    NAND_LOG_COMPLETION,
-                    0,
-                );
+                let result =
+                    platform::call5(ISFS_OP_27810, status as u32, 0, 0, NAND_LOG_COMPLETION, 0);
                 if result != 0 {
                     nand_log_callback(callback, 0);
                 }
@@ -32184,14 +32178,7 @@ pub unsafe fn async_routine(status: i32) {
         }
         4 => {
             if status == 0x100 {
-                let result = platform::call5(
-                    ISFS_OP_27810,
-                    fd,
-                    0,
-                    0,
-                    NAND_LOG_COMPLETION,
-                    0,
-                );
+                let result = platform::call5(ISFS_OP_27810, fd, 0, 0, NAND_LOG_COMPLETION, 0);
                 if result != 0 {
                     nand_log_callback(callback, 0);
                 }
@@ -32206,7 +32193,7 @@ pub unsafe fn async_routine(status: i32) {
                 platform::call3(MEMSET, NAND_LOG_LINE as u32, 0x20, 0xFE);
 
                 let tick = platform::call_u64(OS_GET_TICK_64);
-                let mut calendar = crate::platform::GuestLocal::new( [0u32; 6]);
+                let mut calendar = crate::platform::GuestLocal::new([0u32; 6]);
                 platform::call3(
                     GET_CALENDAR,
                     (tick >> 32) as u32,
@@ -32214,14 +32201,9 @@ pub unsafe fn async_routine(status: i32) {
                     calendar.as_mut_ptr() as u32,
                 );
 
-                let home = nand_get_home_dir_801daf90();
-                let mut name = crate::platform::GuestLocal::new( [0u8; 0x12]);
-                platform::call3(
-                    STRNCPY,
-                    name.as_mut_ptr() as u32,
-                    (home + 7) as u32,
-                    0x11,
-                );
+                let home = platform::guest_fn!(0x801D_AF90usize, fn() -> u32)() as usize;
+                let mut name = crate::platform::GuestLocal::new([0u8; 0x12]);
+                platform::call3(STRNCPY, name.as_mut_ptr() as u32, (home + 7) as u32, 0x11);
                 name[8] = b'-';
                 name[0x11] = 0;
 

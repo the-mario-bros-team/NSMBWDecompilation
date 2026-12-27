@@ -2408,8 +2408,12 @@ pub unsafe fn da_yoshi_crouch_action_ground(param_1: usize) {
         if (crate::game::layouts::DaPlBase::at(param_1 as usize).flags_10d4() & 1) == 0 {
             wm_actor_vcall2(param_1, 0x294, W95_DATA_80376D04 as u32, 1);
         } else {
-            da_yoshi_set_crouch_smoke_effect(param_1);
-            if platform::call1(FUN_8005E830, (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
+            crate::platform::call1(0x8014_DEF0, param_1 as u32);
+            if platform::call1(
+                FUN_8005E830,
+                (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
+            ) == 0
+            {
                 let _ = vcall60_0(param_1, 0x394);
             }
         }
