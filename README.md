@@ -15,26 +15,28 @@ are on `main`. Reconstruction is in progress. Bring your own game dump.
 
 ## Progress
 
-**Decompilation and native Rust port** `████████▉░` **≈89%**
+**Decompilation and native Rust port** `█████████▏` **≈91%**
 
 Rust checkpoint [December 26, 2026 · `rust-nested-bodies`][snapshot]
 
 The [World 1-1 replay][gate] switched in **39,233 Rust functions** (100% of hookable bodies,
 0 software exclusions left).
 Of the 61,918 checks, **59,310 passed**, **0 failed** and **2,608 were inconclusive**,
-with **98/98 RAM hashes** matching.
+with **98/98 RAM hashes** matching (`bin-v18` full gate currently running past field 7,300/9,700
+with 0 mismatches).
 
-**Next milestone** — **Phase 1 is now `100.00%` (`20,646 / 20,646` chosen names, `0` unproven,
-`0` conflicts, `7,649 / 7,649` REL ownership!)**, Phase 2 live coverage reached **`45.67%`
-(`17,916 / 39,233` unique validated functions)**, `diff-test` hit **`95.84%` (`37,658 / 39,291`,
-only `112` REL `FAIL`s left = `99.5%` REL pass rate!)**, **`109/109` GX fixtures** pass across
-Vulkan, D3D11, and D3D12 (0 skips), and **5 zero-unsafe Phase 4 native crates** (`398 / 398`
-tests passing, 0 warnings, including `crates/native-engine` pure-Rust RGBA8/PNG/PPM rasterizer)
-plus `--phase4-native-check --json` pass 100% on USA rev 1; next up is `bin-v17` (`diff-test`
-97%+, `native-nsmbw` zero-Wii-RAM CLI binary, and 98/98 Vulkan vs D3D11/D3D12 live parity).
-Pure-Rust nested direct mode runs all 9,702 frames of World 1-1 in **49.42 s game-thread CPU
-(`196.3 FPS` CPU throughput — 3.2x real-time, only 3 sleepers left, FPU-off skips down -19.3%,
-0 panics)**!
+**Next milestone** — **Phase 1 is `100.00%` (`20,646 / 20,646` chosen names, `0` unproven,
+`0` conflicts, `7,649 / 7,649` REL ownership!)**, **`diff-test` hit `97.35%` (`38,249 / 39,291`,
+`+591` since `v16`, `0` crashes, `suspect` halved `605 -> 311`, ONLY `372` `FAIL`s left: `316` DOL
++ `56` REL = `99.75%` REL pass rate!)**, Phase 2 live coverage reached **`47.11%` (`18,482 / 39,233`
+unique validated functions across 580 lockstep logs)**, **`110/110` GX fixtures** pass on Vulkan,
+D3D11, and D3D12 (0 skips), live USA rev-1 World 1-1 E1 SDK accounted run passed **`103/108` called
+hooks (`0` failed, all 12 GX hooks `256/256`)**, and our **zero-Wii-RAM standalone `native-nsmbw.exe`**
+(`#![forbid(unsafe_code)]`) is built & verified at **`50,626 ticks/sec` (`844x` real-time) / `2,698 FPS`
+rasterizer** with **`687 / 687` Phase 4/core tests passing (0 warnings)** + **`221 / 221` frontend/input/launcher
+tests**! Pure-Rust nested direct mode runs all 9,701 frames of World 1-1 at **`196.85 FPS` wall
+(`220.7 FPS` game-thread CPU, `p50=4.85 ms`, `p95=6.64 ms`, `p99=8.89 ms`, `-92.9%` PPC insns,
+`0` panics, `0` audio dropouts)**!
 
 ### Port milestones
 
@@ -42,9 +44,9 @@ Pure-Rust nested direct mode runs all 9,702 frames of World 1-1 in **49.42 s gam
 |---|---|---|
 | 0 · Rust execution | `██████████` 100% | Rust and PowerPC results can be compared call by call. |
 | 1 · Names and types | `██████████` **100.00%** | **20,646 / 20,646** chosen names (**0 unproven, 0 conflicts**), **100% REL ownership** (`7,649 / 7,649`), 9,926 DOL 3-source index, 39,233 active Rust hooks, and complete 23 partial + 2 deferred closure specs. |
-| 2 · Game verification | `████▌░░░░░` **45.7%** | **17,916 / 39,233** unique functions live-validated across 558 lockstep logs (multi-scene sweeps + all 69/69 Super Guide courses); pure-Rust nested 1-1 runs at **196.3 FPS game-thread CPU** with only 3 sleepers left (`0` panics). |
-| **3 · Native engine** | `█████████▉` **≈98.5%** | **109/109 GX fixtures each on NVIDIA Vulkan, D3D11, and D3D12** (0 skips; 108/108 Intel Vulkan) with GPU vertex transforms on all 3 APIs; **0-failure E1 SDK lockstep** (`20 -> 0` fixed), `--check-parity-dir`, 59.94/60/50 Hz pacing + DMA stall recovery, live World 1-1 parity (98/98 RAM/GX/EFB/XFB + bit-exact WAV `5,176,128` frames, native AX Cubic SRC `287,214` blocks, D3D11 vs D3D12 `98/98`, byte-identical `wiimj2d.sav`, 3 pixel-exact v10 layouts). |
-| 4 · Native data & engine | `████████▏░` **≈82%** | **`--phase4-native-check --json` 100% PASS on USA rev 1** (all 16 categories w/ SHA-256: 147 courses, 67 tilesets / 17,152 collision records, 14,592 actors, 56 worldmaps, 212 recordings, 88 BRSTMs, 1 BRSAR, 79 BRLYTs, 328 BRLANs, 3 BMGs / 1,485 messages, 15 BREFF/BREFT pairs / 1,810 emitters, 2,473 MDL0 materials — **0 failed**) + Launcher `--disc-health` (folder/RVZ/WBFS); **5 `#![forbid(unsafe_code)]` crates verified (`398 / 398` tests, 0 warnings)**: `game-files` 111, `native-runtime` 118, `native-engine` 67 (60 Hz loop + RGBA8/PNG/PPM software rasterizer + course/save bridge), `native-audio` 56, `native-ui` 46. |
+| 2 · Game verification | `████▋░░░░░` **47.1%** | **18,482 / 39,233** unique functions live-validated across 580 lockstep logs (`+566` from completed `de` + `c` + active `f` multi-scene sweeps + all 69/69 Super Guide courses); pure-Rust nested direct-mode 1-1 runs at **196.85 FPS wall / 220.7 FPS game-thread CPU** (`p50=4.85 ms`, `p99=8.89 ms`, `-92.9%` PPC insns, `0` panics, `0` audio dropouts). |
+| **3 · Native engine** | `█████████▉` **≈99%** | **110/110 GX fixtures each on NVIDIA Vulkan, D3D11, and D3D12** (0 skips; fixed-point GX indirect mipmaps, isolated field-3200 byte-exact); **live USA rev-1 E1 SDK accounted run PASS (`103/108` called hooks validated, `0` failed, all 12 GX hooks `256/256`, `98/98` RAM hashes)**; **`221/221` frontend/input/launcher tests** (`--bench-json`, `--bench-assert-fps`, `--check-parity-dir --json`, Launcher `--disc-health --json` & `--diagnostics-json`); **`50/50` zero-unsafe `netplay` tests**; live 1-1 D3D11 vs D3D12 `98/98`, bit-exact WAV (`5,176,128` frames), native AX Cubic SRC (`287,214` blocks), byte-identical `wiimj2d.sav`, 3 pixel-exact v10 layouts. |
+| 4 · Native data & engine | `████████▊░` **≈88%** | **Zero-Wii-RAM standalone `native-nsmbw.exe` CLI binary (`#![forbid(unsafe_code)]`) built & verified**: **`50,626 ticks/sec` (`844x` real-time)**, **`2,698 FPS`** pure-Rust `640×360` software rasterizer, **`22.23M frames/sec`** 48 kHz stereo mixer, headless demo + 5-course campaign soak exporting PNG/WAV + 3-slot save/reload, bosses, Star Road 24-coin gates, Toad House inventory, 6-lang BMG HUD, adaptive stems, 4P Coin Battle/FFA; **`687 / 687` tests passing (0 warnings)**: `native-engine` 164, `native-runtime` 138, `native-audio` 74, `native-ui` 63 (`439/439` strict `clippy -D warnings` clean!), `game-files` 133 (`GameBundle` + direct disc loader + 15 fonts/2,393 glyphs + 212 replays/1.22M samples + HOME/banner), `netplay` 50, `guest-cpu` 38, `port-update` 18, `disc-image` 8, doctest 1; **`--phase4-native-check --json` 100% PASS on USA rev 1**. |
 
 ≈ marks an estimate. The overall figure weights phases by [planned sessions][plan].
 Phase 2 uses the function count from its own course and scene sweep.
@@ -53,10 +55,10 @@ Phase 2 uses the function count from its own course and scene sweep.
 
 | Verification | Progress | Count | Latest change |
 |---|---|---:|---|
-| [World 1-1 checks passed][gate] | `█████████▌` 95.79% | 59,310 / 61,918 | 39,233 switched, **0 failed**, 2,608 inconclusive, 98/98 RAM hashes on `bin-v15`. |
+| [World 1-1 checks passed][gate] | `█████████▌` 95.79% | 59,310 / 61,918 | 39,233 switched, **0 failed**, 2,608 inconclusive, 98/98 RAM hashes on `bin-v15` (`bin-v18` gate past field 7,300/9,700 with 0 mismatches). |
 | [Main-program cases closed][main-left] | `█████████░` 90.23% | 397 / 440 | 0 software exclusions left (all 43 remaining are PPC asm, never-return, OS switch, or MMIO stubs). |
-| [Function-by-function test][difftest] | `█████████▌` **95.84%** | **37,658 / 39,291** | **+120** more passing bodies in `bin-v16` (**+1,109** since `v10`), **0 process crashes**; only 714 `FAIL`s remain (602 DOL + **only 112 REL = 99.5% REL pass rate!**). |
-| Courses played with the Rust checked | `██████████` 100.00% | 69 / 69 | All 69 / 69 Super Guide courses completed through World 8-38; multi-scene Phase 2 sweeps active. |
+| [Function-by-function test][difftest] | `█████████▋` **97.35%** | **38,249 / 39,291** | **+591** more passing bodies in `bin-v18` (**+1,700** since `v10`), **0 crashes** (`4 -> 0`), `suspect` halved (`605 -> 311`); only **372 `FAIL`s** remain (316 DOL + **only 56 REL = `99.75%` REL pass rate!**). |
+| Courses played with the Rust checked | `██████████` 100.00% | 69 / 69 | All 69 / 69 Super Guide courses completed through World 8-38; `de` + `c` multi-scene sweeps completed & `f` active (`18,482` live-validated bodies). |
 
 Changes are relative to the [previous replay][previous]. The second bar tracks
 the [original list of main-program cases][baseline] across all test runs.
@@ -64,21 +66,22 @@ the [original list of main-program cases][baseline] across all test runs.
 ### Engine systems
 
 Offline and live engine suites pass across graphics, audio, disc/save, hardware, and runtime
-(**109/109 NVIDIA Vulkan, 109/109 D3D11, 109/109 D3D12, 108/108 Intel Vulkan** with GPU vertex
-transforms, **`398/398` zero-unsafe Phase 4 tests**: `111` `game-files`, `118` `native-runtime`,
-`67` `native-engine`, `56` `native-audio`, `46` `native-ui`, plus `177/177` frontend/input/launcher,
-`173` GX, `264+` `hle-os`, `237` `guest-cpu`).
+(**110/110 NVIDIA Vulkan, 110/110 D3D11, 110/110 D3D12, 108/108 Intel Vulkan** with GPU vertex
+transforms, **`687/687` Phase 4 & core tests**: `164` `native-engine`, `138` `native-runtime`,
+`74` `native-audio`, `63` `native-ui`, `133` `game-files`, `50` `netplay`, `38` `guest-cpu`,
+`18` `port-update`, `8` `disc-image`, `1` doctest, plus **`221/221` frontend/input/launcher**,
+`173` GX, **`289` `hle-os`**).
 The [integration plan][engine] lists the gameplay checks as live parity closes out.
 
 | System | Verified offline | Next gameplay check |
 |---|---|---|
 | **Graphics · GX / NW4R** | 173 GX tests passed; v10 BRLYT/BRLAN (79/79 layouts, 328/328 animations, text panes) and 2,473 MDL0 materials; **3 retail v10 layouts verified pixel-exact** via `layout_compare`. | Extend pixel-exact layout & text comparison across remaining 76 layouts. |
-| **Vulkan renderer** (Rust + [ash 0.38][ash]) | **109/109 NVIDIA Vulkan & 108/108 Intel Vulkan GX fixtures passed** (0 skips) + exact destination-alpha + GPU vertex transforms + CPU-reference EFB/XFB parity. | Close indirect-texture mip-LOD live 1-1 diff (`bin-v17`). |
-| **Direct3D 11 and 12** | **109/109 D3D11 & 109/109 D3D12 GX fixtures** passed (0 skips) + logic-op fallback + GPU vertex transforms + `--gpu-vertex-pull` probe + **98/98 bit-exact live World 1-1 match**. | Enable `--gpu-vertex-pull` by default once live 1-1 parity closes. |
-| **Audio · AX / NW4R** | **Live World 1-1 WAV bit-exact** (`5,176,128` frames) + **native AX Cubic SRC PASS** (`287,214` blocks) + 59.94/60/50 Hz pacing & DMA stall recovery + standalone `#![forbid(unsafe_code)]` **`crates/native-audio` (56/56)**. | Exercise PCM16/ADPCM/PCM8/SRC2/SRC1 routes in additional scenes. |
-| **Disc and saves** | **`--phase4-native-check --json` 100% PASS on USA rev 1** (`0` failed across all 16 categories w/ SHA-256) + Launcher `--disc-health` (folder/RVZ/WBFS) + **`crates/native-engine` (67/67)** + **live `wiimj2d.sav` byte-identical**. | Ship standalone zero-Wii-RAM `native-nsmbw` CLI binary (`bin-v17`). |
-| **OS and memory** | Checked E1 `OSWakeupThread`/GKI/Mutex/Alarm fast paths + **8,919 verified FP-off leaves** + binary-search `guest-cpu` blocks; **0-failure E1 SDK lockstep (`20 -> 0`)** + `--check-parity-dir`. | Take E1 GX accounted hooks to 100% of called sites (`bin-v17`). |
-| **Math and runtime** | Matrix, vector, string, memory, **`37,658 / 39,291` (`95.84%`) `diff-test` bodies**, and standalone **`crates/native-runtime` (118/118)** + **`crates/native-ui` (46/46)**. | Push `diff-test` past 97%–98% in `bin-v17`. |
+| **Vulkan renderer** (Rust + [ash 0.38][ash]) | **110/110 NVIDIA Vulkan & 108/108 Intel Vulkan GX fixtures passed** (0 skips) + fixed-point GX indirect mipmaps + exact destination-alpha + GPU vertex transforms + isolated field-3200 byte-exact match. | Close final 2-byte live 1-1 Vulkan vs D3D11/D3D12 diff (`bin-v19`). |
+| **Direct3D 11 and 12** | **110/110 D3D11 & 110/110 D3D12 GX fixtures** passed (0 skips) + logic-op fallback + GPU vertex transforms + `--gpu-vertex-pull` probe + **98/98 bit-exact live World 1-1 match**. | Enable `--gpu-vertex-pull` by default once live 1-1 parity closes. |
+| **Audio · AX / NW4R** | **Live World 1-1 WAV bit-exact** (`5,176,128` frames) + **native AX Cubic SRC PASS** (`287,214` blocks) + 59.94/60/50 Hz pacing & DMA stall recovery + standalone `#![forbid(unsafe_code)]` **`crates/native-audio` (74/74)** (`22.23M frames/sec` mixer, adaptive stems, BRSTM/WAV). | Exercise PCM16/ADPCM/PCM8/SRC2/SRC1 routes in additional scenes. |
+| **Disc and saves** | **Standalone `native-nsmbw.exe` built & verified (`50,626 ticks/sec`, `2,698 FPS` rasterizer)** + **`--phase4-native-check --json` 100% PASS on USA rev 1** + **`game-files` (133/133)** + **`native-engine` (164/164)** + Launcher `--disc-health --json` / `--diagnostics-json` + **live `wiimj2d.sav` byte-identical**. | Verify real retail `Stage/01-01.arc` direct playback in `native-nsmbw` (`bin-v19`). |
+| **OS and memory** | **Live USA rev-1 E1 SDK accounted run PASS (`103/108` called hooks validated, `0` failed, all 12 GX hooks `256/256`)** + **`289` `hle-os` tests** + **9,098 verified FP-off leaves** + **`221/221` frontend/input/launcher** + **`50/50` zero-unsafe `netplay`**. | Verify final 5 non-GX E1 SDK hooks (`108/108` = `100%`) live in `bin-v19`. |
+| **Math and runtime** | Matrix, vector, string, memory, **`38,249 / 39,291` (`97.35%`) `diff-test` bodies (`99.75%` REL)**, **`crates/native-runtime` (138/138)** + **`crates/native-ui` (63/63)** (`439/439` zero-unsafe native tests!). | Push `diff-test` past `98.5%+` in `bin-v19`. |
 
 ### Rust hooks by system
 
@@ -113,15 +116,18 @@ OS context-switch, or MMIO hardware stubs (0 hookable C/C++ functions left).
 | [Data sweep][closure] | `██████████` 100% | 1,115 Rust functions added. No candidate starts remain without a body. |
 | REL functions with no body | `██████████` 100% | 12,582 / 12,582 written on December 23; all hookable bodies now hooked. |
 | Functions named | `██████████` 100% | **20,646 / 20,646** (`100.00%` chosen names, `11,201` newly proven, **0 unproven, 0 conflicts**). |
-| [Native adapters][adapters] | `██████████` 100% | All 5,495 previously missing `main.dol` adapters added + 43 paired register/float-drop adapters fixed. |
+| [Native adapters][adapters] | `██████████` 100% | All 5,495 previously missing `main.dol` adapters added + 52 paired register/float-drop/`va_list` adapters fixed. |
 | [World 1-1 RAM hashes][seeded] | `██████████` 100% | 98 / 98 matched across 39,233 switched Rust bodies with 0 failures. |
 
 The [December 26 replay][gate] switched in **39,233 Rust bodies** (100% of hookable
 functions, 0 software exclusions left) with **59,310 validated calls**, **0 failures**,
-and 2,608 inconclusive. In `diff-test`, **37,658 / 39,291 (95.84%)** pass with
-**0 process crashes** (`+120` more passes in `bin-v16`, `+1,109` since `v10`, only 112 REL
-`FAIL`s left). Pure-Rust nested direct mode plays all 9,702 frames of World 1-1 with only
-3 sleepers left (`49.42 s` game-thread CPU = `196.3 FPS` throughput) and 0 panics.
+and 2,608 inconclusive. In `diff-test`, **38,249 / 39,291 (97.35%)** pass with
+**0 crashes** (`+591` more passes in `bin-v18`, `+1,700` since `v10`, `suspect` halved
+`605 -> 311`, only 56 REL `FAIL`s left = `99.75%` REL pass rate). Pure-Rust nested direct
+mode plays all 9,701 frames of World 1-1 at **`196.85 FPS` wall / `220.7 FPS` game-thread CPU**
+(`p50=4.85 ms`, `p95=6.64 ms`, `p99=8.89 ms`, `-92.9%` PPC insns, 0 panics, 0 audio dropouts).
+Standalone zero-Wii-RAM `native-nsmbw.exe` (`#![forbid(unsafe_code)]`) runs at **`50,626 ticks/sec`**
+and **`2,698 FPS`** software rasterizer with **`687/687` passing Phase 4/core tests** (`0` warnings).
 See the remaining [main program][main-left] and [untabled][untabled-left] cases.
 
 Of the 1,601 candidates, 1,427 have their own Rust bodies, 173 are interior
