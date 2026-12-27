@@ -17,9 +17,9 @@ including nonzero samples. The 13 RAM and 13 GX hashes per run also matched.
 | 3-1 | 0 | 0 | 0 | 0 | 0 | 38,068 | Identical |
 | 8-4, area 1, entrance 0 | 0 | 0 | 0 | 0 | 0 | 41,247 | Identical |
 
-Cubic SRC ran in all three scenes. Live coverage remains open for the other
-five routes. The candidate WAVs had no differing bytes, so this round found
-no audio mismatch to fix.
+Cubic SRC ran in all three courses. Both candidates matched the reference in
+each course. Round 14 checked the remaining routes using the retail archives
+and the HOME menu.
 
 SHA-256 of the complete WAV for each course
 
@@ -53,3 +53,68 @@ On `plexpc`, `cargo test --locked --offline -j 4 -p hw --lib ax::tests` passed
 55 tests with zero failures. The authored forward-jump and one-shot fixtures
 exercise the PCM16, ADPCM, PCM8, direct SRC2 and fixed SRC1 routes through AI
 DMA and check the output samples.
+
+## Round 14 retail route audit
+
+The SMNE01 revision 1 `wii_mj2d_sound.brsar` has 1,884 sequence sounds,
+88 stream sounds and six wave sounds. The 35 distinct embedded wave archives
+contain 1,682 DSP ADPCM and three PCM16 waves, with zero PCM8. All 88 BRSTM
+files in the extraction use DSP ADPCM, including three files outside the
+85 distinct stream paths referenced by the BRSAR. Counts use container and
+wave metadata.
+
+The two main DOL callers of NW4R `Voice::Setup` call it from the channel and
+stream paths. The only direct call to `AxVoice::SetSrcType` at `0x80262DB0`
+comes from that setup at `0x802812B8` with mode 5. Mode 5 resolves to 2, 3 or
+4. Each writes hardware `SRC_TYPE=0` in `SetVoiceSrcType` at `0x80264680`
+and selects a coefficient bank. Modes 0 and 1 would write SRC2 and SRC1,
+respectively. The only direct caller of the lower-level setter passes the
+resolved mode. The main DOL had no literal pointer to either setter and the
+four disc RELs had no relocation to either entry. The embedded PCM16 waves
+and ADPCM streams therefore use SRC0 through NW4R, which takes the port's
+cubic path in these captures.
+
+`HomeButton2/HomeButtonSe.arc` is a separate route. HBM's sample dispatcher at
+`0x80193E00` handles ADPCM, PCM16 and PCM8, and its SRC setup at
+`0x801938C0` writes `SRC_TYPE=1` for the synthesized voices. The retail
+wavetable has 16 ADPCM samples, one PCM16 sample and zero PCM8 samples.
+Following each MIDI note-on through its program and region maps 21 cues
+to ADPCM and only `16_start_connect_window.mid` to PCM16. Opening HOME
+plays the ADPCM cue `00_home_button.mid`. `SpeakerSe.arc` sounds travel to
+the controller speaker and are outside the main stereo WAV.
+
+PCM8 has neither a sample in the audited sound banks nor a BRSTM in the
+extraction. Direct SRC2 has no selector in the audited NW4R or HBM playback
+paths. Those are bounded retail results for this disc revision.
+
+## Round 14 HOME captures
+
+The stock replay opened and closed HOME from the World 1 map on
+`tri-beast` using gated `bin-v19`. The PCM16 replay used the Round 12
+frontend build on `plexpc`. For that replay, a disposable copy of the map
+checkpoint changed the HOME-opening cue arguments at `0x80176F80` and
+`0x80176F94` from 0 to 16, covering the callback and fallback alike. The
+patch verified the original words against the retail DOL and changed two
+bytes. The Wii Remote implementation reports no IR points, so this test
+exercises the retail connect-window sound inside the live HOME scene while
+leaving normal Change Order navigation unverified.
+
+| Replay | PCM16 blocks | ADPCM blocks | PCM8 blocks | Direct SRC2 blocks | Fixed SRC1 blocks | WAV |
+|---|---:|---:|---:|---:|---:|---|
+| Open and close HOME | 0 | 1,706 | 0 | 0 | 1,706 | Identical |
+| Open HOME with cue 16 and close | 850 | 430 | 0 | 0 | 1,280 | Identical |
+
+For each case, both candidate WAVs matched their own interpreter reference
+byte for byte, including the RIFF header and 299,424 stereo PCM frames.
+All 12 RAM and GX hashes matched within each case. The complete WAV SHA-256
+values were `02288c9169e2371387f2a25f9e6125a5a1d559ab3d08b69d1b8ed70ffde39a6b`
+for stock HOME and `f26edec844be3dbeacc6631451a29824936a3e5d115daadedd2890301a970a8d`
+for the cue 16 replay.
+
+Reuse the replay setup above with the map checkpoint at field 6090,
+`--press-file <repo>/scripts/scenes/map-home.press` and `--frames 560`.
+Skip the course override and extra presses. Use the same executable and
+checkpoint for the reference and each candidate in a case. The format
+candidate enables the PCM16, ADPCM and PCM8 switches. The SRC candidate
+enables direct SRC2 and fixed SRC1. Compare each complete WAV and its
+RAM and GX hash lines to its case's reference.
