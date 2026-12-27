@@ -1359,3 +1359,49 @@ fn actor_manifests_reject_ambiguous_names_and_duplicate_rules_after_resolution()
             .contains(&format!("invalid actor {error} at line")));
     }
 }
+
+#[test]
+fn actor_census_counts_named_identities_separately_from_behavior_rules() {
+    let tmp = Scratch::new();
+    let folder = tmp.path("courses");
+    fs::create_dir(&folder).unwrap();
+    for (file, second_sprite) in [("partial.arc", 8_u16), ("named.arc", 9)] {
+        let mut course = stage_bytes();
+        let sprites = u32::from_be_bytes(course[56..60].try_into().unwrap()) as usize;
+        course[sprites + 16..sprites + 18].copy_from_slice(&second_sprite.to_be_bytes());
+        fs::write(
+            folder.join(file),
+            pack(&[("course", &[("course1.bin", course)])]),
+        )
+        .unwrap();
+    }
+    let aliases = tmp.path("identities.tsv");
+    fs::write(&aliases, "7 1001 ridge-checkpoint\n8 1002\n9 1001\n").unwrap();
+    let args = [
+        "--audit-course-actors",
+        path(&folder),
+        "--actor-profiles",
+        path(&aliases),
+    ];
+    let report = stdout(run(&args));
+    assert_eq!(field(&report, "parsed_archives"), "2");
+    assert_eq!(field(&report, "archives_with_all_profile_aliases"), "2");
+    assert_eq!(field(&report, "profile_name_instances"), "3");
+    assert_eq!(field(&report, "profile_name_types"), "2");
+    assert_eq!(field(&report, "archives_with_all_profile_names"), "1");
+    assert_eq!(field(&report, "behavior_rule_instances"), "0");
+    assert_eq!(
+        report
+            .matches("\"profile_name\":\"ridge-checkpoint\"")
+            .count(),
+        2
+    );
+    let rules = tmp.path("rules.txt");
+    fs::write(&rules, "ridge-checkpoint checkpoint\n").unwrap();
+    let with_rule = stdout(run(
+        &[args.as_slice(), &["--actor-rules", path(&rules)]].concat()
+    ));
+    assert_eq!(field(&with_rule, "profile_name_instances"), "3");
+    assert_eq!(field(&with_rule, "behavior_rule_instances"), "3");
+    assert_eq!(field(&with_rule, "archives_with_all_actor_rules"), "1");
+}

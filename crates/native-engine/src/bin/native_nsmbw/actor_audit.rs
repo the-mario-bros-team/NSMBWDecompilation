@@ -14,6 +14,7 @@ use std::{
 
 pub(super) struct ActorBindings {
     aliases: Option<BTreeMap<u16, ProfileId>>,
+    names: BTreeMap<ProfileId, String>,
     pub rules: ActorRules,
 }
 
@@ -60,7 +61,11 @@ impl ActorBindings {
             })
             .transpose()?
             .unwrap_or_default();
-        Ok(Self { aliases, rules })
+        Ok(Self {
+            aliases,
+            names: profile_names,
+            rules,
+        })
     }
 
     pub fn uses_explicit_aliases(&self) -> bool {
@@ -76,6 +81,12 @@ impl ActorBindings {
 
     fn explicit_profile(&self, sprite: u16) -> Option<ProfileId> {
         self.aliases.as_ref()?.get(&sprite).copied()
+    }
+
+    fn explicit_name(&self, sprite: u16) -> Option<&str> {
+        self.names
+            .get(&self.explicit_profile(sprite)?)
+            .map(String::as_str)
     }
 
     fn has_rule(&self, sprite: u16) -> bool {
@@ -125,6 +136,8 @@ pub(super) fn run(path: &Path, bindings: &ActorBindings) -> Result<String, Box<d
     let mut instances = 0;
     let mut covered = 0;
     let mut aliased = 0;
+    let mut named = 0;
+    let mut all_named = 0;
     let mut populated = 0;
     let mut all_ruled = 0;
     let mut all_aliased = 0;
@@ -139,19 +152,23 @@ pub(super) fn run(path: &Path, bindings: &ActorBindings) -> Result<String, Box<d
         let mut stage_instances = 0;
         let mut stage_covered = 0;
         let mut stage_aliased = 0;
+        let mut stage_named = 0;
         for object in course.files().iter().flat_map(|file| &file.course.objects) {
             *frequency.entry(object.kind).or_default() += 1;
             stage_instances += 1;
             stage_covered += usize::from(bindings.has_rule(object.kind));
             stage_aliased += usize::from(bindings.explicit_profile(object.kind).is_some());
+            stage_named += usize::from(bindings.explicit_name(object.kind).is_some());
         }
         instances += stage_instances;
         covered += stage_covered;
         aliased += stage_aliased;
+        named += stage_named;
         if stage_instances > 0 {
             populated += 1;
             all_ruled += usize::from(stage_instances == stage_covered);
             all_aliased += usize::from(stage_instances == stage_aliased);
+            all_named += usize::from(stage_instances == stage_named);
         }
     }
     let mut ranked: Vec<_> = frequency.into_iter().collect();
@@ -164,8 +181,12 @@ pub(super) fn run(path: &Path, bindings: &ActorBindings) -> Result<String, Box<d
         .iter()
         .filter(|&&(id, _)| bindings.explicit_profile(id).is_some())
         .count();
+    let named_kinds = ranked
+        .iter()
+        .filter(|&&(id, _)| bindings.explicit_name(id).is_some())
+        .count();
     let mut out = format!(
-        "{{\"mode\":\"actor-audit\",\"archives\":{},\"parsed_archives\":{parsed},\"unreadable_archives\":{},\"area_files\":{files},\"archives_with_actors\":{populated},\"actor_instances\":{instances},\"actor_types\":{},\"profile_alias_instances\":{aliased},\"profile_alias_types\":{aliased_kinds},\"archives_with_all_profile_aliases\":{all_aliased},\"behavior_rule_instances\":{covered},\"behavior_rule_types\":{declared_kinds},\"marker_only_instances\":{},\"archives_with_all_actor_rules\":{all_ruled},\"types\":[",
+        "{{\"mode\":\"actor-audit\",\"archives\":{},\"parsed_archives\":{parsed},\"unreadable_archives\":{},\"area_files\":{files},\"archives_with_actors\":{populated},\"actor_instances\":{instances},\"actor_types\":{},\"profile_alias_instances\":{aliased},\"profile_alias_types\":{aliased_kinds},\"archives_with_all_profile_aliases\":{all_aliased},\"profile_name_instances\":{named},\"profile_name_types\":{named_kinds},\"archives_with_all_profile_names\":{all_named},\"behavior_rule_instances\":{covered},\"behavior_rule_types\":{declared_kinds},\"marker_only_instances\":{},\"archives_with_all_actor_rules\":{all_ruled},\"types\":[",
         paths.len(), paths.len() - parsed, ranked.len(), instances - covered
     );
     for (index, (id, count)) in ranked.into_iter().enumerate() {
@@ -174,10 +195,12 @@ pub(super) fn run(path: &Path, bindings: &ActorBindings) -> Result<String, Box<d
         let profile = bindings
             .explicit_profile(id)
             .map_or_else(|| "null".into(), |id| id.0.to_string());
-        write!(
-            out,
-            "{comma}{{\"id\":{id},\"instances\":{count},\"profile_alias\":{profile},\"has_rule\":{rule}}}"
-        )?;
+        write!(out, "{comma}{{\"id\":{id},\"instances\":{count}")?;
+        if let Some(name) = bindings.explicit_name(id) {
+            // Manifest names are restricted to ASCII letters, digits, '_' or '-'.
+            write!(out, ",\"profile_name\":\"{name}\"")?;
+        }
+        write!(out, ",\"profile_alias\":{profile},\"has_rule\":{rule}}}")?;
     }
     out.push_str("]}");
     Ok(out)
