@@ -6781,18 +6781,23 @@ unsafe fn call_f64x3_u32(addr: usize, a: f64, b: f64, c: f64, dst: u32) -> u32 {
 /// `0xB`, texture 0, channels 4/5, blend mode 1, four texture/colour arrays and
 /// the viewport), builds an identity translation with the three equal doubles
 /// from `0x802F5A58`, uploads that matrix, selects texture state `0xA8`, and
-/// finally writes the word at `param_2` to the FIFO.
+/// finally writes the two line vertices `(x0, y0, z, colour)` and
+/// `(x1, y1, z, colour)` to the FIFO.
 ///
 /// # Original
 /// - Ghidra: `FUN_80171680` at `0x80171680` (452 bytes)
+/// - Symbol: `homebutton::gui::drawLine_( float, float, float, float, float, unsigned char, _GXColor& )`
 /// - Evidence: `work/ghidra/main-gb/export/80171680_FUN_80171680.c`
+/// - observed: `f1..f5` are kept in `f27..f31`; `0x801717D8..0x80171800` stores
+///   `f27`, `f28`, `f31`, `*r4`, `f29`, `f30`, `f31`, `*r4` to `0xCC008000`.
 ///
 /// # Arguments
-/// - `param_1`: draw object/texture identity passed to `0x801C57A0`.
-/// - `param_2`: address of the word pushed to the FIFO (a packed colour).
+/// - `param_1`: the `unsigned char` line width passed to `0x801C57A0` (`r3`).
+/// - `param_2`: address of the word pushed to the FIFO (a packed colour, `r4`).
+/// - `x0`, `y0`, `x1`, `y1`, `z`: the two end points and their shared depth (`f1..f5`).
 ///
 /// # Side effects
-/// Rewrites GX render state, uploads a 48-byte matrix and writes
+/// Rewrites GX render state, uploads a 48-byte matrix and writes eight words to
 /// `0xCC008000`.
 ///
 /// # Safety
@@ -6802,7 +6807,7 @@ unsafe fn call_f64x3_u32(addr: usize, a: f64, b: f64, c: f64, dst: u32) -> u32 {
 /// # Confidence
 /// high - every call and every immediate is literal; the `ldexpf` blocks in
 /// the export are compiler paired-single restore code, not control flow.
-pub unsafe fn gui_draw_line(param_1: u32, param_2: usize) {
+pub unsafe fn gui_draw_line(param_1: u32, param_2: usize, x0: f32, y0: f32, x1: f32, y1: f32, z: f32) {
     platform::call0(FN_801C4070);
     platform::call2(FN_801C37C0, 9, 1);
     platform::call2(FN_801C37C0, 0xB, 1);
@@ -6830,6 +6835,13 @@ pub unsafe fn gui_draw_line(param_1: u32, param_2: usize) {
     platform::call2(FN_801C57A0, param_1, 0);
     platform::call3(FN_801C5570, 0xA8, 0, 2);
 
+    platform::write_f32(0xCC00_8000, x0);
+    platform::write_f32(0xCC00_8000, y0);
+    platform::write_f32(0xCC00_8000, z);
+    platform::write_u32(0xCC00_8000, platform::read_u32(param_2));
+    platform::write_f32(0xCC00_8000, x1);
+    platform::write_f32(0xCC00_8000, y1);
+    platform::write_f32(0xCC00_8000, z);
     platform::write_u32(0xCC00_8000, platform::read_u32(param_2));
 }
 
@@ -11970,9 +11982,7 @@ const FN_80171680_A274: usize = 0x8017_1680;
 /// # Original
 /// Host-side shim; no binary address of its own. Mirrors the four calls in
 /// [`draw_component_frame_quads_80172a50`], each of which sets `r3 = 8`, `r4 = &colour` and `f1..f5`
-/// before `bl 0x80171680`. The existing [`gui_draw_line`] body only models the
-/// `r3`/`r4` GX-state half of the callee, so this shim keeps the five floats
-/// visible instead of silently dropping them.
+/// before `bl 0x80171680`, so the five floats reach [`gui_draw_line`].
 ///
 /// # Arguments
 /// - `colour`: packed colour word; the callee reads it through `r4`.

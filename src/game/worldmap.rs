@@ -26145,7 +26145,8 @@ pub unsafe fn da_yoshi_execute_state_turn(this: usize) {
             crate::platform::in_frame(0x8014_E0E0, || da_yoshi_set_turn_smoke_effect(this));
             if act.facing() == Rec8014e370This::at(this).unk_1034() {
                 if sub.unk_14a8() == 0 {
-                    crate::platform::in_frame(0x8004_D210, || crate::game::player::da_pl_base_fade_out_turn_effect(this));
+                    // observed 0x8014E468: `r4` is the previous callee's leftover; the slot does not read it.
+                    crate::platform::in_frame(0x8004_D210, || crate::game::player::da_pl_base_fade_out_turn_effect(this, 0));
                     sub.set_unk_14a4(2);
                     let controller = yoshi.unk_14d8() as usize;
                     let _ = vcall_f64_f64_f64_u32(
@@ -26188,6 +26189,8 @@ pub unsafe fn da_yoshi_execute_state_turn(this: usize) {
 ///
 /// # Arguments
 /// - `this`: the WorldMap player, forwarded unchanged.
+/// - `arg4`: the caller's `r4`, forwarded unchanged; `0x8004D210` hands it on
+///   to the `+0x14` slot of the `+0x494` interface.
 ///
 /// # Returns
 /// Whatever `0x8004D210` returns.
@@ -26197,8 +26200,8 @@ pub unsafe fn da_yoshi_execute_state_turn(this: usize) {
 ///
 /// # Confidence
 /// high - single unconditional branch.
-pub unsafe fn da_yoshi_finalize_state_turn(this: usize) {
-    crate::game::player::da_pl_base_fade_out_turn_effect(this);
+pub unsafe fn da_yoshi_finalize_state_turn(this: usize, arg4: u32) {
+    crate::game::player::da_pl_base_fade_out_turn_effect(this, arg4);
 }
 
 // ---------------------------------------------------------------------------
@@ -29968,7 +29971,8 @@ pub unsafe fn d_ac_py_execute_state_turn(this: usize) {
         if sub.unk_14a8() != 0 {
             return;
         }
-        crate::game::player::da_pl_base_fade_out_turn_effect(this);
+        // `r4` is the previous callee's leftover; the slot does not read it.
+        crate::game::player::da_pl_base_fade_out_turn_effect(this, 0);
         sub.set_unk_14a4(2);
         if crate::game::player::da_pl_base_get_power_change_type(this, 0) == 1 {
             let model = py.model() as usize;

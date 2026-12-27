@@ -386,6 +386,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-26, Claude (TRI-BEAST, WitherBlitz), `claude-adapters`:** fixed the 24 handed-off signatures and
+  adapters, each read in `main.dol` or the `rel-call0` ELFs (`fc7fdb13`, `27c8925a`). Floats: the
+  `0x801680E0` setRate forwarders (`0x8078CDB0`, `0x80791070`, `0x80792A00`, `0x807939C0`, `0x807A1000`,
+  `0x800D5D00`, `0x800FF120`) take `f1`. `0x800E4B50` and `0x802BE1E0`/`1F0`/`200` take `f1`/`f2`.
+  `0x800C5080`/`52E0`/`5410` pass `f2` to `0x800C4F50`. `0x8066DAA0` takes `f1`. `0x80695580` takes `f1`, and
+  its caller passes `dx`. `0x802C6A20`/`0x802C99F0` take `r4`, `r5` and `f1`. `0x80171680` takes `f1..f5` and
+  writes both vertices to the FIFO. Registers: `0x80A207E0` reads its delta from `r4`. The adapters of
+  `0x80AEC4E0`/`0x80AEEFA0` now pass `gprs[4]`, and so does `0x80078830`'s (`area`). `0x8004D210` passes the
+  incoming `r4` to slot `+0x14`. **Not built or gated:** checked only with `rustfmt` parse and `git diff --check`.
+  DenPC needs to run `cargo check` and the rev-1 gate. Open: `0x806956B0` (the twin of `0x80695580`) still
+  drops `f1`. `0x8014E360` (`b 0x8004D210`) passes `0` for `r4`, because its adapter was not in scope; the base
+  slot `0x802D7CE0` does not read `r4`.
+
 - **2026-12-26, Codex:** audited all 38 REL wrong-return candidates on
   `nest-rel-returns`; 19 meaningful results now propagate through Rust and
   native adapters, and 19 false positives are listed in

@@ -1106,12 +1106,14 @@ pub unsafe fn d_bg_d_bg_get_scrl_area_data_size() -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80078830_FUN_80078830.c`
 /// - observed: the `r13-0x57e8`/`r13-0x54b8` lookup, the `+0x2c` null arm and
 ///   the single `FUN_8008eaf0(iVar1)` call.
+/// - Symbol: `dBg_c::dBg_getScrlAreaDataP( unsigned char, unsigned char )`; `r3`
+///   is overwritten before use and `r4` reaches `0x8008EAF0` untouched.
 ///
 /// # Arguments
-/// None.
+/// * `area` - the second argument (`r4`), passed on to `0x8008EAF0`.
 ///
 /// # Returns
-/// Nothing.
+/// The `0x8008EAF0` result.
 ///
 /// # Side effects
 /// Releases whatever `0x8008EAF0` frees for the stage.

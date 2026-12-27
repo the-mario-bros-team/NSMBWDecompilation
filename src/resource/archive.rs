@@ -37466,6 +37466,8 @@ const G_802C84F0_DEFAULT_RECORD_D: usize = SDA_BASE - 0x5B24;
 ///
 /// # Arguments
 /// - `this`: object whose first word is the vtable pointer.
+/// - `first`, `second`: the two `const void*` binaries (`r4`, `r5`).
+/// - `blend`: the blend weight (`f1`).
 ///
 /// # Returns
 /// Whatever the tail-called slot returns. The Ghidra signature is `void`
@@ -37477,14 +37479,13 @@ const G_802C84F0_DEFAULT_RECORD_D: usize = SDA_BASE - 0x5B24;
 /// `+0x14` slot is a valid function entry with this calling convention.
 ///
 /// # Confidence
-/// high for the dispatch (three literal instructions). `// partial:` the tail
-/// branch forwards every remaining argument register unchanged, and the export
-/// exposes only `r3`; the extra arguments of the real slot are therefore not
-/// modelled here.
-pub unsafe fn egg_i_binary_egg_fog_set_binary_blend(this: usize) -> u32 {
+/// high for the dispatch (three literal instructions); the forwarded `r4`,
+/// `r5` and `f1` follow the symbol's `( const void*, const void*, float )`.
+pub unsafe fn egg_i_binary_egg_fog_set_binary_blend(this: usize, first: u32, second: u32, blend: f32) -> u32 {
     let table = platform::read_u32(this) as usize;
     let slot = EGGIBinaryEGGFogTable::at(table).unk_14() as usize;
-    platform::call1(slot, this as u32)
+    let target = crate::platform::guest_fn!(slot, fn(u32, u32, u32, f32) -> u32);
+    target(this as u32, first, second, blend)
 }
 
 // ---------------------------------------------------------------------------
@@ -44557,6 +44558,8 @@ pub unsafe fn egg_i_binary_egg_light_object_set_binary(this: usize) {
 ///
 /// # Arguments
 /// - `this`: object base; only its first word (the vtable) is read (`r3`).
+/// - `first`, `second`: the two `const void*` binaries (`r4`, `r5`), passed on.
+/// - `blend`: the blend weight (`f1`), passed on.
 ///
 /// # Returns
 /// Nothing: the callee is entered by `bcctr`.
@@ -44566,15 +44569,15 @@ pub unsafe fn egg_i_binary_egg_light_object_set_binary(this: usize) {
 ///
 /// # Safety
 /// `*this` must point at a readable vtable of at least six words and the slot
-/// must accept `(u32) -> ()`.
+/// must accept `(u32, u32, u32, f32) -> ()`.
 ///
 /// # Confidence
-/// high - the four instructions, the slot offset and the forwarded register
-/// are literal.
-pub unsafe fn egg_i_binary_egg_light_object_set_binary_blend(this: usize) {
+/// high - the four instructions, the slot offset and the forwarded registers
+/// are literal; `r4`/`r5`/`f1` follow the symbol's `( const void*, const void*, float )`.
+pub unsafe fn egg_i_binary_egg_light_object_set_binary_blend(this: usize, first: u32, second: u32, blend: f32) {
     let slot = platform::read_u32(platform::read_u32(this) as usize + 0x14) as usize;
-    let target = crate::platform::guest_fn!(slot, fn(u32));
-    target(this as u32);
+    let target = crate::platform::guest_fn!(slot, fn(u32, u32, u32, f32));
+    target(this as u32, first, second, blend);
 }
 
 /// Pushes the object's visible transform into the display-list state.

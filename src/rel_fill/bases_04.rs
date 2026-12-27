@@ -527,13 +527,17 @@ pub unsafe fn call_slot_0_8066d500(arg3: u32, arg4: u32) -> u32 {
 ///
 /// # Original (untabled)
 /// - Address: `0x8066DAA0` (`d_basesNP`), 68 bytes.
-pub unsafe fn step_through_8066b470_8066daa0(this: usize) -> u32 {
+/// - Observed: `f1` is never set; `0x8066B470` only stores it (`+0x588`, `+0xB0`),
+///   so the same value also reaches the virtual call.
+pub unsafe fn step_through_8066b470_8066daa0(this: usize, value: f32) -> u32 {
     let field_44c = read_u32(this + 0x44C);
-    call1(platform::rel(0x8066_B470usize), field_44c);
+    let store = platform::guest_fn!(platform::rel(0x8066_B470usize), fn(u32, f32));
+    store(field_44c, value);
     let object_44c = read_u32(this + 0x44C) as usize;
     let object_60 = read_u32(object_44c + 0x60) as usize;
     let method = read_u32(object_60 + 0x2AC) as usize;
-    let result_2 = call1(method, object_44c as u32);
+    let method_call = platform::guest_fn!(method, fn(u32, f32) -> u32);
+    let result_2 = method_call(object_44c as u32, value);
     result_2
 }
 

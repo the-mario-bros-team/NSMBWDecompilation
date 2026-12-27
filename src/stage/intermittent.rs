@@ -1382,13 +1382,15 @@ pub unsafe fn sand_pillar_release_object(object: usize, free: i32) -> usize {
 /// # Arguments
 /// * `_this` - unused first argument (`r3` is overwritten before use).
 /// * `target` - target actor; state byte at `+0x38C`.
+/// * `value` - `f1`; the caller passes the horizontal distance (`fmr f1,f26`
+///   at `0x80695424`), and state `3` hands it on untouched to the virtual.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
 /// States `1`/`2` run `0x8004A350(0.0, target)`; state `3` runs the `+0x240`
-/// virtual.
+/// virtual with `value` still in `f1`.
 ///
 /// # Safety
 /// `target` must be live and hold its class vtable at `+0x60`.
@@ -1396,12 +1398,16 @@ pub unsafe fn sand_pillar_release_object(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the state split, the `0x807C9E90` (`0.0`) strength and the `+0x240`
 /// slot are raw-byte verified.
-pub unsafe fn sand_pillar_retire_target_by_state(_this: usize, target: usize) {
+pub unsafe fn sand_pillar_retire_target_by_state(_this: usize, target: usize, value: f32) {
     let state = DActor::at(target).kind();
     if state.wrapping_sub(1) < 2 {
         let _ = call_f32_u32(0x8004_A350, platform::read_f32(crate::platform::rel(0x807C_9E90)), target as u32);
     } else if state == 3 {
-        actor_method0(target, 0x240);
+        // observed: `f1` is not touched on this path, so the virtual gets the caller's value.
+        let vtable = platform::read_u32(target + crate::game::layouts::DBase::OFFSET_VPTR) as usize;
+        let function = platform::read_u32(vtable + 0x240) as usize;
+        let method = crate::platform::guest_fn!(function, fn(u32, f32));
+        method(target as u32, value);
     }
 }
 
@@ -1415,6 +1421,8 @@ pub unsafe fn sand_pillar_retire_target_by_state(_this: usize, target: usize) {
 /// # Arguments
 /// * `_this` - unused first argument.
 /// * `target` - target actor; state byte at `+0x38C`.
+/// * `value` - `f1`, left by the only caller ([`sand_pillar_release_targets`]);
+///   state `3` hands it on to the virtual.
 ///
 /// # Returns
 /// Nothing.
@@ -1427,12 +1435,16 @@ pub unsafe fn sand_pillar_retire_target_by_state(_this: usize, target: usize) {
 ///
 /// # Confidence
 /// high - byte-for-byte identical to [`sand_pillar_retire_target_by_state`] apart from its address.
-pub unsafe fn sand_pillar_retire_target_copy(_this: usize, target: usize) {
+pub unsafe fn sand_pillar_retire_target_copy(_this: usize, target: usize, value: f32) {
     let state = DActor::at(target).kind();
     if state.wrapping_sub(1) < 2 {
         let _ = call_f32_u32(0x8004_A350, platform::read_f32(crate::platform::rel(0x807C_9E90)), target as u32);
     } else if state == 3 {
-        actor_method0(target, 0x240);
+        // observed: `f1` is not touched on this path, so the virtual gets the caller's value.
+        let vtable = platform::read_u32(target + crate::game::layouts::DBase::OFFSET_VPTR) as usize;
+        let function = platform::read_u32(vtable + 0x240) as usize;
+        let method = crate::platform::guest_fn!(function, fn(u32, f32));
+        method(target as u32, value);
     }
 }
 
@@ -1610,7 +1622,8 @@ pub unsafe fn sand_pillar_age_smoke_records(this: usize) {
                     // observed 0x80695420: `rlwinm rc` + `bc 4,2` skips when bit 0
                     // is SET, so the retire runs only when it is clear.
                     if ground & 1 == 0 {
-                        sand_pillar_retire_target_by_state(this, target);
+                        // observed 0x80695424: `fmr f1,f26`, the `dx` distance.
+                        sand_pillar_retire_target_by_state(this, target, dx);
                         retire = true;
                     }
                 }
@@ -1679,6 +1692,10 @@ pub unsafe fn sand_pillar_construct_element(this: usize) -> usize {
 ///
 /// # Arguments
 /// * `this` - owner of the ten `0x154`-byte slots starting at `+0x548`.
+/// * `value` - incoming `f1`; neither `0x80162D00` nor its helper `0x80162C30`
+///   touches a float register, so the first [`sand_pillar_retire_target_copy`]
+///   call gets it unchanged. A later call gets whatever the previous retire
+///   left in `f1`; this body passes `value` to every call instead.
 ///
 /// # Returns
 /// Nothing.
@@ -1695,7 +1712,7 @@ pub unsafe fn sand_pillar_construct_element(this: usize) -> usize {
 /// high - the stride `0x154`, the ten iterations, the constant addresses
 /// `0x807C9E90`/`0x807C9E94` and the reset pattern are confirmed by the
 /// caller `806960F0`, which restores the same `+0xC`/`+0x10` pair.
-pub unsafe fn sand_pillar_release_targets(this: usize) {
+pub unsafe fn sand_pillar_release_targets(this: usize, value: f32) {
     for index in 0..10usize {
         let slot = this + DaIntermittent::OFFSET_UNK_548 + index * 0x154;
         let handle = SIntermittentSlotS::at(slot).unk_0();
@@ -1704,7 +1721,7 @@ pub unsafe fn sand_pillar_release_targets(this: usize) {
         }
         let target = abi_call1!(0x8016_2D00, handle) as usize;
         if target != 0 {
-            sand_pillar_retire_target_copy(this, target);
+            sand_pillar_retire_target_copy(this, target, value);
         }
         SIntermittentSlotS::at(slot).set_unk_0(0);
         SIntermittentSlotS::at(slot as usize).set_age(platform::read_f32(crate::platform::rel(0x807C_9E90)));
