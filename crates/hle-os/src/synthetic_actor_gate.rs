@@ -522,6 +522,85 @@ mod lockstep_replay {
         }
     }
 
+    unsafe fn gather(
+        rt: &mut (dyn GuestRuntime + 'static),
+        g: &[u32; 32],
+        _: &[[f64; 2]; 32],
+    ) -> u32 {
+        let writes = match g[5] {
+            2 => 1,
+            3 => 3,
+            _ => 2,
+        };
+        for _ in 0..writes {
+            rt.memory().write_u32(0xCC00_8000, 0x1234 ^ u32::from(g[5] == 1)).unwrap();
+        }
+        if g[5] == 4 {
+            rt.memory().write_u32(VALUE, 1).unwrap();
+        }
+        g[3]
+    }
+
+    /// Runs `ACTOR`: optional poll-crossing delay, then `extra` and two
+    /// 4-byte stores of 0x1234 to the gather pipe.
+    fn run_gather(fault: u32, delay: bool, extra: &[u32]) -> System {
+        let fixture = DiscFixture::new();
+        let mut s = fixture.boot("replay-gather");
+        let mut words = vec![];
+        if delay {
+            words.extend([0x3880_012c, 0x7c89_03a6, 0x3884_ffff, 0x4200_fffc]);
+        }
+        words.extend(extra);
+        words.extend([
+            0x3880_1234, // li r4,0x1234
+            0x3ca0_cc01, // lis r5,0xcc01
+            0x9085_8000, // stw r4,-0x8000(r5) -> 0xcc008000
+            0x9085_8000,
+            0x4e80_0020, // blr
+        ]);
+        for (i, word) in words.into_iter().enumerate() {
+            s.mem.write_u32(ACTOR + i as u32 * 4, word).unwrap();
+        }
+        s.cpu.pc = ACTOR;
+        s.cpu.lr = PARK;
+        s.cpu.gpr[3] = VALUE;
+        s.cpu.gpr[5] = fault;
+        s.cpu.msr &= !MSR_EE;
+        s.set_native_lockstep(true, 1);
+        s.register_native(ACTOR, gather);
+        let mut shadow = ShadowRuntime::new();
+        shadow.replay_slices = true;
+        s.native_shadow = Some(shadow);
+        s.run_field(s.cpu.cycles + 2 * SLICE).unwrap();
+        assert_eq!(s.cpu.pc, PARK);
+        s
+    }
+
+    /// Gather-pipe output is compared byte for byte, in one slice and across
+    /// a poll. (The original rewrites r5, so `fault` reaches the body only.)
+    #[test]
+    fn gather_pipe_bytes_are_compared_exactly() {
+        for delay in [false, true] {
+            let good = run_gather(0, delay, &[]);
+            assert_eq!(good.native_per_body(), vec![(ACTOR, 1, 0, 0)], "delay={delay}");
+            assert_eq!(good.native_inconclusive(), 0);
+            // Flipped byte, one fewer store, one extra store, wrong RAM.
+            for fault in [1, 2, 3, 4] {
+                let bad = run_gather(fault, delay, &[]);
+                assert_eq!(bad.native_per_body(), vec![(ACTOR, 0, 1, 0)], "fault={fault} delay={delay}");
+            }
+        }
+    }
+
+    /// Any other MMIO read in a cross-slice call stays inconclusive.
+    #[test]
+    fn cross_slice_non_gather_mmio_stays_inconclusive() {
+        // lis r6,0xcd00 ; lwz r7,0x6438(r6) (SISR)
+        let s = run_gather(0, true, &[0x3cc0_cd00, 0x80e6_6438]);
+        assert_eq!(s.native_per_body(), vec![(ACTOR, 0, 0, 1)]);
+        assert_eq!(s.native_report(), (0, 0));
+    }
+
     #[test]
     fn wrong_ram_or_return_fails_after_poll() {
         for fault in [1, 2] {

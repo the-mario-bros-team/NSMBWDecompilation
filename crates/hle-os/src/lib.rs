@@ -803,6 +803,8 @@ struct PendingNative {
     switched: bool,
     /// A poll separated entry and return. Require an independent guest replay.
     crossed_slice: bool,
+    /// Length of the live gather-pipe log when the call began.
+    fifo_mark: usize,
     parent: Option<Box<SuspendedCall>>,
 }
 
@@ -838,15 +840,16 @@ enum Why {
     SliceBodyKind,
     SliceMmioBody,
     ExtendIos,
+    ReplayMmioFifo,
 }
 
-const WHY_NAMES: [&str; 29] = [
+const WHY_NAMES: [&str; 30] = [
     "ram_body_poll", "dsp_mailbox", "shadow_load", "exception_or_irq", "ios_reply", "thread_switch",
     "mftb_unreplayed", "mftb_inexact", "body_none", "replay_slices_cap", "replay_pages_cap",
     "extra_dirty_pages", "replay_mmio", "replay_cpu_diff", "cross_slice_mmio", "nested_depth_cap",
     "nested_other", "parent_resume", "slice_end_drop", "extend_drop",
     "hle_replace", "slice_no_replay", "slice_cycles", "slice_exceptions", "slice_timebase", "slice_thread",
-    "slice_body_kind", "slice_mmio_body", "extend_ios",
+    "slice_body_kind", "slice_mmio_body", "extend_ios", "replay_mmio_fifo",
 ];
 
 /// Parents a nested check may keep suspended at once.
@@ -1140,16 +1143,70 @@ impl MmioSnapshot {
 /// [`MMIO_SNAPSHOT`] instead serve their DSP/IPC window from the
 /// begin-of-call snapshot above; every other window still reads 0.
 struct ShadowMmio {
+    /// Any MMIO access, gather pipe included.
     accessed: Rc<Cell<bool>>,
+    /// An access other than a gather-pipe write (those are in `fifo`).
+    other: Rc<Cell<bool>>,
+    /// Bytes written to the gather pipe, in program order.
+    fifo: Rc<RefCell<FifoLog>>,
     hw: Rc<RefCell<Option<Rc<RefCell<Hw>>>>>,
     /// Live only for the duration of an [`MMIO_SNAPSHOT`] check; set in
     /// `begin_lockstep` and cleared by every `load`.
     snapshot: Rc<RefCell<Option<MmioSnapshot>>>,
 }
 
+/// Bytes a run wrote to the GX gather pipe (`0xCC008000`), for comparing the
+/// original's output with the body's byte for byte. Past the cap the log is
+/// unusable (`overflow`) and the check stays inconclusive.
+#[derive(Default)]
+struct FifoLog {
+    bytes: Vec<u8>,
+    overflow: bool,
+}
+
+const FIFO_LOG_CAP: usize = 64 * 1024;
+
+impl FifoLog {
+    fn push(&mut self, addr: u32, size: u32, value: u32) {
+        if self.bytes.len() + size as usize > FIFO_LOG_CAP {
+            self.overflow = true;
+        } else {
+            self.bytes.extend_from_slice(&value.to_be_bytes()[4 - size as usize..]);
+        }
+        let _ = addr;
+    }
+}
+
+/// A gather-pipe store (`0x0C008000` window) of 1, 2 or 4 bytes.
+fn is_gather_write(addr: u32, size: u32) -> bool {
+    matches!(size, 1 | 2 | 4) && (addr & 0x0FFF_FFFF) >> 12 == 0x0C008
+}
+
+/// The live machine's MMIO: [`HwPort`], plus a copy of the gather-pipe bytes
+/// written while a lockstep check is running.
+struct LivePort {
+    hw: HwPort,
+    log: Rc<RefCell<FifoLog>>,
+    recording: Rc<Cell<bool>>,
+}
+
+impl guest_mem::Mmio for LivePort {
+    fn read(&mut self, addr: u32, size: u32) -> u32 {
+        guest_mem::Mmio::read(&mut self.hw, addr, size)
+    }
+
+    fn write(&mut self, addr: u32, size: u32, value: u32) {
+        if self.recording.get() && is_gather_write(addr, size) {
+            self.log.borrow_mut().push(addr, size, value);
+        }
+        guest_mem::Mmio::write(&mut self.hw, addr, size, value);
+    }
+}
+
 impl guest_mem::Mmio for ShadowMmio {
     fn read(&mut self, addr: u32, size: u32) -> u32 {
         self.accessed.set(true);
+        self.other.set(true);
         if let Some(snap) = self.snapshot.borrow_mut().as_mut() {
             if let Some(v) = snap.read(addr, size) {
                 return v;
@@ -1163,6 +1220,11 @@ impl guest_mem::Mmio for ShadowMmio {
 
     fn write(&mut self, addr: u32, size: u32, value: u32) {
         self.accessed.set(true);
+        if is_gather_write(addr, size) {
+            self.fifo.borrow_mut().push(addr, size, value);
+            return;
+        }
+        self.other.set(true);
         if let Some(snap) = self.snapshot.borrow_mut().as_mut() {
             if snap.write(addr, size, value) {
                 return;
@@ -1211,6 +1273,8 @@ struct ShadowRuntime {
     /// cross-slice call the way the live machine ran it. Built on first use.
     replay_blocks: Option<Blocks>,
     mmio_accessed: Rc<Cell<bool>>,
+    mmio_other: Rc<Cell<bool>>,
+    fifo: Rc<RefCell<FifoLog>>,
     /// Live hardware for delegated MMIO reads; set only for the duration
     /// of a [`MMIO_READ_DELEGATE`] check and cleared by every `load`.
     mmio_hw: Rc<RefCell<Option<Rc<RefCell<Hw>>>>>,
@@ -1228,6 +1292,8 @@ struct ShadowRuntime {
 impl ShadowRuntime {
     fn new() -> Self {
         let mmio_accessed = Rc::new(Cell::new(false));
+        let mmio_other = Rc::new(Cell::new(false));
+        let fifo = Rc::new(RefCell::new(FifoLog::default()));
         let mmio_hw = Rc::new(RefCell::new(None));
         let mmio_snapshot = Rc::new(RefCell::new(None));
         Self {
@@ -1235,12 +1301,16 @@ impl ShadowRuntime {
             cpu: Cpu::new(),
             mem: Mem::new(Box::new(ShadowMmio {
                 accessed: mmio_accessed.clone(),
+                other: mmio_other.clone(),
+                fifo: fifo.clone(),
                 hw: mmio_hw.clone(),
                 snapshot: mmio_snapshot.clone(),
             })),
             blocks: Blocks::new(&[]),
             replay_blocks: None,
             mmio_accessed,
+            mmio_other,
+            fifo,
             mmio_hw,
             mmio_snapshot,
             stack_top: SHADOW_STACK_TOP,
@@ -1252,6 +1322,8 @@ impl ShadowRuntime {
     /// the rest are still equal.
     fn load(&mut self, cpu: &Cpu, live: &Mem) -> bool {
         self.mmio_accessed.set(false);
+        self.mmio_other.set(false);
+        *self.fifo.borrow_mut() = FifoLog::default();
         self.mmio_hw.borrow_mut().take();
         self.mmio_snapshot.borrow_mut().take();
         self.mem.track_writes();
@@ -1380,7 +1452,7 @@ impl ShadowRuntime {
     /// entry bytes for the Rust run. A replay writing any additional page
     /// cannot be rewound here, so decline it. On rejection the next load
     /// resynchronizes every page dirtied by either machine.
-    fn replay_return(&mut self, pending: &PendingNative, live: &Mem, cpu: &mut Cpu, addrs: &Addrs, aux_effects: bool, tb_log: Option<&guest_cpu::TbLog>) -> Result<(), Why> {
+    fn replay_return(&mut self, pending: &PendingNative, live: &Mem, cpu: &mut Cpu, addrs: &Addrs, aux_effects: bool, tb_log: Option<&guest_cpu::TbLog>, live_fifo: Option<&[u8]>, fifo: (u32, u32)) -> Result<(), Why> {
         let elapsed = cpu.cycles.saturating_sub(pending.cpu.cycles);
         if elapsed > REPLAY_CYCLES {
             return Err(Why::ReplaySlicesCap);
@@ -1409,11 +1481,20 @@ impl ShadowRuntime {
             || self.cpu.calls != cpu.calls
             || !same_cpu_state(&mut self.cpu, cpu)
         {
-            return Err(if self.mmio_accessed.get() { Why::ReplayMmio } else { Why::ReplayCpuDiff });
+            return Err(if self.mmio_other.get() { Why::ReplayMmio } else { Why::ReplayCpuDiff });
         }
-        if self.mmio_accessed.get() {
+        if self.mmio_other.get() {
             return Err(Why::ReplayMmio);
         }
+        // Gather-pipe stores are the one MMIO the replay may make, and only if
+        // they are exactly the bytes the live original wrote: the live FIFO
+        // RAM then holds bursts the shadow never published, so that range is
+        // skipped for such a call and for no other.
+        let replayed_fifo = std::mem::take(&mut *self.fifo.borrow_mut());
+        if replayed_fifo.overflow || live_fifo.is_none_or(|live| live != replayed_fifo.bytes) {
+            return Err(Why::ReplayMmioFifo);
+        }
+        let ignore: &[(u32, u32)] = if replayed_fifo.bytes.is_empty() { &[] } else { &[fifo] };
         if self
             .mem
             .dirty_pages()
@@ -1421,7 +1502,7 @@ impl ShadowRuntime {
         {
             return Err(Why::ExtraDirtyPages);
         }
-        if first_ram_difference(&self.mem, live, &[], None).is_some() {
+        if first_ram_difference(&self.mem, live, ignore, None).is_some() {
             return Err(Why::ReplayCpuDiff);
         }
         for (page, bytes) in saved {
@@ -1799,6 +1880,9 @@ pub enum DirectOff {
 pub struct System {
     memcpy_validator: Option<memcpy_validation::Validator>,
     native_memcpy: Option<native_memcpy::NativeCopy>,
+    /// Gather-pipe bytes the live machine wrote while lockstep is on (see [`LivePort`]).
+    live_fifo: Rc<RefCell<FifoLog>>,
+    live_fifo_on: Rc<Cell<bool>>,
     e1_ring_copy: Option<nw4r_stream::E1RingCopy>,
     /// Opt-in Rust bodies by guest address ([`System::register_native`]).
     native_bodies: Vec<(u32, RegisteredBody)>,
@@ -1855,7 +1939,7 @@ pub struct System {
     /// up as differences that aren't the body's.
     native_inconclusive: u64,
     /// Inconclusive reasons, kept only when `NSMBW_RUST_LOCKSTEP_STATS` is set.
-    lockstep_why: Option<Box<[u64; 29]>>,
+    lockstep_why: Option<Box<[u64; 30]>>,
     pub cpu: Cpu,
     pub mem: Mem,
     pub hw: Rc<RefCell<Hw>>,
@@ -2102,7 +2186,9 @@ impl System {
         }
         let fst = ios.disc.fst().to_vec();
         let hw = Rc::new(RefCell::new(Hw::new(ios)));
-        let mut mem = Mem::new(Box::new(HwPort(hw.clone())));
+        let live_fifo = Rc::new(RefCell::new(FifoLog::default()));
+        let live_fifo_on = Rc::new(Cell::new(false));
+        let mut mem = Mem::new(Box::new(LivePort { hw: HwPort(hw.clone()), log: live_fifo.clone(), recording: live_fifo_on.clone() }));
         let entry = load_dol(&mut mem, &dol)?;
         setup_low_memory(&mut mem, &boot_bin, &fst, ios_version)?;
 
@@ -2120,7 +2206,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, lockstep_why: std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").filter(|v| v != "0").map(|_| Box::new([0; 29])), cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, live_fifo, live_fifo_on, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, lockstep_why: std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").filter(|v| v != "0").map(|_| Box::new([0; 30])), cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -3135,6 +3221,7 @@ impl System {
             self.mem.track_writes();
         }
         self.native_lockstep = on;
+        self.live_fifo_on.set(on);
         self.native_accounted = false;
         self.native_budget = if on { budget } else { 0 };
         self.accounted_entry_budgets.clear();
@@ -3771,6 +3858,9 @@ impl System {
             stats[3] += 1;
             return;
         }
+        if self.native_pending.is_none() {
+            *self.live_fifo.borrow_mut() = FifoLog::default();
+        }
         let parent = self.suspend_lockstep(return_to);
         let shadow = self.native_shadow.get_or_insert_with(ShadowRuntime::new);
         if !shadow.load(&self.cpu, &self.mem) {
@@ -3794,6 +3884,7 @@ impl System {
             thread: self.mem.read_u32(CURRENT_THREAD).unwrap_or(0),
             switched: false,
             crossed_slice: false,
+            fifo_mark: self.live_fifo.borrow().bytes.len(),
             parent,
         });
         // The original's time-base reads, replayed to the body on the shadow.
@@ -3917,9 +4008,13 @@ impl System {
         }
         let Some(body) = self.native_body(pending.addr) else { return };
         let fifo = self.hw.borrow().cpu_fifo();
+        let live_fifo = {
+            let log = self.live_fifo.borrow();
+            (!log.overflow).then(|| log.bytes.get(pending.fifo_mark..).map(<[u8]>::to_vec)).flatten()
+        };
         let Some(shadow) = self.native_shadow.as_mut() else { return };
         let replay = if pending.crossed_slice {
-            shadow.replay_return(&pending, &self.mem, &mut self.cpu, &self.addrs, self.aux_effects, tb_log.as_deref())
+            shadow.replay_return(&pending, &self.mem, &mut self.cpu, &self.addrs, self.aux_effects, tb_log.as_deref(), live_fifo.as_deref(), fifo)
         } else {
             Ok(())
         };
@@ -4003,16 +4098,27 @@ impl System {
             || r4 == Some(self.cpu.gpr[4]);
         let r3_ok =
             (self.native_void.contains(&pending.addr) || r3 == self.cpu.gpr[3]) && f1_ok && r4_ok;
-        let cross_mmio = pending.crossed_slice && shadow.mmio_accessed.get();
+        let cross_mmio = pending.crossed_slice && shadow.mmio_other.get();
+        // The body's gather-pipe bytes must be the original's, byte for byte.
+        let body_fifo = std::mem::take(&mut *shadow.fifo.borrow_mut());
+        let fifo_unknown = body_fifo.overflow || (live_fifo.is_none() && !body_fifo.bytes.is_empty());
+        let fifo_bad = !fifo_unknown && live_fifo.as_deref().is_some_and(|live| live != body_fifo.bytes);
         if diff.is_none()
             && r3_ok
-            && (cross_mmio || (replayed && !tb_exact))
+            && !fifo_bad
+            && (cross_mmio || fifo_unknown || (replayed && !tb_exact))
         {
-            let reason = if cross_mmio { Why::CrossSliceMmio } else { Why::TbInexact };
+            let reason = if cross_mmio {
+                Why::CrossSliceMmio
+            } else if fifo_unknown {
+                Why::ReplayMmioFifo
+            } else {
+                Why::TbInexact
+            };
             self.why(reason);
             self.native_inconclusive += 1;
             self.body_stats(pending.addr)[3] += 1;
-        } else if diff.is_none() && r3_ok {
+        } else if diff.is_none() && r3_ok && !fifo_bad {
             self.native_validated += 1;
             self.body_stats(pending.addr)[1] += 1;
         } else {
@@ -4022,8 +4128,8 @@ impl System {
             let orig_f1 = self.cpu.fpr[1][0];
             if self.body_stats(pending.addr)[2] == 1 {
                 eprintln!(
-                    "native lockstep mismatch at {:#010x}: first_diff={diff:?} r3 body={r3:#010x} orig={:#010x} r4 body={r4:?} orig={:#010x} f1 body={f1:?} orig={orig_f1} (call r3={:#010x} r4={:#010x} sp={:#010x}; bytes at {:?} body={:?} orig={:?})",
-                    pending.addr, self.cpu.gpr[3], self.cpu.gpr[4], pending.cpu.gpr[3], pending.cpu.gpr[4], pending.sp,
+                    "native lockstep mismatch at {:#010x}: first_diff={diff:?} fifo_bad={fifo_bad} (body {} bytes, orig {:?}) r3 body={r3:#010x} orig={:#010x} r4 body={r4:?} orig={:#010x} f1 body={f1:?} orig={orig_f1} (call r3={:#010x} r4={:#010x} sp={:#010x}; bytes at {:?} body={:?} orig={:?})",
+                    pending.addr, body_fifo.bytes.len(), live_fifo.as_ref().map(Vec::len), self.cpu.gpr[3], self.cpu.gpr[4], pending.cpu.gpr[3], pending.cpu.gpr[4], pending.sp,
                     around.as_ref().map(|t| format!("{:#010x}", t.0)), around.as_ref().and_then(|t| t.1.clone()), around.as_ref().and_then(|t| t.2.clone()),
                 );
             }
