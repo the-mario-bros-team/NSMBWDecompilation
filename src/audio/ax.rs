@@ -22013,22 +22013,16 @@ pub unsafe fn os_load_context(context: u32) -> u64 {
 /// medium - every call, the flag test and the terminal loop are literal; the
 /// callee roles come from the translated `runtime::dvd` bodies.
 pub unsafe fn os_launch_menu() {
-    let mut flag = crate::platform::GuestLocal::new( [1u32; 5]);
+    let mut flag = crate::platform::GuestLocal::at_frame(8, 1u32);
 
-    os_set_arena_lo(EXEC_ARENA_LOW);
-    os_set_arena_hi(EXEC_ARENA_HIGH);
+    platform::call1(0x801A_BF10, EXEC_ARENA_LOW);
+    platform::call1(0x801A_BEE0, EXEC_ARENA_HIGH);
 
     let mut status = call0_u32(FN_801D6230);
     if status == 0 {
-        status = platform::call4(
-            FN_801D6380,
-            1,
-            2,
-            0,
-            flag.as_mut_ptr() as *mut u32 as u32,
-        );
-        if flag[0] == 1 && status == 0 {
-            let buffer = os_alloc_from_mem1_arena_lo(0xE0, 0x20);
+        status = platform::call4(FN_801D6380, 1, 2, 0, flag.as_mut_ptr() as *mut u32 as u32);
+        if *flag == 1 && status == 0 {
+            let buffer = platform::call2(0x801A_BF20, 0xE0, 0x20);
             status = platform::call4(
                 FN_801D6380,
                 1,
@@ -22039,6 +22033,7 @@ pub unsafe fn os_launch_menu() {
             if status == 0 {
                 status = platform::call3(FN_801D62E0, 1, 2, buffer);
                 if status == 0 {
+                    // The successful launch path branches to itself at 0x801AE820.
                     loop {
                         core::hint::spin_loop();
                     }
