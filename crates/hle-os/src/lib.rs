@@ -794,6 +794,45 @@ struct PendingNative {
     switched: bool,
     /// A poll separated entry and return. Require an independent guest replay.
     crossed_slice: bool,
+    parent: Option<Box<SuspendedCall>>,
+}
+
+const REPLAY_CYCLES: u64 = 32 * SLICE;
+const REPLAY_PAGES: usize = 64;
+
+/// After a nested check, restored entry pages are dirty on the shadow.
+/// Live dirty bits cover only writes since the last shadow load.
+fn replay_pages<'a>(live: &'a Mem, shadow: &'a Mem) -> impl Iterator<Item = u32> + 'a {
+    live.dirty_pages()
+        .chain(shadow.dirty_pages().filter(|&page| !live.is_dirty(page)))
+}
+
+/// One outer check can survive a nested hook. Keep only the original
+/// contents of changed pages, never a second full copy of guest memory.
+struct SuspendedCall {
+    pending: PendingNative,
+    pages: Vec<(u32, Vec<u8>)>,
+}
+
+impl SuspendedCall {
+    /// Called before loading the child and again before its Rust body runs.
+    /// At the latter point a page first dirtied by the guest child still
+    /// contains the parent's entry bytes in the shadow.
+    fn capture(&mut self, live: &Mem, shadow: &Mem) -> bool {
+        for addr in replay_pages(live, shadow) {
+            if self.pages.iter().any(|&(page, _)| page == addr) {
+                continue;
+            }
+            if self.pages.len() == REPLAY_PAGES {
+                return false;
+            }
+            let Some(bytes) = shadow.ram(addr, PAGE) else {
+                return false;
+            };
+            self.pages.push((addr, bytes.to_vec()));
+        }
+        true
+    }
 }
 
 /// The shadow's stack for the body's guest calls (inside the ignored
@@ -1255,12 +1294,12 @@ impl ShadowRuntime {
     /// resynchronizes every page dirtied by either machine.
     fn replay_return(&mut self, pending: &PendingNative, live: &Mem, cpu: &mut Cpu) -> bool {
         let elapsed = cpu.cycles.saturating_sub(pending.cpu.cycles);
-        if elapsed > 8 * SLICE {
+        if elapsed > REPLAY_CYCLES {
             return false;
         }
         let mut saved = Vec::new();
-        for page in live.dirty_pages() {
-            if saved.len() == 64 {
+        for page in replay_pages(live, &self.mem) {
+            if saved.len() == REPLAY_PAGES {
                 return false;
             }
             let Some(bytes) = self.mem.ram(page, PAGE) else {
@@ -1272,7 +1311,10 @@ impl ShadowRuntime {
             || self.mmio_accessed.get()
             || self.cpu.calls != cpu.calls
             || !same_cpu_state(&mut self.cpu, cpu)
-            || self.mem.dirty_pages().any(|page| !live.is_dirty(page))
+            || self
+                .mem
+                .dirty_pages()
+                .any(|page| !saved.iter().any(|&(addr, _)| addr == page))
             || first_ram_difference(&self.mem, live, &[], None).is_some()
         {
             return false;
@@ -3140,7 +3182,7 @@ impl System {
                     )
                 };
                 if at_return {
-                    self.finish_lockstep();
+                    self.finish_with_parent();
                     // The ordinary dispatcher would have discarded this call
                     // at the poll. Do not swallow a hook at its return site.
                     if !crossed {
@@ -3149,13 +3191,10 @@ impl System {
                 } else if switched {
                     // A suspended thread may never return to this frame.
                     self.discard_lockstep();
-                } else if crossed
-                    && self.native_body(pc).is_some()
-                    && self.body_stats(pc)[0] < u64::from(self.native_budget)
+                } else if !crossed
+                    || self.native_body(pc).is_none()
+                    || self.body_stats(pc)[0] >= u64::from(self.native_budget)
                 {
-                    // Preserve every validation opportunity of the single-slice run.
-                    self.discard_lockstep();
-                } else {
                     return false;
                 }
             }
@@ -3573,8 +3612,12 @@ impl System {
             stats[3] += 1;
             return;
         }
+        let parent = self.suspend_lockstep(return_to);
         let shadow = self.native_shadow.get_or_insert_with(ShadowRuntime::new);
         if !shadow.load(&self.cpu, &self.mem) {
+            if let Some(parent) = parent {
+                self.decline_pending(parent.pending);
+            }
             return;
         }
         if let Some(snap) = snapshot {
@@ -3591,14 +3634,75 @@ impl System {
             thread: self.mem.read_u32(CURRENT_THREAD).unwrap_or(0),
             switched: false,
             crossed_slice: false,
+            parent,
         });
         self.body_stats(pc)[0] += 1;
+    }
+
+    fn suspend_lockstep(&mut self, return_to: u32) -> Option<Box<SuspendedCall>> {
+        let pending = self.native_pending.take()?;
+        // A tail entry can share the caller's return. Keep the existing
+        // priority of the new hook in that case and at the depth limit.
+        if !pending.crossed_slice
+            || pending.parent.is_some()
+            || return_to == pending.return_to
+            || self.cpu.gpr[1] >= pending.sp
+        {
+            self.decline_pending(pending);
+            return None;
+        }
+        let mut parent = Box::new(SuspendedCall {
+            pending,
+            pages: Vec::new(),
+        });
+        if !parent.capture(&self.mem, &self.native_shadow.as_ref().unwrap().mem) {
+            self.decline_pending(parent.pending);
+            return None;
+        }
+        Some(parent)
+    }
+
+    /// Always validate the child first. A parent can resume only if its
+    /// entire entry image is recoverable, and must still pass replay_return.
+    fn finish_with_parent(&mut self) {
+        let Some(mut parent) = self.native_pending.as_mut().and_then(|p| p.parent.take()) else {
+            self.finish_lockstep();
+            return;
+        };
+        let child = self.native_pending.as_ref().unwrap();
+        let resume = !child.switched
+            && self.cpu.exceptions == parent.pending.exceptions
+            && self.cpu.tb_reads == parent.pending.tb_reads
+            && self.hw.borrow().ios_writes == parent.pending.ios_writes
+            && parent.capture(&self.mem, &self.native_shadow.as_ref().unwrap().mem);
+        self.finish_lockstep();
+        let shadow = self.native_shadow.as_mut().unwrap();
+        // Remove child-only shadow writes, including writes by failed bodies.
+        if !resume || !shadow.load(&parent.pending.cpu, &self.mem) {
+            self.decline_pending(parent.pending);
+            return;
+        }
+        for (addr, bytes) in parent.pages {
+            shadow
+                .mem
+                .ram_mut(addr, PAGE)
+                .unwrap()
+                .copy_from_slice(&bytes);
+        }
+        // Keep these shadow dirty bits for the parent's replay and RAM check.
+        self.native_pending = Some(parent.pending);
     }
 
     /// Runs the body on the shadow's pre-call state and compares its RAM and
     /// r3 with what the original left in the live machine.
     fn finish_lockstep(&mut self) {
-        let Some(pending) = self.native_pending.take() else { return };
+        let Some(mut pending) = self.native_pending.take() else {
+            return;
+        };
+        // At an end-of-slice return there is no continuation check for the parent.
+        if let Some(parent) = pending.parent.take() {
+            self.decline_pending(parent.pending);
+        }
         // 0x801A9B90 (PPCSync, lane EF-A1) is `sc; blr`: the original's
         // single exception has no RAM effect and the body returns at once,
         // so the exceptions clause alone must not skip its check.
@@ -4883,8 +4987,15 @@ impl System {
 
     fn discard_lockstep(&mut self) {
         if let Some(pending) = self.native_pending.take() {
-            self.native_inconclusive += 1;
-            self.body_stats(pending.addr)[3] += 1;
+            self.decline_pending(pending);
+        }
+    }
+
+    fn decline_pending(&mut self, pending: PendingNative) {
+        self.native_inconclusive += 1;
+        self.body_stats(pending.addr)[3] += 1;
+        if let Some(parent) = pending.parent {
+            self.decline_pending(parent.pending);
         }
     }
 
@@ -5259,7 +5370,7 @@ impl System {
         let extend = self.native_pending.as_ref().is_some_and(|p| {
             self.native_shadow.as_ref().is_some_and(|s| s.replay_slices)
                 && (self.cpu.pc != p.return_to || self.cpu.gpr[1] != p.sp)
-                && self.cpu.cycles.saturating_sub(p.cpu.cycles) < 8 * SLICE
+                && self.cpu.cycles.saturating_sub(p.cpu.cycles) < REPLAY_CYCLES
                 && self.cpu.exceptions == p.exceptions
                 && self.cpu.tb_reads == p.tb_reads
                 && self.mem.ram(CURRENT_THREAD, 4) == Some(p.thread.to_be_bytes().as_slice())

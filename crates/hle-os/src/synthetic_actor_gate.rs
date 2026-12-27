@@ -185,6 +185,117 @@ mod lockstep_replay {
     }
 
     #[test]
+    fn nested_checks_restore_outer_entry_and_keep_independent_failures() {
+        const CHILD: u32 = ACTOR + 0x80;
+        unsafe fn parent(
+            rt: &mut (dyn GuestRuntime + 'static),
+            g: &[u32; 32],
+            _: &[[f64; 2]; 32],
+        ) -> u32 {
+            let value = rt.memory().read_u32(VALUE).unwrap() + 4;
+            rt.memory().write_u32(VALUE, value).unwrap();
+            rt.memory().write_u32(VALUE + 0x1000, value).unwrap();
+            g[3] + u32::from(g[5] == 1)
+        }
+        unsafe fn child(
+            rt: &mut (dyn GuestRuntime + 'static),
+            g: &[u32; 32],
+            _: &[[f64; 2]; 32],
+        ) -> u32 {
+            let value = rt.memory().read_u32(VALUE).unwrap() + 3;
+            rt.memory().write_u32(VALUE, value).unwrap();
+            rt.memory().write_u32(VALUE + 0x1000, value).unwrap();
+            if g[5] == 2 {
+                rt.memory().write_u32(VALUE + 0x2000, 99).unwrap();
+            }
+            g[3]
+        }
+        let caller = [
+            0x9421_ffe0, // stwu r1,-32(r1)
+            0x7c08_02a6, // mflr r0
+            0x9001_0024, // stw r0,36(r1)
+            0x8083_0000, // lwz r4,0(r3)
+            0x3884_0001, // addi r4,r4,1
+            0x9083_0000, // stw r4,0(r3)
+            0x4800_0059, // bl CHILD
+            0x8001_0024, // lwz r0,36(r1)
+            0x7c08_03a6, // mtlr r0
+            0x3821_0020, // addi r1,r1,32
+            0x4e80_0020,
+        ];
+        let callee = [WORDS[0], WORDS[1], WORDS[2], 0x9083_1000, WORDS[3]];
+        for fault in 0..=2 {
+            let fixture = DiscFixture::new();
+            let mut s = setup(&fixture, true);
+            s.cpu.gpr[1] = 0x8160_0000;
+            s.cpu.gpr[5] = fault;
+            for (base, words) in [(TAIL, &caller[..]), (CHILD, &callee[..])] {
+                for (i, &word) in words.iter().enumerate() {
+                    s.mem.write_u32(base + i as u32 * 4, word).unwrap();
+                }
+            }
+            s.register_native(ACTOR, parent);
+            s.register_native(CHILD, child);
+            s.run_field(s.cpu.cycles + 2 * SLICE).unwrap();
+            let outer = u64::from(fault == 1);
+            let inner = u64::from(fault == 2);
+            assert_eq!(
+                s.native_per_body(),
+                vec![(ACTOR, 1 - outer, outer, 0), (CHILD, 1 - inner, inner, 0)]
+            );
+            assert_eq!(s.mem.read_u32(VALUE), Ok(104));
+            assert_eq!(s.mem.read_u32(VALUE + 0x1000), Ok(104));
+            assert_eq!(s.mem.read_u32(VALUE + 0x2000), Ok(0));
+            assert_eq!(s.cpu.gpr[3], VALUE);
+        }
+    }
+
+    #[test]
+    fn nested_replay_has_its_own_dirty_page_budget() {
+        let fixture = DiscFixture::new();
+        let mut s = setup(&fixture, true);
+        s.register_native(TAIL, update);
+        s.cpu.pc = TAIL;
+        s.cpu.lr = PARK + 4;
+        s.cpu.gpr[1] = 0x8160_0000;
+        assert!(!s.run_native(TAIL));
+        s.native_pending.as_mut().unwrap().crossed_slice = true;
+        for i in 1..=REPLAY_PAGES {
+            s.mem.write_u32(VALUE + (i * PAGE) as u32, 1).unwrap();
+        }
+        // Only the parent exceeds its budget when the child writes VALUE.
+        s.cpu.pc = ACTOR;
+        s.cpu.lr = PARK;
+        s.cpu.gpr[1] -= 32;
+        assert!(!s.run_native(ACTOR));
+        s.native_pending.as_mut().unwrap().crossed_slice = true;
+        for _ in 0..606 {
+            s.cpu.step(&mut s.mem).unwrap();
+        }
+        assert_eq!(s.cpu.pc, PARK);
+        s.finish_with_parent();
+        assert_eq!(s.native_per_body(), vec![(TAIL, 0, 0, 1), (ACTOR, 1, 0, 0)]);
+    }
+
+    #[test]
+    fn long_replay_still_checks_ram_and_declines_over_budget() {
+        for (iterations, fault, expected) in [
+            (3000, 0, (1, 0, 0)),
+            (3000, 1, (0, 1, 0)),
+            (9000, 0, (0, 0, 1)),
+        ] {
+            let fixture = DiscFixture::new();
+            let mut s = setup(&fixture, true);
+            s.mem.write_u32(ACTOR, 0x3880_0000 | iterations).unwrap();
+            s.cpu.gpr[5] = fault;
+            s.run_field(s.cpu.cycles + 40 * SLICE).unwrap();
+            assert_eq!(s.native_report(), (expected.0, expected.1));
+            assert_eq!(s.native_inconclusive(), expected.2);
+            assert_eq!(s.mem.read_u32(VALUE), Ok(103));
+        }
+    }
+
+    #[test]
     fn validates_across_poll_without_changing_machine() {
         let fixture = DiscFixture::new();
         let mut old = setup(&fixture, false);
