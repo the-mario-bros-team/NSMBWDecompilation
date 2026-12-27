@@ -24976,8 +24976,11 @@ const IUSB_HEAP: usize = SDA_BASE - 0x5DE0;
 const SDA_IUSB_ARENA_START: usize = SDA_BASE - 0x4B60;
 const SDA_IUSB_ARENA_SIZE: usize = SDA_BASE - 0x4B5C;
 
-/// `0x80225EB0`: `iosAllocAligned(heap, size, align)`.
-const IOS_ALLOC_ALIGNED: usize = 0x8022_5EB0;
+/// The USB routines call `iosAllocAligned` via the branch to `0x80225EB0`.
+const IOS_ALLOC_ALIGNED: usize = 0x8022_60B0;
+const IUSB_TRACE: usize = 0x801E_E9A0;
+const IUSB_ERROR: usize = 0x801E_EA50;
+const IUSB_MESSAGES: u32 = 0x8034_5788;
 /// `0x802260C0`: `iosFree(heap, ptr)`; a negative result is a failure.
 const IOS_FREE: usize = 0x8022_60C0;
 /// `0x802259A0`: synchronous `iosIoctl(fd, request, num_in, num_out, vectors)`.
@@ -25009,20 +25012,32 @@ const IOS_USB_DEVICE_PATH: u32 = 0x8034_5924;
 /// this much after the captured start pointer.
 const IUSB_HEAP_BYTES: u32 = 0x4000;
 
-/// Frees one IOS USB descriptor block and swallows the failure trace.
-///
-/// The original inlines `iosFree(heap, block)` followed by a
-/// `"iosFree(%d, 0x%x) failed: %d"` report; the printer is a no-op in this
-/// build, so only the free is reproduced.
+/// Allocate a 32-byte-aligned USB block and report allocation failure.
+unsafe fn iusb_alloc(size: u32) -> usize {
+    let block = platform::call3(IOS_ALLOC_ALIGNED, platform::read_u32(IUSB_HEAP), size, 0x20);
+    if block == 0 {
+        platform::call4(IUSB_ERROR, IUSB_MESSAGES + 0x154, platform::read_u32(IUSB_HEAP), size, block);
+    }
+    block as usize
+}
+
+/// Frees a USB descriptor block and reports negative IOS results.
 ///
 /// # Safety
 /// `block` must be a pointer returned by [`IOS_ALLOC_ALIGNED`] for
 /// [`IUSB_HEAP`], or zero.
 unsafe fn iusb_free(block: usize) {
-    if block != 0
-        && (platform::call2(IOS_FREE, platform::read_u32(IUSB_HEAP), block as u32) as i32) < 0
-    {
-        // observed: the free-failure trace; its printer is a no-op here.
+    if block != 0 {
+        let result = platform::call2(IOS_FREE, platform::read_u32(IUSB_HEAP), block as u32);
+        if (result as i32) < 0 {
+            platform::call4(
+                IUSB_ERROR,
+                IUSB_MESSAGES + 0x108,
+                platform::read_u32(IUSB_HEAP),
+                block as u32,
+                result,
+            );
+        }
     }
 }
 
@@ -25157,31 +25172,37 @@ pub unsafe fn iusb_close_lib() -> u32 {
 /// release are literal; the two values arrive through the established split
 /// return and the trace calls are omitted (their printer is a no-op).
 pub unsafe fn intr_blk_ctrl_iso_cb(fd: u32, record: usize) {
-    let heap = platform::read_u32(IUSB_HEAP);
+    platform::call2(IUSB_TRACE, IUSB_MESSAGES + 0x88, fd);
+    platform::call2(IUSB_TRACE, IUSB_MESSAGES + 0xA8, IosUsbRecord801eec10::at(record).unk_34());
 
     let count = IosUsbRecord801eec10::at(record).unk_34();
     if count.wrapping_sub(2) < 3 || count == 7 || count == 0 {
         let mut index = 0u32;
         while index < IosUsbRecord801eec10::at(record).unk_34() {
             let buffer = crate::game::layouts::IosUsbRecord801eec10::at(record).arr_14(index as usize);
-            if buffer != 0
-                && (platform::call2(IOS_FREE, heap, buffer) as i32) < 0
-            {
-                // observed: "iosFree(%d, 0x%x) failed: %d" (trace only).
-            }
+            platform::call3(IUSB_TRACE, IUSB_MESSAGES + 0xF0, index, buffer);
+            let block = IosUsbRecord801eec10::at(record).arr_14(index as usize);
+            iusb_free(block as usize);
             index += 1;
         }
         IosUsbRecord801eec10::at(record).set_unk_34(0);
     } else {
-        // observed: "_intrBlkCtrlIsoCb: got invalid n" (trace only).
+        platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0xC8);
     }
 
+    platform::call3(
+        IUSB_TRACE,
+        IUSB_MESSAGES + 0x128,
+        platform::read_u32(record),
+        IosUsbRecord801eec10::at(record).unk_8(),
+    );
     let callback = platform::read_u32(record);
     if callback == 0 {
         let alternate = IosUsbRecord801eec10::at(record).unk_4();
         if alternate != 0 {
+            platform::call1(IUSB_TRACE, IUSB_MESSAGES + 0x13C);
             platform::call3(
-                alternate as usize,
+                IosUsbRecord801eec10::at(record).unk_4() as usize,
                 fd,
                 IosUsbRecord801eec10::at(record).unk_c(),
                 IosUsbRecord801eec10::at(record).unk_8(),
@@ -25230,17 +25251,15 @@ pub unsafe fn intr_blk_ctrl_iso_cb(fd: u32, record: usize) {
 /// split pair plus `r5`, which fixes their order.
 #[allow(unused_assignments)] // observed: the final status stays in r3.
 pub unsafe fn iusb_open_device_ids(name: u32, vendor: u32, product: u32, out: u32) -> u32 {
-    let heap = platform::read_u32(IUSB_HEAP);
     let mut record = 0usize;
     let mut result;
 
     if out == 0 {
         result = 0xFFFF_FFFC;
     } else {
-        record = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x80, 0x20) as usize;
+        record = iusb_alloc(0x80);
         if record == 0 {
-            // observed: "iosAllocAligned(%d, %u) failed" + "OpenDeviceIds:
-            // Not enough memory" (trace only).
+            platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0x178);
             result = 0xFFFF_FFEA;
         } else {
             platform::call3(MEMSET, record as u32, 0, 0x80);
@@ -25253,8 +25272,9 @@ pub unsafe fn iusb_open_device_ids(name: u32, vendor: u32, product: u32, out: u3
                 vendor,
                 product,
             );
+            platform::call2(IUSB_TRACE, IUSB_MESSAGES + 0x1B0, (record + 0x40) as u32);
             result = platform::call2(IOS_OPEN_DEVICE, (record + 0x40) as u32, 0);
-            // observed: "OpenDevice returned: %d" (trace only).
+            platform::call2(IUSB_TRACE, IUSB_MESSAGES + 0x1C4, result);
             platform::write_u32(out as usize, result);
         }
     }
@@ -25297,12 +25317,12 @@ pub unsafe fn iusb_open_device_ids(name: u32, vendor: u32, product: u32, out: u3
 /// and the completion body.
 #[allow(unused_assignments)] // observed: the final status stays in r3.
 pub unsafe fn iusb_close_device_async(fd: u32, completion: u32, argument: u32) -> u32 {
-    let heap = platform::read_u32(IUSB_HEAP);
     let result;
 
-    // observed: "CloseDevice" (trace only).
-    let record = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x80, 0x20) as usize;
+    platform::call1(IUSB_TRACE, IUSB_MESSAGES + 0x214);
+    let record = iusb_alloc(0x80);
     if record == 0 {
+        platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0x240);
         result = 0xFFFF_FFEA_u32;
     } else {
         platform::call3(MEMSET, record as u32, 0, 0x80);
@@ -25310,7 +25330,7 @@ pub unsafe fn iusb_close_device_async(fd: u32, completion: u32, argument: u32) -
         IosUsbRecord801eec10::at(record).set_unk_8(argument);
         IosUsbRecord801eec10::at(record).set_unk_34(0);
         result = platform::call3(IOS_CLOSE_ASYNC, fd, IOS_USB_COMPLETION, record as u32);
-        // observed: "CloseDevice returned: %d" (trace only).
+        platform::call2(IUSB_TRACE, IUSB_MESSAGES + 0x224, result);
         if (result as i32) < 0 {
             iusb_free(record);
         }
@@ -25363,14 +25383,13 @@ pub unsafe fn long_blk_msg_int(
     callback_argument: u32,
     async_flag: u32,
 ) -> u32 {
-    let heap = platform::read_u32(IUSB_HEAP);
-    let context = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x60, 0x20) as usize;
-    let tag_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
-    let length_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
+    let context = iusb_alloc(0x60);
+    let tag_block = iusb_alloc(0x20);
+    let length_block = iusb_alloc(0x20);
     let mut result;
 
     if context == 0 || tag_block == 0 || length_block == 0 {
-        // observed: "_LongBlkMsgInt: Not enough memory" (trace only).
+        platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0x2C0);
         result = 0xFFFF_FFEA_u32;
     } else {
         platform::write_u8(tag_block, tag as u8);
@@ -25388,17 +25407,17 @@ pub unsafe fn long_blk_msg_int(
 
         if async_flag == 0 {
             result = platform::call5(IOS_IOCTL, fd, 10, 2, 1, context as u32);
-            // observed: "Long bulk ioctl returned: %d" (trace only).
+            platform::call2(IUSB_TRACE, IUSB_MESSAGES + 0x2E4, result);
         } else {
-            let record = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x80, 0x20) as usize;
+            let record = iusb_alloc(0x80);
             if record == 0 {
-                // observed: "LongBlkMsgInt: async - Not enough memory"
-                // (trace only).
+                platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0x304);
                 result = 0xFFFF_FFEA_u32;
             } else {
                 platform::call3(MEMSET, record as u32, 0, 0x80);
                 platform::write_u32(record, callback);
                 IosUsbRecord801eec10::at(record).set_unk_8(callback_argument);
+                platform::call3(IUSB_TRACE, IUSB_MESSAGES + 0x330, callback, callback_argument);
                 IosUsbRecord801eec10::at(record).set_unk_34(3);
                 IosUsbRecord801eec10::at(record).set_unk_14(tag_block as u32);
                 IosUsbRecord801eec10::at(record).set_unk_18(length_block as u32);
@@ -25417,8 +25436,7 @@ pub unsafe fn long_blk_msg_int(
                 );
                 if (result as i32) < 0 {
                     if result == 0xFFFF_FFEA {
-                        // observed: "%s: IoctlvAsync returned error %d"
-                        // (trace only).
+                        platform::call3(0x8015_F730, IUSB_MESSAGES + 0x354, IUSB_MESSAGES + 0x2B0, result);
                     }
                     iusb_free(record);
                 } else {
@@ -25479,14 +25497,13 @@ pub unsafe fn intr_blk_msg_int(
     callback_argument: u32,
     async_flag: u32,
 ) -> u32 {
-    let heap = platform::read_u32(IUSB_HEAP);
-    let context = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x60, 0x20) as usize;
-    let tag_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
-    let length_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
+    let context = iusb_alloc(0x60);
+    let tag_block = iusb_alloc(0x20);
+    let length_block = iusb_alloc(0x20);
     let mut result;
 
     if context == 0 || tag_block == 0 || length_block == 0 {
-        // observed: "_IntrBlkMsgInt: Not enough memory" (trace only).
+        platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0x388);
         result = 0xFFFF_FFEA_u32;
     } else {
         platform::write_u8(tag_block, tag as u8);
@@ -25504,17 +25521,17 @@ pub unsafe fn intr_blk_msg_int(
 
         if async_flag == 0 {
             result = platform::call5(IOS_IOCTL, fd, request, 2, 1, context as u32);
-            // observed: "intr blk ioctl returned: %d" (trace only).
+            platform::call2(IUSB_TRACE, IUSB_MESSAGES + 0x3AC, result);
         } else {
-            let record = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x80, 0x20) as usize;
+            let record = iusb_alloc(0x80);
             if record == 0 {
-                // observed: "IntBlkMsgInt: async - Not enough memory"
-                // (trace only).
+                platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0x3CC);
                 result = 0xFFFF_FFEA_u32;
             } else {
                 platform::call3(MEMSET, record as u32, 0, 0x80);
                 platform::write_u32(record, callback);
                 IosUsbRecord801eec10::at(record).set_unk_8(callback_argument);
+                platform::call3(IUSB_TRACE, IUSB_MESSAGES + 0x3F8, callback, callback_argument);
                 IosUsbRecord801eec10::at(record).set_unk_34(3);
                 IosUsbRecord801eec10::at(record).set_unk_14(tag_block as u32);
                 IosUsbRecord801eec10::at(record).set_unk_18(length_block as u32);
@@ -25533,8 +25550,7 @@ pub unsafe fn intr_blk_msg_int(
                 );
                 if (result as i32) < 0 {
                     if result == 0xFFFF_FFEA {
-                        // observed: "%s: IoctlvAsync returned error %d"
-                        // (trace only).
+                        platform::call3(0x8015_F730, IUSB_MESSAGES + 0x354, IUSB_MESSAGES + 0x378, result);
                     }
                     iusb_free(record);
                 } else {
