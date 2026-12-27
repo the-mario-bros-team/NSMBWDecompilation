@@ -12231,12 +12231,13 @@ pub unsafe fn init_en_bros_actor_80023cc0(this: usize) -> u32 {
     let en = DEn::at(this);
     let actor = DActor::at(this);
     let body = DBaseActor::at(this);
-    crate::platform::in_frame(0x8002_3F80, || da_en_bros_base_create_mdl(this));
+    platform::call1(0x8002_3F80, p32(this));
 
     let direction = platform::call2(FN_80096240_A, p32(this), p32(this + 0xAC)) as u8;
     actor.set_facing(direction);
     bros_actor.set_unk_714(direction);
-    body.angle().set_y((TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(direction as usize)) as i16);
+    body.angle()
+        .set_y((TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(direction as usize)) as i16);
     en.set_unk_4fc(2);
 
     platform::call2(C261_FN_8016A000, p32(this + 0x544), p32(this + 0x71C));
@@ -12271,16 +12272,16 @@ pub unsafe fn init_en_bros_actor_80023cc0(this: usize) -> u32 {
     let eighty = read_f32(C261_F32_SDA2_7578);
     let two_fifty_six = read_f32(C261_F32_SDA2_7574);
     actor.visible_size().set_x(sixteen);
-    actor.visible_size().set_y(two_fifty_six);
+    actor.visible_size().set_y(read_f32(SDA2_BASE - 0x7D70));
     actor.visible_offset().set_x(zero);
-    actor.visible_offset().set_y(eighty);
+    actor.visible_offset().set_y(read_f32(SDA2_BASE - 0x7D74));
     actor.unk_328().set_x(eighty);
     actor.unk_328().set_y(two_fifty_six);
 
     platform::call3(FN_80166F40_C, p32(this + 0x5C0), 1, 0);
     call_f32_2u(FN_80169F80, zero, p32(this + 0x544), p32(this + 0x5C0));
 
-    let rate = platform::call1(vtable_method(this, 0x60, 0x2D8), p32(this)) as f32;
+    let rate = platform::call1(vtable_method(this, 0x60, 0x2D8), p32(this)) as i32 as f32;
     call_f32_2u(FN_80166EF0, rate, p32(this + 0x5C0), 0);
     call_f32_2u(FN_80166F10_C, zero, p32(this + 0x5C0), 0);
 
@@ -12290,8 +12291,8 @@ pub unsafe fn init_en_bros_actor_80023cc0(this: usize) -> u32 {
     platform::call1(vtable_method(this, 0x60, 0x314), p32(this));
     platform::call1(vtable_method(this, 0x60, 0x310), p32(this));
 
-    bros_actor.set_unk_6fc(one);
-    bros_actor.set_unk_700(one);
+    bros_actor.set_unk_6fc(sixteen);
+    bros_actor.set_unk_700(sixteen);
     platform::call1(vtable_method(this, 0x60, 0x2D0), p32(this));
 
     bros_actor.set_unk_708(body.pos().x());
@@ -12792,11 +12793,7 @@ pub unsafe fn spawn_hit_contact_effect_800248c0(this: usize, contact: usize, tar
     // observed: `r1 + 8`, filled by 0x8006CED0; 0x80066740 hands it to
     // 0x80064610, which keeps the address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
-    platform::call2(
-        FN_8006CED0,
-        p32(position.as_mut_ptr() as usize),
-        p32(this),
-    );
+    platform::call2(FN_8006CED0, p32(position.as_mut_ptr() as usize), p32(this));
     platform::call4(
         W203_FN_80066740,
         platform::read_u32(G_SDA_5940_D),
@@ -12810,24 +12807,27 @@ pub unsafe fn spawn_hit_contact_effect_800248c0(this: usize, contact: usize, tar
 
     platform::call1(vtable_method(this, 0x60, 0x15C), p32(this));
 
-    let mut hit = crate::platform::GuestLocal::at_frame(0x14, [
-        point_view.unk_90(),
-        point_view.unk_94(),
-        read_f32(F32_SDA2_7D58),
-    ]);
+    let mut hit = crate::platform::GuestLocal::at_frame(
+        0x14,
+        [
+            point_view.unk_90(),
+            point_view.unk_94(),
+            read_f32(F32_SDA2_7D58),
+        ],
+    );
     platform::call2(FN_800954D0_B, p32(this), p32(hit.as_mut_ptr() as usize));
 
-    // observed: `lfsx` of `0x8042C1B0[side]` at `0x800249B0` is dead - the
-    // scale is reloaded below, so only the literal record words survive.
+    let speed_x = read_f32(TABLE_HIT_COLOURS + side as usize * 4);
+    let unk_42c = C261Desc802ee430Data::at(C261_DESC_802EE430).unk_18();
     let handle = platform::call1(FN_8009F6D0_D, p32(this + 0x510));
 
-    en.set_death_speed_x(body_2.pos().x());
+    en.set_death_speed_x(speed_x);
     en.set_death_speed_y(read_f32(F32_SDA2_6DAC));
     en.set_death_fall_limit(read_f32(F32_SDA2_6DA8));
     en.set_death_accel(read_f32(F32_SDA2_6DB0));
     en.set_death_state(DAT_80357BF4);
     en.set_death_unk_428(handle);
-    en.set_death_unk_42c(C261Desc802ee430Data::at(C261_DESC_802EE430).unk_18());
+    en.set_death_unk_42c(unk_42c);
     en.set_death_variant(side);
     en.set_death_killer_slot(class_byte);
     en.set_death_pending(1);
@@ -29263,15 +29263,11 @@ pub unsafe fn latch_damage_reply_slot_8002fbe0(this: usize, hit: usize, contact:
     }
     jimen_pakkun.set_unk_760(1);
 
-    let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut point = crate::platform::GuestLocal::at_frame(0x18, [0f32; 3]);
     point[0] = point_view.unk_90();
     point[1] = point_view.unk_94();
     point[2] = read_f32(F32_SDA2_7BE4_B267);
-    platform::call2(
-        FN_800954D0_B,
-        p32(this),
-        p32(point.as_mut_ptr() as usize),
-    );
+    platform::call2(FN_800954D0_B, p32(this), p32(point.as_mut_ptr() as usize));
 
     let other = collision.owner() as usize;
     let contact_actor = DActor::at(other);
@@ -29279,37 +29275,30 @@ pub unsafe fn latch_damage_reply_slot_8002fbe0(this: usize, hit: usize, contact:
     let class_byte = platform::read_u8(name) as i8;
 
     if (class_byte as i32 as u32) < 4 {
-        platform::call3(
-            FN_80065B80_B267,
-            p32(other),
-            contact_actor.unk_134(),
-            0,
-        );
+        platform::call3(FN_80065B80_B267, p32(other), contact_actor.unk_134(), 0);
 
         let count = contact_actor.unk_134().wrapping_add(1);
         contact_actor.set_unk_134(count);
-        if count >= 8 {
+        if (count as i32) >= 8 {
             contact_actor.set_unk_134(8);
         }
 
-        let handle = platform::call2(
-            FN_8009F710,
-            p32(this + 0x510),
-            contact_actor.unk_134(),
-        );
+        let handle = platform::call2(FN_8009F710, p32(this + 0x510), contact_actor.unk_134());
 
+        let manager = platform::read_u32(G_SDA_5630_F);
         let name = platform::call1(vtable_method(other, 0x60, 0x6C), p32(other)) as usize;
         let class_byte = platform::read_u8(name) as i8;
         w205f_call_f64x2_u32x4(
             FN_800E20A0_F,
             read_f32(F32_SDA2_63F8_F) as f64,
             read_f32(F32_SDA2_63F4_F) as f64,
-            platform::read_u32(G_SDA_5630_F),
+            manager,
             p32(this),
             handle,
             class_byte as i32 as u32,
         );
     } else {
+        let sound = platform::read_u32(G_SDA_5924_F);
         let mut at = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
         platform::call2(
             FN_8006A4B0_F,
@@ -29318,7 +29307,7 @@ pub unsafe fn latch_damage_reply_slot_8002fbe0(this: usize, hit: usize, contact:
         );
         platform::call4(
             FN_80197F00_F,
-            platform::read_u32(G_SDA_5924_F),
+            sound,
             0x17B,
             p32(at.as_mut_ptr() as usize),
             0,
@@ -29596,32 +29585,19 @@ pub unsafe fn latch_damage_reply_burst_8002fe60(this: usize, hit: usize, contact
     point[0] = point_view.unk_90();
     point[1] = point_view.unk_94();
     point[2] = read_f32(F32_SDA2_7BE4_B267);
-    platform::call2(
-        FN_800954D0_B,
-        p32(this),
-        p32(point.as_mut_ptr() as usize),
-    );
+    platform::call2(FN_800954D0_B, p32(this), p32(point.as_mut_ptr() as usize));
 
     let other = collision.owner() as usize;
     let contact_actor = DActor::at(other);
-    platform::call3(
-        FN_80065B80_B267,
-        p32(other),
-        contact_actor.unk_134(),
-        0,
-    );
+    platform::call3(FN_80065B80_B267, p32(other), contact_actor.unk_134(), 0);
 
     let count = contact_actor.unk_134().wrapping_add(1);
     contact_actor.set_unk_134(count);
-    if count >= 8 {
+    if (count as i32) >= 8 {
         contact_actor.set_unk_134(8);
     }
 
-    let handle = platform::call2(
-        FN_8009F710,
-        p32(this + 0x510),
-        contact_actor.unk_134(),
-    );
+    let handle = platform::call2(FN_8009F710, p32(this + 0x510), contact_actor.unk_134());
 
     let name = platform::call1(vtable_method(other, 0x60, 0x6C), p32(other)) as usize;
     let class_byte = platform::read_u8(name) as i8;
@@ -35124,12 +35100,12 @@ pub unsafe fn create_big_pile_actor_8001f900(this: usize) -> u32 {
     let index = (flags >> 28) & 3;
     scene_view.set_unk_5e4(index);
     let record = TABLE_SCENE_REGISTRY + index as usize * 0x3C;
-    if big_pile_mng_entry(record, p32(this)) == 0 {
+    if platform::call2(0x8001_F6C0, p32(record), p32(this)) == 0 {
         platform::call1(FN_80162510, p32(this));
         return 0;
     }
 
-    crate::platform::in_frame(0x8001_FA70, || da_en_big_pile_create_mdl(this));
+    platform::call1(0x8001_FA70, p32(this));
     let one = read_f32(F32_SDA2_7E28);
     scene_view.set_unk_dc(one);
     scene_view.set_unk_e0(one);
@@ -35137,10 +35113,10 @@ pub unsafe fn create_big_pile_actor_8001f900(this: usize) -> u32 {
     let start = read_f32(F32_SDA2_7E24);
     scene_view.set_unk_b4(start);
 
-    let count = da_en_big_pile_get_all_pile_num();
+    let count = platform::call0(0x8002_0000) as i32;
     scene_view.set_unk_5e8(scene_view.unk_ac());
     scene_view.set_unk_5ec(scene_view.unk_b0());
-    scene_view.set_unk_b4(count as f32 + start);
+    scene_view.set_unk_b4(count as f32 + scene_view.unk_b4());
 
     // observed: the image re-reads `lwz r5,0x4(r31)` at `0x8001F994` after
     // `da_en_big_pile_create_mdl` and uses that copy for these two stores.
@@ -35150,8 +35126,8 @@ pub unsafe fn create_big_pile_actor_8001f900(this: usize) -> u32 {
     scene_view.set_unk_6c4(p32(this + 0x148));
     scene_view.set_unk_6c8(p32(this + 0x608));
 
-    da_en_big_pile_init_move(this);
-    da_en_big_pile_init_cnt(this);
+    platform::call1(0x8001_FF90, p32(this));
+    platform::call1(0x8002_0020, p32(this));
     platform::call1(vtable_method(this, 0x60, 0x284), p32(this));
     platform::call1(vtable_method(this, 0x60, 0x294), p32(this));
     platform::call1(vtable_method(this, 0x60, 0x28C), p32(this));
@@ -36629,7 +36605,7 @@ pub unsafe fn reset_door_record_8002ae50(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
-    crate::platform::in_frame(0x8002_AFD0, || da_en_door_allocate(this));
+    platform::call1(0x8002_AFD0, p32(this));
 
     body.scale().set_x(read_f32(W285_F32_SDA2_7CB4));
     body.scale().set_y(read_f32(W285_F32_SDA2_7CB4));
@@ -36668,7 +36644,7 @@ pub unsafe fn reset_door_record_8002ae50(this: usize) -> u32 {
         );
     } else {
         this_fields.set_unk_5db((flags & 0xFF) as u8);
-        if crate::platform::in_frame(0x8002_ADD0, || da_en_door_set_parent_info_8002add0(this, flags & 0xFF)) == 0 {
+        if platform::call2(0x8002_ADD0, p32(this), flags & 0xFF) == 0 {
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
@@ -36731,13 +36707,13 @@ pub unsafe fn gate_door_frame_update_8002b040(this: usize) -> u32 {
         if platform::call2(FN_80064F50_E, p32(this), 0) != 0 {
             return 1;
         }
-    } else if door_view.unk_5bc() != 0 && crate::platform::in_frame(0x8002_AD70, || da_en_door_rotation_move_8002ad70(this)) == 0 {
+    } else if door_view.unk_5bc() != 0 && platform::call1(0x8002_AD70, p32(this)) == 0 {
         platform::call2(FN_80064D10_E, p32(this), 0);
         return 1;
     }
 
     platform::call1(vtable_method(this, 0x394, 0x10), p32(this + 0x394));
-    crate::platform::in_frame(0x8002_B180, || da_en_door_calc_mdl(this));
+    platform::call1(0x8002_B180, p32(this));
     1
 }
 
