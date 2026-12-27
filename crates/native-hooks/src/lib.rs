@@ -18068,6 +18068,10 @@ const EXCLUDED: &[u32] = &[
     0x802C_2700, 
     
     0x802E_C9CC, 0x802E_CCB4,
+    // Live CP/GP FIFO & DSP mailbox MMIO register-polling bodies unmasked by
+    // end_slice lockstep boundary checking: shadow RAM returns 0 for 0xCC00_xxxx
+    // hardware registers while the interpreter reads live CP/DSP state.
+    0x801C_32E0, 0x801C_3440, 0x801D_5810,
     // Lane CL: decrementer exception handler (timebase reads plus the
     // 0x801A9B80..0x801ACF50 context-switch asm stubs); its lockstep call
     // never completes ("waiting"), so it stays out however it is gated.

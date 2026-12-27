@@ -3065,41 +3065,34 @@ const D230_ROWS: [[f32; 5]; 62] = [
 ///
 /// # Confidence
 /// high - read from the store list of the body.
-const D230_VEC3_A: [usize; 60] = [
-    0x60, 0x64, 0x68, 0x6C, 0x70, 0x74, 0x78, 0x7C, 0x80, 0xA8, 0xAC, 0xB0,
-    0xFC, 0x100, 0x104, 0x108, 0x10C, 0x110, 0x114, 0x118, 0x11C, 0x120,
-    0x124, 0x128, 0x12C, 0x130, 0x134, 0x138, 0x13C, 0x140, 0x144, 0x148,
-    0x14C, 0x150, 0x154, 0x158, 0x15C, 0x160, 0x164, 0x168, 0x16C, 0x170,
-    0x174, 0x178, 0x17C, 0x18C, 0x190, 0x194, 0x198, 0x19C, 0x1A0, 0x1A4,
-    0x1A8, 0x1AC, 0x1B0, 0x1B4, 0x1B8, 0x1BC, 0x1C0, 0x1C4,
+const D230_VEC3_A: [usize; 20] = [
+    0x60, 0x6C, 0x78, 0xA8, 0xFC, 0x108, 0x114, 0x120, 0x12C, 0x138,
+    0x144, 0x150, 0x15C, 0x168, 0x174, 0x18C, 0x198, 0x1A4, 0x1B0, 0x1BC,
 ];
 
 /// Field offsets of `0x803106B8` that receive the `0x802FD328` vector in
 /// [`broadcast_vec3_80087100`].
 ///
 /// # Original
-/// 24 triple stores: `+0x0C..+0x74`, `+0xA8..+0xB0`; the gaps are the fields
-/// the compiler did not touch.
+/// 8 triple stores (`+0x0C, +0x24, +0x3C, +0x48, +0x54, +0x60, +0x6C, +0xA8`);
+/// the gaps are the fields the compiler did not touch.
 ///
 /// # Confidence
 /// high - read from the store list of the body.
-const D230_VEC3_B: [usize; 24] = [
-    0x0C, 0x10, 0x14, 0x24, 0x28, 0x2C, 0x3C, 0x40, 0x44, 0x48, 0x4C, 0x50,
-    0x54, 0x58, 0x5C, 0x60, 0x64, 0x68, 0x6C, 0x70, 0x74, 0xA8, 0xAC, 0xB0,
+const D230_VEC3_B: [usize; 8] = [
+    0x0C, 0x24, 0x3C, 0x48, 0x54, 0x60, 0x6C, 0xA8,
 ];
 
-/// Consecutive word offsets of `0x80355F60` that receive the `0x802FD328`
+/// Consecutive triple offsets of `0x80355F60` that receive the `0x802FD328`
 /// vector in [`broadcast_vec3_80087100`].
 ///
 /// # Original
-/// 18 triple stores at `+0x00..+0x44`, i.e. the whole three-word stride runs
-/// contiguously.
+/// 6 triple stores at `+0x00..+0x3C` (18 words total).
 ///
 /// # Confidence
 /// high - read from the store list of the body.
-const D230_VEC3_C: [usize; 18] = [
-    0x00, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C,
-    0x30, 0x34, 0x38, 0x3C, 0x40, 0x44,
+const D230_VEC3_C: [usize; 6] = [
+    0x00, 0x0C, 0x18, 0x24, 0x30, 0x3C,
 ];
 
 /// Fills a run of `0x20`-byte rows with five floats each.
@@ -4143,7 +4136,7 @@ pub unsafe fn copy_float_table_800b8340() {
     let three = platform::read_f32(SDA2_BASE - 0x6A24);
     let values = [
         one, one, one, one, one, one, one, half, one, one, one, one, one, one_four, one_four,
-        zero_eight, one, one, one, one, one, one_eight, one_eight, zero_eight, one_seven,
+        zero_eight, one, one, one, one, one, one_three, one_three, zero_eight, one_seven,
         one_eight, one_six, one_five, two, two_five, two_five, one_three, one_eight, one_eight,
         one_eight, one_five, two, two_eight, two_eight, one_three, one_eight, one_eight,
         one_seven, one_eight, two, three, three, one_three,
@@ -9432,12 +9425,12 @@ pub unsafe fn store_matrix_constants_802be5e0() {
     let matrix = [
         one,
         zero,
-        -zero,
-        -zero,
-        -zero,
-        -one,
-        -zero,
-        -zero,
+        zero,
+        zero,
+        zero,
+        one,
+        zero,
+        zero,
         zero,
         zero,
         one,

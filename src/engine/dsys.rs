@@ -18975,18 +18975,18 @@ pub unsafe fn d_csv_data_read_open_point_name(param_1: u32, param_2: u32, param_
         loop {
             let cell = obj + row; // r10
             let mut col: usize = 0; // r12
-            // observed: `mtspr CTR,2` / `bdnz` - exactly two passes.
+            // observed: `mtspr CTR,2` / `bdnz` - exactly two passes, two bytes each.
             for _ in 0..2 {
-                let record = obj + obj_view.unk_c() as usize * CSV_RECORD_SIZE_D as usize;
-                for half in 0..2usize {
+                let record_off = obj_view.unk_c() as usize * CSV_RECORD_SIZE_D as usize;
+                for _ in 0..2 {
                     pos = platform::read_u32(cursor) as usize;
                     let ch = RecDCsvDataReadOpenPointNameText::at(text).unk_0_by_1(pos);
                     if ch != b',' {
-                        platform::write_u8(record + cell + col + half + byte_offset, ch);
+                        platform::write_u8(record_off + cell + col + byte_offset, ch);
                         platform::write_u32(cursor, (pos + 1) as u32);
                     }
+                    col += 1;
                 }
-                col += 1;
             }
             // `0x800F49AC`: skip one separator byte, then require `"`.
             pos = platform::read_u32(cursor) as usize;
@@ -19004,16 +19004,16 @@ pub unsafe fn d_csv_data_read_open_point_name(param_1: u32, param_2: u32, param_
             let cell = obj + row; // r4
             let mut col: usize = 0; // r6
             for _ in 0..2 {
-                let record = obj + obj_view.unk_c() as usize * CSV_RECORD_SIZE_D as usize;
-                for half in 0..2usize {
+                let record_off = obj_view.unk_c() as usize * CSV_RECORD_SIZE_D as usize;
+                for _ in 0..2 {
                     pos = platform::read_u32(cursor) as usize;
                     let ch = RecDCsvDataReadOpenPointNameText::at(text).unk_0_by_1(pos);
                     if ch != b',' {
-                        platform::write_u8(record + cell + col + half + byte_offset, ch);
+                        platform::write_u8(record_off + cell + col + byte_offset, ch);
                         platform::write_u32(cursor, (pos + 1) as u32);
                     }
+                    col += 1;
                 }
-                col += 1;
             }
             row += 5;
             count += 1;
