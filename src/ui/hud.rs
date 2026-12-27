@@ -28336,7 +28336,7 @@ pub unsafe fn build_collision_area_record_80027420(this: usize, kind: u32) -> u3
 /// Chooses one of two landing-smoke effects and spawns it at the actor.
 ///
 /// Both cell probes `0x80070BA0` and `0x80070BF0` run on
-/// `(this + 0xAC, 0.0, this[+0x38F])`. The short
+/// `(this[+0xAC], this[+0xB0] - 8.0, this[+0x38F])`. The short
 /// `"Wm_en_sndlandsmk_s"` is chosen when `0x80070720(this + 0x1EC)` reports
 /// id `12`, or when the first probe has bit `0x8000` set and the second
 /// reports kind `3` in bits `16..23`. Otherwise the regular
@@ -28381,8 +28381,10 @@ pub unsafe fn spawn_landing_smoke_effect_80031fa0(this: usize) {
         read_f32(W266_F32_EFFECT_Z),
     ]);
 
-    let first = call_2f_1u(FN_80070BA0, position[0], 0.0, surface as u32);
-    let second = call_2f_1u(FN_80070BF0, position[0], 0.0, surface as u32);
+    // observed: both probes run at `y - 8.0f` (0x8042B4F8; `fsubs` at
+    // 0x80031FD0 and 0x80031FF4).
+    let first = call_2f_1u(FN_80070BA0, position[0], position[1] - 8.0, surface as u32);
+    let second = call_2f_1u(FN_80070BF0, position[0], position[1] - 8.0, surface as u32);
     let id = platform::call1(FN_80070720, p32(this + 0x1EC)) as u16;
 
     let name = if id == 12 || (first & 0x8000 != 0 && ((second >> 16) & 0xFF) == 3) {

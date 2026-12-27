@@ -14449,7 +14449,7 @@ pub(crate) const A232_EVENT_80376B08: usize = 0x8037_6B08;
 /// `0` to `+0x1524`.
 ///
 /// The dispatch tail posts an event through virtual slot `+0x294`: the record
-/// [`A232_EVENT_80376B08`] when `(actor_word >> 8) & 0xFF == 1`, else
+/// [`A232_EVENT_80376B08`] when `(actor_word >> 16) & 0xFF == 1`, else
 /// [`WM_EVENT_80376AC8`]. It finishes with `0x8014ED00(this, 0x80376E88)`, the
 /// interface attach `0x8004E290(this, 0x8035476C, 0)`, `0x80046A50(this)`,
 /// status bit `0xB8`, `+0xE98 = 4` and `0x8004D5A0(this)`.
@@ -14527,8 +14527,8 @@ pub unsafe fn wm_player_enter(this: usize) -> u32 {
     RecWmPlayerEnterThis::at(this).set_unk_114(read_f32(A232_SDA2_5650_NEG0_15));
     RecWmPlayerEnterThis::at(this).set_unk_1524(0);
 
-    // observed: `rlwinm r0,r0,16,24,31` = bits 8..15 of the actor word.
-    let sub_kind = (RecWmPlayerEnterThis::at(this).unk_4() >> 8) & 0xFF;
+    // observed: `rlwinm r0,r0,16,24,31` (0x8014B76C) = `(word >> 16) & 0xFF`.
+    let sub_kind = (RecWmPlayerEnterThis::at(this).unk_4() >> 16) & 0xFF;
     if sub_kind == 1 {
         let _ = vcall60_2(this, 0x294, A232_EVENT_80376B08 as u32, 0);
     } else {
@@ -22151,7 +22151,7 @@ pub unsafe fn da_pl_base_initialize_state_demo_control(this: usize) {
 ///   the animation speed to `±+0x45C`.
 /// - `4`: applies record `0x8035476C` with mode `0` once `+0x145C` is clear.
 /// - `5`: same record gate as mode `1`; when it passes it clears flag `116`,
-///   and unless the `0x18` flag mask or the two [`crate::game::player::da_pl_base_check_kinopio_wait_bg`]
+///   and unless the `0x18000000` flag mask or the two [`crate::game::player::da_pl_base_check_kinopio_wait_bg`]
 ///   probes veto it, advances the direction word `+0x460`: decrement
 ///   `+0x464`, choose the near/far anchor branch, store the new speed and, if
 ///   the direction changed, arm `+0x464` to `180`.
@@ -22245,7 +22245,8 @@ pub unsafe fn da_pl_base_execute_state_demo_control(this: usize) {
             } else {
                 platform::call2(0x8005_6C70, this as u32, 116);
                 let flags = pl.flags_10d4();
-                let advance = if flags & 0x18 != 0 {
+                // observed: `rlwinm. r0,r0,0,3,4` at 0x80052B9C.
+                let advance = if flags & 0x1800_0000 != 0 {
                     false
                 } else {
                     platform::call2(0x8005_26C0, this as u32, 0) == 0

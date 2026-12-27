@@ -12327,11 +12327,17 @@ pub unsafe fn da_pl_base_check_stand_up_roof(this: usize) -> u32 {
     let owner = crate::game::layouts::DActor::at(this as usize).layer() as u32;
     let mode = crate::game::layouts::DaPlBase::at(this as usize).unk_1035() as u32;
 
-    let mut x = crate::platform::GuestLocal::new( crate::game::layouts::DBaseActor::at(this as usize).pos().x() + ((FBase::at(record).params()) as i32 as f32) / scale);
-    let mut surface = crate::platform::GuestLocal::<f32>::new( 0.0f32); // observed: uninitialised in the export; written by the probe.
+    // observed: the probe point is three floats at `sp+0xC` (`stfs` at
+    // 0x80047FB8..0x80047FC4): x, `y + 4.0f` (0x8042B8AC) and the actor's z.
+    let mut point = crate::platform::GuestLocal::at_frame(0xC, [
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() + ((FBase::at(record).params()) as i32 as f32) / scale,
+        4.0 + crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
+    ]);
+    let mut surface = crate::platform::GuestLocal::<f32>::at_frame_unwritten(0x8, 0.0f32); // observed: never initialised; written by the probe.
     let first = platform::call4(
         W97_PROBE_80075CA0,
-        ((x.as_mut_ptr() as *mut f32)) as u32,
+        point.as_mut_ptr() as u32,
         ((surface.as_mut_ptr() as *mut f32)) as u32,
         owner,
         mode,
@@ -12340,11 +12346,11 @@ pub unsafe fn da_pl_base_check_stand_up_roof(this: usize) -> u32 {
         return 1;
     }
 
-    *x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + (ActUnk80047f10RecordArr::at(record).unk_8() as f32) / scale;
-    *surface = 0.0;
+    // observed: only x is stored again (0x80048028).
+    point[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + (ActUnk80047f10RecordArr::at(record).unk_8() as f32) / scale;
     let second = platform::call4(
         W97_PROBE_80075CA0,
-        ((x.as_mut_ptr() as *mut f32)) as u32,
+        point.as_mut_ptr() as u32,
         ((surface.as_mut_ptr() as *mut f32)) as u32,
         owner,
         mode,

@@ -1114,7 +1114,8 @@ pub unsafe fn ease_camera_to_target_807bf930(this: usize) {
         }
 
         if platform::read_u8(crate::platform::rel(0x8082_1568)) == 0 {
-            call_f32x4_u32(S_LIB_ADD_CALC, 1.0, 0.05, 0.09, 0.03, (this + 0x60C) as u32);
+            // observed: 0x807D0B24 is 0x3D4CCCCC, one step below `0.05f32`.
+            call_f32x4_u32(S_LIB_ADD_CALC, 1.0, f32::from_bits(0x3D4C_CCCC), 0.09, 0.03, (this + 0x60C) as u32);
         } else {
             // observed: fctiwz truncates the 30.0 at 0x8082156C to an int.
             let frames = platform::read_f32(crate::platform::rel(0x8082_156C)) as i32;
@@ -1473,7 +1474,8 @@ pub unsafe fn ease_camera_back_to_player_807bfe20(this: usize) {
             call_f32x4_u32(
                 S_LIB_ADD_CALC,
                 1.0,
-                0.05,
+                // observed: 0x807D0B24 is 0x3D4CCCCC, one step below `0.05f32`.
+                f32::from_bits(0x3D4C_CCCC),
                 0.09,
                 0.03,
                 (this + 0x60C) as u32,
