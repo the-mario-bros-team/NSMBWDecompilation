@@ -515,6 +515,8 @@ pub struct EmuOptions {
     /// Exercise nearby live actors in a local E1 headless test.
     pub snap_to_sprites: bool,
     pub snap_combat: bool,
+    pub snap_goal: bool,
+    pub snap_players: Option<usize>,
     pub benchmark: bool,
     /// As fast as possible instead of 59.94 fields per second.
     pub unpaced: bool,
@@ -689,7 +691,7 @@ fn run(
     wake_window: Option<&EventLoopProxy<()>>,
 ) -> Totals {
     let (settings_button, multiplayer_button, save_select) = menus;
-    let EmuOptions { snap_to_sprites, snap_combat, benchmark, unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
+    let EmuOptions { snap_to_sprites, snap_combat, snap_goal, snap_players, benchmark, unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
     // Sound: to the device in real time, and to a WAV file if asked.
     let audio = if audio && !unpaced {
         let a = crate::audio::Audio::open().map_err(|e| eprintln!("audio: {e}; continuing without sound")).ok();
@@ -759,7 +761,7 @@ fn run(
         let _ = frames.send(Err("--snap-to-sprites requires USA revision 1 (E1)".into()));
         return totals;
     }
-    let mut sprite_exercise = snap_to_sprites::Exercise::enabled(snap_to_sprites, snap_combat);
+    let mut sprite_exercise = snap_to_sprites::Exercise::enabled(snap_to_sprites, snap_combat, snap_goal, snap_players);
     // Opt-in switch table (NSMBW_RUST_BODIES=1): Rust bodies from the
     // reconstruction replace chosen guest functions in interpreted runs.
     native_hooks::install(&mut sys);
@@ -1053,6 +1055,9 @@ fn run(
             let running = practice.can_exercise_actors(&sys);
             if let Err(error) = exercise.check_course(&mut sys, &practice, running, index, &mut inputs[0]) {
                 say_err!("snap-to-sprites: could not re-enter the course: {error}");
+            }
+            if running {
+                exercise.multiplayer_inputs(&sys.mem, index, &mut inputs);
             }
             if let Some((player, form)) = exercise.before_field(&mut sys.mem, index, running, &mut inputs[0]) {
                 // A short Star leaves later forms free to exercise their own hits.

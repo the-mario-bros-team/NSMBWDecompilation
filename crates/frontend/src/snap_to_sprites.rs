@@ -16,6 +16,12 @@ const PLAYER_IDS: u32 = 0x8035_4e10;
 const IDS_BY_BUCKET: u32 = 0x8037_7a70; // fManager_c::searchBaseByID
 const BACKGROUND: u32 = 0x8042_9dd0;
 const ZONE_OFFSET: u32 = 0x90030;
+const STAGE_INFO: u32 = 0x8042_a1c8;
+const COURSE_FILES: u32 = 0x8042_9e98;
+const COURSE_INDEX: usize = 0x120e; // dScStage, following world and course
+const COURSE_FILE_SIZE: u32 = 0x3b0;
+const ENTRANCE_BLOCK: u32 = 6;
+const ENTRANCE_SIZE: usize = 0x14;
 
 const NODE: u32 = 0x70;
 const POS: usize = 0xac;
@@ -29,7 +35,29 @@ const PLAYER_FLAGS: u32 = 0x10d4; // daPlBase_c, bit 0 is ground contact
 const MAX_ACTORS: usize = 2048;
 const INTERVAL: u64 = 45;
 const DPAD: u16 = button::LEFT | button::RIGHT | button::UP | button::DOWN;
+const WORLD_RIGHT: u16 = button::DOWN;
+const WORLD_LEFT: u16 = button::UP;
+const WORLD_UP: u16 = button::RIGHT;
+const WORLD_DOWN: u16 = button::LEFT;
 const FORMS: [u8; 6] = [2, 6, 7, 5, 4, 3]; // Fire, Ice, Star, Penguin, Propeller, Mini
+type Area = [u8; 3];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Action {
+    Actor,
+    Carry,
+    Mount,
+    Switch,
+    Entrance(u16),
+    Goal,
+}
+
+#[derive(Debug, PartialEq)]
+struct Destination {
+    actor: u32,
+    pos: [f32; 2],
+    action: Action,
+}
 
 #[derive(Default)]
 struct Combat {
@@ -56,14 +84,22 @@ struct Anchor {
 
 #[derive(Default)]
 pub(super) struct Exercise {
-    visited: BTreeSet<u32>,
+    visited: BTreeSet<(Area, u32)>,
+    areas: BTreeSet<Area>,
+    entrances: BTreeSet<(Area, u8)>,
+    frontier: Option<(Area, Zone, f32)>,
     next_scan: u64,
-    last_snap: Option<u64>,
+    last_snap: Option<(u64, Action)>,
     ground_after: u64,
     anchor: Option<Anchor>,
     combat: Option<Combat>,
+    goal: bool,
+    players: Option<usize>,
+    partner_fields: [usize; 3],
     sweeps: usize,
     rescues: usize,
+    entrance_snaps: usize,
+    special_visits: usize,
     retries: usize,
     forms_applied: usize,
     deaths: u32,
@@ -73,9 +109,16 @@ pub(super) struct Exercise {
 }
 
 impl Exercise {
-    pub(super) fn enabled(on: bool, combat: bool) -> Option<Self> {
+    pub(super) fn enabled(
+        on: bool,
+        combat: bool,
+        goal: bool,
+        players: Option<usize>,
+    ) -> Option<Self> {
         on.then(|| Self {
             combat: combat.then(Combat::default),
+            goal,
+            players,
             ..Self::default()
         })
     }
@@ -83,8 +126,17 @@ impl Exercise {
     pub(super) fn summary(&self) -> String {
         let visits = self.visited.len();
         format!(
-            "snap-to-sprites: visited {visits} distinct actors across {} teleports ({} sweeps, {} pit rescues, {} course retries, {} form grants)",
-            visits + self.sweeps + self.rescues, self.sweeps, self.rescues, self.retries, self.forms_applied
+            "snap-to-sprites: visited {visits} distinct actors across {} teleports ({} sweeps, {} pit rescues, {} entrance snaps, {} course retries, {} form grants); {} areas, {} entrance probes, {} contextual actor visits, partner fields {:?}",
+            visits + self.sweeps + self.rescues + self.entrance_snaps,
+            self.sweeps,
+            self.rescues,
+            self.entrance_snaps,
+            self.retries,
+            self.forms_applied,
+            self.areas.len(),
+            self.entrances.len(),
+            self.special_visits,
+            self.partner_fields,
         )
     }
 
@@ -107,6 +159,11 @@ impl Exercise {
         input: &mut Input,
     ) -> Result<(), String> {
         self.check_deaths(practice.stats.deaths);
+        if self.players.is_some() && (running || practice.stats.goal) {
+            // Individual multiplayer deaths usually lead to a bubble, not
+            // to the map. Keep observing the course while teammates play.
+            self.retrying = false;
+        }
         if self.retrying {
             if sys.mem.read_u16(SCENE_REQUEST.va()) == Ok(7) {
                 // The real map has accepted entry. Keep its selected file,
@@ -143,6 +200,32 @@ impl Exercise {
         Ok(())
     }
 
+    pub(super) fn multiplayer_inputs(&mut self, mem: &Mem, field: u64, inputs: &mut [Input; 4]) {
+        let Some(count) = self.players else { return };
+        let Some(ids) = player_ids(mem) else { return };
+        let Some(leader) = player_actor_by_id(mem, ids[0]) else {
+            return;
+        };
+        let round = field / 120;
+        let bubble_slot = 1 + (round % (count as u64 - 1)) as usize;
+        for (slot, (&id, input)) in ids.iter().zip(inputs).enumerate().take(count).skip(1) {
+            let Some(partner) = player_actor_by_id(mem, id) else {
+                continue;
+            };
+            if !input.connected || partner.layer != leader.layer {
+                continue;
+            }
+            let phase = (field + 11 * (slot - 1) as u64) % 120;
+            partner_pulse(
+                input,
+                phase,
+                leader.pos[0] - partner.pos[0],
+                slot == bubble_slot && player_mode(mem, &leader) == Some(0),
+            );
+            self.partner_fields[slot - 1] += 1;
+        }
+    }
+
     pub(super) fn finish_form(&mut self, field: u64, applied: bool) {
         if let Some(combat) = &mut self.combat {
             combat.next = field.saturating_add(90);
@@ -167,6 +250,20 @@ impl Exercise {
             return None;
         };
         let player = &scene.player;
+        let area = area_key(mem);
+        if let Some(area) = area {
+            self.areas.insert(area);
+        }
+        let key = area.unwrap_or([u8::MAX; 3]);
+        if self
+            .frontier
+            .is_none_or(|(at, zone, _)| at != key || zone != scene.zone)
+        {
+            self.frontier = Some((key, scene.zone, player.pos[0]));
+            self.anchor = None;
+            self.last_snap = None;
+            self.next_scan = field;
+        }
         if scene.grounded && scene.zone.contains(player.pos) && field >= self.ground_after {
             self.anchor = Some(Anchor {
                 zone: scene.zone,
@@ -174,6 +271,9 @@ impl Exercise {
                 player_id: player.id,
                 pos: player.pos,
             });
+            if let Some((_, _, x)) = &mut self.frontier {
+                *x = x.max(player.pos[0]);
+            }
         }
         if self.anchor.as_ref().is_some_and(|anchor| {
             anchor.zone == scene.zone
@@ -196,41 +296,115 @@ impl Exercise {
                 && scene.zone.contains(player.pos)
                 && self
                     .last_snap
-                    .is_none_or(|start| field.saturating_sub(start) >= 37)
+                    .is_none_or(|(start, _)| field.saturating_sub(start) >= 37)
         }) {
             return Some((player.addr, FORMS[combat.form]));
         }
 
         if field >= self.next_scan {
             self.next_scan = field.saturating_add(INTERVAL);
-            let destination = scene
-                .destination(mem, &self.visited)
-                .and_then(|(target, pos)| {
-                    write_position(mem, player.addr, pos)?;
-                    Some(target)
-                });
-            if let Some(target) = destination {
-                self.ground_after = field.saturating_add(6);
-                if let Some(id) = target {
-                    self.visited.insert(id);
-                    self.last_snap = Some(field);
-                } else {
-                    self.sweeps += 1;
-                    self.last_snap = None;
-                }
+            if let Some(actors) = live_actors(mem).filter(|actors| {
+                actors
+                    .iter()
+                    .any(|actor| actor.id == player.id && actor.addr == player.addr)
+            }) {
+                self.scan(mem, field, &scene, key, &actors);
             }
         }
-        if let Some(phase @ 0..=36) = self.last_snap.and_then(|start| field.checked_sub(start)) {
-            pulse(input, phase, self.combat.is_some());
+        if let Some((start, action)) = self.last_snap {
+            if let Some(phase @ 0..=36) = field.checked_sub(start) {
+                pulse(input, phase, self.combat.is_some(), action);
+            }
         }
         None
     }
+
+    fn scan(&mut self, mem: &mut Mem, field: u64, scene: &Scene, area: Area, actors: &[Actor]) {
+        let player = &scene.player;
+        if !scene.zone.contains(player.pos) {
+            return;
+        }
+        if let Some((id, direction, approach)) =
+            scene.entrance(mem, area, self.goal, &self.entrances)
+        {
+            if let Some(pos) = approach {
+                if write_position(mem, player.addr, pos).is_none() {
+                    return;
+                }
+                self.ground_after = field.saturating_add(6);
+                self.entrance_snaps += 1;
+            }
+            self.entrances.insert((area, id));
+            self.last_snap = Some((field, Action::Entrance(direction)));
+            return;
+        }
+        let frontier = self.frontier.map_or(player.pos[0], |(_, _, x)| x);
+        if let Some(dest) = scene.destination(actors, area, frontier, &self.visited, self.goal) {
+            if write_position(mem, player.addr, dest.pos).is_some() {
+                self.visited.insert((area, dest.actor));
+                self.special_visits += usize::from(dest.action != Action::Actor);
+                self.last_snap = Some((field, dest.action));
+                self.ground_after = field.saturating_add(6);
+            }
+        } else if let Some(pos) = scene.sweep() {
+            if write_position(mem, player.addr, pos).is_some() {
+                self.sweeps += 1;
+                self.last_snap = None;
+                self.ground_after = field.saturating_add(6);
+                self.next_scan = field.saturating_add(24);
+            }
+        } else if player.pos[0] >= scene.zone.0[1] - 32.0 {
+            // Let collision, the camera and the transition state machine
+            // advance the game once there is no more safe room to write x.
+            self.last_snap = Some((field, Action::Goal));
+        }
+    }
 }
 
-fn pulse(input: &mut Input, phase: u64, combat: bool) {
+fn pulse(input: &mut Input, phase: u64, combat: bool, action: Action) {
     // Release before firing even if a replay was holding run or jump.
     input.buttons &= !(button::ONE | button::TWO);
     input.shake = false;
+    if action != Action::Actor {
+        input.buttons &= !DPAD;
+        input.buttons |= match action {
+            Action::Entrance(direction) => match phase {
+                1..=10 | 16..=26 => direction,
+                11..=14 | 27..=33 if direction == WORLD_UP => direction | button::TWO,
+                _ => 0,
+            },
+            Action::Goal => {
+                WORLD_RIGHT | button::ONE | if phase % 16 < 10 { button::TWO } else { 0 }
+            }
+            Action::Carry => {
+                input.shake = matches!(phase, 5..=12);
+                match phase {
+                    2..=9 => button::ONE | WORLD_RIGHT,
+                    10..=19 => button::ONE,
+                    20..=26 => button::ONE | button::TWO,
+                    27..=36 => WORLD_RIGHT, // Release run to throw.
+                    _ => 0,
+                }
+            }
+            Action::Mount => {
+                input.shake = matches!(phase, 26..=32);
+                match phase {
+                    2..=10 => WORLD_RIGHT | button::TWO,
+                    15..=19 | 23..=25 => button::ONE, // Tongue, then spit.
+                    27..=32 => button::TWO,
+                    _ => 0,
+                }
+            }
+            Action::Switch => match phase {
+                2..=8 => WORLD_RIGHT | button::ONE,
+                12..=17 => button::TWO,
+                20..=31 => WORLD_DOWN,
+                _ => 0,
+            },
+            Action::Actor => 0,
+        };
+        return;
+    }
     if combat {
         input.buttons &= !DPAD;
         match phase {
@@ -254,10 +428,33 @@ fn pulse(input: &mut Input, phase: u64, combat: bool) {
     }
 }
 
+fn partner_pulse(input: &mut Input, phase: u64, dx: f32, bubble: bool) {
+    input.buttons &= !(DPAD | button::ONE | button::TWO | button::A);
+    let toward = if dx > 10.0 {
+        WORLD_RIGHT
+    } else if dx < -10.0 {
+        WORLD_LEFT
+    } else {
+        0
+    };
+    input.shake = matches!(phase, 29..=39 | 79..=96);
+    input.buttons |= match phase {
+        0..=12 => toward | button::ONE,
+        13..=23 => toward | button::TWO, // Approach or bounce off the leader.
+        24..=28 => WORLD_DOWN,
+        29..=48 => toward | button::ONE, // Lift with run + shake.
+        49..=64 => toward,               // Release to throw.
+        75..=77 if bubble => button::A,
+        79..=96 => toward | button::TWO,
+        _ => toward,
+    };
+}
+
 struct Actor {
     addr: u32,
     id: u32,
     kind: u8,
+    profile: u16,
     layer: u8,
     pos: [f32; 2],
 }
@@ -280,6 +477,22 @@ fn read_word(mem: &Mem, addr: u32) -> Option<u32> {
     Some(word(guest_ram(mem, addr, 4)?, 0))
 }
 
+fn half(bytes: &[u8], offset: usize) -> u16 {
+    u16::from_be_bytes([bytes[offset], bytes[offset + 1]])
+}
+
+fn area_key(mem: &Mem) -> Option<Area> {
+    let stage = read_word(mem, STAGE_INFO)?;
+    let info = guest_ram(mem, stage, COURSE_INDEX + 1)?;
+    let index = info[COURSE_INDEX];
+    (index < 4).then(|| [info[COURSE_INDEX - 2], info[COURSE_INDEX - 1], index])
+}
+
+fn player_ids(mem: &Mem) -> Option<[u32; 4]> {
+    let slots = guest_ram(mem, PLAYER_IDS, 16)?;
+    Some(std::array::from_fn(|i| word(slots, i * 4)))
+}
+
 fn finite(bytes: &[u8], offset: usize) -> Option<f32> {
     let value = f32::from_bits(word(bytes, offset));
     (value.abs() < 100_000.0).then_some(value)
@@ -298,6 +511,7 @@ fn active_actor(mem: &Mem, addr: u32) -> Option<Actor> {
         addr,
         id,
         kind: actor[KIND],
+        profile: half(base, 8),
         layer: actor[LAYER],
         pos: [finite(actor, POS)?, finite(actor, POS + 4)?],
     })
@@ -323,7 +537,7 @@ fn live_actors(mem: &Mem) -> Option<Vec<Actor>> {
     None
 }
 
-fn player_by_id(mem: &Mem, id: u32) -> Option<Actor> {
+fn player_actor_by_id(mem: &Mem, id: u32) -> Option<Actor> {
     if id == 0 {
         return None;
     }
@@ -333,13 +547,31 @@ fn player_by_id(mem: &Mem, id: u32) -> Option<Actor> {
         let addr = word(link, 8);
         if read_word(mem, addr) == Some(id) {
             let player = active_actor(mem, addr)?;
-            // Scroll mode changes when the player is in a bubble or a demo.
-            return (player.kind == 1 && mem.ram(addr.checked_add(PLAYER_MODE)?, 1)?[0] == 0)
-                .then_some(player);
+            return (player.kind == 1).then_some(player);
         }
         node = word(link, 4);
     }
     None
+}
+
+fn player_mode(mem: &Mem, player: &Actor) -> Option<u8> {
+    // Scroll mode changes when the player is in a bubble or a demo.
+    Some(mem.ram(player.addr.checked_add(PLAYER_MODE)?, 1)?[0])
+}
+
+fn actor_action(profile: u16) -> Action {
+    // E1 fBase_c::profile, from docs/rust-plan/phase1-rel-profiles.tsv.
+    match profile {
+        14 | 299 => Action::Mount, // Yoshi and the player Clown Car
+        47 | 54 | 342 | 411 | 414 | 415 | 417 | 496 | 497 | 537 | 538 | 614 => Action::Carry,
+        72..=76 | 498 => Action::Switch,
+        33 | 205 | 208 | 209 | 228..=233 | 584 => Action::Entrance(WORLD_UP),
+        582 | 583 => Action::Entrance(WORLD_DOWN),
+        585 => Action::Entrance(WORLD_LEFT),
+        586 => Action::Entrance(WORLD_RIGHT),
+        151 => Action::Goal,
+        _ => Action::Actor,
+    }
 }
 
 struct Scene {
@@ -352,9 +584,11 @@ struct Scene {
 
 impl Scene {
     fn read(mem: &Mem) -> Option<Self> {
-        let slots = guest_ram(mem, PLAYER_IDS, 16)?;
-        let ids = std::array::from_fn(|i| word(slots, i * 4));
-        let player = player_by_id(mem, ids[0])?;
+        let ids = player_ids(mem)?;
+        let player = player_actor_by_id(mem, ids[0])?;
+        if player_mode(mem, &player)? != 0 {
+            return None;
+        }
         let bg = read_word(mem, BACKGROUND)?;
         guest_ram(mem, bg, 4)?;
         let bounds = guest_ram(mem, bg.checked_add(ZONE_OFFSET)?, 16)?;
@@ -376,47 +610,122 @@ impl Scene {
         })
     }
 
-    /// Inner None means a forward sweep rather than an actor visit.
-    fn destination(&self, mem: &Mem, visited: &BTreeSet<u32>) -> Option<(Option<u32>, [f32; 2])> {
+    fn destination(
+        &self,
+        actors: &[Actor],
+        area: Area,
+        frontier: f32,
+        visited: &BTreeSet<(Area, u32)>,
+        goal: bool,
+    ) -> Option<Destination> {
         let player = &self.player;
-        if !self.zone.contains(player.pos) {
-            return None;
-        }
-        let actors = live_actors(mem)?;
-        // The ID registry may still have an object while its stage list is
-        // being replaced. Require both lists to agree before a scheduled move.
-        if !actors
-            .iter()
-            .any(|actor| actor.id == player.id && actor.addr == player.addr)
-        {
-            return None;
-        }
-        let target = actors
+        actors
             .iter()
             .filter(|actor| {
                 actor.layer == player.layer
-                    && !matches!(actor.kind, 1 | 2)
+                    && actor.kind != 1
                     && !self.ids.contains(&actor.id)
-                    && !visited.contains(&actor.id)
+                    && !visited.contains(&(area, actor.id))
             })
             .filter_map(|actor| {
+                let action = actor_action(actor.profile);
+                if actor.kind == 2 && action != Action::Mount {
+                    return None;
+                }
                 let [x, y] = actor.pos;
                 let [dx, dy] = [x - player.pos[0], y - player.pos[1]];
-                let position = [x - 12.0, y + 28.0];
+                let position = match action {
+                    Action::Entrance(WORLD_LEFT) => [x + 20.0, y],
+                    Action::Entrance(WORLD_RIGHT) => [x - 20.0, y],
+                    Action::Entrance(WORLD_UP) => [x, y - 8.0],
+                    Action::Entrance(_) => [x, y + 12.0],
+                    Action::Carry | Action::Mount => [x - 12.0, y + 12.0],
+                    _ => [x - 12.0, y + 28.0],
+                };
                 (self.zone.contains(actor.pos)
                     && self.zone.contains(position)
+                    && x >= frontier - 128.0
                     && (-128.0..=560.0).contains(&dx)
                     && dy.abs() <= 160.0)
-                    .then_some((actor.id, position, dx * dx + dy * dy))
+                    .then_some((
+                        Destination {
+                            actor: actor.id,
+                            pos: position,
+                            action,
+                        },
+                        (!goal || action != Action::Goal),
+                        dx * dx + dy * dy,
+                    ))
             })
-            .min_by(|a, b| a.2.total_cmp(&b.2));
-        if let Some((id, pos, _)) = target {
-            return Some((Some(id), pos));
-        }
+            .min_by(|a, b| a.1.cmp(&b.1).then_with(|| a.2.total_cmp(&b.2)))
+            .map(|(dest, _, _)| dest)
+    }
+
+    fn sweep(&self) -> Option<[f32; 2]> {
+        let player = &self.player;
         let [x, y] = player.pos;
         let next = (x + 240.0).min(self.zone.0[1] - 16.0);
         let pos = [next, y + 8.0];
-        (self.grounded && next - x >= 8.0 && self.zone.contains(pos)).then_some((None, pos))
+        (self.grounded && next - x >= 8.0 && self.zone.contains(pos)).then_some(pos)
+    }
+
+    // Read the loaded area's CD entrance records as used by stage_object_tile_lookup.
+    // No scene or exit state is written: collision and normal input enter it.
+    fn entrance(
+        &self,
+        mem: &Mem,
+        area: Area,
+        seek: bool,
+        visited: &BTreeSet<(Area, u8)>,
+    ) -> Option<(u8, u16, Option<[f32; 2]>)> {
+        if area[2] >= 4 || !self.grounded {
+            return None;
+        }
+        let files = read_word(mem, COURSE_FILES)?;
+        guest_ram(mem, files, 4)?;
+        let file = files.checked_add(u32::from(area[2]) * COURSE_FILE_SIZE)?;
+        let start = read_word(mem, file.checked_add(8 + ENTRANCE_BLOCK * 4)?)?;
+        let count = read_word(mem, file.checked_add(0x78 + ENTRANCE_BLOCK * 4)?)? as usize;
+        if count > 256 {
+            return None;
+        }
+        let bytes = guest_ram(mem, start, count * ENTRANCE_SIZE)?;
+        let [px, py] = self.player.pos;
+        bytes
+            .as_chunks::<ENTRANCE_SIZE>()
+            .0
+            .iter()
+            .filter_map(|row| {
+                let id = row[8];
+                if visited.contains(&(area, id))
+                    || row[0xe] != self.player.layer
+                    || half(row, 0x10) & 0x80 != 0
+                {
+                    return None;
+                }
+                let x = f32::from(half(row, 0));
+                let y = -f32::from(half(row, 2));
+                let (direction, pos) = match row[0xb] {
+                    2 => (WORLD_UP, [x + 8.0, y]),
+                    // The upward pipe's entrance record is below its lip.
+                    // Start above the lip so gravity can establish contact.
+                    3 => (WORLD_DOWN, [x + 16.0, y + 24.0]),
+                    4 => (WORLD_UP, [x + 16.0, y - 16.0]),
+                    5 => (WORLD_LEFT, [x + 24.0, y - 16.0]),
+                    6 => (WORLD_RIGHT, [x - 8.0, y - 16.0]),
+                    _ => return None,
+                };
+                let dx = pos[0] - px;
+                let dy = pos[1] - py;
+                let near = dx.abs() <= 28.0 && dy.abs() <= 32.0;
+                let can_approach = seek && (-80.0..=320.0).contains(&dx) && dy.abs() <= 104.0;
+                (self.zone.contains(pos) && (near || can_approach)).then_some((
+                    (id, direction, can_approach.then_some(pos)),
+                    dx * dx + dy * dy,
+                ))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(entrance, _)| entrance)
     }
 }
 
@@ -489,7 +798,7 @@ mod tests {
 
     #[test]
     fn disabled_creates_no_exerciser() {
-        assert!(Exercise::enabled(false, false).is_none());
+        assert!(Exercise::enabled(false, false, false, None).is_none());
     }
 
     #[test]
@@ -531,42 +840,37 @@ mod tests {
     #[test]
     fn rejects_null_unmapped_straddling_and_cyclic_actor_links() {
         let mut mem = course();
-        let visits = BTreeSet::new();
-        let destination = |mem: &Mem| Scene::read(mem)?.destination(mem, &visits);
+        let step = |mem: &mut Mem| {
+            let mut exercise = Exercise::default();
+            exercise.before_field(mem, 0, true, &mut Input::default());
+            f32::from_bits(read_word(mem, PLAYER + POS as u32).unwrap())
+        };
         for pointer in [0, u32::MAX, 0xcc00_0000, 0x817f_fffc] {
             put(&mut mem, ACTOR_LIST, pointer);
-            assert_eq!(destination(&mem), None);
+            assert_eq!(step(&mut mem), 100.0);
             put(&mut mem, ACTOR_LIST, PLAYER + NODE);
             put(&mut mem, BACKGROUND, pointer);
-            assert_eq!(destination(&mem), None);
+            assert_eq!(step(&mut mem), 100.0);
             put(&mut mem, BACKGROUND, BG);
         }
         put(&mut mem, ACTOR_LIST, PLAYER + NODE);
         put(&mut mem, TARGET + NODE + 4, PLAYER + NODE);
-        assert_eq!(destination(&mem), None);
+        assert_eq!(step(&mut mem), 100.0);
         put(&mut mem, TARGET + NODE + 4, 0);
         put(&mut mem, TARGET + POS as u32, f32::NAN.to_bits());
-        assert_eq!(destination(&mem), Some((None, [340.0, 108.0])));
-        assert_eq!(
-            read_word(&mem, PLAYER + POS as u32),
-            Some(100.0_f32.to_bits())
-        );
+        assert_eq!(step(&mut mem), 340.0);
     }
 
     #[test]
     fn sweep_stops_at_the_right_margin() {
         let mut mem = course();
-        let visits = BTreeSet::from([12]);
         let x = PLAYER + POS as u32;
         put(&mut mem, x, 900.0_f32.to_bits());
         let scene = Scene::read(&mem).unwrap();
-        assert_eq!(
-            scene.destination(&mem, &visits),
-            Some((None, [984.0, 108.0]))
-        );
+        assert_eq!(scene.sweep(), Some([984.0, 108.0]));
         put(&mut mem, x, 984.0_f32.to_bits());
         let scene = Scene::read(&mem).unwrap();
-        assert_eq!(scene.destination(&mem, &visits), None);
+        assert_eq!(scene.sweep(), None);
     }
 
     #[test]
@@ -609,7 +913,7 @@ mod tests {
     #[test]
     fn combat_cycles_all_forms_and_creates_a_world_down_edge() {
         let mut mem = course();
-        let mut exercise = Exercise::enabled(true, true).unwrap();
+        let mut exercise = Exercise::enabled(true, true, false, None).unwrap();
         let mut input = Input::default();
         for (i, form) in [2, 6, 7, 5, 4, 3, 2].into_iter().enumerate() {
             let field = i as u64 * 90;
@@ -624,10 +928,142 @@ mod tests {
             buttons: button::DOWN | button::TWO,
             ..Input::default()
         };
-        pulse(&mut input, 20, true);
+        pulse(&mut input, 20, true, Action::Actor);
         assert_eq!(input.buttons, button::LEFT);
-        pulse(&mut input, 31, true);
+        pulse(&mut input, 31, true, Action::Actor);
         assert_eq!(input.buttons, button::ONE);
         assert!(input.shake);
+    }
+
+    #[test]
+    fn entrance_probe_checks_loaded_area_and_never_requests_a_scene() {
+        let mut mem = course();
+        let info = 0x8131_0000;
+        let files = 0x8132_0000;
+        let entries = 0x8133_0000;
+        put(&mut mem, STAGE_INFO, info);
+        put(&mut mem, COURSE_FILES, files);
+        mem.ram_mut(info + COURSE_INDEX as u32 - 2, 3)
+            .unwrap()
+            .copy_from_slice(&[0, 2, 1]);
+        let file = files + COURSE_FILE_SIZE;
+        put(&mut mem, file + 8 + ENTRANCE_BLOCK * 4, entries);
+        put(&mut mem, file + 0x78 + ENTRANCE_BLOCK * 4, 1);
+        let row = mem.ram_mut(entries, ENTRANCE_SIZE).unwrap();
+        row[0..4].copy_from_slice(&[0, 192, 0, 100]);
+        row[8] = 7;
+        row[0xb] = 3;
+        put(&mut mem, PLAYER + POS as u32 + 4, (-108.0_f32).to_bits());
+        put(&mut mem, BG + ZONE_OFFSET + 8, 0);
+        put(&mut mem, BG + ZONE_OFFSET + 12, (-300.0_f32).to_bits());
+
+        let key = area_key(&mem).unwrap();
+        let scene = Scene::read(&mem).unwrap();
+        assert_eq!(key, [0, 2, 1]);
+        assert_eq!(scene.entrance(&mem, key, false, &BTreeSet::new()), None);
+        let mut exercise = Exercise::enabled(true, false, true, None).unwrap();
+        let mut input = Input::default();
+        put(&mut mem, PLAYER + PLAYER_FLAGS, 0);
+        exercise.before_field(&mut mem, 0, true, &mut input);
+        assert_eq!(exercise.entrance_snaps, 0);
+        put(&mut mem, PLAYER + PLAYER_FLAGS, 1);
+        let mut exercise = Exercise::enabled(true, false, true, None).unwrap();
+        exercise.before_field(&mut mem, 0, true, &mut input);
+        exercise.before_field(&mut mem, 1, true, &mut input);
+        assert_eq!(input.buttons, WORLD_DOWN);
+        assert_eq!(exercise.entrance_snaps, 1);
+        assert_eq!(exercise.entrances, BTreeSet::from([(key, 7)]));
+        assert_eq!(
+            read_word(&mem, PLAYER + POS as u32),
+            Some(208.0_f32.to_bits())
+        );
+        assert_eq!(
+            read_word(&mem, PLAYER + POS as u32 + 4),
+            Some((-76.0_f32).to_bits())
+        );
+        assert_eq!(mem.read_u16(SCENE_REQUEST.va()).ok(), Some(0));
+        assert_eq!(scene.entrance(&mem, key, true, &exercise.entrances), None);
+
+        mem.ram_mut(entries + 0x11, 1).unwrap()[0] = 0x80;
+        assert_eq!(scene.entrance(&mem, key, true, &BTreeSet::new()), None);
+        put(&mut mem, file + 0x78 + ENTRANCE_BLOCK * 4, u32::MAX);
+        assert_eq!(scene.entrance(&mem, key, true, &BTreeSet::new()), None);
+    }
+
+    #[test]
+    fn multiplayer_uses_only_joined_connected_slots_and_rotates_bubble_attempts() {
+        let mut mem = course();
+        let other_link = PLAYER_LINK + 0x20;
+        put(&mut mem, IDS_BY_BUCKET + 8 * (11 & 7), other_link);
+        put(&mut mem, other_link + 8, OTHER);
+        let mut exercise = Exercise::enabled(true, false, false, Some(4)).unwrap();
+        let mut inputs = [Input::default(); 4];
+        inputs[1].connected = true;
+        inputs[2].connected = true;
+        inputs[2].buttons = button::PLUS;
+        exercise.multiplayer_inputs(&mem, 75, &mut inputs);
+        assert_eq!(inputs[1].buttons, button::A);
+        assert_eq!(inputs[2].buttons, button::PLUS);
+        assert_eq!(inputs[0], Input::default());
+        assert_eq!(exercise.partner_fields, [1, 0, 0]);
+
+        exercise.multiplayer_inputs(&mem, 195, &mut inputs);
+        assert_eq!(inputs[1].buttons, WORLD_LEFT);
+        inputs[1].connected = false;
+        exercise.multiplayer_inputs(&mem, 315, &mut inputs);
+        assert_eq!(exercise.partner_fields, [2, 0, 0]);
+
+        let fourth = TARGET + 0x2000;
+        actor(&mut mem, TARGET, 12, 1, 155.0, 0, 0);
+        actor(&mut mem, fourth, 13, 1, 180.0, 0, 0);
+        for (slot, player) in [(2, TARGET), (3, fourth)] {
+            let id = 10 + slot;
+            let link = PLAYER_LINK + 0x20 * slot;
+            put(&mut mem, PLAYER_IDS + 4 * slot, id);
+            put(&mut mem, IDS_BY_BUCKET + 8 * (id & 7), link);
+            put(&mut mem, link + 8, player);
+        }
+        inputs[1].connected = true;
+        inputs[3].connected = true;
+        exercise.multiplayer_inputs(&mem, 184, &mut inputs);
+        assert_eq!(inputs[2].buttons, button::PLUS | button::A);
+        assert_eq!(inputs[3].buttons & button::A, 0);
+        exercise.multiplayer_inputs(&mem, 293, &mut inputs);
+        assert_eq!(inputs[3].buttons, button::A);
+        assert_eq!(exercise.partner_fields, [4, 2, 2]);
+
+        let mut two_players = Exercise::enabled(true, false, false, Some(2)).unwrap();
+        let untouched = [inputs[2], inputs[3]];
+        two_players.multiplayer_inputs(&mem, 293, &mut inputs);
+        assert_eq!(inputs[2..], untouched);
+        assert_eq!(two_players.partner_fields, [1, 0, 0]);
+    }
+
+    #[test]
+    fn frontier_keeps_visited_actor_ids_local_to_each_area() {
+        let mut mem = course();
+        let scene = Scene::read(&mem).unwrap();
+        let area = [0, 0, 0];
+        let prior = BTreeSet::from([(area, 12)]);
+        let actors = live_actors(&mem).unwrap();
+        assert!(scene
+            .destination(&actors, area, 100.0, &prior, false)
+            .is_none());
+        assert!(scene
+            .destination(&actors, [0, 0, 1], 300.0, &prior, false)
+            .is_none());
+        put(&mut mem, TARGET + 8, 417 << 16 | 0x100);
+        let actors = live_actors(&mem).unwrap();
+        let dest = scene
+            .destination(&actors, [0, 0, 1], 100.0, &prior, false)
+            .unwrap();
+        assert_eq!(dest.action, Action::Carry);
+        let mut input = Input::default();
+        pulse(&mut input, 7, false, dest.action);
+        assert_eq!(input.buttons, button::ONE | WORLD_RIGHT);
+        assert!(input.shake);
+        pulse(&mut input, 28, false, dest.action);
+        assert_eq!(input.buttons, WORLD_RIGHT);
+        assert!(!input.shake);
     }
 }
