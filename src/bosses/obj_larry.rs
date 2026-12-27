@@ -217,9 +217,17 @@ pub unsafe fn da_obj_larry_execute_state_brake(this: usize) {
         0x8023_7BD0,
         angle * platform::read_f32(crate::platform::rel(0x807C_CB74)), // 0.00390625
     );
-    DBaseActor::at(this as usize)
-        .pos()
-        .set_y((platform::read_f32(crate::platform::rel(0x8082_F8C4)) + bias) + span * wave);
+    let base = platform::read_f32(crate::platform::rel(0x8082_F8C4));
+    let center = platform::fadds(base as f64, bias as f64);
+    let offset = platform::fmuls(span as f64, wave as f64);
+    // fabs clears the sign in the span, while f31 still has the signed bias.
+    // The last fadds uses the biased center as its first operand.
+    let height = if center.is_nan() {
+        center
+    } else {
+        platform::fadds(center as f64, offset as f64)
+    };
+    DBaseActor::at(this).pos().set_y(height);
 
     if crossed {
         let dispatch = actor_method(this, 0xD4);

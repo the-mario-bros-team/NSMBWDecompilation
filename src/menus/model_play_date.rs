@@ -230,13 +230,29 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
     /// Message bank id shared by every `0x800C9A60` call in this body.
     const MSG_BANK: u32 = 302;
 
-    let manager = call0_ret(0x800C_DC60); // global message manager
+    // No instruction reloads f1 between the manager and the pane updates.
+    #[cfg(feature = "guest-memory")]
+    let (manager, f1) = {
+        let ret = platform::call_registers(0x800C_DC60, &[], &[]).expect("message manager");
+        (ret.r3, ret.f1)
+    };
+    #[cfg(not(feature = "guest-memory"))]
+    let manager = call0_ret(0x800C_DC60);
     if model_play_date.unk_27a() == 0 {
         return;
     }
     model_play_date.set_unk_27a(0);
 
     let bound = crate::platform::GuestLocal::at_frame(8, model_play_date.unk_288().wrapping_add(1));
+    #[cfg(feature = "guest-memory")]
+    let f1 = platform::call_registers(
+        0x800B_3BE0,
+        &[bound.as_mut_ptr() as u32, model_play_date.unk_250(), 1],
+        &[f1],
+    )
+    .expect("bound pane update")
+    .f1;
+    #[cfg(not(feature = "guest-memory"))]
     abi_call3!(
         0x800B_3BE0,
         bound.as_mut_ptr(),
@@ -258,6 +274,21 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
             digits += 1;
         }
         let buf = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 16]);
+        #[cfg(feature = "guest-memory")]
+        let f1 = platform::call_registers(
+            0x800C_DDB0,
+            &[
+                counter.wrapping_add(1),
+                buf.as_mut_ptr() as u32,
+                16,
+                digits,
+                0,
+            ],
+            &[f1],
+        )
+        .expect("format counter")
+        .f1;
+        #[cfg(not(feature = "guest-memory"))]
         abi_call5!(
             0x800C_DDB0,
             counter.wrapping_add(1),
@@ -266,6 +297,21 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
             digits,
             0
         );
+        #[cfg(feature = "guest-memory")]
+        platform::call_registers(
+            0x800C_9A60,
+            &[
+                model_play_date.unk_254(),
+                manager,
+                MSG_BANK,
+                22,
+                1,
+                buf.as_ptr() as u32,
+            ],
+            &[f1],
+        )
+        .expect("counter pane update");
+        #[cfg(not(feature = "guest-memory"))]
         abi_call6!(
             0x800C_9A60,
             model_play_date.unk_254(),
@@ -299,6 +345,14 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
         if counter == 37 {
             style = 26;
         }
+        #[cfg(feature = "guest-memory")]
+        platform::call_registers(
+            0x800C_9A60,
+            &[model_play_date.unk_258(), manager, MSG_BANK, style, 0],
+            &[f1],
+        )
+        .expect("icon pane update");
+        #[cfg(not(feature = "guest-memory"))]
         abi_call5!(
             0x800C_9A60,
             model_play_date.unk_258(),

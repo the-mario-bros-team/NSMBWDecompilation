@@ -537,10 +537,13 @@ pub unsafe fn init_lift_line_mng_806cc530(this: usize) {
     let selector = FBase::at(this).params();
     let index = (((selector >> 16) & 1) * 0x18 + ((selector >> 24) & 0xF) * 4) as usize;
 
-    let position = crate::platform::GuestLocal::at_frame(0x18, [
-        DBaseActor::at(this).pos().x(),
-        DBaseActor::at(this).pos().y(),
-    ]);
+    let position = crate::platform::GuestLocal::at_frame(
+        0x18,
+        [
+            DBaseActor::at(this).pos().x(),
+            DBaseActor::at(this).pos().y(),
+        ],
+    );
     call_f32_u32x4(
         0x800C_10F0,
         platform::read_f32(crate::platform::rel(0x807C_B2F8) + index),
@@ -555,14 +558,36 @@ pub unsafe fn init_lift_line_mng_806cc530(this: usize) {
     let middle = platform::read_f32(crate::platform::rel(0x807C_B2E8)); // 0.0
     let low = platform::read_f32(crate::platform::rel(0x807C_B2EC)); // 8.0
 
-    let first = crate::platform::GuestLocal::at_frame(0x10, [span * scale - low, middle]);
-    abi_call3!(0x800C_1560, this + DaLiftLine::OFFSET_UNK_568, first.as_mut_ptr(), 1u32);
+    let half = platform::fmuls(span as f64, scale as f64);
+    let first = crate::platform::GuestLocal::at_frame(
+        0x10,
+        [platform::fsubs(half as f64, low as f64), middle],
+    );
+    abi_call3!(
+        0x800C_1560,
+        this + DaLiftLine::OFFSET_UNK_568,
+        first.as_mut_ptr(),
+        1u32
+    );
     let span = DaLiftLine::at(this).unk_670();
     let middle = platform::read_f32(crate::platform::rel(0x807C_B2E8));
     let scale = platform::read_f32(crate::platform::rel(0x807C_B2E4));
     let low = platform::read_f32(crate::platform::rel(0x807C_B2EC));
-    let second = crate::platform::GuestLocal::at_frame(8, [low + (-span * scale), middle]);
-    abi_call3!(0x800C_1560, this + DaLiftLine::OFFSET_UNK_568, second.as_mut_ptr(), 2u32);
+    // fneg precedes fmuls, so a NaN span also changes sign.
+    let negated = f32::from_bits(span.to_bits() ^ 0x8000_0000);
+    let half = platform::fmuls(negated as f64, scale as f64);
+    let x = if half.is_nan() {
+        half
+    } else {
+        platform::fadds(low as f64, half as f64)
+    };
+    let second = crate::platform::GuestLocal::at_frame(8, [x, middle]);
+    abi_call3!(
+        0x800C_1560,
+        this + DaLiftLine::OFFSET_UNK_568,
+        second.as_mut_ptr(),
+        2u32
+    );
     abi_call1!(0x800C_1580, this + DaLiftLine::OFFSET_UNK_568);
 }
 

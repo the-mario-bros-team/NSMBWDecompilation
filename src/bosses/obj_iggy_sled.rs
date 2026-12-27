@@ -550,23 +550,31 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
     // `r1 + 0x30 + (+0x6F0) * 4` with no bounds check.
     let mut samples = crate::platform::GuestLocal::at_frame(0x30, [0f32; 6]);
     samples[0] = DaObjIggySled::at(owner as usize).unk_6c0();
-    samples[1] =
-        (DaObjIggySled::at(owner as usize).unk_6c0() + DaObjIggySled::at(owner as usize).unk_6c4()) * sample_scale;
+    samples[1] = (DaObjIggySled::at(owner as usize).unk_6c0()
+        + DaObjIggySled::at(owner as usize).unk_6c4())
+        * sample_scale;
     samples[2] = DaObjIggySled::at(owner as usize).unk_6c4();
     samples[3] = DaObjIggySled::at(owner as usize).unk_6c8();
-    samples[4] =
-        (DaObjIggySled::at(owner as usize).unk_6c8() + DaObjIggySled::at(owner as usize).unk_6cc()) * sample_scale;
+    samples[4] = (DaObjIggySled::at(owner as usize).unk_6c8()
+        + DaObjIggySled::at(owner as usize).unk_6cc())
+        * sample_scale;
     samples[5] = DaObjIggySled::at(owner as usize).unk_6cc();
 
-    let slot = (RecDaObjIggySledUnk6d8::at(source).unk_6e0() - (mode * -2 + -5)) % 6;
+    let slot = RecDaObjIggySledUnk6d8::at(source)
+        .unk_6e0()
+        .wrapping_add(mode.wrapping_mul(2))
+        .wrapping_add(5)
+        % 6;
     let mut switched = false;
     let current_slot = DaObjIggySled::at(owner as usize).unk_6f0() as i32;
 
-    if mode == 0 && (slot == current_slot + 1 || slot == current_slot - 5) {
+    if mode == 0 && (slot == current_slot.wrapping_add(1) || slot == current_slot.wrapping_sub(5)) {
         DaObjIggySled::at(owner as usize).set_unk_6f0((slot) as u32);
         switched = true;
         DaObjIggySled::at(owner as usize).set_unk_6f4(0);
-    } else if mode == 1 && (slot == current_slot - 1 || slot == current_slot + 5) {
+    } else if mode == 1
+        && (slot == current_slot.wrapping_sub(1) || slot == current_slot.wrapping_add(5))
+    {
         DaObjIggySled::at(owner as usize).set_unk_6f0((slot) as u32);
         switched = true;
         DaObjIggySled::at(owner as usize).set_unk_6f4(1);
@@ -592,7 +600,8 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
         ],
     );
     let mut length = call_f32_1(0x801C_14C0, difference.as_ptr() as u32);
-    length = (length / platform::read_f32(crate::platform::rel(0x807C_C8DC))) * platform::read_f32(crate::platform::rel(0x807C_C874));
+    length = (length / platform::read_f32(crate::platform::rel(0x807C_C8DC)))
+        * platform::read_f32(crate::platform::rel(0x807C_C874));
     let limit = platform::read_f32(crate::platform::rel(0x807C_C87C));
     if limit < length {
         length = limit;
@@ -609,7 +618,8 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
 
     let step = (length as f64 * bias) as f32;
     DaObjIggySled::at(owner as usize).set_unk_6e0(step);
-    DaObjIggySled::at(owner as usize).set_unk_6dc(DaObjIggySled::at(owner as usize).unk_6dc() + step);
+    DaObjIggySled::at(owner as usize)
+        .set_unk_6dc(DaObjIggySled::at(owner as usize).unk_6dc() + step);
 
     // observed: slot `+0x1C` (`0x800E35C0`) wraps its `f1` argument into
     // `[0, *(this + 0x24))` and returns it, so the advanced angle is an
@@ -636,8 +646,7 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
     DaObjIggySled::at(owner as usize).set_unk_6e8(anchor[1].to_bits());
     DaObjIggySled::at(owner as usize).set_unk_6ec(anchor[2].to_bits());
 
-    let just_engaged =
-        DaObjIggySled::at(owner as usize).unk_6fc() == 0 && engaged != 0 && switched;
+    let just_engaged = DaObjIggySled::at(owner as usize).unk_6fc() == 0 && engaged != 0 && switched;
     DaObjIggySled::at(owner as usize).set_unk_6f8(just_engaged as u8);
     if just_engaged {
         platform::call1(crate::platform::rel(0x8070_A570usize), owner as u32);
@@ -648,14 +657,16 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
     DaObjIggySled::at(owner as usize).set_unk_6fc(engaged);
 
     let slope = -DaObjIggySled::at(owner as usize).unk_6e0() * scale;
-    let mut delta = -signed_limit;
-    if -signed_limit <= slope {
-        delta = slope;
-        if signed_limit < slope {
-            delta = signed_limit;
-        }
-    }
-    DaObjIggySled::at(owner as usize).set_unk_700(DaObjIggySled::at(owner as usize).unk_700() + delta);
+    // bge and ble both skip the clamp on unordered input.
+    let delta = if slope < -signed_limit {
+        -signed_limit
+    } else if slope > signed_limit {
+        signed_limit
+    } else {
+        slope
+    };
+    DaObjIggySled::at(owner as usize)
+        .set_unk_700(DaObjIggySled::at(owner as usize).unk_700() + delta);
 }
 
 /// Releases the sled animation and clears the transient state words.
