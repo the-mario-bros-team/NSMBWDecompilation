@@ -15577,7 +15577,8 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
     };
     let dy = SEdgeVertexS::at(edge).y() - edge_y;
     let dx = SEdgeVertexS::at(edge).x() - edge_x;
-    let mut scratch = crate::platform::GuestLocal::at_frame(0x20, [dx, dy]);
+    let scratch = crate::platform::GuestLocal::at_frame(0x20, [dx, dy]);
+    let scratch_ptr = scratch.as_mut_ptr() as u32;
     let raw = call2_f64_i32(W103_ATAN2, dx as f64, -(dy as f64)) as i16;
     let snapped = call1_i32(W103_ANGLE_SNAP, raw as i32) as i16;
     let angle = if previous {
@@ -15588,9 +15589,10 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
     let [dx, dy] = *scratch;
     if w101_bias(angle as u32).abs() < read_f64(W103_D_73A0) && dx != zero {
         let y = (dy * (m_vec3.x() - edge_x).abs()) / dx.abs() + edge_y;
-        platform::call1(W103_VEC_NORMALISE, scratch.as_mut_ptr() as u32);
+        platform::call1(W103_VEC_NORMALISE, scratch_ptr);
         // `sth r27` then `psq_l ..,1,3`: the angle is widened unsigned.
-        let _angle_slot = crate::platform::GuestLocal::at_frame(8, angle as u16);
+        let angle_slot = crate::platform::GuestLocal::at_frame(8, angle as u16);
+        let _ = angle_slot.as_ptr();
         let radians =
             (read_f32(crate::boot::entry::SDA2_BASE - 0x73B8) as f64 * angle as u16 as f64) as f32;
         let _ = call1_f64(W33_TRIG_A, radians as f64);
