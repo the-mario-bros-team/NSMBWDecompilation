@@ -13445,7 +13445,7 @@ pub unsafe fn create_frame_heap_buffer_801625f0(this: usize, size: u32, parent: 
         if heap != 0 {
             let accepted = vcall60_0(this, 0x44);
             platform::call0(D231_FN_8016E980);
-            if accepted == 0 {
+            if accepted != 0 {
                 adjusted = platform::call1(D231_FN_8016E760, heap as u32);
                 if adjusted == size {
                     f_base.set_heap(heap as u32);
@@ -13471,7 +13471,7 @@ pub unsafe fn create_frame_heap_buffer_801625f0(this: usize, size: u32, parent: 
         if heap != 0 {
             let accepted = vcall60_0(this, 0x44);
             platform::call0(D231_FN_8016E980);
-            if accepted == 0 {
+            if accepted != 0 {
                 adjusted = platform::call1(D231_FN_8016E760, heap as u32);
             } else {
                 platform::call1(D231_FN_8016E740, heap as u32);
@@ -13492,11 +13492,11 @@ pub unsafe fn create_frame_heap_buffer_801625f0(this: usize, size: u32, parent: 
         if candidate != 0 {
             // observed: `cmpl cr0,r3,r29` / `bc 4,0` = unsigned "candidate <
             // retained heap".
-            if candidate >= heap {
+            if candidate < heap {
                 platform::call1(D231_FN_8016E740, heap as u32);
                 let accepted = vcall60_0(this, 0x44);
                 platform::call0(D231_FN_8016E980);
-                if accepted == 0 {
+                if accepted != 0 {
                     platform::call1(D231_FN_8016E760, candidate as u32);
                     f_base.set_heap(candidate as u32);
                     return 1;
@@ -15320,35 +15320,30 @@ pub unsafe fn da_yoshi_execute_main(this: usize) {
     let yoshi = DaYoshi::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    if vcall60_0(this, 0x120) == 0 {
+    if vcall60_0(this, 0x120) != 0 {
         return;
     }
 
-    if platform::call2(FUN_80056CF0, this as u32, 2) != 0 {
+    if platform::call2(FUN_80056CF0, this as u32, 2) == 0 {
         platform::call1(A233_FN_800D6E90, (this + 0x14D4) as u32);
     }
 
     platform::call1(A233_FN_8004D5C0, this as u32);
     Rec801508a0This::at(this).set_unk_1034(act.facing());
 
-    if platform::call2(FUN_80056CF0, this as u32, 150) != 0
-        && platform::call2(FUN_80056CF0, this as u32, 151) != 0
+    if platform::call2(FUN_80056CF0, this as u32, 150) == 0
+        && platform::call2(FUN_80056CF0, this as u32, 151) == 0
     {
-        let mut out = crate::platform::GuestLocal::new( [0u32; 1]);
-        if platform::call2(
-            FUN_8005E7A0,
-            (this + 0xEA4) as u32,
-            out.as_mut_ptr() as u32,
-        ) != 0
-        {
+        let mut out = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1]);
+        if platform::call2(FUN_8005E7A0, (this + 0xEA4) as u32, out.as_mut_ptr() as u32) != 0 {
             act.set_facing(out[0] as u8);
         }
     }
 
-    if platform::call1(A233_FN_8004E360, this as u32) == 0 {
+    if platform::call1(A233_FN_8004E360, this as u32) != 0 {
         return;
     }
-    if platform::read_u8(SDA_5988_BYTE) & act.exec_stop_mask() == 0 {
+    if platform::read_u8(SDA_5988_BYTE) & act.exec_stop_mask() != 0 {
         return;
     }
 
@@ -15357,17 +15352,17 @@ pub unsafe fn da_yoshi_execute_main(this: usize) {
 
     let first = yoshi.unk_1538();
     if first != 0 {
-        yoshi.set_unk_1538(first - 1);
+        yoshi.set_unk_1538(first.wrapping_sub(1));
     }
     let second = yoshi.unk_153c();
     if second != 0 {
-        yoshi.set_unk_153c(second - 1);
+        yoshi.set_unk_153c(second.wrapping_sub(1));
     }
 
     platform::call1(A233_FN_80150AB0, this as u32);
     platform::call1(A233_FN_8014ECE0, this as u32);
 
-    if platform::call2(FUN_80056CF0, this as u32, 179) != 0 {
+    if platform::call2(FUN_80056CF0, this as u32, 179) == 0 {
         platform::call1(A233_FN_80047440, this as u32);
         platform::call1(A233_FN_80056E40, this as u32);
     }
@@ -15380,18 +15375,20 @@ pub unsafe fn da_yoshi_execute_main(this: usize) {
     platform::call2(A233_FN_800543E0, this as u32, 1);
     platform::call1(A233_FN_80055EF0, this as u32);
 
-    let world = platform::read_u32(SDA_58B0_WORD) as usize;
-    let threshold = Rec801508a0World::at(world).unk_8fe70();
-    let sum = body.pos().y() + act.visible_offset().y() + act.visible_size().y();
+    if yoshi.unk_1524() == 0 && {
+        let world = platform::read_u32(SDA_58B0_WORD) as usize;
+        let threshold = Rec801508a0World::at(world).unk_8fe70();
+        let sum = body.pos().y() + act.visible_offset().y() + act.visible_size().y();
 
-    if yoshi.unk_1524() != 0 && sum < threshold {
+        sum < threshold
+    } {
         platform::call1(FUN_80162510, this as u32);
     } else {
         platform::call2(FUN_80056C70, this as u32, 119);
         if yoshi.unk_1524() != 0 && Rec801508a0This::at(this).unk_ebd() != 0 {
             let target = platform::call1(FUN_8014E9B0, this as u32);
             if target != 0 {
-                platform::call2(FUN_8005E3B0, target + 0xEA4, 6);
+                platform::call2(FUN_8005E3B0, target.wrapping_add(0xEA4), 6);
             }
         }
     }
@@ -17869,7 +17866,7 @@ pub unsafe fn da_yoshi_change_next_scene(this: usize, mode: u32) {
 
     let handle = yoshi.unk_1520();
     let target = platform::call1(FUN_80162D00, handle) as usize;
-    if target != 0 && Rec80152c20Target::at(target).unk_38c() != 1 {
+    if target != 0 && Rec80152c20Target::at(target).unk_38c() == 1 {
         vcall60_1(target, 0x124, 1);
     }
 }
@@ -17907,10 +17904,10 @@ pub unsafe fn da_yoshi_change_next_scene(this: usize, mode: u32) {
 /// # Confidence
 /// high - the helper call and both status ids are literal.
 pub unsafe fn da_yoshi_is_enable_dokan_in_status(this: usize) -> u32 {
-    if platform::call1(F234_FN_8004F260, this as u32) != 0 {
+    if platform::call1(F234_FN_8004F260, this as u32) == 0 {
         return 0;
     }
-    if platform::call2(FUN_80056CF0, this as u32, 175) == 0 {
+    if platform::call2(FUN_80056CF0, this as u32, 175) != 0 {
         return 0;
     }
     if platform::call2(FUN_80056CF0, this as u32, 179) != 0 {
@@ -25530,7 +25527,7 @@ pub unsafe fn da_yoshi_initialize_state_land(this: usize) {
     let yoshi = DaYoshi::at(this);
     let sub = DaPlBase::at(this);
     let body = DBaseActor::at(this);
-    if sub.unk_14a4() == 1 {
+    if sub.unk_14a4() != 1 {
         return;
     }
     let zero = read_f32(R2_5668_ZERO);
@@ -27073,22 +27070,22 @@ pub unsafe fn da_yoshi_check_walk_next_action(this: usize) -> u32 {
     let yoshi = DaYoshi::at(this);
     let sub = DaPlBase::at(this);
     let body = DBaseActor::at(this);
-    if yoshi.unk_1524() != 0 {
+    if yoshi.unk_1524() == 0 {
         let _ = vcall60_2(this, 0x294, B244_STATE_80376AC8 as u32, 0);
         return 1;
     }
     if sub.flags_10d8() & 0x100 != 0 {
         return 1;
     }
-    if crate::platform::in_frame(0x8004_B290, || crate::game::player::da_pl_base_check_slip(this)) != 0 {
+    if platform::call1(0x8004_B290, (this) as u32) != 0 {
         return 1;
     }
-    if crate::platform::in_frame(0x8005_7AD0, || crate::game::player::da_pl_base_check_jump_trigger(this)) != 0 {
+    if platform::call1(0x8005_7AD0, (this) as u32) != 0 {
         return 1;
     }
     if sub.flags_10d4() & 1 == 0 {
         body.speed().set_y(read_f32(B244_R2_5668_ZERO));
-        if crate::platform::in_frame(0x8005_78D0, || crate::game::player::da_pl_base_set_delay_help_jump(this)) != 0 {
+        if platform::call1(0x8005_78D0, (this) as u32) != 0 {
             return 1;
         }
         if Rec8014c570This::at(this).unk_1134() == 0 {
@@ -27241,14 +27238,20 @@ pub unsafe fn da_yoshi_set_walk_action_anm(this: usize, mode: u32) {
     let flags = sub.flags_10d4();
     let magnitude = height.abs();
     let zero = read_f32(B244_R2_5668_ZERO);
-    if flags & 0xC000_0000 != 0 && height < zero {
+    if (flags & 0x4000_0000 != 0 && height > zero) || (flags & 0x8000_0000 != 0 && height < zero) {
         let mut blend = zero;
         if mode == 1 {
             blend = read_f32(B244_R2_561C_FIVE);
         }
         let scaled = read_f32(B244_R2_5618_2_5) * magnitude;
         let limit = read_f32(B244_R2_5634_TWO);
-        let speed = if scaled < limit { scaled } else { limit };
+        let speed = if scaled < limit {
+            limit
+        } else if scaled > read_f32(B244_R2_561C_FIVE) {
+            read_f32(B244_R2_561C_FIVE)
+        } else {
+            scaled
+        };
         let controller = yoshi.unk_14d8() as usize;
         b244_vcall_u32_f32_f32_f32(controller, 0x5C, 2, speed, blend, zero);
         return;
@@ -27257,46 +27260,51 @@ pub unsafe fn da_yoshi_set_walk_action_anm(this: usize, mode: u32) {
     let mut state = 2u32;
     let mut blend = read_f32(B244_R2_5634_TWO);
     let mut scaled = read_f32(B244_R2_5618_2_5) * magnitude;
-    let record = crate::platform::in_frame(0x8005_7650, || crate::game::player::da_pl_base_get_speed_data(this)) as usize;
-    if magnitude > read_f32(record) {
-        let record = crate::platform::in_frame(0x8005_7650, || crate::game::player::da_pl_base_get_speed_data(this)) as usize;
-        state = if magnitude < RecDaYoshiSetWalkActionAnmRecord::at(record).unk_8() { 3 } else { 4 };
+    let record = platform::call1(0x8005_7650, (this) as u32) as usize;
+    if !(magnitude <= read_f32(record)) {
+        let record = platform::call1(0x8005_7650, (this) as u32) as usize;
+        state = if magnitude < RecDaYoshiSetWalkActionAnmRecord::at(record).unk_8() {
+            3
+        } else {
+            4
+        };
         blend = read_f32(B244_R2_5658_HALF);
         scaled = read_f32(B244_R2_5614_1_5) * magnitude;
     }
-    if scaled < blend {
+    if !(scaled < blend) {
         blend = scaled;
     }
 
-    if crate::game::player::da_pl_base_is_saka(this) != 0 {
+    if platform::call1(0x8004_B1A0, this as u32) != 0 {
         let facing = act.facing() as usize;
-        if crate::platform::in_frame(0x8007_0820, || crate::game::stage::d_bc_get_saka_up_down(this + 0x1EC, facing as u32)) == 1 {
-            let direction =
-                body.forward_speed() * GlobWmFacingScaleTable::at(WM_FACING_SCALE_TABLE).unk_0(facing);
+        if platform::call2(0x8007_0820, (this + 0x1EC) as u32, facing as u32) == 1 {
+            let facing = act.facing() as usize;
+            let direction = body.forward_speed()
+                * GlobWmFacingScaleTable::at(WM_FACING_SCALE_TABLE).unk_0(facing);
             if direction >= zero {
                 let ramped = read_f32(B244_R2_5634_TWO) * blend;
                 let limit = read_f32(B244_R2_5610_FOUR);
-                blend = if ramped < limit { ramped } else { limit };
+                blend = if ramped > limit { limit } else { ramped };
             }
         }
     }
 
-    if flags & 0x0080_0000 != 0 {
-        let record = crate::platform::in_frame(0x8005_7650, || crate::game::player::da_pl_base_get_speed_data(this)) as usize;
+    if sub.flags_10d4() & 0x0080_0000 != 0 {
+        let record = platform::call1(0x8005_7650, (this) as u32) as usize;
         if magnitude < RecDaYoshiSetWalkActionAnmRecord::at(record).unk_4() {
             let ramped = read_f32(B244_R2_560C_EIGHT) * blend;
             let limit = read_f32(B244_R2_5610_FOUR);
-            blend = if ramped < limit { ramped } else { limit };
+            blend = if ramped > limit { limit } else { ramped };
         }
-        if crate::platform::in_frame(0x8005_E7A0, || crate::game::player::d_ac_py_key_button_walk(this + 0xEA4, 0)) == 0 {
-            crate::platform::in_frame(0x8004_7920, || crate::game::player::da_pl_base_calc_acc_on_ice_lift(this));
+        if platform::call2(0x8005_E7A0, (this + 0xEA4) as u32, 0) == 0 {
+            platform::call1(0x8004_7920, (this) as u32);
             let _ = vcall60_1(this, 0x378, mode);
             return;
         }
     }
 
     sub.set_unk_484(0);
-    crate::game::player::da_pl_base_on_status(this, 98);
+    platform::call2(0x8005_6C70, this as u32, 98);
     let flags = sub.flags_10d4();
     if flags & 0x1800_0000 != 0 {
         if flags & 0x1000_0000 != 0 {
@@ -27607,13 +27615,11 @@ pub unsafe fn da_pl_base_set_slip_action(this: usize) {
 pub unsafe fn da_yoshi_slip_action_move(this: usize, mode: u32) {
     let sub = DaPlBase::at(this);
     let body = DBaseActor::at(this);
-    if sub.flags_10d4() & 0x8000_0000 != 0
-        && body.forward_speed().abs() > read_f32(B244_R2_55DC_POINT1)
-    {
-        crate::platform::in_frame(0x8004_CF20, || crate::game::player::da_pl_base_set_slip_smoke_effect(this));
-        crate::platform::in_frame(0x8004_CA60, || crate::game::player::da_pl_base_set_slip_se(this));
+    if sub.flags_10d4() & 1 != 0 && body.forward_speed().abs() > read_f32(B244_R2_55DC_POINT1) {
+        platform::call1(0x8004_CF20, (this) as u32);
+        platform::call1(0x8004_CA60, (this) as u32);
     }
-    crate::platform::in_frame(0x8004_8630, || crate::game::player::da_pl_base_slip_action_move(this, mode));
+    platform::call2(0x8004_8630, (this) as u32, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -27651,7 +27657,7 @@ pub unsafe fn da_yoshi_slip_action_move(this: usize, mode: u32) {
 pub unsafe fn da_yoshi_set_fall_action(this: usize) {
     let yoshi = DaYoshi::at(this);
     let sub = DaPlBase::at(this);
-    if sub.flags_10d4() & 0x8000_0000 != 0 {
+    if sub.flags_10d4() & 1 != 0 {
         return;
     }
     if yoshi.unk_1524() == 0 {
@@ -28396,16 +28402,18 @@ pub unsafe fn forward_query_3e8_to_secondary_80152710(this: usize) -> u32 {
 /// [`d_ac_py_is_no_damage`].
 pub unsafe fn da_yoshi_is_no_damage(this: usize) -> u32 {
     let yoshi = DaYoshi::at(this);
-    if yoshi.unk_1524() != 0
-        || crate::platform::in_frame(0x8004_DD00, || crate::game::player::da_pl_base_is_demo(this)) != 0
-        || crate::platform::in_frame(0x8004_DB40, || crate::game::player::da_pl_base_is_demo_type(this, 4)) != 0
-        || crate::game::player::da_pl_base_is_status(this, 185) != 0
-        || crate::game::player::da_pl_base_is_status(this, 132) != 0
+    if yoshi.unk_1524() == 0
+        || platform::call1(0x8004_DD00, (this) as u32) != 0
+        || platform::call2(0x8004_DB40, (this) as u32, 4) != 0
+        || platform::call2(0x8005_6CF0, this as u32, 185) != 0
+        || platform::call2(0x8005_6CF0, this as u32, 132) != 0
     {
         return 1;
     }
     let target = platform::call1(FUN_8014E9B0, this as u32) as usize;
-    (target != 0 && Rec80151270Target::at(target).unk_1078() != 0) as u32
+    (target != 0
+        && (platform::read_u32(target + 0x1074) | Rec80151270Target::at(target).unk_1078() as u32)
+            != 0) as u32
 }
 
 // ---------------------------------------------------------------------------
@@ -36586,17 +36594,17 @@ pub unsafe fn release_embedded_records_80114340(this: usize, free_flag: i32) -> 
         platform::call2(C270_FUN_8016A780, (this + 0x834) as u32, 0xFFFF_FFFF);
         platform::call2(C270_FUN_80166A70, (this + 0x730) as u32, 0xFFFF_FFFF);
         // observed: `addic. r3,r30,0x6F8` + `beq`; always true on 32-bit.
-        if this + 0x6F8 != 0 {
+        if (this as u32).wrapping_add(0x6F8) != 0 {
             platform::call2(C270_FUN_80168D80, (this + 0x6F8) as u32, 0);
         }
         platform::call2(C270_FUN_80169D20, (this + 0x6B8) as u32, 0xFFFF_FFFF);
         platform::call2(C270_FUN_801676A0, (this + 0x68C) as u32, 0xFFFF_FFFF);
         platform::call2(C270_FUN_80166A70, (this + 0x660) as u32, 0xFFFF_FFFF);
         platform::call2(C270_FUN_80166A70, (this + 0x634) as u32, 0xFFFF_FFFF);
-        if this + 0x5FC != 0 {
+        if (this as u32).wrapping_add(0x5FC) != 0 {
             platform::call2(C270_FUN_80168D80, (this + 0x5FC) as u32, 0);
         }
-        if this + 0x5C4 != 0 {
+        if (this as u32).wrapping_add(0x5C4) != 0 {
             platform::call2(C270_FUN_80168D80, (this + 0x5C4) as u32, 0);
         }
         platform::call2(C270_FUN_80169D20, (this + 0x584) as u32, 0xFFFF_FFFF);
@@ -37358,10 +37366,11 @@ pub unsafe fn da_en_hatena_balloon_is_quake_damage() -> u32 {
 /// # Confidence
 /// high - `or r6,r4,r4` / two `lwz 4(...)` / `b 0x80110CA0` are the whole body.
 pub unsafe fn forward_contact_to_hit_check_80111780(this: usize, event: usize, source: usize) {
-    pl_ys_hit_check(
-        this,
-        RecForwardContactToHitCheckSource::at(source).unk_4() as usize,
-        Rec80111780Event::at(event).unk_4() as usize,
+    platform::call3(
+        0x8011_0CA0,
+        this as u32,
+        RecForwardContactToHitCheckSource::at(source).unk_4() as u32,
+        Rec80111780Event::at(event).unk_4() as u32,
     );
 }
 
@@ -38025,33 +38034,33 @@ pub unsafe fn da_ice_draw(object: usize) -> u32 {
 /// role follows from the `0x800671B0` base teardown plus the free call.
 pub unsafe fn destroy_ice_actor_members_80121df0(object: usize, free_flag: i32) -> usize {
     if object != 0 {
-        let base = object + 0x620;
+        let base = (object as u32).wrapping_add(0x620) as usize;
         // observed: `addic. r31,r3,0x620` + `beq`; always false on 32-bit.
         if base != 0 {
-            if base + 0x6F4 != 0 && base + 0x704 != 0 {
+            if (base as u32).wrapping_add(0x6F4) != 0 && (base as u32).wrapping_add(0x704) != 0 {
                 platform::call2(FUN_802D7B20, (base + 0x704) as u32, 0);
             }
-            if base + 0x5D0 != 0 && base + 0x5E0 != 0 {
+            if (base as u32).wrapping_add(0x5D0) != 0 && (base as u32).wrapping_add(0x5E0) != 0 {
                 platform::call2(FUN_802D7B20, (base + 0x5E0) as u32, 0);
             }
-            if base + 0x4AC != 0 && base + 0x4BC != 0 {
+            if (base as u32).wrapping_add(0x4AC) != 0 && (base as u32).wrapping_add(0x4BC) != 0 {
                 platform::call2(FUN_802D7B20, (base + 0x4BC) as u32, 0);
             }
-            if base + 0x388 != 0 && base + 0x398 != 0 {
+            if (base as u32).wrapping_add(0x388) != 0 && (base as u32).wrapping_add(0x398) != 0 {
                 platform::call2(FUN_802D7B20, (base + 0x398) as u32, 0);
             }
-            if base + 0x264 != 0 && base + 0x274 != 0 {
+            if (base as u32).wrapping_add(0x264) != 0 && (base as u32).wrapping_add(0x274) != 0 {
                 platform::call2(FUN_802D7B20, (base + 0x274) as u32, 0);
             }
-            if base + 0x12C != 0 && base + 0x13C != 0 {
+            if (base as u32).wrapping_add(0x12C) != 0 && (base as u32).wrapping_add(0x13C) != 0 {
                 RecDestroyIceActorMembersBase::at(base).set_unk_13c(VTABLE_80329958 as u32);
                 platform::call1(FUN_8016D4B0, (base + 0x13C) as u32);
                 // observed: `cmpi r30,0` + `beq`; always false on 32-bit.
-                if base + 0x13C != 0 {
+                if (base as u32).wrapping_add(0x13C) != 0 {
                     platform::call2(FUN_802D7B20, (base + 0x13C) as u32, 0);
                 }
             }
-            if base + 0x8 != 0 && base + 0x18 != 0 {
+            if (base as u32).wrapping_add(0x8) != 0 && (base as u32).wrapping_add(0x18) != 0 {
                 platform::call2(FUN_802D7B20, (base + 0x18) as u32, 0);
             }
         }
