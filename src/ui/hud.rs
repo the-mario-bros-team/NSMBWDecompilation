@@ -23216,10 +23216,10 @@ pub unsafe fn get_bits_77c_8003eb30(this: usize) -> u32 {
     (shell_actor.unk_77c() != 2) as u32
 }
 
-/// Answers whether state `2` carries bit 3 of the `+0x4` word.
+/// Answers whether state `2` carries bit 4 of the `+0x4` word.
 ///
 /// Both `bc 4,2` words are `bne`: the body leaves `r4 = 0` unless `+0x77C` is
-/// exactly `2` and `(+0x4 >> 3) & 1` is exactly `1`. It then moves `r4` to
+/// exactly `2` and `(+0x4 >> 4) & 1` is exactly `1`. It then moves `r4` to
 /// `r3` and returns.
 ///
 /// # Original (untabled)
@@ -23230,14 +23230,14 @@ pub unsafe fn get_bits_77c_8003eb30(this: usize) -> u32 {
 ///   offset `+0x2F4`).
 /// - observed: `lwz r0,0x77C(r3)`, `li r4,0`, `cmpi cr0,0,r0,2`,
 ///   `bc 4,2,0x8003EB24`, `lwz r0,0x4(r3)`, `rlwinm r0,r0,28,31,31`
-///   (bit 3), `cmpli cr0,0,r0,1`, `bc 4,2,0x8003EB24`, `li r4,1`,
+///   (bit 4), `cmpli cr0,0,r0,1`, `bc 4,2,0x8003EB24`, `li r4,1`,
 ///   `mr r3,r4`, `bclr 20,0`.
 ///
 /// # Arguments
 /// - `this`: actor with the `+0x77C` state word and the `+0x4` flag word.
 ///
 /// # Returns
-/// `1` when `+0x77C == 2` and bit 3 of `+0x4` is set, else `0`.
+/// `1` when `+0x77C == 2` and bit 4 of `+0x4` is set, else `0`.
 ///
 /// # Side effects
 /// None.
@@ -23252,7 +23252,7 @@ pub unsafe fn check_state2_param_bit_8003eb00(this: usize) -> u32 {
     let shell_actor = HudShellActor::at(this);
     let fbase = FBase::at(this);
     if shell_actor.unk_77c() == 2
-        && ((fbase.params() >> 3) & 1) == 1
+        && ((fbase.params() >> 4) & 1) == 1
     {
         1
     } else {
@@ -23440,7 +23440,7 @@ pub(crate) const S_DAMAGE_D264: usize = SDA_BASE - 0x7DE0;
 /// 4. `0x80096240(this, this+0xAC)` returns the direction byte; its low byte is
 ///    stored at `+0x348`, and `0x8042C1A4[direction]` (signed halfword) at
 ///    `+0x102`;
-/// 5. `+0x391 = bit 15 of *(u32 *)(this + 4)`;
+/// 5. `+0x391 = bit 16 of *(u32 *)(this + 4)`;
 /// 6. `+0x5EC = 0.0f`, `+0x858 = 0`, `+0x518 = 0`;
 /// 7. virtual slot `+0x2C8` with `this`, then return `1`.
 ///
@@ -23492,7 +23492,7 @@ pub unsafe fn init_jimen_pakkun_class_80031210(this: usize) -> u32 {
     let direction = platform::call2(FN_80096240_D264, p32(this), p32(this + 0xAC)) as u8;
     let heading =
         TableS168042c1a4D264Data::at(TABLE_S16_8042C1A4_D264).unk_0(direction as usize) as i16;
-    let side = ((en_jimen_pakkun_base.unk_4() >> 15) & 1) as u8;
+    let side = ((en_jimen_pakkun_base.unk_4() >> 16) & 1) as u8;
 
     en_jimen_pakkun_base.set_unk_348(direction);
     en_jimen_pakkun_base.set_unk_102(heading as u16);
@@ -25087,14 +25087,14 @@ pub unsafe fn tick_shell_gate_slots_8003d2f0(this: usize) {
 ///   `0x8003CBA0..0x8003CBAC`; `80166830(+0x5B8,...)` at
 ///   `0x8003CBB0..0x8003CBD0`; `80169F80(+0x544,+0x5B8,f1=1.0)` at
 ///   `0x8003CBD4..0x8003CBE0`; `80166BD0(+0x5B8,+0x544,...)` at
-///   `0x8003CBE4..0x8003CC00`; `rlwinm r0,r0,15,31,31` (bit 16) and
+///   `0x8003CBE4..0x8003CC00`; `rlwinm r0,r0,15,31,31` (bit 17) and
 ///   `80166EF0(+0x5B8,0,rate)` at `0x8003CC04..0x8003CC34`;
 ///   `8023A270(+0x540,"daikonbou") -> +0x584` at
 ///   `0x8003CC38..0x8003CC44`; `80167420(+0x588,...)` at
 ///   `0x8003CC48..0x8003CC68`; `80167B60`, `80169F80`, `80167B20` at
 ///   `0x8003CC6C..0x8003CC98`; `800690E0(+0x524)` at `0x8003CC9C`.
-/// - Twin: [`da_en_big_pile_create_mdl`] has the same shape but uses `0x227`, the
-///   `SDA2_BASE - 0x7E28`/`-0x7E18` scales and bit 17, so this body is a
+/// - Twin: [`da_en_big_pile_create_mdl`] has the same shape (and the same bit
+///   17) but uses `0x227` and the `SDA2_BASE - 0x7E28`/`-0x7E18` scales, so this body is a
 ///   second model-variant builder rather than a byte copy.
 ///
 /// # Arguments
@@ -25182,7 +25182,7 @@ pub unsafe fn build_daikonbou_model_8003cb10(this: usize) {
         0,
         1,
     );
-    let rate = if (fbase.params() >> 16) & 1 == 1 {
+    let rate = if (fbase.params() >> 17) & 1 == 1 {
         platform::read_f32(F32_SDA2_79E8_E265)
     } else {
         platform::read_f32(F32_SDA2_79E4_E265)
@@ -36591,9 +36591,9 @@ pub(crate) const W285_DAT_80352FD0: usize = 0x8035_2FD0;
 /// 3. owner virtuals `+0x290`, `+0x28C`, `+0x294` run; between the first two
 ///    bit 3 of the `+0x38E` byte is cleared;
 /// 4. `+0xB4` becomes `32.0`, `+0x5BC` (the reference handle) is cleared,
-///    `+0x5D8` receives bits 14-15 of the `+0x04` word and `+0x5DA` receives
-///    "the cleared `+0x38E` byte is non-zero";
-/// 5. when bit 7 of `+0x04` is clear, virtual `+0xD4` gets
+///    `+0x5D8` receives bits 12-13 of the `+0x04` word moved up to bits 14-15
+///    and `+0x5DA` receives bit 8 of the `+0x04` word;
+/// 5. when bit 8 of `+0x04` is clear, virtual `+0xD4` gets
 ///    `&DAT_80353090` (`StateID_Wait`); otherwise the low byte of `+0x04` is
 ///    stored at `+0x5DB` and [`da_en_door_set_parent_info_8002add0`] attaches that registry key, with
 ///    `&DAT_80352FD0` (`StateID_Search`) sent to `+0xD4` when no actor matches.
@@ -36630,14 +36630,10 @@ pub(crate) const W285_DAT_80352FD0: usize = 0x8035_2FD0;
 ///
 /// # Confidence
 /// high - every store, constant, slot offset and branch is literal. The
-/// `neg r0,r3` / `or` / `rlwinm ...,1,31,31` triple that turns the cleared
-/// `+0x38E` byte into `0`/`1` is the same non-zero idiom used by
-/// [`da_en_door_check_open_ok`]; the bit-14/15 extraction stores a 0..3 value through
-/// `sth`.
-///
-/// # Note
-/// The `andi.` result is what the non-zero test consumes, so the `+0x5DA`
-/// byte is zero exactly when the byte left in `+0x38E` is zero.
+/// `neg r0,r6` / `or` / `srwi 31` triple at `0x8002AF14..0x8002AF20` turns
+/// bit 8 of `+0x04` (`rlwinm. r6,r5,24,31,31`) into `0`/`1`, and the same
+/// record bit drives the `beq`; `rlwinm r3,r5,2,16,17` stores
+/// `(+0x04 & 0x3000) << 2` through `sth`.
 pub unsafe fn reset_door_record_8002ae50(this: usize) -> u32 {
     let this_fields = UirHudThis::at(this);
     let en_door = DaEnDoor::at(this);
@@ -36670,11 +36666,12 @@ pub unsafe fn reset_door_record_8002ae50(this: usize) -> u32 {
 
     let flags = fbase.params();
     body.pos().set_z(read_f32(W285_F32_SDA2_7CA8));
-    en_door.set_unk_5d8(((flags >> 14) & 3) as u16);
-    this_fields.set_unk_5da(u8::from(flags_byte != 0));
+    let linked = (flags >> 8) & 1;
+    en_door.set_unk_5d8(((flags & 0x3000) << 2) as u16);
+    this_fields.set_unk_5da(u8::from(linked != 0));
     en_door.set_unk_5bc(0);
 
-    if (flags & 0x80) == 0 {
+    if linked == 0 {
         platform::call2(
             vtable_method(this, 0x60, 0xD4),
             p32(this),

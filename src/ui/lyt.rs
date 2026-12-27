@@ -15981,9 +15981,12 @@ unsafe fn window_emit_cell(
 ///
 /// This is `nw4hbm::lyt::Pane::CalculateMtx` as invoked through the `Window`
 /// vtable (`0x8032B524 + 0x08`). It early-outs unless the pane's `+0xCF` bit
-/// 0 is set or the draw-info `+0x50` bit 3 (`0x08`) is set. The local matrix
+/// 0 is set or the draw-info `+0x50` bit 4 (`0x10`) is set. The local matrix
 /// is a scale followed by X/Y/Z rotation and translation; the result is
-/// stored at `+0x54`.
+/// stored at `+0x54`. The parent scale applies when `+0x50` has `0x20` (and
+/// the pane `+0xCF` has `0x4`); with no parent pane, `0x80` copies `+0x54`
+/// to `+0x84` (`rlwinm 28/27/25,31,31` at `0x80183C7C`/`0x80183C8C`/
+/// `0x80183D90`).
 ///
 /// # Original (untabled)
 /// - Address: `0x80183C40` (768 bytes), method 2 (run offset `+0x008`, vtable offset `+0x010`)
@@ -16014,12 +16017,12 @@ pub unsafe fn calc_pane_matrix_80183c40(pane: usize, draw_info: usize) {
     let draw_view = HbmLytDrawInfo::at(draw_info);
     let control = pane_view.unk_cf();
     let draw_flags = draw_view.unk_50();
-    if (control & 1) == 0 && (draw_flags & 0x08) == 0 {
+    if (control & 1) == 0 && (draw_flags & 0x10) == 0 {
         return;
     }
 
     let mut scale_xy = [LytPane::at(pane as usize).scale().x(), LytPane::at(pane as usize).scale().y()];
-    if (draw_flags & 0x10) != 0 && (control & 4) != 0 {
+    if (draw_flags & 0x20) != 0 && (control & 4) != 0 {
         scale_xy[0] *= draw_view.unk_44();
         scale_xy[1] *= draw_view.unk_48();
     }
@@ -16077,7 +16080,7 @@ pub unsafe fn calc_pane_matrix_80183c40(pane: usize, draw_info: usize) {
             pane + 0x54,
             pane + 0x84,
         );
-    } else if (draw_flags & 0x40) != 0 {
+    } else if (draw_flags & 0x80) != 0 {
         let mut offset = 0usize;
         while offset < 0x30 {
             HbmLytPane::at(pane).set_unk_84(offset as usize, HbmLytPane::at(pane).unk_54(offset as usize));

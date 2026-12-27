@@ -7014,8 +7014,8 @@ pub unsafe fn match_name_suffix_800bab20(this: u32, text: u32) -> u32 {
 /// - Table: slot `163` of `0x803130F8` (word at `0x80313380`), a 167-slot run.
 /// - Observed: `node = 0x8023B300(r6)`, `key = node + u32[node+8]` (zero when
 ///   that word is zero). A string compare with `0x80427A50` (`"face_1"`) adds
-///   `(i16[this->4+0x75C]*90)` and `(i16[this->4+0x75A]*90)`, each rounded by
-///   the `srawi 14`/`addze` pair, to `+0x30`/`+0x34` of the `0x80241710`
+///   `(i16[this->4+0x75C]*90)` and `(i16[this->4+0x75A]*90)`, each divided by
+///   `0x4000` toward zero by the `srawi 14`/`addze` pair, to `+0x30`/`+0x34` of the `0x80241710`
 ///   position and writes it back through `0x80241AA0`. Otherwise the flag bytes
 ///   at `this->4+0x7B5`/`+0x7B4`/`+0x7B6` gate the `"arm_l1"/"arm_r1"`,
 ///   `"leg_l1"/"leg_r1"` and `"koopaJr_all_root"` compares, each writing the
@@ -7034,8 +7034,8 @@ pub unsafe fn match_name_suffix_800bab20(this: u32, text: u32) -> u32 {
 /// # Confidence
 /// medium - the four key strings, all call targets and every offset are
 /// literal; the `0x001000`-scale stores are `0.001`/`0.01` read from SDA2, and
-/// the signed `srawi 14`/`addze` divide is reproduced as a rounded `i32`
-/// quotient.
+/// the signed `srawi 14`/`addze` divide is reproduced as an `i32` quotient
+/// truncated toward zero.
 pub unsafe fn adjust_model_node_by_part_name_8009da80(this: u32, _arg4: u32, target: u32, source: u32) {
     let base = this as usize;
     let base_view = Obj8009da80::at(base);

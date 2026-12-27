@@ -3252,7 +3252,7 @@ pub unsafe fn init_track_entries_80062850(this: usize) {
 ///   the `bclr 20,0` at `0x80063ABC`.
 /// - Table: slot `0` of `0x80307B50` (word at `0x80307B50`), and slot `0` of
 ///   `0x80309DA8` (word at `0x80309DA8`), role unknown.
-/// - Observed: `0x4330` + the `r2-0x7590` double and `fsubs` turn bit 7 of
+/// - Observed: `0x4330` + the `r2-0x7590` double and `fsubs` turn bit 8 of
 ///   `+0x04` into the single stored at `+0x3D4`; the top nibble of `+0x04`
 ///   goes to `+0x3DC`, `3` to `+0x3DD`, zero to `+0x3D0`; the `+0x60` vtable
 ///   `+0xE0` call must return non-zero; `+0x3DD > 1` selects `+0xB0`, else
@@ -3278,7 +3278,7 @@ pub unsafe fn init_spin_child_from_param_800639e0(this: usize) -> u32 {
     let obj80063_b60 = Obj80063B60::at(this);
     let word = obj80063_b60.unk_4();
     let flag = ((word >> 8) & 1) as f32;
-    let index = (word >> 28) & 0xF;
+    let index = word >> 28;
     obj80063_b60.set_unk_3d0(0);
     obj80063_b60.set_unk_3d4(flag);
     obj80063_b60.set_unk_3dc(index as u8);
@@ -4563,14 +4563,14 @@ pub unsafe fn noop_800452d4() {}
 ///   preceding routine ends with `bclr` at `0x80042B38`.
 /// - Table: none - the `pointers` column is `0` in
 ///   `work/phase15/deferred2/e00.tsv`.
-/// - Observed: `r6 = this[4]`; `r7 = rlwinm(r6,12,29,31)` (bits 17-19);
+/// - Observed: `r6 = this[4]`; `r7 = rlwinm(r6,12,29,31)` (bits 20-22);
 ///   if `r7 >= 4` it stores `1` at `this[0x3D8]`, picks the `0x8035_414C`
 ///   record and tail-dispatches slot `+0x18` of `[this+0x394]` with
-///   `r3 = this+0x394`; otherwise `r4 = rlwinm(r6,16,28,31)+1` (bits 12-15),
+///   `r3 = this+0x394`; otherwise `r4 = rlwinm(r6,16,28,31)+1` (bits 16-19),
 ///   converts it through the `0x43300000` bias, multiplies by `0.125`, stores
 ///   `this[0xAC]`/`this[0xB0]` copies at `+0x3D0`/`+0x3D4`, the facing byte at
-///   `+0x348`, one of `+0xE8`/`+0xEC` from the `facing` switch, the high nibble
-///   at `+0x3D9`, and dispatches `+0x18` with the `0x8035_40CC` record when bit
+///   `+0x348`, one of `+0xE8`/`+0xEC` from the `facing` switch, bits 4-7
+///   (`rlwinm r0,r6,28,28,31`) at `+0x3D9`, and dispatches `+0x18` with the `0x8035_40CC` record when bit
 ///   8 of `r6` is set, else `0x8035_400C`; returns `1`.
 ///
 /// # Arguments

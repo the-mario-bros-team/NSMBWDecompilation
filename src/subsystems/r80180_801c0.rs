@@ -282,7 +282,7 @@ pub unsafe fn set_vi_dimming_timeout_801be350(value: u32) -> u32 {
 /// - Table: word at `0x8032B328` (single pointer site in slice s14), role
 ///   unknown.
 /// - Observed: `lwz r0,0x0C(this)` / `cmpi` skips the body when zero;
-///   `lbz r0,0x50(r4)` and `rlwinm. r0,r0,29,31,31` require bit `0x04`;
+///   `lbz r0,0x50(r4)` and `rlwinm. r0,r0,29,31,31` require bit `0x08`;
 ///   `lwz r12,0(r3)` / `lwz r12,0x60(r12)` / `bcctr` with `r3` unchanged;
 ///   `0x00FF00FF` is stored at `r1+8`; `bl 0x801845A0` stores `r3` at
 ///   `r1+0x10` and `r4` at `r1+0x14`; `bl 0x8017F0B0` with
@@ -291,7 +291,7 @@ pub unsafe fn set_vi_dimming_timeout_801be350(value: u32) -> u32 {
 /// # Arguments
 /// * `this` - object whose `+0x0C` gates the body and whose slot `+0x60` runs
 ///   (r3).
-/// * `arg4` - object whose `+0x50` byte carries the `0x04` gate (r4).
+/// * `arg4` - object whose `+0x50` byte carries the `0x08` gate (r4).
 ///
 /// # Returns
 /// Nothing.
