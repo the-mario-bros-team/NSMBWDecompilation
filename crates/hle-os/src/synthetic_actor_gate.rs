@@ -140,6 +140,117 @@ fn step_actor(system: &mut System) -> (Vec<u8>, u64) {
     (snap.into_bytes(), system.mem.hash())
 }
 
+mod lockstep_replay {
+    use super::*;
+
+    const VALUE: u32 = 0x8050_0000;
+    const TAIL: u32 = ACTOR + 16;
+
+    unsafe fn update(
+        rt: &mut (dyn GuestRuntime + 'static),
+        g: &[u32; 32],
+        _: &[[f64; 2]; 32],
+    ) -> u32 {
+        let value = rt.memory().read_u32(g[3]).unwrap();
+        rt.memory()
+            .write_u32(g[3], value + 3 + u32::from(g[5] == 1))
+            .unwrap();
+        g[3] + u32::from(g[5] == 2)
+    }
+
+    fn setup(fixture: &DiscFixture, replay: bool) -> System {
+        let mut s = fixture.boot("replay");
+        // This loop crosses the first poll before the actor's read/modify/write.
+        let delay = [
+            0x3880_012c, // li r4,300
+            0x7c89_03a6, // mtctr r4
+            0x3884_ffff, // addi r4,r4,-1
+            0x4200_fffc, // bdnz -4
+        ];
+        for (i, word) in delay.into_iter().chain(WORDS).enumerate() {
+            s.mem.write_u32(ACTOR + i as u32 * 4, word).unwrap();
+        }
+        s.mem.write_u32(VALUE, 100).unwrap();
+        s.cpu.pc = ACTOR;
+        s.cpu.lr = PARK;
+        s.cpu.gpr[3] = VALUE;
+        s.cpu.gpr[5] = 0;
+        s.cpu.msr &= !MSR_EE;
+        s.set_native_lockstep(true, 1);
+        s.register_native(ACTOR, update);
+        let mut shadow = ShadowRuntime::new();
+        shadow.replay_slices = replay;
+        s.native_shadow = Some(shadow);
+        s
+    }
+
+    #[test]
+    fn validates_across_poll_without_changing_machine() {
+        let fixture = DiscFixture::new();
+        let mut old = setup(&fixture, false);
+        let mut new = setup(&fixture, true);
+        for s in [&mut old, &mut new] {
+            s.run_field(s.cpu.cycles + 2 * SLICE).unwrap();
+            assert_eq!(s.mem.read_u32(VALUE), Ok(103));
+            assert_eq!(s.cpu.pc, PARK);
+        }
+        assert_eq!(old.native_per_body(), vec![(ACTOR, 0, 0, 1)]);
+        assert_eq!(new.native_per_body(), vec![(ACTOR, 1, 0, 0)]);
+        assert!(same_cpu_state(&mut old.cpu, &mut new.cpu));
+        assert_eq!(old.steps, new.steps);
+        assert_eq!(old.mem.hash(), new.mem.hash());
+    }
+
+    #[test]
+    fn wrong_ram_or_return_fails_after_poll() {
+        for fault in [1, 2] {
+            let fixture = DiscFixture::new();
+            let mut s = setup(&fixture, true);
+            s.cpu.gpr[5] = fault;
+            s.run_field(s.cpu.cycles + 2 * SLICE).unwrap();
+            assert_eq!(s.native_per_body(), vec![(ACTOR, 0, 1, 0)]);
+            assert_eq!(s.native_report(), (0, 1));
+            assert_eq!(s.mem.read_u32(VALUE), Ok(103));
+            assert_eq!(s.cpu.gpr[3], VALUE);
+        }
+    }
+
+    #[test]
+    fn replay_yields_to_next_registered_entry_and_to_field_end() {
+        let fixture = DiscFixture::new();
+        let mut s = setup(&fixture, true);
+        s.register_native(TAIL, update);
+        s.run_field(s.cpu.cycles + 2 * SLICE).unwrap();
+        assert_eq!(s.native_per_body(), vec![(ACTOR, 0, 0, 1), (TAIL, 1, 0, 0)]);
+        let mut stopped = setup(&fixture, true);
+        stopped.run_field(stopped.cpu.cycles + SLICE).unwrap();
+        assert!(stopped.native_pending.is_none());
+        assert_eq!(stopped.native_per_body(), vec![(ACTOR, 0, 0, 1)]);
+    }
+
+    #[test]
+    fn replay_requires_exact_guest_cpu_and_all_ram_even_on_stack() {
+        for alter_cpu in [false, true] {
+            let fixture = DiscFixture::new();
+            let mut s = setup(&fixture, true);
+            s.cpu.gpr[1] = 0x8160_0000;
+            assert!(!s.run_native(ACTOR));
+            s.native_pending.as_mut().unwrap().crossed_slice = true;
+            for _ in 0..606 {
+                s.cpu.step(&mut s.mem).unwrap();
+            }
+            assert_eq!(s.cpu.pc, PARK);
+            if alter_cpu {
+                s.cpu.gpr[11] ^= 1;
+            } else {
+                s.mem.write_u32(s.cpu.gpr[1] - 4, 0x1234).unwrap();
+            }
+            s.finish_lockstep();
+            assert_eq!(s.native_per_body(), vec![(ACTOR, 0, 0, 1)]);
+        }
+    }
+}
+
 #[test]
 #[ignore = "full-RAM hashes are slow in debug; run this gate with --profile quick -- --ignored"]
 fn synthetic_native_actor_matches_98_checkpoints() {
