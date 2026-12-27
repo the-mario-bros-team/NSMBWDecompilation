@@ -179,7 +179,7 @@ impl Scanner {
                     };
                     match mem.ram(src, 4 * size as usize) {
                         Some(words) => {
-                            for (i, word) in words.chunks_exact(4).enumerate() {
+                            for (i, word) in words.as_chunks::<4>().0.iter().enumerate() {
                                 observe_word(i as u32, Some(word));
                             }
                             out.push(0x10);
@@ -864,6 +864,7 @@ impl GpuPort {
     /// indexed formats to match the visible MDL0 meshes.
     /// The caller verifies RAM payload identity and keeps the original FIFO
     /// until `Ok(true)`.
+    #[expect(clippy::too_many_arguments, reason = "preserve the public FIFO replacement API")]
     pub fn replace_model_fifo_with_setup(
         &mut self,
         mem: &Mem,

@@ -99,20 +99,20 @@ impl Program {
             sampler: 0,
             srt: None,
         }; MAX_TEXTURES];
-        for (map, bytes) in maps.iter_mut().zip(take(map_count * 4)?.chunks_exact(4)) {
+        for (map, bytes) in maps.iter_mut().zip(take(map_count * 4)?.as_chunks::<4>().0) {
             map.slot = u16_at(bytes, 0);
             map.sampler = sampler_settings(u16_at(bytes, 2))
                 .ok_or_else(|| unsupported("texture sampling mode"))?;
         }
         let mut srts = [[0.0; 5]; MAX_SRTS];
-        for (srt, bytes) in srts.iter_mut().zip(take(srt_count * 20)?.chunks_exact(20)) {
+        for (srt, bytes) in srts.iter_mut().zip(take(srt_count * 20)?.as_chunks::<20>().0) {
             *srt = std::array::from_fn(|i| float_at(bytes, i * 4));
             texture_srt_transform(*srt, true).ok_or_else(|| unsupported("texture SRT"))?;
         }
         let mut texgens = [None; MAX_TEXGENS];
         for (texgen, bytes) in texgens
             .iter_mut()
-            .zip(take(texgen_count * 4)?.chunks_exact(4))
+            .zip(take(texgen_count * 4)?.as_chunks::<4>().0)
         {
             // GX_TG_MTX2x4 from TEX0, the one coordinate set panes are read with.
             *texgen = match *bytes {

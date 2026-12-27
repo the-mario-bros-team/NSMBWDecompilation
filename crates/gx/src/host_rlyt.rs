@@ -3759,9 +3759,10 @@ mod tests {
     }
 
     type TestTarget = (u8, u8, f32);
+    type TestMaterial<'a> = (&'a [u8], &'a [(&'a [u8; 4], &'a [TestTarget])]);
 
     /// A clip of one-key material tracks: slot, element, and value.
-    fn material_clip(version: u8, contents: &[(&[u8], &[(&[u8; 4], &[TestTarget])])]) -> Vec<u8> {
+    fn material_clip(version: u8, contents: &[TestMaterial<'_>]) -> Vec<u8> {
         /// Records behind a table of offsets, which count from `base` bytes
         /// before the table.
         fn table(base: usize, records: &[Vec<u8>]) -> Vec<u8> {
@@ -3840,7 +3841,7 @@ mod tests {
 
     #[test]
     fn version_10_clips_animate_several_materials_in_several_ways() {
-        let paper: (&[u8], &[(&[u8; 4], &[TestTarget])]) = (
+        let paper: TestMaterial<'_> = (
             b"paper",
             &[
                 // Slot 5 and map 3 do not exist: the library skips them.
@@ -3850,7 +3851,7 @@ mod tests {
                 (b"RLIM", &[(0, 0, 1.0)]),
             ],
         );
-        let other: (&[u8], &[(&[u8; 4], &[TestTarget])]) =
+        let other: TestMaterial<'_> =
             (b"other", &[(b"RLMC", &[(0, 12, -5000.0)])]);
         assert!(PictureAnimation::parse(&material_clip(8, &[paper])).is_err());
         assert!(PictureAnimation::parse(&material_clip(8, &[other])).is_err());

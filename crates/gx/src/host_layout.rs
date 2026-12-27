@@ -1126,14 +1126,14 @@ mod tests {
         assert_eq!(out.draw_ops, 4);
         for (vertices, alpha) in out
             .vertices
-            .chunks_exact(4)
+            .as_chunks::<4>().0.iter()
             .zip([0.375, 0.1875, 0.375, 0.0])
         {
             for vertex in vertices {
                 assert_eq!(vertex.color[0], [0.25, 0.5, 1.0, alpha]);
             }
         }
-        for vertices in out.vertices[4..].chunks_exact(4) {
+        for vertices in out.vertices[4..].as_chunks::<4>().0 {
             for (base, actual) in out.vertices[..4].iter().zip(vertices) {
                 assert_eq!(actual.pos, base.pos);
                 assert_eq!(actual.tex, base.tex);

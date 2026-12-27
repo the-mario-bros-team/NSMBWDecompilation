@@ -24,7 +24,6 @@ const PANE_ALPHA_TARGET: u8 = 16;
 /// endpoints. It does not advance a playhead or wrap a looping clip.
 pub struct PictureAnimation {
     frame_count: u16,
-    v10: bool,
     panes: BTreeMap<PaneName, PaneTracks>,
     materials: Vec<MaterialTracks>,
     pattern_names: Vec<Box<[u8]>>,
@@ -223,7 +222,6 @@ impl PictureAnimation {
         };
         Ok(Self {
             frame_count,
-            v10,
             panes,
             materials,
             pattern_names,

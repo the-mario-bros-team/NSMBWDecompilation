@@ -182,7 +182,7 @@ fn triangles(out: &gx::Output) -> Vec<(gx::Shading, gx::Raster, gx::Rect, [[u32;
     for c in &out.cmds {
         let gx::Cmd::Draw(d) = c else { continue };
         let idx = &out.indices[d.first as usize..(d.first + d.count) as usize];
-        for t in idx.chunks_exact(3) {
+        for t in idx.as_chunks::<3>().0 {
             let v: [[u32; 36]; 3] = std::array::from_fn(|k| { let i = t[k]; if !d.pulled { bits(&out.vertices[i as usize]) } else { bits(&gx::pull::transform_pulled(out, i >> 16, i & 0xFFFF)) } });
             tris.push((out.shadings[d.shading as usize], d.raster, d.scissor, v));
         }

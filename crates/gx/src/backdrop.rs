@@ -78,16 +78,18 @@ impl Learned {
     }
 }
 
+type LayerSample = ([f32; 2], [f32; 2], HashMap<i32, Vec<[f32; 2]>>);
+
 /// What is known about the background layers, kept by each window's owner.
 #[derive(Clone, Default)]
 pub struct Backdrop {
     layers: HashMap<i32, Learned>,
     /// The last field: its camera centre and size, and each layer's
     /// pieces' translations over the zoom, in draw order.
-    prev: Option<([f32; 2], [f32; 2], HashMap<i32, Vec<[f32; 2]>>)>,
+    prev: Option<LayerSample>,
     /// The field heights are measured from: a reference kept until the
     /// height has moved [`STEP`] from it (or the camera moved vertically).
-    href: Option<([f32; 2], [f32; 2], HashMap<i32, Vec<[f32; 2]>>)>,
+    href: Option<LayerSample>,
 }
 
 fn median(mut v: Vec<f32>) -> Option<f32> {
@@ -120,7 +122,7 @@ impl Backdrop {
             let Some(zoom) = normal.map(|n| pieces[0].scale / n).filter(|z| *z > 1e-3) else { continue };
             norm.insert(*z, pieces.iter().map(|l| [l.t[0] / zoom, l.t[1] / zoom]).collect());
         }
-        if let Some((was, size, before)) = &self.prev {
+        if let Some((was, _, before)) = &self.prev {
             let moved = cam.centre[0] - was[0];
             if moved.abs() >= 0.5 {
                 for (z, ts) in &norm {
