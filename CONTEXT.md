@@ -382,6 +382,14 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   signature **and adapter** (`native-hooks`): `0x8078CDB0`, `0x80791070`, `0x80792A00`, `0x807939C0`, `0x807A1000`,
   `0x800D5D00`+`0x800FF120`, `0x8066DAA0`, `0x80695580`, `0x800C5080`/`52E0`/`5410` (f2), `0x800E4B50`,
   `0x802BE1E0`/`1F0`/`200`, `0x802C6A20`, `0x802C99F0`, `0x80171680` (body also incomplete).
+- **2026-12-26, Claude (mothy):** two more offline readers (branch `team/readers4`). `gx::brres`
+  `Archive::load_materials` reads model materials with their shaders: textures, coordinates, lighting channels,
+  TEV and indirect stages, blending. On a USA revision 2 disc it takes all 2,473 materials of the 918 models;
+  the older `mdl0_tev_program` takes 587. `game-files` `egg.rs` now gives the fields of the light, light map, fog
+  and depth-of-field files (all 101), after their loaders in `src/resource/archive.rs`; it used to keep raw
+  bytes and say no code reads them, which was wrong. Not wired into the port, nothing drawn or compared with the
+  game's rendering. Still without a shared reader: `opening.bnr` and its sound (the Wii Menu's, not the game's).
+  Check: with `NSMBW_EXTRACT` set, `cargo test -p gx -p game-files -- --ignored --nocapture every_material environment_file`.
 - **2026-12-26, Claude (mothy):** `gx::host_rlyt` takes layout and animation version 10 (branch `team/rlyt11`).
   On the game files all 79 version 10 layouts parse and resolve their materials (before the second pass: 66 and 41),
   and all 328 animations parse (294) and apply to their layouts at a middle frame. New: `host_rlyt/program.rs`
