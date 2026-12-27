@@ -365,8 +365,8 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
     crate::platform::call1(crate::platform::rel(0x806B_7340usize), this as u32);
 
     // Block X - the two ring effects. Each is a `+0xA0` virtual of a distinct
-    // NW4R handle (`+0x1274` and `+0x1388`) receiving `f1 = +0xE0`,
-    // `f2 = +0xDC`, the effect name, two zeros, the record written by
+    // NW4R handle (`+0x1274` and `+0x1388`) receiving the effect name,
+    // two zeros, the record written by
     // `0x800E78E0` and (first call only) the `{+0xDC, +0xE0, +0xE4}` vector.
     let record = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 3]);
     abi_call4!(
@@ -376,34 +376,37 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
         crate::platform::rel(0x807F_5E00u32),
         0x8037_7DC8
     );
-    let position = crate::platform::GuestLocal::at_frame(0xC, [
-        DBaseActor::at(this as usize).scale().x(),
-        DBaseActor::at(this as usize).scale().y(),
-        DBaseActor::at(this as usize).scale().z(),
-    ]);
+    let position = crate::platform::GuestLocal::at_frame(
+        0xC,
+        [
+            DBaseActor::at(this as usize).scale().x(),
+            DBaseActor::at(this as usize).scale().y(),
+            DBaseActor::at(this as usize).scale().z(),
+        ],
+    );
     let appear = ptr_at((DaKokoopaRing::at(this).unk_1274() as usize) + 0xA0);
-    call_f32x2_u32x6(
-        appear,
-        position[1],
-        position[0],
+    let show = platform::guest_fn!(appear, fn(u32, u32, u32, u32, u32, u32, f32, f32) -> f64);
+    let next_f1 = show(
         (this + DaKokoopaRing::OFFSET_UNK_1274) as u32,
         crate::platform::rel(0x807F_5E38),
         0,
         record.as_mut_ptr() as u32,
         0,
         position.as_mut_ptr() as u32,
-    );
-    let tail = ptr_at((DaKokoopaRing::at(this).unk_1388() as usize) + 0xA0);
-    call_f32x2_u32x6(
-        tail,
         position[1],
         position[0],
+    );
+    let tail = ptr_at((DaKokoopaRing::at(this).unk_1388() as usize) + 0xA0);
+    // No lfs between the two virtual calls. The second sees the returned f1.
+    let show_tail = platform::guest_fn!(tail, fn(u32, u32, u32, u32, u32, u32, f64));
+    show_tail(
         (this + DaKokoopaRing::OFFSET_UNK_1388) as u32,
         crate::platform::rel(0x807F_5E4C),
         0,
         record.as_mut_ptr() as u32,
         0,
         0,
+        next_f1,
     );
 
     // Block Y - `emit_ringburst_effects_806b7690` runs when any probe is non-zero: `bc 4,2` after
@@ -459,6 +462,18 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         0x10,
         platform::read_f32(crate::platform::rel(0x807C_AB48)),
     ); // observed: `float local_a0[0]`
+       // The probe saves our r29 at -0x80+0x34. Its slot is later the
+       // translation word of the temporary matrix in 0x800E7880 (-0x60+8+0xC).
+    let preserve_probe_spill = || {
+        #[cfg(feature = "guest-memory")]
+        {
+            let saved = platform::GuestLocal::at_frame(
+                0u32.wrapping_sub(0x4C),
+                platform::rel(0x807F_5D88u32),
+            );
+            let _ = saved.as_ptr();
+        }
+    };
     let probe = call_f32x2_u32x2(
         0x8007_5270,
         DBaseActor::at(this).pos().x(),
@@ -467,11 +482,15 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         (height.as_mut_ptr() as *mut f32) as u32,
     );
 
-    let saved = crate::platform::GuestLocal::at_frame(0x70, [
-        DBaseActor::at(this).speed().x().to_bits(),
-        DBaseActor::at(this).speed().y().to_bits(),
-        DBaseActor::at(this).speed().z().to_bits(),
-    ]);
+    preserve_probe_spill();
+    let saved = crate::platform::GuestLocal::at_frame(
+        0x70,
+        [
+            DBaseActor::at(this).speed().x().to_bits(),
+            DBaseActor::at(this).speed().y().to_bits(),
+            DBaseActor::at(this).speed().z().to_bits(),
+        ],
+    );
     let _ = saved.as_ptr();
     let scale = if probe == 1 {
         platform::read_f32(crate::platform::rel(0x807C_ABD0))
@@ -677,6 +696,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
             DActor::at(this).layer() as u32,
             (height.as_mut_ptr() as *mut f32) as u32,
         );
+        preserve_probe_spill();
         if surface == 1 {
             crate::platform::guest_fn!(crate::platform::rel(0x806B_7B70usize), fn(usize, f32))(
                 this, *height,

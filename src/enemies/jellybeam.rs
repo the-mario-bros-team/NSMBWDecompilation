@@ -216,7 +216,8 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
             jelly.set_brake_accel((ro_f32(TWO) * rate * diff + diff * diff) / (ro_f32(TWO) * gap));
         }
     } else if state == 3 {
-        if jelly.brake_speed().abs() < speed.y().abs() {
+        // cror LT|EQ takes the frame check only for ordered speeds.
+        if !(speed.y().abs() <= jelly.brake_speed().abs()) {
             speed.set_y(speed.y() + jelly.brake_accel());
             if call1(FANM_IS_STOP, jelly.body_anim_addr()) != 0 && !jelly.stroke_clip_bound() {
                 play_body_clip(
@@ -232,9 +233,9 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
         } else {
             // observed: the clip frame is compared to `+0x5AC - 1.0`; the
             // export round-trips the subtraction through `float`.
-            let frame = call1_ret_f32(BANM_GET_FRAME, jelly.body_anim_addr()) as f64;
             let expected = ((jelly.body_anim_end() as f64) - ro_f32(ONE) as f64) as f32;
-            if frame == expected as f64 {
+            let frame = call1_ret_f32(BANM_GET_FRAME, jelly.body_anim_addr());
+            if frame == expected {
                 play_body_clip(
                     jelly.res_file_addr(),
                     jelly.model_addr(),
@@ -378,15 +379,17 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
             jelly.set_brake_accel((ro_f32(TWO) * rate * diff + diff * diff) / (ro_f32(TWO) * gap));
         }
         let frame = call2_ret_f32(ANM_TEX_SRT_GET_FRAME_MAX, jelly.light().mask_anim_addr(), 0);
-        jellybeam_set_light_blend_params_80a8c3b0(
-            ((frame as f64) - ro_f32(ONE) as f64) as f32 as f64,
-            ro_f32(F2_4) as f64,
-            ro_f32(F0_98) as f64,
-            jelly.light().addr as usize,
+        let blend = crate::platform::guest_fn!(rel(0x80A8_C3B0usize), fn(u32, f32, f32, f32));
+        blend(
+            jelly.light().addr,
+            frame - ro_f32(ONE),
+            ro_f32(F2_4),
+            ro_f32(F0_98),
         );
         DActor::at(actor).set_action_state(3);
     } else if state == 3 {
-        if jelly.brake_speed().abs() < speed.y().abs() {
+        // cror LT|EQ takes the stop branch only for ordered speeds.
+        if !(speed.y().abs() <= jelly.brake_speed().abs()) {
             speed.set_y(speed.y() + jelly.brake_accel());
             if call1(FANM_IS_STOP, jelly.body_anim_addr()) != 0 && !jelly.stroke_clip_bound() {
                 play_body_clip(
@@ -415,7 +418,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
             DActor::at(actor).set_action_state(4);
         }
     } else if state == 4 {
-        let remaining = (jelly.wait_timer() as i32) - 1;
+        let remaining = (jelly.wait_timer() as i32).wrapping_sub(1);
         jelly.set_wait_timer(remaining as u32);
         if remaining < 1 {
             jelly.set_wait_timer(0);

@@ -80,8 +80,9 @@ pub unsafe fn da_en_jugem_body_execute_state_move(actor: usize) {
     if jugem.alt_form() == 1 {
         #[cfg(feature = "guest-memory")]
         let (owner, r4) = {
-            let ret = crate::platform::call_registers(F_BASE_GET_CONNECT_PARENT, &[actor as u32], &[])
-                .expect("parent lookup failed");
+            let ret =
+                crate::platform::call_registers(F_BASE_GET_CONNECT_PARENT, &[actor as u32], &[])
+                    .expect("parent lookup failed");
             (ret.r3 as usize, ret.r4)
         };
         #[cfg(not(feature = "guest-memory"))]
@@ -122,10 +123,19 @@ pub unsafe fn da_en_jugem_body_execute_state_move(actor: usize) {
         call1(D_CC_ENTRY, act.cc().addr);
     }
 
-    if call1(rel(0x80A9_4BF0), actor as u32) != 0 {
-        call1(
+    #[cfg(feature = "guest-memory")]
+    let (update, r4) = {
+        let ret = crate::platform::call_registers(rel(0x80A9_4BF0usize), &[actor as u32], &[])
+            .expect("model update query failed");
+        (ret.r3, ret.r4)
+    };
+    #[cfg(not(feature = "guest-memory"))]
+    let (update, r4) = (call1(rel(0x80A9_4BF0), actor as u32), 0);
+    if update != 0 {
+        call2(
             vmethod(jugem.model_addr() as usize, 0, 0x1C),
             jugem.model_addr(),
+            r4,
         );
     }
 }

@@ -916,8 +916,8 @@ const BRRES_TYPE_MODELS: u32 = 0x8034_DF60;
 
 /// `0x804294A8` - source file name `arc.c`, passed to `OS_PANIC`.
 const ARC_SOURCE_FILE: usize = 0x8042_94A8;
-/// `0x8032A3E0` - `ARCInitHandle: bad archive format`.
-const ARC_BAD_FORMAT: usize = 0x8032_A3E0;
+/// `0x8032E2E0` - `ARCInitHandle: bad archive format`.
+const ARC_BAD_FORMAT: usize = 0x8032_E2E0;
 /// `0x8032E404` - `Warning: ARCOpen(): file '%s' was not found under %s in the archive.`
 const ARC_WARN_FORMAT: usize = 0x8032_E304;
 
@@ -1091,17 +1091,16 @@ pub unsafe fn arc_init_handle(data: usize, handle: usize) -> u32 {
         );
     }
 
-    let nodes = data + platform::read_u32(data + U8_HEADER_NODES) as usize;
-    let file_start = data + platform::read_u32(data + U8_HEADER_FILE_DATA) as usize;
-    let count = platform::read_u32(nodes + U8_NODE_SIZE_OR_NEXT);
-
     platform::write_u32(handle + ARC_BASE, data as u32);
-    platform::write_u32(handle + ARC_NODES, nodes as u32);
-    platform::write_u32(handle + ARC_FILE_START, file_start as u32);
+    let nodes = (data as u32).wrapping_add(platform::read_u32(data + U8_HEADER_NODES));
+    platform::write_u32(handle + ARC_NODES, nodes);
+    let file_start = (data as u32).wrapping_add(platform::read_u32(data + U8_HEADER_FILE_DATA));
+    platform::write_u32(handle + ARC_FILE_START, file_start);
+    let count = platform::read_u32(nodes as usize + U8_NODE_SIZE_OR_NEXT);
     platform::write_u32(handle + ARC_NODE_COUNT, count);
     platform::write_u32(
         handle + ARC_STRINGS,
-        (nodes + count as usize * U8_NODE_SIZE) as u32,
+        nodes.wrapping_add(count.wrapping_mul(U8_NODE_SIZE as u32)),
     );
     platform::write_u32(
         handle + ARC_FST_SIZE,
@@ -16583,10 +16582,11 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(
 
         pen = projected as f64;
         let left = rect_view.unk_0() as f64;
-        let left = if left < pen { left } else { pen };
+        // ble/bge leave the existing edges in place for unordered comparisons.
+        let left = if left > pen { pen } else { left };
         rect_view.set_unk_0(left as f32);
         let right = rect_view.unk_8() as f64;
-        let right = if pen < right { right } else { pen };
+        let right = if right < pen { pen } else { right };
         rect_view.set_unk_8(right as f32);
         printable = 1;
 

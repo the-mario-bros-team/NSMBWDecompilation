@@ -780,22 +780,49 @@ pub unsafe fn init_kokoopa_ball_806b5180(this: usize) -> u32 {
     DaKokoopaBall::at(this).set_unk_6d0(0);
 
     #[cfg(feature = "guest-memory")]
-    let shape = platform::call2(actor_method(this, 0x2A4), this as u32, r4);
+    let shape_result = platform::call_registers(
+        actor_method(this, 0x2A4),
+        &[this as u32, r4],
+        &[DaKokoopaBall::at(this).unk_6c8() as f64],
+    )
+    .expect("ball shape query failed");
+    #[cfg(feature = "guest-memory")]
+    let shape = shape_result.r3;
     #[cfg(not(feature = "guest-memory"))]
     let shape = abi_call1!(actor_method(this, 0x2A4), this);
     DaKokoopaBall::at(this).set_spin_speed(shape as i16);
 
     // observed: these float slots all get `this` in r3 (`mr r3,r25`).
-    let size = actor_method0_f32(this, 0x284);
+    // The three size calls only replace r3 and r12 between bctrls.
+    #[cfg(feature = "guest-memory")]
+    let mut measure = {
+        let mut previous = shape_result;
+        move |slot| {
+            previous = platform::call_registers(
+                actor_method(this, slot),
+                &[this as u32, previous.r4],
+                &[previous.f1],
+            )
+            .expect("ball size query failed");
+            previous.f1 as f32
+        }
+    };
+    #[cfg(not(feature = "guest-memory"))]
+    let measure = |slot| actor_method0_f32(this, slot);
+    let size = measure(0x284);
     DBaseActor::at(this).scale().set_x(size);
     DBaseActor::at(this).scale().set_y(size);
     DBaseActor::at(this).scale().set_z(size);
 
     let two = platform::read_f32(crate::platform::rel(0x807C_AAB0)); // 2.0
-    let first = two * actor_method0_f32(this, 0x288);
-    let second = two * actor_method0_f32(this, 0x288);
-    DActor::at(this).visible_offset().set_x(platform::read_f32(crate::platform::rel(0x807C_AA64)));
-    DActor::at(this).visible_offset().set_y(platform::read_f32(crate::platform::rel(0x807C_AA64)));
+    let first = two * measure(0x288);
+    let second = two * measure(0x288);
+    DActor::at(this)
+        .visible_offset()
+        .set_x(platform::read_f32(crate::platform::rel(0x807C_AA64)));
+    DActor::at(this)
+        .visible_offset()
+        .set_y(platform::read_f32(crate::platform::rel(0x807C_AA64)));
     DActor::at(this).visible_size().set_x(second);
     DActor::at(this).visible_size().set_y(first);
 
@@ -803,7 +830,9 @@ pub unsafe fn init_kokoopa_ball_806b5180(this: usize) -> u32 {
 
     abi_call1!(actor_method(this, 0x304), this);
 
-    DBaseActor::at(this).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_AA64)));
+    DBaseActor::at(this)
+        .pos()
+        .set_z(platform::read_f32(crate::platform::rel(0x807C_AA64)));
 
     // unknown: 0x8082C320 is a six-element static block of 40-byte records with
     // a shared word counter at 0x8082C32C; the record element type is not
@@ -855,7 +884,10 @@ pub unsafe fn init_kokoopa_ball_806b5180(this: usize) -> u32 {
             abi_call2!(0x802B_E800, crate::platform::rel(0x8082_C320u32), record);
             k += 1;
             record += 0x28;
-            platform::write_u32(crate::platform::rel(0x8082_C32C), platform::read_u32(crate::platform::rel(0x8082_C32C)) + 1);
+            platform::write_u32(
+                crate::platform::rel(0x8082_C32C),
+                platform::read_u32(crate::platform::rel(0x8082_C32C)) + 1,
+            );
         }
     }
 

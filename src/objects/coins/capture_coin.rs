@@ -379,7 +379,7 @@ pub unsafe fn stage_block_gx_state(_this: usize, viewport: usize, layer: u32) {
 /// the three BSS colour vectors are initialised elsewhere, so their values
 /// are read at runtime.
 pub unsafe fn stage_block_render_apply(this: usize) {
-    let mut camera = crate::platform::GuestLocal::at_frame_unwritten(0x120, [0u32; 18]);
+    let camera = crate::platform::GuestLocal::at_frame_unwritten(0x120, [0u32; 18]);
     // observed: 0x8008A230 fills the 72-byte camera snapshot.
     crate::platform::call1(0x8008_A230, camera.as_mut_ptr() as u32);
     let screen = call0_ret(0x8024_D5D0) as usize;
@@ -387,8 +387,7 @@ pub unsafe fn stage_block_render_apply(this: usize) {
     let height = DCaptureCoinScreen::at(screen).unk_6() as f32;
     DCaptureCoin::at(this).set_unk_1c(read_f32(W31_F_3600_B));
     DCaptureCoin::at(this).set_unk_20(read_f32(W31_F_32) + height);
-    let mut projection = crate::platform::GuestLocal::new( [0u32;
- 16]);
+    let projection = crate::platform::GuestLocal::at_frame_unwritten(0xB0, [0u32; 16]);
     call6_f64_ptr(
         0x801C_1350,
         0.5 * signed_x as f64,
@@ -422,65 +421,76 @@ pub unsafe fn stage_block_render_apply(this: usize) {
     );
     // observed 0x8008ADDC..0x8008ADE4: the third source vector is three words
     // (`0x80377DC8/7DCC/7DD0`), so the slot is nine words.
-    let mut colours = crate::platform::GuestLocal::new( [0u32;
- 9]);
-    colours[0] = read_u32(0x8037_7DEC);
-    colours[1] = read_u32(0x8037_7DF0);
-    colours[2] = read_u32(0x8037_7DF4);
-    colours[3] = read_u32(0x8037_7DE0);
-    colours[4] = read_u32(0x8037_7DE4);
-    colours[5] = read_u32(0x8037_7DE8);
-    colours[6] = read_u32(0x8037_7DC8);
-    colours[7] = read_u32(0x8037_7DCC);
-    colours[8] = read_u32(0x8037_7DD0);
-    let mut result = crate::platform::GuestLocal::new( [0f32;
- 8]);
+    let vectors = crate::platform::GuestLocal::at_frame(
+        0x28,
+        [
+            read_u32(0x8037_7DC8),
+            read_u32(0x8037_7DCC),
+            read_u32(0x8037_7DD0),
+            read_u32(0x8037_7DE0),
+            read_u32(0x8037_7DE4),
+            read_u32(0x8037_7DE8),
+            read_u32(0x8037_7DEC),
+            read_u32(0x8037_7DF0),
+            read_u32(0x8037_7DF4),
+        ],
+    );
+    let base = vectors.as_ptr() as u32;
+    let result = crate::platform::GuestLocal::at_frame_unwritten(0xF0, [0f32; 12]);
     platform::call4(
         0x801C_0DA0,
         result.as_mut_ptr() as u32,
-        colours.as_ptr() as u32,
-        (colours.as_ptr() as usize + 3 * 4) as u32,
-        (colours.as_ptr() as usize + 6 * 4) as u32,
+        base + 24,
+        base + 12,
+        base,
     );
     // observed: the two words are stored at `r1+0x20` and `lwzx` reads
     // `r1 + 0x20 + (+0x24) * 4` with no bounds check.
     let selector = crate::platform::GuestLocal::at_frame(
         0x20,
-        [read_u32(W31_COLOUR_WORDS), crate::game::layouts::W31ColourWordsRecord::at(W31_COLOUR_WORDS).unk_4()],
+        [
+            read_u32(W31_COLOUR_WORDS),
+            crate::game::layouts::W31ColourWordsRecord::at(W31_COLOUR_WORDS).unk_4(),
+        ],
     );
-    let chosen =
-        read_u32((selector.as_ptr() as u32).wrapping_add(DCaptureCoin::at(this).unk_24() << 2) as usize);
-    let mut matrix = crate::platform::GuestLocal::new( [0u32;
- 12]);
-    call8_f64_ptr(
-        0x802B_E580,
-        result[0] as f64,
-        result[1] as f64,
-        result[2] as f64,
-        result[3] as f64,
-        result[4] as f64,
-        result[5] as f64,
-        result[6] as f64,
-        result[7] as f64,
-        matrix.as_mut_ptr() as u32,
+    let chosen = read_u32(
+        (selector.as_ptr() as u32).wrapping_add(DCaptureCoin::at(this).unk_24() << 2) as usize,
     );
-    let mut viewport = crate::platform::GuestLocal::new( [chosen]);
-    stage_block_gx_state(this, viewport.as_mut_ptr() as usize, matrix.as_ptr() as u32);
+    // 0x802BE580 takes eight floats in f1..f8 and four more at sp+8..sp+20.
+    let copy_matrix = |offset| {
+        let matrix = crate::platform::GuestLocal::at_frame_unwritten(offset, [0u32; 12]);
+        let tail = crate::platform::GuestLocal::at_frame(
+            8,
+            [result[8], result[9], result[10], result[11]],
+        );
+        let _ = tail.as_ptr();
+        let copy =
+            platform::guest_fn!(0x802B_E580, fn(u32, f32, f32, f32, f32, f32, f32, f32, f32));
+        copy(
+            matrix.as_mut_ptr() as u32,
+            result[0],
+            result[1],
+            result[2],
+            result[3],
+            result[4],
+            result[5],
+            result[6],
+            result[7],
+        );
+        matrix
+    };
+    let matrix = copy_matrix(0x80);
+    let viewport = crate::platform::GuestLocal::at_frame(0x18, [chosen]);
+    platform::call3(
+        0x8008_A9C0,
+        this as u32,
+        viewport.as_ptr() as u32,
+        matrix.as_ptr() as u32,
+    );
     platform::call1(0x8024_D5E0, 0x7FF);
-    call8_f64_ptr(
-        0x802B_E580,
-        result[0] as f64,
-        result[1] as f64,
-        result[2] as f64,
-        result[3] as f64,
-        result[4] as f64,
-        result[5] as f64,
-        result[6] as f64,
-        result[7] as f64,
-        matrix.as_mut_ptr() as u32,
-    );
-    stage_block_actor_setup(this, matrix.as_ptr() as u32);
-    stage_block_fill_rect(this);
+    let second = copy_matrix(0x50);
+    platform::call2(0x8008_A780, this as u32, second.as_ptr() as u32);
+    platform::call1(0x8008_A8E0, this as u32);
     crate::platform::call1(0x8008_A280, camera.as_mut_ptr() as u32);
     platform::call1(0x802D_2F80, 0);
 }
