@@ -392,6 +392,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 33:**
+  - `0x80187710` still FAIL. Findings: r1 is `0x816FFE70` in the failing state, so `0x81700114` is `rows (r1+0x118) +
+    4*99` - a `stfsx` row store whose index is a glyph-record byte (`rec[8]`/`rec[9]` + 0..6). The per-cell store order
+    and index arithmetic in `window8_rows` template 0 match the listing; the open question is which later cell/template
+    writes slot 99 with -inf (a `fdivs` by zero) where the original keeps the 253.0 `o8` value.
+  - Live bonuses (pass locally): `0x80123F30` and sibling `0x80123FF0` (the tint is `lfs f0,-0x59E0(r2)` = 0.6, not
+    the 1.0 at `-0x59E4`; `0x80123E60` really uses `-0x59E4`), locals at `r1+0x28/8/0x10`; `0x80095520` (`b 0x800954D0`
+    thunk now calls by address, so the callee keeps its own frame).
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 32:**
   - **`0x8029D340` (World 1-1 replay `fifo_diff=@0x1DA`)**: the rotated-quad arm never stored the corner's y
     (`stfs f28,0x34(r1)` at `0x8029D9AC`), so every vertex y read stale stack. Now stored; the `stfd` doubles at

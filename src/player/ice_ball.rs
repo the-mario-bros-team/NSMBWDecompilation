@@ -534,11 +534,13 @@ pub unsafe fn da_ice_ball_yogan_splash(height: f64, object: usize) {
     let height_f = height as f32;
     // observed: the source is three floats, z = 6500.0 (`lfs f0,-0x59E8(r2)`);
     // 0x800929F0 reads all three.
-    let mut source = crate::platform::GuestLocal::new( [0u32; 3]);
+    // observed: the locals are the original's `r1+0x28` (source), `r1+8`
+    // (record) and `r1+0x10` (tint).
+    let mut source = crate::platform::GuestLocal::at_frame(0x28, [0u32; 3]);
     source[0] = DBaseActor::at(object).pos().x().to_bits();
     source[1] = height_f.to_bits();
     source[2] = platform::read_u32(SDA2_BASE - 0x59E8);
-    let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     platform::call2(
         FUN_8006A4B0,
         record.as_mut_ptr() as u32,
@@ -551,9 +553,10 @@ pub unsafe fn da_ice_ball_yogan_splash(height: f64, object: usize) {
         record.as_ptr() as u32,
         0,
     );
-    let one = platform::read_u32(R2_59E4_ONE);
-    // observed: the export fills six words although `0x800929F0` reads three.
-    let mut tint = crate::platform::GuestLocal::new( [one; 6]);
+    // observed: `lfs f0,-0x59E0(r2)` (0.6), not the 1.0 at `-0x59E4`; the
+    // export fills six words although `0x800929F0` reads three.
+    let tint_value = platform::read_u32(SDA2_BASE - 0x59E0);
+    let mut tint = crate::platform::GuestLocal::at_frame(0x10, [tint_value; 6]);
     platform::call5(
         FUN_800929F0,
         platform::read_u32(SDA_5798_PTR),
@@ -616,9 +619,10 @@ pub unsafe fn da_ice_ball_poison_splash(height: f64, object: usize) {
         record.as_ptr() as u32,
         0,
     );
-    let one = platform::read_u32(R2_59E4_ONE);
+    // observed: `lfs f0,-0x59E0(r2)` (0.6) here, not the 1.0 at `-0x59E4`.
+    let tint_value = platform::read_u32(SDA2_BASE - 0x59E0);
     // observed: the export fills six words although `0x800929F0` reads three.
-    let mut tint = crate::platform::GuestLocal::new( [one; 6]);
+    let mut tint = crate::platform::GuestLocal::new( [tint_value; 6]);
     platform::call5(
         FUN_800929F0,
         platform::read_u32(SDA_5798_PTR),
