@@ -22177,10 +22177,10 @@ pub unsafe fn da_pl_base_initialize_state_demo_control(this: usize) {
 pub unsafe fn da_pl_base_execute_state_demo_control(this: usize) {
     let pl = DaPlBase::at(this);
     let body = DBaseActor::at(this);
-    crate::game::player::da_pl_base_off_status(this, 116);
-    if crate::game::player::da_pl_base_is_status(this, 115) != 0 {
+    platform::call2(0x8005_6CB0, this as u32, 116);
+    if platform::call2(0x8005_6CF0, this as u32, 115) != 0 {
         if pl.flags_10d4() & 1 != 0 {
-            crate::game::player::da_pl_base_off_status(this, 115);
+            platform::call2(0x8005_6CB0, this as u32, 115);
         } else {
             let speed = body.forward_speed() * read_f32(B238_R2_76C8_0_98);
             body.set_forward_speed(speed);
@@ -22189,17 +22189,12 @@ pub unsafe fn da_pl_base_execute_state_demo_control(this: usize) {
 
     match pl.unk_3f4() {
         1 => {
-            crate::game::player::da_pl_base_on_status(this, 116);
+            platform::call2(0x8005_6C70, this as u32, 116);
             if pl.flags_10d4() & 1 != 0 {
                 if b238_record_test(this, B238_RECORD_8035425C) == 0
                     && b238_record_test(this, B238_RECORD_8035441C) == 0
                 {
-                    let _ = vcall60_2(
-                        this,
-                        0x294,
-                        B238_RECORD_8035425C as u32,
-                        1,
-                    );
+                    let _ = vcall60_2(this, 0x294, B238_RECORD_8035425C as u32, 1);
                 }
             } else if b238_record_test(this, B238_RECORD_8035431C) == 0 {
                 let _ = vcall60_2(this, 0x294, B238_RECORD_8035431C as u32, 0);
@@ -22213,16 +22208,16 @@ pub unsafe fn da_pl_base_execute_state_demo_control(this: usize) {
                 body.set_forward_speed(read_f32(B238_R2_7808_ZERO));
                 body.pos().set_x(anchor);
             } else if x < anchor {
-                crate::game::player::d_ac_py_key_on_demo_trigger(this + 0xEA4, 4);
+                platform::call2(0x8005_E960, (this + 0xea4) as u32, 4);
                 body.set_forward_speed(tolerance);
             } else {
-                crate::game::player::d_ac_py_key_on_demo_trigger(this + 0xEA4, 8);
+                platform::call2(0x8005_E960, (this + 0xea4) as u32, 8);
                 body.set_forward_speed(-tolerance);
             }
         }
         4 => {
             if pl.unk_145c() == 0 {
-                crate::game::player::da_pl_base_change_demo_state(this, B238_RECORD_8035476C, 0);
+                platform::call3(0x8004_E290, this as u32, B238_RECORD_8035476C as u32, 0);
             }
         }
         5 => {
@@ -22232,13 +22227,13 @@ pub unsafe fn da_pl_base_execute_state_demo_control(this: usize) {
             if !gated {
                 pl.set_unk_3f4(0);
             } else {
-                crate::game::player::da_pl_base_on_status(this, 116);
+                platform::call2(0x8005_6C70, this as u32, 116);
                 let flags = pl.flags_10d4();
                 let advance = if flags & 0x18 != 0 {
                     false
                 } else {
-                    crate::game::player::da_pl_base_check_kinopio_wait_bg(this, 0) == 0
-                        || crate::game::player::da_pl_base_check_kinopio_wait_bg(this, 1) == 0
+                    platform::call2(0x8005_26C0, this as u32, 0) == 0
+                        || platform::call2(0x8005_26C0, this as u32, 1) == 0
                 };
                 if !advance {
                     pl.set_unk_3f4(7);
@@ -22246,27 +22241,25 @@ pub unsafe fn da_pl_base_execute_state_demo_control(this: usize) {
                     body.set_forward_speed(read_f32(B238_R2_7808_ZERO));
                 } else {
                     let previous = pl.unk_460() as i16 as i32;
-                    let _ = crate::game::player::int_s_lib_calc_timer_int((this + 0x464) as *mut u32);
-                    let hit =
-                        crate::game::player::da_pl_base_is_hit_wall_kinopio_walk(this, pl.unk_460())
-                            != 0;
+                    let _ = platform::call1(0x8005_2ED0, (this + 0x464) as u32);
+                    let hit = platform::call2(0x8005_2650, this as u32, pl.unk_460()) != 0;
                     let near_anchor = hit || pl.unk_464() == 0;
                     if near_anchor {
                         b238_toggle_anchor(this);
                     } else {
                         let direction = pl.unk_460();
-                        let first = crate::game::player::da_pl_base_is_hit_ground_kinopio_walk(
-                            read_f32(B238_R2_77D4_FOUR),
-                            this,
-                            direction,
-                            1,
+                        let first = crate::platform::guest_fn!(
+                            0x8005_2500usize,
+                            fn(f32, usize, u32, u32) -> u32
+                        )(
+                            read_f32(B238_R2_77D4_FOUR), this, direction, 1
                         );
                         if first == 0
-                            && crate::game::player::da_pl_base_is_hit_ground_kinopio_walk(
-                                read_f32(B238_R2_7748_EIGHT),
-                                this,
-                                direction,
-                                1,
+                            && crate::platform::guest_fn!(
+                                0x8005_2500usize,
+                                fn(f32, usize, u32, u32) -> u32
+                            )(
+                                read_f32(B238_R2_7748_EIGHT), this, direction, 1
                             ) == 0
                         {
                             b238_toggle_anchor(this);
@@ -22278,11 +22271,11 @@ pub unsafe fn da_pl_base_execute_state_demo_control(this: usize) {
                     let step = read_f32(B238_R2_76C4_24) * sign;
                     let target = pl.unk_450() + step;
                     if body.pos().x() < target {
-                        crate::game::player::d_ac_py_key_on_demo_trigger(this + 0xEA4, 4);
+                        platform::call2(0x8005_E960, (this + 0xea4) as u32, 4);
                         body.set_forward_speed(pl.unk_45c());
                         pl.set_unk_460(0);
                     } else {
-                        crate::game::player::d_ac_py_key_on_demo_trigger(this + 0xEA4, 8);
+                        platform::call2(0x8005_E960, (this + 0xea4) as u32, 8);
                         pl.set_unk_460(1);
                         body.set_forward_speed(-pl.unk_45c());
                     }
@@ -22296,21 +22289,18 @@ pub unsafe fn da_pl_base_execute_state_demo_control(this: usize) {
             if b238_record_test(this, B238_RECORD_8035449C) == 0 {
                 pl.set_unk_3f4(0);
             } else {
-                crate::game::player::da_pl_base_on_status(this, 116);
+                platform::call2(0x8005_6C70, this as u32, 116);
                 if pl.flags_10d4() & 1 != 0
-                    && crate::game::player::da_pl_base_is_hit_wall_kinopio_walk(
-                        this,
-                        pl.unk_460(),
-                    ) != 0
+                    && platform::call2(0x8005_2650, this as u32, pl.unk_460()) != 0
                 {
                     let direction = pl.unk_460() ^ 1;
                     pl.set_unk_460(direction);
                 }
                 let speed = if pl.unk_460() == 0 {
-                    crate::game::player::d_ac_py_key_on_demo_trigger(this + 0xEA4, 4);
+                    platform::call2(0x8005_E960, (this + 0xea4) as u32, 4);
                     read_f32(B238_R2_76C0_0_5625)
                 } else {
-                    crate::game::player::d_ac_py_key_on_demo_trigger(this + 0xEA4, 8);
+                    platform::call2(0x8005_E960, (this + 0xea4) as u32, 8);
                     read_f32(B238_R2_76BC_NEG0_5625)
                 };
                 let _ = crate::engine::display::s_lib_chase_8015f470(
@@ -22327,11 +22317,11 @@ pub unsafe fn da_pl_base_execute_state_demo_control(this: usize) {
             if !gated {
                 pl.set_unk_3f4(0);
             } else {
-                crate::game::player::da_pl_base_on_status(this, 116);
-                crate::game::player::da_pl_base_on_status(this, 99);
-                let first = crate::game::player::da_pl_base_check_kinopio_wait_bg(this, 0);
-                if first == 0 || crate::game::player::da_pl_base_check_kinopio_wait_bg(this, 1) == 0 {
-                    crate::game::player::da_pl_base_set_control_demo_kinopio_walk(this);
+                platform::call2(0x8005_6C70, this as u32, 116);
+                platform::call2(0x8005_6C70, this as u32, 99);
+                let first = platform::call2(0x8005_26C0, this as u32, 0);
+                if first == 0 || platform::call2(0x8005_26C0, this as u32, 1) == 0 {
+                    platform::call1(0x8005_2300, this as u32);
                 }
             }
         }
@@ -23703,8 +23693,8 @@ pub unsafe fn d_ac_py_update_demo_kime_pose(this: usize, arg: u32) -> u32 {
     let state = sub.unk_3f0();
     if state.wrapping_sub(2) <= 1 {
         let manager = py.model() as usize;
-        if crate::resource::registry::m3d_fanm_is_stop(manager + 0x28) {
-            crate::game::player::da_pl_base_off_status(this, 0x6C);
+        if platform::call1(0x8016_9020, (manager + 0x28) as u32) != 0 {
+            platform::call2(0x8005_6CB0, this as u32, 0x6C);
             return 1;
         }
         return 0;
@@ -23746,9 +23736,7 @@ pub unsafe fn d_ac_py_update_demo_kime_pose(this: usize, arg: u32) -> u32 {
                     );
                 }
                 _ => {
-                    let variant = platform::read_u8(
-                        py.model() as usize + 0x151,
-                    );
+                    let variant = platform::read_u8(py.model() as usize + 0x151);
                     sub.set_unk_3f0(if matches!(variant, 2..=4) { 3 } else { 1 });
                     let manager = py.model() as usize;
                     let _ = d240_vcall_u32_f32x3(
@@ -23767,24 +23755,26 @@ pub unsafe fn d_ac_py_update_demo_kime_pose(this: usize, arg: u32) -> u32 {
         1 => d240_state1_tail(this),
         4 => {
             let manager = py.model() as usize;
-            if crate::resource::registry::m3d_fanm_check_frame(
+            if crate::platform::guest_fn!(0x8016_90E0usize, fn(f64, usize) -> u32)(
                 read_f32(R2_5868_FIVE) as f64,
                 manager + 0x28,
-            ) {
-                crate::game::player::da_pl_base_on_status(this, 0x70);
+            ) != 0
+            {
+                platform::call2(0x8005_6C70, this as u32, 0x70);
                 return 0;
             }
             let manager = py.model() as usize;
-            if crate::resource::registry::m3d_fanm_check_frame(
+            if crate::platform::guest_fn!(0x8016_90E0usize, fn(f64, usize) -> u32)(
                 read_f32(W90_R2_5848_TWELVE) as f64,
                 manager + 0x28,
-            ) {
-                crate::game::player::da_pl_base_off_status(this, 0x70);
+            ) != 0
+            {
+                platform::call2(0x8005_6CB0, this as u32, 0x70);
                 return 0;
             }
             let manager = py.model() as usize;
-            if crate::resource::registry::m3d_fanm_is_stop(manager + 0x28) {
-                crate::game::player::da_pl_base_off_status(this, 0x6C);
+            if platform::call1(0x8016_9020, (manager + 0x28) as u32) != 0 {
+                platform::call2(0x8005_6CB0, this as u32, 0x6C);
                 return 1;
             }
             0
@@ -23804,24 +23794,26 @@ pub unsafe fn d_ac_py_update_demo_kime_pose(this: usize, arg: u32) -> u32 {
 /// `this` must be live with a valid `+0x2A64` manager.
 pub(crate) unsafe fn d240_state1_tail(this: usize) -> u32 {
     let manager = DAcPy::at(this).model() as usize;
-    if crate::resource::registry::m3d_fanm_check_frame(
+    if crate::platform::guest_fn!(0x8016_90E0usize, fn(f64, usize) -> u32)(
         read_f32(D240_R2_56E4_41) as f64,
         manager + 0x28,
-    ) {
-        crate::game::stage::d_mario_mdl_set_head_id(manager, 1);
+    ) != 0
+    {
+        platform::call2(0x800C_AA10, manager as u32, 1);
         return 0;
     }
     let manager = DAcPy::at(this).model() as usize;
-    if crate::resource::registry::m3d_fanm_check_frame(
+    if crate::platform::guest_fn!(0x8016_90E0usize, fn(f64, usize) -> u32)(
         read_f32(D240_R2_56E0_107) as f64,
         manager + 0x28,
-    ) {
-        crate::game::stage::d_mario_mdl_set_head_id(manager, 0);
+    ) != 0
+    {
+        platform::call2(0x800C_AA10, manager as u32, 0);
         return 0;
     }
     let manager = DAcPy::at(this).model() as usize;
-    if crate::resource::registry::m3d_fanm_is_stop(manager + 0x28) {
-        crate::game::player::da_pl_base_off_status(this, 0x6C);
+    if platform::call1(0x8016_9020, (manager + 0x28) as u32) != 0 {
+        platform::call2(0x8005_6CB0, this as u32, 0x6C);
         return 1;
     }
     0
@@ -23953,13 +23945,9 @@ pub unsafe fn d_ac_py_execute_demo_goal_run(this: usize) {
         0 => {
             let mut settle_early = false;
             let counter = sub.unk_434();
-            if counter >= 3 {
-                // `0x800B2F00` is `0x80161490(record)` and returns the scale in
-                // `f1`; going through the forwarder keeps the float result.
-                // observed: `fcmpo cr0,f1,f0` right after the call: f1, not r3.
-                let random = crate::platform::guest_fn!(D240_FN_80161490, fn(u32) -> f32);
-                let scale = random(D240_SCALE_RECORD as u32);
-                if scale < 0.0 {
+            if (counter as i32) >= 3 {
+                let scale = crate::platform::guest_fn!(0x800B_2F00usize, fn() -> f64)();
+                if scale < read_f32(R2_591C_HALF) as f64 {
                     sub.set_unk_145c(0x3C);
                     sub.set_unk_3f4(2);
                     settle_early = true;
@@ -23967,7 +23955,7 @@ pub unsafe fn d_ac_py_execute_demo_goal_run(this: usize) {
             }
             if !settle_early {
                 sub.set_unk_3f4(1);
-                sub.set_unk_145c(counter + 10);
+                sub.set_unk_145c(sub.unk_434().wrapping_mul(5).wrapping_add(10));
             }
             d240_pose_scan(this);
             d240_pose_settle(this);
@@ -23975,17 +23963,14 @@ pub unsafe fn d_ac_py_execute_demo_goal_run(this: usize) {
         3 => {
             vcall60_0(this, 0x448);
             if body.pos().x() > sub.unk_3fc() {
-                let mut probe = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-                let answer = d240_call8(
-                    D240_FUN_80075820,
+                let probe = crate::platform::GuestLocal::at_frame_unwritten(8, 0f32);
+                let answer = platform::call5(
+                    0x8007_57B0,
                     body.pos().addr,
-                    ((probe.as_mut_ptr() as *mut f32)) as u32,
-                    0,
+                    probe.as_ptr() as u32,
                     0,
                     1,
-                    0xFFFF_FFFF,
-                    0,
-                    0,
+                    u32::MAX,
                 );
                 if answer != 0 {
                     let candidate = read_f32(R2_58FC_ONE) + *probe;
@@ -23996,10 +23981,10 @@ pub unsafe fn d_ac_py_execute_demo_goal_run(this: usize) {
                 body.pos().set_z(read_f32(D240_R2_56E8_NEG1800));
             }
             let target = read_f32(R2_5760_32) + sub.unk_3fc();
-            if crate::engine::display::s_lib_chase_8015f470(
+            if crate::platform::guest_fn!(0x8015_F470usize, fn(f64, f64, usize) -> u32)(
                 target as f64,
                 body.forward_speed() as f64,
-                (this + 0xAC) as *mut f32,
+                this + 0xAC,
             ) != 0
             {
                 let manager = py.model() as usize;
@@ -24012,12 +23997,12 @@ pub unsafe fn d_ac_py_execute_demo_goal_run(this: usize) {
                     0.0,
                 );
                 sub.set_unk_3f4(4);
-                crate::game::player::da_pl_base_on_status(this, 0x6E);
+                platform::call2(0x8005_6C70, this as u32, 0x6E);
             }
         }
         4 => body.pos().set_z(read_f32(D240_R2_56E8_NEG1800)),
         6 => {
-            crate::game::player::da_pl_base_set_normal_jump_gravity(this);
+            platform::call1(0x8004_C620, this as u32);
             let mut vertical = body.speed().y() + body.gravity();
             let limit = read_f32(R2_781C_NEG4);
             if vertical < limit {
@@ -24045,7 +24030,7 @@ pub unsafe fn d_ac_py_execute_demo_goal_run(this: usize) {
         }
         7 => {
             let manager = py.model() as usize;
-            if crate::resource::registry::m3d_fanm_is_stop(manager + 0x28) {
+            if platform::call1(0x8016_9020, (manager + 0x28) as u32) != 0 {
                 let manager = py.model() as usize;
                 let _ = d240_vcall_u32_f32x3(
                     manager,
@@ -24057,7 +24042,7 @@ pub unsafe fn d_ac_py_execute_demo_goal_run(this: usize) {
                 );
                 let counter = sub.unk_434();
                 sub.set_unk_3f4(1);
-                sub.set_unk_145c(counter << 2);
+                sub.set_unk_145c(counter.wrapping_mul(5));
             }
         }
         _ => {}
@@ -24071,10 +24056,10 @@ pub unsafe fn d_ac_py_execute_demo_goal_run(this: usize) {
 /// `this` must be live; the scanned ids must be safe for `0x8005FA60`.
 pub(crate) unsafe fn d240_pose_scan(this: usize) {
     for id in 0u8..4 {
-        let handle = crate::game::player::da_py_mng_get_yoshi(id);
-        if handle != 0 && crate::game::player::da_pl_base_is_status(handle, 0x65) != 0 {
+        let handle = platform::call1(0x8005_FA60, id as u32);
+        if handle != 0 && platform::call2(0x8005_6CF0, handle, 0x65) != 0 {
             let value = DaPlBase::at(this).unk_145c();
-            DaPlBase::at(this).set_unk_145c(value + 14);
+            DaPlBase::at(this).set_unk_145c(value.wrapping_add(14));
             break;
         }
     }
@@ -24098,7 +24083,7 @@ pub(crate) unsafe fn d240_pose_settle(this: usize) {
     let bits = RecD240PoseSettleGlobal::at(global).unk_10();
     RecD240PoseSettleGlobal::at(global).set_unk_10(bits | 0x20);
     if DaPlBase::at(this).unk_434() == 0 {
-        crate::game::player::da_py_demo_mng_set_demo_mode(global, 2, 0);
+        platform::call3(0x8005_B5C0, platform::read_u32(SDA_59EC_PTR), 2, 0);
     }
     let kind = DaPlBase::at(this).powerup();
     DActor::at(this).set_facing(0);
@@ -24110,21 +24095,14 @@ pub(crate) unsafe fn d240_pose_settle(this: usize) {
     let mut step = read_f32(D240_R2_56EC_2_6);
     if kind == 3 {
         let two = read_f32(R2_5918_TWO);
-        step = two * two;
+        step *= two;
     } else if DaPlBase::at(this).unk_3f4() == 2 {
         let vertical = read_f32(D240_R2_58CC_2_25);
         DBaseActor::at(this).set_forward_speed(vertical);
         step = read_f32(R2_5904_THREE);
     }
     let manager = DAcPy::at(this).model() as usize;
-    let _ = d240_vcall_u32_f32x3(
-        manager,
-        0x5C,
-        2,
-        step,
-        read_f32(R2_5868_FIVE),
-        0.0,
-    );
+    let _ = d240_vcall_u32_f32x3(manager, 0x5C, 2, step, read_f32(R2_5868_FIVE), 0.0);
     DaPlBase::at(this).set_unk_3f4(3);
 }
 
@@ -40705,8 +40683,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     let _current = platform::call1(W287_FUN_8005FD20, player as u32);
     let player_index = Rec80154f60Info::at(info).unk_120e() as usize;
     let rider = Rec80154f60Info::at(info).unk_120f() as u32;
-    let mut record_base =
-        platform::read_u32(W287_SDA_57E8) as usize + player_index * 0x3B0;
+    let mut record_base = platform::read_u32(W287_SDA_57E8) as usize + player_index * 0x3B0;
     if Rec80154f60RecordBase::at(record_base).unk_2c() == 0 {
         record_base = 0;
     }
@@ -40718,9 +40695,9 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         return 1;
     }
 
-    // Phase 1: the five small counters at scene + 0x901E4.
+    // Phase 1: five groups of four counters at scene + 0x901E4.
     let mut i = 0u32;
-    while i < 5 {
+    while i < 20 {
         let scene = platform::read_u32(W287_SDA_58B0) as usize;
         let cell = scene + 0x901E4 + i as usize;
         let value = platform::read_u8(cell);
@@ -40736,8 +40713,14 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     platform::call1(W287_FUN_800821E0, camera as u32);
     bg_gm.set_unk_8fea8(Rec80154f60Camera::at(camera).unk_38());
     bg_gm.set_unk_8feac(Rec80154f60Camera::at(camera).unk_3c());
-    Rec80154f60Camera::at(camera).set_unk_50(Rec80154f60Camera::at(camera).unk_38() + read_f32(W287_F_HALF) * Rec80154f60Camera::at(camera).unk_40());
-    Rec80154f60Camera::at(camera).set_unk_54(Rec80154f60Camera::at(camera).unk_3c() - read_f32(W287_F_HALF) * Rec80154f60Camera::at(camera).unk_44());
+    Rec80154f60Camera::at(camera).set_unk_50(
+        Rec80154f60Camera::at(camera).unk_38()
+            + read_f32(W287_F_HALF) * Rec80154f60Camera::at(camera).unk_40(),
+    );
+    Rec80154f60Camera::at(camera).set_unk_54(
+        Rec80154f60Camera::at(camera).unk_3c()
+            - read_f32(W287_F_HALF) * Rec80154f60Camera::at(camera).unk_44(),
+    );
 
     // Phase 2: the three zone tests. They only run for player 0 in the
     // "23" scene with the byte trio (1, 23, 0).
@@ -40876,9 +40859,15 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         let rider_kind = Rec80154f60Player::at(player).unk_349() as u32;
         // observed 0x80155608: `bc 4,0` skips when LT is false -> runs when < 0.
         if bg_gm.unk_90098() < read_f32(W287_F_ZERO) {
-            bg_gm.set_unk_900fe(platform::call2(W287_FUN_8008E530, record_base as u32, rider_kind) as u8);
-            bg_gm.set_unk_900ff(platform::call2(W287_FUN_8008E560, record_base as u32, rider_kind) as u8);
-            bg_gm.set_unk_90100(platform::call2(W287_FUN_8008E590, record_base as u32, rider_kind) as u8);
+            bg_gm.set_unk_900fe(
+                platform::call2(W287_FUN_8008E530, record_base as u32, rider_kind) as u8,
+            );
+            bg_gm.set_unk_900ff(
+                platform::call2(W287_FUN_8008E560, record_base as u32, rider_kind) as u8,
+            );
+            bg_gm.set_unk_90100(
+                platform::call2(W287_FUN_8008E590, record_base as u32, rider_kind) as u8,
+            );
             let scene = platform::read_u32(W287_SDA_58B0) as usize;
             bg_gm.set_unk_90098(w287_f32_1(W287_FUN_80078EB0, scene as u32));
 
@@ -40897,11 +40886,12 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                 let mut index = 0u32;
                 let count = platform::call1(W287_FUN_80078800, rider_kind);
                 while index < count {
-                    let record =
-                        platform::call2(W287_FUN_80078830, rider_kind, index) as usize;
+                    let record = platform::call2(W287_FUN_80078830, rider_kind, index) as usize;
                     if record != 0 {
-                        let slot = (RecDBgGmExecuteRecord::at(record).unk_12() as u32).wrapping_sub(1);
-                        let query = crate::platform::guest_fn!(W287_FUN_802DD1EC, fn(u32, u32, u32) -> u64);
+                        let slot =
+                            (RecDBgGmExecuteRecord::at(record).unk_12() as u32).wrapping_sub(1);
+                        let query =
+                            crate::platform::guest_fn!(W287_FUN_802DD1EC, fn(u32, u32, u32) -> u64);
                         let mask = query(0, 1, slot);
                         // observed: `0x8042A078` (`r13 - 0x5608`) holds a pointer
                         // to the two mask words tested against the u64 in r3:r4.
@@ -40923,12 +40913,10 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             }
         }
 
-        let current = platform::call2(
-            W287_FUN_8008E4D0,
-            record_base as u32,
-            rider_kind,
-        ) as u8;
-        bg_gm.set_unk_90101(platform::call2(W287_FUN_8008E500, record_base as u32, current as u32) as u8);
+        let current = platform::call2(W287_FUN_8008E4D0, record_base as u32, rider_kind) as u8;
+        bg_gm.set_unk_90101(
+            platform::call2(W287_FUN_8008E500, record_base as u32, current as u32) as u8,
+        );
 
         if bg_gm.unk_90021() != 0 {
             let wanted = bg_gm.unk_90020() as u32;
@@ -40939,11 +40927,14 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                 let mut switch_to = u32::MAX;
                 while index < count {
                     if index != bg_gm.unk_90020() as u32 {
-                        let record =
-                            platform::call2(W287_FUN_80078830, rider_kind, index) as usize;
+                        let record = platform::call2(W287_FUN_80078830, rider_kind, index) as usize;
                         if record != 0 {
-                            let slot = (RecDBgGmExecuteRecord::at(record).unk_12() as u32).wrapping_sub(1);
-                            let query = crate::platform::guest_fn!(W287_FUN_802DD1EC, fn(u32, u32, u32) -> u64);
+                            let slot =
+                                (RecDBgGmExecuteRecord::at(record).unk_12() as u32).wrapping_sub(1);
+                            let query = crate::platform::guest_fn!(
+                                W287_FUN_802DD1EC,
+                                fn(u32, u32, u32) -> u64
+                            );
                             let mask = query(0, 1, slot);
                             // observed 0x801557E0..0x80155840: `r24 = *(r13 - 0x5608)`;
                             // when the u64 mask meets the two words, OR it in, then
@@ -40954,7 +40945,8 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                             if (((mask >> 32) as u32 & word0) | (mask as u32 & word1)) != 0 {
                                 Rec80154f60Masks::at(masks).set_unk_4(word1 | mask as u32);
                                 platform::write_u32(masks, word0 | (mask >> 32) as u32);
-                                let active_slot = (Rec80154f60Active::at(active).unk_12() as u32).wrapping_sub(1);
+                                let active_slot =
+                                    (Rec80154f60Active::at(active).unk_12() as u32).wrapping_sub(1);
                                 let selected = query(0, 1, active_slot);
                                 let word0b = platform::read_u32(masks);
                                 let word1b = Rec80154f60Masks::at(masks).unk_4();
@@ -41001,7 +40993,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             let pick = w287_call0(W287_FUN_8005FC70) as u8;
             bg_gm.set_unk_90025(pick);
             let object = platform::call1(W287_FUN_8005F900, pick as u32) as usize;
-            let mut position = crate::platform::GuestLocal::new( [
+            let mut position = crate::platform::GuestLocal::new([
                 Rec80154f60Object::at(object).unk_152c(),
                 Rec80154f60Object::at(object).unk_1530(),
                 Rec80154f60Object::at(object).unk_1534(),
@@ -41012,9 +41004,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                 position.as_mut_ptr() as u32,
                 0,
             );
-            if bg_gm.unk_900c6() != 0
-                && bg_gm.unk_90118() == 0
-            {
+            if bg_gm.unk_900c6() != 0 && bg_gm.unk_90118() == 0 {
                 platform::call1(W287_FUN_80079E80, this as u32);
             }
             if bg_gm.unk_8fe9c() < read_f32(W287_F_ONE) {
@@ -41039,10 +41029,8 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         + bg_gm.unk_8fe9c() * (bg_gm.unk_8fe94() - bg_gm.unk_8fe8c());
     let mut base_y = bg_gm.unk_8fe88() // f4
         + bg_gm.unk_8fe9c() * (bg_gm.unk_8fe90() - bg_gm.unk_8fe88());
-    let dx = bg_gm.unk_8fe78()
-        + bg_gm.unk_8fe9c() * (bg_gm.unk_8fe80() - bg_gm.unk_8fe78());
-    let dy = bg_gm.unk_8fe7c()
-        + bg_gm.unk_8fe9c() * (bg_gm.unk_8fe84() - bg_gm.unk_8fe7c());
+    let dx = bg_gm.unk_8fe78() + bg_gm.unk_8fe9c() * (bg_gm.unk_8fe80() - bg_gm.unk_8fe78());
+    let dy = bg_gm.unk_8fe7c() + bg_gm.unk_8fe9c() * (bg_gm.unk_8fe84() - bg_gm.unk_8fe7c());
     let ease = bg_gm.unk_8fe9c();
     if ease <= read_f32(W287_F_ZERO) {
         bg_gm.set_unk_8fe90(bg_gm.unk_8fe88());
@@ -41069,9 +41057,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         changed = 1;
     }
 
-    if Rec80154f60Info::at(info).unk_120e() == 0
-        && platform::read_u32(W287_SDA_5478) != 1
-    {
+    if Rec80154f60Info::at(info).unk_120e() == 0 && platform::read_u32(W287_SDA_5478) != 1 {
         let record = Rec80154f60RecordBase::at(record_base).unk_c() as usize;
         if Rec80154f60Info::at(info).unk_1211() == RecDBgGmExecuteRecord::at(record).unk_10() {
             let state = bg_gm.unk_90114();
@@ -41086,11 +41072,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                     && Rec80154f60Info::at(info).unk_120d() == 23
                     && Rec80154f60Info::at(info).unk_120e() == 3;
                 let small = scene_byte.wrapping_add(0xE0) <= 2;
-                if !skip_a
-                    && !skip_b
-                    && !skip_c
-                    && !small
-                    && platform::read_u32(W287_SDA_5480) < 90
+                if !skip_a && !skip_b && !skip_c && !small && platform::read_u32(W287_SDA_5480) < 90
                 {
                     let gate = platform::read_u32(W287_SDA_5704) as usize;
                     if bg_gm.unk_900c6() != 0 {
@@ -41101,8 +41083,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                         bg_gm.set_unk_90114(8);
                         changed = 1;
                         bg_gm.set_unk_90110(read_f32(W287_F_ONE));
-                    } else if state == 8 && bg_gm.unk_90110() <= read_f32(W287_F_ZERO)
-                    {
+                    } else if state == 8 && bg_gm.unk_90110() <= read_f32(W287_F_ZERO) {
                         bg_gm.set_unk_90114(0);
                     }
                 }
@@ -41112,7 +41093,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
 
     // Phase 6c: the layout animation, five states.
     let mode_object = platform::read_u32(W287_SDA_59EC) as usize;
-    let mut overlay = crate::platform::GuestLocal::new( bg_gm.unk_90110());
+    let mut overlay = crate::platform::GuestLocal::new(bg_gm.unk_90110());
     let mut anim = bg_gm.unk_90118() as u32;
     let cur_y = bg_gm.unk_9003c();
     let obj_y = Rec80154f60ModeObject::at(mode_object).unk_38();
@@ -41134,8 +41115,8 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             }
         }
         1 => {
-            let mut out_a = crate::platform::GuestLocal::new( bg_gm.unk_9011c());
-            let mut out_b = crate::platform::GuestLocal::new( bg_gm.unk_90120());
+            let mut out_a = crate::platform::GuestLocal::new(bg_gm.unk_9011c());
+            let mut out_b = crate::platform::GuestLocal::new(bg_gm.unk_90120());
             let edge = base_y + read_f32(W287_F_HALF) * dx;
             if !(cur_y < edge) {
                 w287_step(
@@ -41167,8 +41148,8 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                 bg_gm.set_unk_90114(6);
                 changed = 1;
             }
-            let mut out_a = crate::platform::GuestLocal::new( bg_gm.unk_9011c());
-            let mut out_b = crate::platform::GuestLocal::new( bg_gm.unk_90120());
+            let mut out_a = crate::platform::GuestLocal::new(bg_gm.unk_9011c());
+            let mut out_b = crate::platform::GuestLocal::new(bg_gm.unk_90120());
             if platform::read_u32(W287_SDA_5368) < 15 {
                 let edge = base_y + read_f32(W287_F_HALF) * dx;
                 if !(target_x < edge) {
@@ -41203,8 +41184,8 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             }
         }
         3 => {
-            let mut out_a = crate::platform::GuestLocal::new( bg_gm.unk_9011c());
-            let mut out_b = crate::platform::GuestLocal::new( bg_gm.unk_90120());
+            let mut out_a = crate::platform::GuestLocal::new(bg_gm.unk_9011c());
+            let mut out_b = crate::platform::GuestLocal::new(bg_gm.unk_90120());
             w287_step(
                 (out_a.as_mut_ptr() as *mut f32) as usize,
                 bg_gm.unk_9003c(),
@@ -41246,7 +41227,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         4 => {
             bg_gm.set_unk_90114(7);
             changed = 1;
-            let mut out_b = crate::platform::GuestLocal::new( bg_gm.unk_90120());
+            let mut out_b = crate::platform::GuestLocal::new(bg_gm.unk_90120());
             let delta = (f25 - dy) - obj_x;
             if delta > read_f32(W287_F_NEG40) {
                 let step = read_f32(W287_F_24) * *overlay;
@@ -41296,9 +41277,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             step,
             read_f32(W287_F_0005),
         );
-        if bg_gm.unk_90118() == 0
-            && *overlay <= read_f32(W287_F_ZERO)
-        {
+        if bg_gm.unk_90118() == 0 && *overlay <= read_f32(W287_F_ZERO) {
             bg_gm.set_unk_90114(0);
         }
     }
@@ -41325,8 +41304,8 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             let cell = 0x1078 + player_row + row as usize * 0x440 + col as usize * 0x44;
             let record = scene + cell;
             if platform::read_f32(record) != read_f32(W287_F_ZERO) {
-                let mut out_a = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-                let mut out_b = crate::platform::GuestLocal::<f32>::new( 0.0f32);
+                let mut out_a = crate::platform::GuestLocal::<f32>::new(0.0f32);
+                let mut out_b = crate::platform::GuestLocal::<f32>::new(0.0f32);
                 if platform::call4(
                     W287_FUN_80156930,
                     this as u32,
@@ -41359,8 +41338,8 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                 }
             }
             if Rec80154f60Record::at(record).unk_18() != read_f32(W287_F_ZERO) {
-                let mut out_c = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-                let mut out_d = crate::platform::GuestLocal::<f32>::new( 0.0f32);
+                let mut out_c = crate::platform::GuestLocal::<f32>::new(0.0f32);
+                let mut out_d = crate::platform::GuestLocal::<f32>::new(0.0f32);
                 if platform::call4(
                     W287_FUN_80156AB0,
                     this as u32,
@@ -41398,7 +41377,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     }
 
     // Phase 6f: the X track (with the frame-counted easing).
-    let mut x_value = crate::platform::GuestLocal::new( if bg_gm.unk_90024() == 0 {
+    let mut x_value = crate::platform::GuestLocal::new(if bg_gm.unk_90024() == 0 {
         bg_gm.unk_90048()
     } else {
         bg_gm.unk_90058()
@@ -41433,7 +41412,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     bg_gm.set_unk_90038(x0 + ease * (x1 - x0));
 
     // Phase 6g: the Y track.
-    let mut y_value = crate::platform::GuestLocal::new( if bg_gm.unk_90024() == 0 {
+    let mut y_value = crate::platform::GuestLocal::new(if bg_gm.unk_90024() == 0 {
         bg_gm.unk_9004c()
     } else {
         bg_gm.unk_9005c()
@@ -41466,7 +41445,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     bg_gm.set_unk_9003c(y0 + ease * (y1 - y0));
 
     // Phase 6h: the left-edge track starts from the two translated limit getters.
-    let mut edge_value = crate::platform::GuestLocal::new( if bg_gm.unk_90024() == 0 {
+    let mut edge_value = crate::platform::GuestLocal::new(if bg_gm.unk_90024() == 0 {
         w287_f32_1(W287_FUN_80078CE0, this as u32)
     } else {
         w287_f32_1(W287_FUN_80078CF0, this as u32)
@@ -41499,7 +41478,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     bg_gm.set_unk_90030(low + ease * (high - low));
 
     // Phase 6i: the lower-edge track.
-    let mut lower = crate::platform::GuestLocal::new( if bg_gm.unk_90024() == 0 {
+    let mut lower = crate::platform::GuestLocal::new(if bg_gm.unk_90024() == 0 {
         bg_gm.unk_90044()
     } else {
         bg_gm.unk_90054()
@@ -41561,8 +41540,10 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     bg_gm.set_unk_90bd4(_current);
     Rec80154f60Camera::at(camera).set_unk_40(dx);
     Rec80154f60Camera::at(camera).set_unk_44(dy);
-    Rec80154f60Camera::at(camera).set_unk_48(Rec80154f60Camera::at(camera).unk_38() + read_f32(W287_F_HALF) * dx);
-    Rec80154f60Camera::at(camera).set_unk_4c(Rec80154f60Camera::at(camera).unk_3c() - read_f32(W287_F_HALF) * dy);
+    Rec80154f60Camera::at(camera)
+        .set_unk_48(Rec80154f60Camera::at(camera).unk_38() + read_f32(W287_F_HALF) * dx);
+    Rec80154f60Camera::at(camera)
+        .set_unk_4c(Rec80154f60Camera::at(camera).unk_3c() - read_f32(W287_F_HALF) * dy);
 
     // Phase 6k: the layout refresh trio.
     if (platform::read_u8(W287_SDA_5986) & 0x0F) == 0 {
