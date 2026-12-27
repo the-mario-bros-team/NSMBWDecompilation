@@ -56,8 +56,8 @@ use std::rc::Rc;
 use game_version::{Version, E1};
 use guest_cpu::blocks::Blocks;
 pub use hook_entry::{
-    hook_entry, hook_entry_cr, hook_entry_ctr, hook_entry_dar, hook_entry_dsisr, hook_entry_fpscr, hook_entry_lr,
-    hook_entry_msr, hook_entry_xer, set_hook_entry,
+    hook_entry, hook_entry_cr, hook_entry_ctr, hook_entry_dar, hook_entry_dsisr, hook_entry_fpscr, hook_entry_gqr,
+    hook_entry_hid2, hook_entry_lr, hook_entry_msr, hook_entry_wpar, hook_entry_xer, set_hook_entry,
 };
 use guest_cpu::{Cpu, GuestRuntime, GuestWord, Stop, MSR_EE, SPR_HID0, SPR_HID4};
 use guest_mem::{Mem, LOCKED_CACHE_SIZE, MEM1_SIZE, MEM2_SIZE};
