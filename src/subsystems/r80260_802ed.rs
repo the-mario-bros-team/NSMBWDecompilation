@@ -13421,8 +13421,8 @@ pub unsafe fn draw_material_quads_8029d340(this: u32, arg4: u32, arg5: u32) {
                 let m22 = read_f32(fw(0x108));
                 let m23 = read_f32(fw(0x10C));
 
-                // `ps_mul`/`ps_madd`/`ps_sum0`: the second lane of the scalar
-                // load is zero, so each row reduces to a fused 3-term dot.
+                // `ps_mul`/`ps_madd`/`ps_sum0`: `psq_l f1,0xB4(r18),1,0` loads
+                // `(z, 1.0)`, so lane 1 adds the row's translation `m*3`.
                 let row0 = platform::fadds(
                     platform::fmadds(
                         m02 as f64,
@@ -13431,7 +13431,7 @@ pub unsafe fn draw_material_quads_8029d340(this: u32, arg4: u32, arg5: u32) {
                     ) as f64,
                     platform::fmadds(
                         m03 as f64,
-                        0.0,
+                        1.0,
                         platform::fmuls(m01 as f64, vector_y as f64) as f64,
                     ) as f64,
                 );
@@ -13443,7 +13443,7 @@ pub unsafe fn draw_material_quads_8029d340(this: u32, arg4: u32, arg5: u32) {
                     ) as f64,
                     platform::fmadds(
                         m13 as f64,
-                        0.0,
+                        1.0,
                         platform::fmuls(m11 as f64, vector_y as f64) as f64,
                     ) as f64,
                 );
@@ -13455,17 +13455,20 @@ pub unsafe fn draw_material_quads_8029d340(this: u32, arg4: u32, arg5: u32) {
                     ) as f64,
                     platform::fmadds(
                         m23 as f64,
-                        0.0,
+                        1.0,
                         platform::fmuls(m21 as f64, vector_y as f64) as f64,
                     ) as f64,
                 );
 
                 // `ps_muls0`/`ps_merge01`/`ps_muls1`/`ps_merge10` pairs.
-                let pair_a0 = platform::fmuls(roll_sin as f64, length_0 as f64);
-                let pair_a1 = platform::fmuls(roll_cos as f64, length_0 as f64);
-                let merged_a = (pair_a1, -pair_a0);
-                let pair_b0 = platform::fmuls(roll_sin as f64, length_1 as f64);
-                let pair_b1 = platform::fmuls(roll_cos as f64, length_1 as f64);
+                // f20 is column 1's length and f21 column 0's (`fmr` after
+                // each `bl 0x802966F0`): f24 = (sin, cos) * f20, f25 = * f21.
+                let pair_a0 = platform::fmuls(roll_sin as f64, length_1 as f64);
+                let pair_a1 = platform::fmuls(roll_cos as f64, length_1 as f64);
+                // `ps_merge01 f24,f24,-f24`: (sin*l1, -(cos*l1)).
+                let merged_a = (pair_a0, -pair_a1);
+                let pair_b0 = platform::fmuls(roll_sin as f64, length_0 as f64);
+                let pair_b1 = platform::fmuls(roll_cos as f64, length_0 as f64);
                 let merged_b = (pair_b1, pair_b0);
 
                 // `ps_nmsub` over the (extent_a, extent_b) pair and the deltas.
@@ -13495,9 +13498,11 @@ pub unsafe fn draw_material_quads_8029d340(this: u32, arg4: u32, arg5: u32) {
                     platform::fadds(term_0.0 as f64, (-term_1.0) as f64),
                     platform::fadds(term_0.1 as f64, (-term_1.1) as f64),
                 );
+                // `ps_madds0 f26,f25,f27,f14` adds the transformed (row0, row1)
+                // (`ps_merge00 f14,f6,f12`), before f14 becomes the sum term.
                 let biased = (
-                    platform::fmadds(merged_b.0 as f64, residual.0 as f64, sum_term.0 as f64),
-                    platform::fmadds(merged_b.1 as f64, residual.0 as f64, sum_term.1 as f64),
+                    platform::fmadds(merged_b.0 as f64, residual.0 as f64, row0 as f64),
+                    platform::fmadds(merged_b.1 as f64, residual.0 as f64, row1 as f64),
                 );
                 let centre = (
                     platform::fmadds(merged_a.0 as f64, residual.1 as f64, biased.0 as f64),

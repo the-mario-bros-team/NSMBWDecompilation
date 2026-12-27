@@ -392,6 +392,18 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 22:** the two live World 1-1 lockstep
+  mismatches from `bin-v28` `LOCKSTEP_REPLAY=1`, read in `main.dol`:
+  - **`0x8029D340`** (`draw_material_quads_8029d340`, GX FIFO bytes differ): three bugs in the flat-quad arm
+    (`0x8029DB04..0x8029DBC8`): `psq_l f1,0xB4(r18),1,0` loads `(z, 1.0)`, so each row adds its translation
+    (`m*3 * 1.0`, the Rust used `0.0`); `ps_madds0 f26,f25,f27,f14` adds the transformed `(row0, row1)`, not the
+    corner sum term (the Rust never used row0/row1); and f20 is column 1's length, f21 column 0's, with
+    `ps_merge01` giving `(sin*l1, -cos*l1)`. `diff-test` covers only 13/52 branches here, so it passes before and
+    after; check it in the next live replay.
+  - **`0x80096D60`** (`spawn_hit_effect_80096d60`): the two ankle vectors and the effect position are the original's
+    `r1+0x14`, `r1+8`, `r1+0x20` (`at_frame_unwritten`); they were arena locals, so `0x8016C890` saw other addresses.
+  - Priority-2 list (47) not worked this round. `cargo check -j 4 -p native-hooks -p diff-test` passed.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 21:** the 51 v28 regressions left after round 20.
   - Systemic: the 40 local vtable-slot helper loads (`read_u32(vtable + slot)` and similar, in `game/`, `rel_hand/`,
     `resource/archive.rs`, `subsystems/`, `render/geometry.rs`) and the 5 `other + OFFSET_VPTR` / `vtable + 0x6C` reads in
