@@ -1690,7 +1690,7 @@ pub(crate) unsafe fn write_f32(addr: usize, value: f32) {
 /// None; the head is [`G_COLLISION_AREA_HEAD`].
 ///
 /// # Returns
-/// Nothing.
+/// The projection scale left in f1 for the node callback at `0x800BC140`.
 ///
 /// # Side effects
 /// One overlap test per unordered pair of registered areas, which may update
@@ -10448,20 +10448,26 @@ pub unsafe fn anim_channel_retarget_to_kind_sound(this: usize) {
 /// Three float stores.
 ///
 /// # Safety
-/// Both pointers must be readable/writable for twelve bytes and `z` must not
-/// equal the `r2-0x6970` denominator.
+/// The source must be readable and the destination writable for twelve bytes.
 ///
 /// # Confidence
 /// high - the projection is three loads, one divide and three stores.
-pub unsafe fn point_project_onto_z0_plane(source: usize, target: usize) {
+pub unsafe fn point_project_onto_z0_plane(source: usize, target: usize) -> f32 {
     let m_vec3 = MVec3::at(source);
     let m_vec3_view = MVec3::at(target);
-    let z = m_vec3.z();
+    let z_bits = read_u32(source + 8);
+    let z = f32::from_bits(z_bits);
     let denom_base = read_f32(W88_F_256_6970);
     let x = m_vec3.x();
     let y = m_vec3.y();
-    m_vec3_view.set_z(z);
-    let denominator = platform::fadds(denom_base as f64, -(z as f64));
+    platform::write_u32(target + 8, z_bits);
+    // fneg precedes fadds. Subtraction would retain the sign of a NaN z.
+    let neg_z = f32::from_bits(z_bits ^ 0x8000_0000);
+    let denominator = if z.is_nan() && !denom_base.is_nan() {
+        f32::from_bits(neg_z.to_bits() | 0x0040_0000)
+    } else {
+        platform::fadds(denom_base as f64, neg_z as f64)
+    };
     let scale = (denom_base as f64 / denominator as f64) as f32;
     // Both fmuls instructions use f1 first. Preserve its NaN sign and payload
     // even when the coordinate is also NaN and the host swaps operands.
@@ -10474,6 +10480,7 @@ pub unsafe fn point_project_onto_z0_plane(source: usize, target: usize) {
     };
     m_vec3_view.set_x(project(x));
     m_vec3_view.set_y(project(y));
+    scale
 }
 
 // ---------------------------------------------------------------------------
@@ -26597,18 +26604,45 @@ pub unsafe fn contact_record_fill_from_contacted_position(this: usize, _target: 
 ///
 /// # Confidence
 /// high - every field, table and destination offset is literal.
-pub unsafe fn contact_record_fill_event_17b(this: usize, _target: usize, event: usize) -> u32 {
+pub unsafe fn contact_record_fill_event_17b(this: usize, target: usize, event: usize) -> u32 {
     let base_actor = DBaseActor::at(this);
     let en = DEn::at(this);
     let other = SContactEventS::at(event).contacted_actor() as usize;
-    let direction = platform::guest_fn!(0x8006_4A30usize, fn(f32, f32) -> u32);
-    let sector = (direction(
-        base_actor.pos().x() + base_actor.center_offset().x(),
-        DBaseActor::at(other as usize).pos().x()
-            + DBaseActor::at(other as usize).center_offset().x(),
-    ) & 0xFF) as usize;
-    let vtable = read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
-    let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let x = platform::fadds(
+        base_actor.pos().x() as f64,
+        base_actor.center_offset().x() as f64,
+    );
+    let actor = DBaseActor::at(other);
+    let other_x = platform::fadds(actor.pos().x() as f64, actor.center_offset().x() as f64);
+    #[cfg(feature = "guest-memory")]
+    let (sector, name) = {
+        let direction = platform::call_registers(
+            0x8006_4A30,
+            &[this as u32, target as u32, event as u32],
+            &[x as f64, other_x as f64],
+        )
+        .expect("contact direction");
+        let vtable = read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
+        // Only r3 is replaced between the direction call and bctrl.
+        let name = platform::call_registers(
+            read_u32(vtable + 0x6C) as usize,
+            &[other as u32, direction.r4],
+            &[direction.f1],
+        )
+        .expect("contact actor name");
+        ((direction.r3 & 0xff) as usize, name.r3 as usize)
+    };
+    #[cfg(not(feature = "guest-memory"))]
+    let (sector, name) = {
+        let _ = target;
+        let direction = platform::guest_fn!(0x8006_4A30usize, fn(f32, f32) -> u32);
+        let sector = (direction(x, other_x) & 0xff) as usize;
+        let vtable = read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
+        (
+            sector,
+            platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize,
+        )
+    };
     let name_byte = read_u8(name);
     let manager = read_u32(W69_G_EVENT_MANAGER);
     let mut text = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
@@ -29843,10 +29877,10 @@ pub unsafe fn actor_rebuild_matrix_bind_draw_node(this: usize) {
 /// - observed: `0x8016a1a0(this+0x544,0)`, `0x80168180(this+0x544,0,&stack58)`,
 ///   the `stack+0x5C/0x6C/0x7C` copies into `stack+0x4C..0x54`, the
 ///   `0x80170980(&stack4C)` normalisation and the three `fneg`.
-/// - observed: the `+0x2FC` / `+0x300` vcalls, the `0x600` halfword, the two
-///   zero halfwords and `*(u16 *)(this+0x104)` as the descriptor.
+/// - observed: the `+0x2FC` / `+0x300` vcalls and three descriptor halfwords
+///   `0x600`, zero and `*(u16 *)(this+0x104)`.
 /// - observed: `fcmpo` against zero (absolute value of `+0x740`),
-///   `fdivs` by `200.0f`, `fmuls` by `0.2f`, and the `0.02f` threshold.
+///   `fdivs` by `30.0f`, `fmuls` by `0.2f`, and the `0.02f` threshold.
 /// - observed: `this+0x790 * 276 + 0xA34` through `0x802967e0`, the `+0xC`
 ///   mode compare against `1`/`2`, the `+0xA0` call with `0x80313728`, the
 ///   `+0x14` call plus the `(index+1) & 1` toggle, the two-iteration `+0x114`
@@ -29876,7 +29910,7 @@ pub unsafe fn actor_death_spin_submit_draws(this: usize) {
     let stage_fields = DEnStageFieldsS::at(this);
     let base_actor = DBaseActor::at(this);
     platform::call2(W29_MODEL_SET_FLAG, (this + 0x544) as u32, 0);
-    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x58, [0u32; 12]);
+    let matrix = crate::platform::GuestLocal::at_frame_unwritten(0x58, [0u32; 12]);
     platform::call3(
         0x8016_8180,
         (this + 0x544) as u32,
@@ -29908,29 +29942,48 @@ pub unsafe fn actor_death_spin_submit_draws(this: usize) {
     );
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     let _ = position.as_ptr();
-    let direction_scale = vtable_f32_e(read_u32(vtable + 0x2FC) as usize, this as u32);
-    position[0] += axis[0] * direction_scale;
-    position[1] += axis[1] * direction_scale;
-    position[2] += axis[2] * direction_scale;
-
+    let get_scale = |slot: usize, y: f32| {
+        #[cfg(feature = "guest-memory")]
+        {
+            platform::call_registers(slot, &[this as u32], &[y as f64])
+                .expect("death spin scale")
+                .f1
+        }
+        #[cfg(not(feature = "guest-memory"))]
+        {
+            let _ = y;
+            vtable_f32_e(slot, this as u32) as f64
+        }
+    };
+    let direction_scale = get_scale(read_u32(vtable + 0x2FC) as usize, position[1]);
+    for i in 0..3 {
+        let product = platform::fmuls(axis[i] as f64, direction_scale);
+        position[i] = platform::fadds(position[i] as f64, product as f64);
+    }
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-    let uniform = vtable_f32_e(read_u32(vtable + 0x300) as usize, this as u32);
-    let mut scale = crate::platform::GuestLocal::at_frame(0x34, [uniform; 3]);
+    let uniform = get_scale(read_u32(vtable + 0x300) as usize, position[1]) as f32;
+    let scale = crate::platform::GuestLocal::at_frame(0x34, [uniform; 3]);
     let _ = scale.as_ptr();
 
-    let blend = read_f32(W257_TBL_F_0_2)
-        // observed 0x800A3964: the divisor is 0x802F081C = 30.0, not the +0xC word.
-        * ({let tilt=stage_fields.unk_740(); if tilt > 0.0 {tilt} else {-tilt}} / read_f32(0x802F_081C));
+    let tilt = stage_fields.unk_740();
+    let magnitude = if tilt > 0.0 { tilt } else { -tilt };
+    let ratio = (magnitude as f64 / read_f32(0x802F_081C) as f64) as f32;
+    let blend = platform::fmuls(read_f32(W257_TBL_F_0_2) as f64, ratio as f64);
+    let selected = || {
+        (this as u32)
+            .wrapping_add(stage_fields.unk_790().wrapping_mul(0x114))
+            .wrapping_add(0x9C0) as usize
+    };
     if blend > read_f32(W257_TBL_F_0_02) {
-        let index = stage_fields.unk_790() as usize;
-        let hit = platform::call1(W257_FN_NODE_MATCH, (this + index * 276 + 0xA34) as u32) as usize;
+        let hit =
+            platform::call1(W257_FN_NODE_MATCH, (selected() as u32).wrapping_add(0x74)) as usize;
         let mode = if hit != 0 {
             SMatchedNodeS::at(hit as usize).node_mode()
         } else {
             0
         };
         if mode != 1 && mode != 2 {
-            let sub = this + index * 276 + 0x9C0;
+            let sub = selected();
             let sub_vtable = SVtableObjectS::at(sub as usize).vtable() as usize;
             platform::call6(
                 read_u32(sub_vtable + crate::game::vslot::M_EF_EFFECT_CREATE_EFFECT) as usize,
@@ -29943,13 +29996,13 @@ pub unsafe fn actor_death_spin_submit_draws(this: usize) {
             );
         }
     } else {
-        let index = stage_fields.unk_790() as usize;
-        let sub = this + index * 276 + 0x9C0;
+        let sub = selected();
         platform::call1(
             read_u32(SVtableObjectS::at(sub as usize).vtable() as usize + 0x14) as usize,
             sub as u32,
         );
-        stage_fields.set_unk_790(index.wrapping_add(1) as u32 & 1);
+        let next = stage_fields.unk_790().wrapping_add(1) as i32;
+        stage_fields.set_unk_790((next % 2) as u32);
     }
 
     let mut sub = this + 0x9C0;
@@ -29965,8 +30018,7 @@ pub unsafe fn actor_death_spin_submit_draws(this: usize) {
         sub += 0x114;
     }
 
-    let index = stage_fields.unk_790() as usize;
-    let sub = this + index * 276 + 0x9C0;
+    let sub = selected();
     let sub_vtable = SVtableObjectS::at(sub as usize).vtable() as usize;
     w257_call_u32_f32_u32(
         read_u32(sub_vtable + crate::game::vslot::EGG_EFFECT_SET_EMIT_RATIO) as usize,
@@ -36593,17 +36645,9 @@ pub unsafe fn head_element_spawn_burst_big_effect(this: usize) {
 // 0x800B6D50 - slot 16, bake the flower_2 / skl_root matrices
 // ---------------------------------------------------------------------------
 
-/// Bakes the model-space translations of the `"flower_2"` and `"skl_root"`
-/// nodes into `+0x23C` and `+0x248`.
-///
-/// For each name it:
-/// 1. resolves the model resource of the `+8` node with
-///    [`B280_FUN_80168400`];
-/// 2. looks the named node record up with [`B280_FUN_8023B200`];
-/// 3. takes the record id from `record + 0xC` (or 0 when the record is null);
-/// 4. builds the node matrix with [`B280_FUN_80168180`]; and
-/// 5. copies its translation triple with [`B280_FUN_8016F130`] into the
-///    element.
+/// Stores the `"flower_2"` translation at `+0x23C` and the full `"skl_root"`
+/// matrix at `+0x248`. Both lookups use the model resource at stack
+/// offset 8. A missing node selects id zero.
 ///
 /// This is the body the big body table `0x80315778` replaces with the empty
 /// [`noop_800b6680`].
@@ -36620,8 +36664,8 @@ pub unsafe fn head_element_spawn_burst_big_effect(this: usize) {
 ///   `addi r3,r1,8`; `bl 0x8023B200`; `mr. r4,r3`; `addi r3,r31,8`;
 ///   `beq`; `lwz r4,0xC(r4)`; `li r4,0`; `addi r5,r1,0x10`;
 ///   `bl 0x80168180`; `addi r3,r1,0x10`; `addi r4,r31,0x23C`;
-///   `bl 0x8016F130`; then the same six steps for `0x80315670`
-///   (`"skl_root"`) with destination `+0x248`; epilogue; `blr`.
+///   `bl 0x8016F130`. The second lookup uses `0x80315670` and passes
+///   `this+0x248` directly to `0x80168180`.
 ///
 /// # Arguments
 /// - `this`: the head element object.
@@ -36630,27 +36674,33 @@ pub unsafe fn head_element_spawn_burst_big_effect(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Two model lookups, two matrix builds and two three-float stores at
-/// `+0x23C..+0x244` and `+0x248..+0x250`.
+/// Two node lookups and two matrix builds. Only the first uses a temporary.
 ///
 /// # Safety
-/// The node at `+8` must hold a live model resource and the names must resolve;
-/// `this + 0x23C..+0x250` must be writable.
+/// The node at `+8` must hold a live model resource and the byte range
+/// `this + 0x23C..+0x278` must be writable.
 ///
 /// # Confidence
 /// high - the two name literals, the record `+0xC` read and the copy offsets
 /// are literal; the matrix size (`0x30`) follows from the `+0xC/+0x1C/+0x2C`
 /// reads in `0x8016F130`.
 pub unsafe fn bake_flower2_skl_root_translations(this: usize) {
-    let mut matrix = crate::platform::GuestLocal::new( [0.0f32; 12]);
+    let matrix = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0.0f32; 12]);
 
-    let mut resource = crate::platform::GuestLocal::new( platform::call1(B280_FUN_80168400, (this + 8) as u32));
+    let resource = crate::platform::GuestLocal::at_frame(
+        8,
+        platform::call1(B280_FUN_80168400, (this + 8) as u32),
+    );
     let node = platform::call2(
         B280_FUN_8023B200,
-        ((resource.as_mut_ptr() as *mut u32)) as u32,
+        resource.as_ptr() as u32,
         B280_STR_FLOWER2 as u32,
     );
-    let id = if node != 0 { SResLookupEntryS::at(node as usize).unk_c() } else { 0 };
+    let id = if node != 0 {
+        SResLookupEntryS::at(node as usize).unk_c()
+    } else {
+        0
+    };
     platform::call3(
         B280_FUN_80168180,
         (this + 8) as u32,
@@ -36663,22 +36713,20 @@ pub unsafe fn bake_flower2_skl_root_translations(this: usize) {
         (this + 0x23C) as u32,
     );
 
-    let mut resource = crate::platform::GuestLocal::new( platform::call1(B280_FUN_80168400, (this + 8) as u32));
     let node = platform::call2(
         B280_FUN_8023B200,
-        ((resource.as_mut_ptr() as *mut u32)) as u32,
+        resource.as_ptr() as u32,
         B280_STR_SKL_ROOT as u32,
     );
-    let id = if node != 0 { SResLookupEntryS::at(node as usize).unk_c() } else { 0 };
+    let id = if node != 0 {
+        SResLookupEntryS::at(node as usize).unk_c()
+    } else {
+        0
+    };
     platform::call3(
         B280_FUN_80168180,
         (this + 8) as u32,
         id,
-        matrix.as_mut_ptr() as u32,
-    );
-    platform::call2(
-        B280_FUN_8016F130,
-        matrix.as_mut_ptr() as u32,
         (this + 0x248) as u32,
     );
 }

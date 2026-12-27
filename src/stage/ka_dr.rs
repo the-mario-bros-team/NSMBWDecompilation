@@ -217,8 +217,8 @@ pub unsafe fn d_ka_dr_calc_vtx_pos(this: usize) {
 /// Nothing; a name that matches none of the four entries returns early.
 ///
 /// # Side effects
-/// One or two `strcmp` calls, three stack matrices and three stores into
-/// `matrix`'s translation column plus its upper 3x3.
+/// Up to four `strcmp` calls. A match updates the translation and scales
+/// the transform before copying it back to the matrix pointer held at `matrix`.
 ///
 /// # Safety
 /// `matrix` must point at a readable/writable 0x30-byte matrix, `this + 4` must
@@ -231,24 +231,17 @@ pub unsafe fn d_ka_dr_calc_vtx_pos(this: usize) {
 /// `f1` rather than from the export's `uVar6`.
 pub unsafe fn d_ka_dr_node_callback_timing_b(this: usize, index: u32, matrix: usize, record: u32) {
     let point_project_onto_z0_plane =
-        crate::platform::guest_fn!(0x800B_BDD0usize, fn(usize, usize));
+        crate::platform::guest_fn!(0x800B_BDD0usize, fn(usize, usize) -> f32);
     let dka_dr = DKADr::at(this);
     let entry = platform::call2(W114_NAME_LOOKUP, record, index) as usize;
+    let offset = crate::game::layouts::RecDKaDrNodeCallbackTimingBEntry::at(entry).name_offset();
+    let name = if offset == 0 {
+        0
+    } else {
+        (entry as u32).wrapping_add(offset as u32)
+    };
     let mut slot = W114_NODE_NAMES;
     loop {
-        // observed: `iVar3 = (iVar5 == 0) ? 0 : iVar2 + iVar5;` is re-evaluated
-        // inside the scan even though its inputs never change.
-        let name = if entry == 0 {
-            0
-        } else {
-            let offset = crate::game::layouts::RecDKaDrNodeCallbackTimingBEntry::at(entry as usize)
-                .name_offset();
-            if offset == 0 {
-                0
-            } else {
-                (entry as u32).wrapping_add(offset as u32)
-            }
-        };
         if platform::call2(W114_STRCMP, name, read_u32(slot)) == 0 {
             break;
         }
@@ -266,7 +259,7 @@ pub unsafe fn d_ka_dr_node_callback_timing_b(this: usize, index: u32, matrix: us
     );
 
     let node = dka_dr.unk_4() as usize;
-    let mut delta = crate::platform::GuestLocal::at_frame(
+    let delta = crate::platform::GuestLocal::at_frame(
         0x20,
         [
             scratch[3] - SKADrNodeS::at(node as usize).offset_x(),
@@ -275,18 +268,20 @@ pub unsafe fn d_ka_dr_node_callback_timing_b(this: usize, index: u32, matrix: us
         ],
     );
     let mut projected = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
-    point_project_onto_z0_plane(delta.as_mut_ptr() as usize, projected.as_mut_ptr() as usize);
-    // observed: `fdivs f1,f0,f1` inside `0x800BBDD0` leaves the factor in `f1`;
-    // `0x801C0C60` is then called with it three times.
-    let denom_base = read_f32(W88_F_256_6970);
-    let factor = denom_base / (denom_base - delta[2]);
+    // The caller forwards the projection's live f1 to all three scale inputs.
+    let factor =
+        point_project_onto_z0_plane(delta.as_ptr() as usize, projected.as_mut_ptr() as usize);
 
     let node = dka_dr.unk_4() as usize;
-    scratch[3] = projected[0] + SKADrNodeS::at(node as usize).offset_x();
-    scratch[7] = projected[1] + SKADrNodeS::at(node as usize).offset_y();
-    scratch[11] = projected[2] + SKADrNodeS::at(node as usize).offset_z();
+    let offsets = SKADrNodeS::at(node);
+    projected[0] = platform::fadds(projected[0] as f64, offsets.offset_x() as f64);
+    projected[1] = platform::fadds(projected[1] as f64, offsets.offset_y() as f64);
+    projected[2] = platform::fadds(projected[2] as f64, offsets.offset_z() as f64);
+    scratch[3] = projected[0];
+    scratch[7] = projected[1];
+    scratch[11] = projected[2];
 
-    let mut scale_matrix = crate::platform::GuestLocal::at_frame_unwritten(0x30, [0f32; 12]);
+    let scale_matrix = crate::platform::GuestLocal::at_frame_unwritten(0x30, [0f32; 12]);
     call3_f32_ptr(
         W114_MATRIX_SCALE,
         factor,

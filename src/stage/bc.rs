@@ -4502,7 +4502,7 @@ pub unsafe fn d_bc_check_roof_player(owner: usize, position: usize, out_floor: u
 /// virtual offsets (`+0x60`/`+0x68`, `+0x44`) are read from the record.
 pub unsafe fn d_bc_check_obj_head(angle: f64, owner: u32, token: u32) -> u32 {
     let actor = owner as usize;
-    let mut decoded = crate::platform::GuestLocal::at_frame_unwritten(0x48, [0f32; 3]);
+    let decoded = crate::platform::GuestLocal::at_frame_unwritten(0x48, [0f32; 3]);
     let mut result = 0u32;
     if platform::call2(0x8007_2F10, actor as u32, decoded.as_mut_ptr() as u32) == 0 {
         return 0;
@@ -4510,14 +4510,18 @@ pub unsafe fn d_bc_check_obj_head(angle: f64, owner: u32, token: u32) -> u32 {
     let position = DBc::at(actor).unk_14() as usize;
     let pos_x = MVec2::at(position).x();
     let pos_y = MVec2::at(position).y();
-    let mut point = crate::platform::GuestLocal::at_frame(
+    let point = crate::platform::GuestLocal::at_frame(
         0x30,
         [decoded[0] + pos_x, decoded[1] + pos_x, decoded[2] + pos_y],
     );
-    let mut normal = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 3]);
+    let normal = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 3]);
     let half = read_f32(W103_F_73F4);
     let zero = read_f32(W91_F_ZERO);
-    let mut top = pos_y;
+    let mut saved = crate::platform::GuestLocal::at_frame(
+        0x3c,
+        [pos_x, pos_y, crate::platform::read_f32(position + 8)],
+    );
+    let _ = saved.as_ptr();
     // 0x800740A0: `0x80073BC0` (f1 = the angle as received, r3 = actor,
     // r4 = entry, r5 = point, r6 = normal), in its own frame.
     let probe = crate::platform::guest_fn!(0x8007_3BC0usize, fn(f64, u32, u32, u32, u32) -> u32);
@@ -4535,9 +4539,9 @@ pub unsafe fn d_bc_check_obj_head(angle: f64, owner: u32, token: u32) -> u32 {
             let kind = DBgCtr::at(entry).mode();
             let mut bits = 0x2000_0000u32;
             let mut contact = crate::platform::GuestLocal::at_frame(0x24, [0f32; 3]);
-            contact[0] = (DBgCtr::at(entry).corner_0().x() + DBgCtr::at(entry).corner_2().x())
-                * half
-                + angle as f32;
+            let centre_x =
+                (DBgCtr::at(entry).corner_0().x() + DBgCtr::at(entry).corner_2().x()) * half;
+            contact[0] = platform::fadds(centre_x as f64, angle);
             contact[1] =
                 (DBgCtr::at(entry).corner_0().y() + DBgCtr::at(entry).corner_2().y()) * half;
             contact[2] = zero;
@@ -4598,7 +4602,7 @@ pub unsafe fn d_bc_check_obj_head(angle: f64, owner: u32, token: u32) -> u32 {
                             bits &= 0xfbff_ffff;
                         }
                         if platform::call2(W107_CALL_80081030, entry as u32, token) != 0 {
-                            top = normal[1] - decoded[2];
+                            saved[1] = platform::fsubs(normal[1] as f64, decoded[2] as f64);
                         }
                     } else {
                         bits = 0x4000_0000;
@@ -4619,7 +4623,10 @@ pub unsafe fn d_bc_check_obj_head(angle: f64, owner: u32, token: u32) -> u32 {
                 normal[1],
             );
             if player != 0 {
-                if kind <= 2 && platform::call2(W107_CALL_80080D40, entry as u32, player) != 0 {
+                // 0x800742C4 reloads mode after the calls and tests exactly 0, 1 or 2.
+                if (DBgCtr::at(entry).mode() as u32) <= 2
+                    && platform::call2(W107_CALL_80080D40, entry as u32, player) != 0
+                {
                     let vtable = read_u32(player as usize + DActor::OFFSET_VPTR) as usize;
                     let hook = crate::platform::guest_fn!(
                         read_u32(vtable + 0x68) as usize,
@@ -4643,12 +4650,12 @@ pub unsafe fn d_bc_check_obj_head(angle: f64, owner: u32, token: u32) -> u32 {
         // 0x80074364: the position pointer and its y are read again here.
         let position = DBc::at(actor).unk_14() as usize;
         let limit = MVec2::at(position).y() - read_f32(W96_F_STEP_TIER);
-        if top <= limit {
-            top = limit;
+        if saved[1] <= limit {
+            saved[1] = limit;
         }
-        MVec2::at(position).set_x(pos_x);
+        MVec2::at(position).set_x(saved[0]);
         let position = DBc::at(actor).unk_14() as usize;
-        MVec2::at(position).set_y(top);
+        MVec2::at(position).set_y(saved[1]);
     }
     result
 }
