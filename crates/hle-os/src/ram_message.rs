@@ -33,9 +33,15 @@ enum MessagePlan {
     },
 }
 
+enum TransferMode<'a> {
+    Plain,
+    Wake(&'a mut Vec<Range<usize>>),
+    Direct(&'a mut Vec<Range<usize>>),
+}
+
 impl RamMessage {
     pub(super) fn can_execute(self, mem: &Mem, gprs: &[u32; 32]) -> bool {
-        self.plan(mem, gprs, None).is_some()
+        self.plan(mem, gprs, TransferMode::Plain).is_some()
     }
 
     /// Takes arguments from r3–r5. Initialization writes only the caller's
@@ -43,7 +49,7 @@ impl RamMessage {
     /// require both wait lists and the r13-relative reschedule word to be clear.
     /// Returning `None` leaves guest RAM unchanged and defers to the caller.
     pub(super) fn execute(self, mem: &mut Mem, gprs: &[u32; 32]) -> Option<u32> {
-        match self.plan(mem, gprs, None)? {
+        match self.plan(mem, gprs, TransferMode::Plain)? {
             MessagePlan::Initialize {
                 queue,
                 buffer,
@@ -132,7 +138,8 @@ impl RamMessage {
         gprs: &[u32; 32],
         protected: &mut Vec<Range<usize>>,
     ) -> Option<Vec<Store>> {
-        let MessagePlan::Transfer { result: 1, writes } = self.plan(mem, gprs, Some(protected))?
+        let MessagePlan::Transfer { result: 1, writes } =
+            self.plan(mem, gprs, TransferMode::Wake(protected))?
         else {
             return None;
         };
@@ -145,12 +152,22 @@ impl RamMessage {
         )
     }
 
-    fn plan(
+    /// Only an immediately successful transfer can skip the sleep loop.
+    pub(super) fn direct_stores(
         self,
         mem: &Mem,
         gprs: &[u32; 32],
-        wake_protected: Option<&mut Vec<Range<usize>>>,
-    ) -> Option<MessagePlan> {
+        protected: &mut Vec<Range<usize>>,
+    ) -> Option<[Option<(u32, u32)>; 3]> {
+        let MessagePlan::Transfer { result: 1, writes } =
+            self.plan(mem, gprs, TransferMode::Direct(protected))?
+        else {
+            return None;
+        };
+        Some(writes)
+    }
+
+    fn plan(self, mem: &Mem, gprs: &[u32; 32], mode: TransferMode<'_>) -> Option<MessagePlan> {
         let (queue, arg, last) = (gprs[3], gprs[4], gprs[5]);
         let descriptor = ram_words(mem, queue, QUEUE_SIZE)?;
         if self == Self::Init {
@@ -162,7 +179,7 @@ impl RamMessage {
             });
         }
         let flags = last;
-        if flags & 1 != 0 {
+        if flags & 1 != 0 && !matches!(mode, TransferMode::Direct(_)) {
             return None;
         }
         let hint = gprs[13].checked_sub(RESCHEDULE_FROM_R13)?;
@@ -170,7 +187,15 @@ impl RamMessage {
         if overlaps(descriptor, reschedule) {
             return None;
         }
-        if wake_protected.is_some() {
+        if matches!(mode, TransferMode::Direct(_)) {
+            let wake = self.wake_queue_offset()?;
+            if word(descriptor, wake) != 0
+                || word(descriptor, wake + 4) != 0
+                || word(reschedule, 0) != 0
+            {
+                return None;
+            }
+        } else if matches!(mode, TransferMode::Wake(_)) {
             let wake = self.wake_queue_offset()?;
             let other = RECEIVE_QUEUE - wake;
             if word(descriptor, wake) == 0
@@ -198,13 +223,13 @@ impl RamMessage {
             return None;
         }
         if (self == Self::Send && used == capacity) || (self == Self::Receive && used == 0) {
-            return wake_protected.is_none().then_some(MessagePlan::Transfer {
+            return matches!(mode, TransferMode::Plain).then_some(MessagePlan::Transfer {
                 result: 0,
                 writes: [None; 3],
             });
         }
 
-        if let Some(protected) = wake_protected {
+        if let TransferMode::Wake(protected) | TransferMode::Direct(protected) = mode {
             reserve_span(mem, protected, queue, QUEUE_SIZE as u32)?;
             reserve_span(mem, protected, buffer, capacity.checked_mul(4)?)?;
             reserve_span(mem, protected, hint.checked_sub(4)?, 12)?;

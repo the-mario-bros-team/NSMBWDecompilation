@@ -11,6 +11,13 @@ from itertools import pairwise
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "crates"
+MEMMOVE = 0x802DEF74
+COPY_LONGS = {
+    0x802DF0E4: "copy_longs_aligned",
+    0x802DF1A0: "copy_longs_rev_aligned",
+    0x802DF248: "copy_longs_unaligned",
+    0x802DF308: "copy_longs_rev_unaligned",
+}
 SLEEPERS = {
     0x80163280,
     0x80194C50,
@@ -130,12 +137,12 @@ def check_code(pc, code):
             if (
                 op == 18
                 and not 0 <= target < len(words)
-                and (not w & 1 or pc == 0x800046B4)
+                and (not w & 1 or pc in (0x800046B4, MEMMOVE))
             ):
                 calls.add(pc + target * 4)
                 continue
-        # The reviewed memset wrapper saves/restores LR around __fill_mem.
-        if pc == 0x800046B4 and w in (0x7C0802A6, 0x7C0803A6):
+        # The reviewed memset and memmove wrappers save and restore LR.
+        if pc in (0x800046B4, MEMMOVE) and w in (0x7C0802A6, 0x7C0803A6):
             continue
         raise ValueError(f"unapproved instruction at +{4 * i:#x}")
     return calls
@@ -243,6 +250,8 @@ def rust_integer(path, depth=0, source=None):
                 continue
             return False
         if prefix.endswith("."):
+            if path == "runtime::cpp::copy_longs_unaligned" and fn == "checked_shr":
+                continue
             if re.fullmatch(
                 r"wrapping_(?:add|sub|mul|neg|shl|shr)|leading_zeros|trailing_zeros|rotate_(?:left|right)|clamp|min|max|checked_rem|unwrap_or|count_ones",
                 fn,
@@ -586,6 +595,22 @@ def analyze(args):
             )
             if not aligned_tail:
                 reasons[pc] = "unverified iosAllocAligned wrapper"
+        elif pc == MEMMOVE:
+            # Pin the byte loops and four platform::call3 sites. Each helper
+            # must separately pass both the PPC and Rust leaf checks below.
+            if (
+                entry == (0, MEMMOVE, "runtime::cpp::memmove")
+                and targets == COPY_LONGS.keys()
+                and hashlib.sha256(code).hexdigest()
+                == "980b1615106b525ae82d32792ac66ae13db8d7a16e45772f7fae96127a8a68a7"
+                and reviewed(
+                    functions("runtime::cpp").get("memmove", ""),
+                    "17bcf11be6691ac73fb5823969dd8eb5cd4c3bc7862dcbd5f32e528c752e386e",
+                )
+            ):
+                calls[pc] = targets
+            else:
+                reasons[pc] = "unverified memmove wrapper"
         elif not rust_integer(path):
             reasons[pc] = "unverified Rust"
         elif targets:
@@ -598,6 +623,11 @@ def analyze(args):
         for pc, targets in calls.items()
         if targets <= leaves.keys() and (pc != 0x800046B4 or targets == {0x80004600})
     }
+    if MEMMOVE in shallow and any(
+        leaves[target] != (0, target, "runtime::cpp::" + name)
+        for target, name in COPY_LONGS.items()
+    ):
+        del shallow[MEMMOVE]
     if aligned_tail and pairs.get(0x80225EB0) == (
         0,
         0x80225EB0,

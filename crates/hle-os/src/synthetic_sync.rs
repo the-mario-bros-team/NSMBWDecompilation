@@ -1,6 +1,8 @@
 //! Compare the checked live paths with single-stepped E1 instructions.
 use super::*;
-use crate::integer_sync::{AX_SERVICE, CODE, GKI_DISABLE, GKI_ENABLE, LOCK, UNLOCK};
+use crate::integer_sync::{
+    AX_SERVICE, CODE, FREEBUF, GKI_DISABLE, GKI_ENABLE, LOCK, READ_MBOX, RECEIVE, SEND, UNLOCK,
+};
 use crate::threads::{FPU_OWNER, INSTALL_CONTEXT};
 
 const DEPTH: u32 = 0x803a_52c8;
@@ -23,6 +25,7 @@ fn nested(fixture: &DiscFixture, name: &str) -> System {
     system.mem.write_u32(THREAD + 0x2d0, 12).unwrap();
     system.mem.write_u32(THREAD + 0x2d4, 12).unwrap();
     system.mem.ram_mut(DEPTH, 0x58).unwrap().fill(0);
+    system.mem.ram_mut(MBOX, 0x170).unwrap().fill(0);
     for &(pc, words) in CODE {
         for (i, &word) in words.iter().enumerate() {
             system.mem.write_u32(pc + i as u32 * 4, word).unwrap();
@@ -31,12 +34,16 @@ fn nested(fixture: &DiscFixture, name: &str) -> System {
     for pc in [
         GKI_DISABLE,
         GKI_ENABLE,
+        FREEBUF,
         LOCK,
         UNLOCK,
         AX_SERVICE,
         INSTALL_CONTEXT,
     ] {
         system.register_native_void(pc, unexpected_mask_adapter);
+    }
+    for pc in [SEND, READ_MBOX] {
+        system.register_native(pc, unexpected_mask_adapter);
     }
     system.cpu.gpr.fill(0xdead_beef);
     system.cpu.gpr[1] = SP;
@@ -57,6 +64,7 @@ fn snapshot(mem: &Mem) -> Vec<u8> {
         mem.ram(STATE, 0x1600).unwrap(),
         mem.ram(DEPTH, 0x58).unwrap(),
         mem.ram(0x8000_00c0, 0x1c).unwrap(),
+        mem.ram(MBOX, 0x170).unwrap(),
     ]
     .concat()
 }
@@ -76,8 +84,12 @@ fn decline(system: &mut System, pc: u32) {
 }
 
 fn compare(system: &mut System, pc: u32, cycles: u64) {
+    compare_arg(system, pc, MUTEX, cycles);
+}
+
+fn compare_arg(system: &mut System, pc: u32, arg: u32, cycles: u64) {
     system.cpu.pc = pc;
-    system.cpu.gpr[3] = MUTEX;
+    system.cpu.gpr[3] = arg;
     system.mem.ram_mut(SP - 48, 56).unwrap().fill(0xa5);
     let ram = snapshot(&system.mem);
     let mut original = system.cpu.clone();
@@ -100,7 +112,12 @@ fn compare(system: &mut System, pc: u32, cycles: u64) {
         .mem
         .ram_mut(0x8000_00c0, 0x1c)
         .unwrap()
-        .copy_from_slice(&ram[0x1658..]);
+        .copy_from_slice(&ram[0x1658..0x1674]);
+    system
+        .mem
+        .ram_mut(MBOX, 0x170)
+        .unwrap()
+        .copy_from_slice(&ram[0x1674..]);
     system.slices.borrow_mut().end = original.cycles;
     decline(system, pc);
     system.slices.borrow_mut().end += 1;
@@ -110,6 +127,156 @@ fn compare(system: &mut System, pc: u32, cycles: u64) {
     assert_eq!(system.cpu.calls, original.calls);
     assert!(same_cpu_state(&mut original, &mut system.cpu), "{pc:x}");
     assert_eq!(expected, snapshot(&system.mem));
+}
+
+const QUEUE: u32 = MUTEX;
+const RING: u32 = STATE + 0x600;
+const OUTPUT: u32 = STATE + 0x700;
+const MBOX: u32 = 0x803c_dbc8;
+const POOL: u32 = 0x803c_dcc8;
+const BLOCK: u32 = STATE + 0x800;
+
+fn ring(s: &mut System, used: u32) {
+    for (i, word) in [0, 0, 0, 0, RING, 3, 2, used].into_iter().enumerate() {
+        s.mem.write_u32(QUEUE + i as u32 * 4, word).unwrap();
+    }
+    s.mem.write_u32(RING + 8, 0x1122_3344).unwrap();
+    s.cpu.gpr[3..6].copy_from_slice(&[QUEUE, OUTPUT, 1]);
+}
+
+#[test]
+fn ready_messages_match_ppc_including_wake_frames_and_wraparound() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "messages");
+    for ee in [0, MSR_EE] {
+        for flags in [0, 1, 0xffff_ffff] {
+            for (pc, arg, cycles) in [
+                (SEND, 0xabcdef12, 93),
+                (RECEIVE, OUTPUT, 98),
+                (RECEIVE, 0, 93),
+            ] {
+                ring(&mut s, 1);
+                s.cpu.gpr[4] = arg;
+                s.cpu.gpr[5] = flags;
+                s.cpu.msr = 0x1030 | ee;
+                compare(&mut s, pc, cycles + u64::from(ee != 0));
+            }
+        }
+    }
+}
+
+#[test]
+fn nested_receive_needs_no_sleeping_adapter() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "receive-no-adapter");
+    ring(&mut s, 1);
+    assert!(s.native_body(RECEIVE).is_none());
+    let result = s
+        .call_in_place(RECEIVE, &[QUEUE, OUTPUT, 1], &[], SP)
+        .unwrap();
+    assert_eq!(result.r3, 1);
+    assert_eq!(s.direct.calls, 1);
+    assert_eq!(s.mem.read_u32(OUTPUT), Ok(0x1122_3344));
+    assert_eq!(s.mem.read_u32(QUEUE + 0x1c), Ok(0));
+}
+
+#[test]
+fn messages_decline_sleep_wake_reschedule_and_invalid_ram_before_stores() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "message-fallback");
+    for (pc, blocked, wake) in [(SEND, 3, QUEUE + 8), (RECEIVE, 0, QUEUE)] {
+        ring(&mut s, blocked);
+        decline(&mut s, pc);
+        s.cpu.gpr[5] = 0;
+        decline(&mut s, pc);
+        ring(&mut s, 1);
+        for (addr, bad) in [
+            (wake, THREAD),
+            (wake + 4, THREAD),
+            (HINT, 1),
+            (QUEUE + 0x18, 3),
+            (QUEUE + 0x10, SP - 16),
+            (QUEUE + 0x10, 0x817f_fffc),
+            (pc + 4, 0),
+            (0x801b_5e4c, 0),
+            (0x801b_1194, 0),
+        ] {
+            let saved = s.mem.read_u32(addr).unwrap();
+            s.mem.write_u32(addr, bad).unwrap();
+            decline(&mut s, pc);
+            s.mem.write_u32(addr, saved).unwrap();
+        }
+    }
+    for out in [QUEUE, RING ^ 0x4000_0000, SP - 48, 0xcc00_0000] {
+        s.cpu.gpr[4] = out;
+        decline(&mut s, RECEIVE);
+    }
+}
+
+#[test]
+fn mbox_matches_ppc_for_empty_last_and_linked_buffers() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "mbox");
+    for (arg, head, next) in [(0, 0, 0), (1, BLOCK, 0), (3, BLOCK, BLOCK + 0x80)] {
+        s.mem.write_u8(DEPTH, 2).unwrap();
+        s.mem.write_u32(DEPTH + 12, 0x1234).unwrap();
+        s.mem.write_u32(MBOX + 4 * arg, head).unwrap();
+        s.mem.write_u32(BLOCK, next).unwrap();
+        s.mem.write_u8(BLOCK + 6, 2).unwrap();
+        compare_arg(&mut s, READ_MBOX, arg, if head == 0 { 75 } else { 82 });
+    }
+    s.slices.borrow_mut().end += SLICE;
+    s.cpu.gpr[3] = 4;
+    decline(&mut s, READ_MBOX);
+    s.cpu.gpr[3] = 0;
+    for bad in [MBOX ^ 0x4000_0000, SP - 48, 0xcc00_0000] {
+        s.mem.write_u32(MBOX, bad).unwrap();
+        decline(&mut s, READ_MBOX);
+    }
+    s.mem.write_u32(MBOX, BLOCK).unwrap();
+    s.mem.write_u32(0x801f_8720, 0x3860_0001).unwrap();
+    decline(&mut s, READ_MBOX);
+}
+
+#[test]
+fn freebuf_matches_ppc_and_rejects_corruption_and_logging_paths() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "freebuf");
+    for tail in [0, BLOCK + 0x80] {
+        for used in [0, 2] {
+            s.mem.write_u32(BLOCK + 4, 0x0203_0100).unwrap();
+            s.mem.write_u32(BLOCK + 0x28, 0xddba_ddba).unwrap();
+            s.mem.write_u32(POOL, tail).unwrap();
+            s.mem.write_u32(POOL + 4, tail).unwrap();
+            s.mem.write_u16(POOL + 8, 0x20).unwrap();
+            s.mem.write_u16(POOL + 12, used).unwrap();
+            s.mem.write_u32(BLOCK + 0x80, 0).unwrap();
+            let cycles = 103 + u64::from(tail != 0) + 2 * u64::from(used != 0);
+            compare_arg(&mut s, FREEBUF, BLOCK + 8, cycles);
+        }
+    }
+    s.slices.borrow_mut().end += SLICE;
+    s.cpu.gpr[3] = BLOCK + 8;
+    decline(&mut s, FREEBUF); // double free
+    s.mem.write_u32(POOL, 0).unwrap();
+    s.mem.write_u32(POOL + 4, 0).unwrap();
+    s.mem.write_u32(BLOCK + 4, 0x0203_0100).unwrap();
+    for (addr, bad) in [
+        (BLOCK + 4, 0x0903_0100),
+        (BLOCK + 4, 0x0203_0200),
+        (BLOCK + 0x28, 0),
+        (DEPTH, 0xff00_0000),
+        (GKI_DISABLE + 12, 0),
+    ] {
+        let saved = s.mem.read_u32(addr).unwrap();
+        s.mem.write_u32(addr, bad).unwrap();
+        decline(&mut s, FREEBUF);
+        s.mem.write_u32(addr, saved).unwrap();
+    }
+    for bad in [0, BLOCK + 9, 0xcc00_0008] {
+        s.cpu.gpr[3] = bad;
+        decline(&mut s, FREEBUF);
+    }
 }
 
 #[test]
