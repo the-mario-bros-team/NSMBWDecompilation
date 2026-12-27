@@ -1691,3 +1691,102 @@ fn validate_pack_rejects_an_empty_directory() {
     let scratch = Scratch::new();
     rejection(&["--validate-pack", path(&scratch.0)], "no course archives");
 }
+
+fn local_extraction(scratch: &Scratch) {
+    let (arc, tiles) = closed_pack(scratch);
+    fs::create_dir_all(scratch.path("files/Stage")).unwrap();
+    fs::create_dir_all(scratch.path("files/Object")).unwrap();
+    fs::copy(arc, scratch.path("files/Stage/01-01.arc")).unwrap();
+    fs::copy(tiles, scratch.path("files/Object/fixture.arc")).unwrap();
+}
+
+#[test]
+fn retail_audit_uses_local_tilesets_and_steps_the_course() {
+    let tmp = Scratch::new();
+    local_extraction(&tmp);
+    let report = stdout(run(&["--audit-retail", path(&tmp.0), "--ticks", "3"]));
+    assert_eq!(field(&report, "archives"), "1");
+    assert_eq!(field(&report, "course_files"), "1");
+    assert_eq!(field(&report, "course_files_simulated"), "1");
+    assert_eq!(field(&report, "ticks_stepped"), "3");
+    assert_eq!(field(&report, "stereo_pcm_frames"), "2400");
+    assert_eq!(field(&report, "map_routes"), "null");
+}
+
+#[test]
+fn retail_audit_distinguishes_parse_failures_from_native_rejections() {
+    let tmp = Scratch::new();
+    local_extraction(&tmp);
+    fs::write(tmp.path("files/Stage/bad.arc"), b"invalid").unwrap();
+    fs::remove_file(tmp.path("files/Object/fixture.arc")).unwrap();
+    let report = stdout(run(&["--audit-retail", path(&tmp.0)]));
+    assert_eq!(field(&report, "unreadable_archives"), "1");
+    assert_eq!(field(&report, "course_files_rejected"), "1");
+    assert_eq!(field(&report, "ticks_stepped"), "0");
+}
+
+#[test]
+fn retail_course_exercises_a_user_supplied_archive_with_replay_verification() {
+    let tmp = Scratch::new();
+    local_extraction(&tmp);
+    let png = tmp.path("compat.png");
+    let wav = tmp.path("compat.wav");
+    let report = stdout(run(&[
+        "--play-retail-course",
+        path(&tmp.0),
+        "01-01",
+        "--ticks",
+        "12",
+        "--verify-determinism",
+        "--out-png",
+        path(&png),
+        "--out-wav",
+        path(&wav),
+    ]));
+    assert_eq!(field(&report, "mode"), "play-retail-course");
+    assert_eq!(field(&report, "zones"), "2");
+    assert_eq!(field(&report, "determinism_verified"), "true");
+    assert!(fs::read(png).unwrap().starts_with(b"\x89PNG"));
+    assert!(fs::read(wav).unwrap().starts_with(b"RIFF"));
+}
+
+#[test]
+fn retail_profile_bindings_count_only_explicit_behavior_rules() {
+    let tmp = Scratch::new();
+    local_extraction(&tmp);
+    let aliases = tmp.path("aliases.txt");
+    let rules = tmp.path("rules.txt");
+    fs::write(&aliases, "7 800 fixture-pickup\n").unwrap();
+    fs::write(&rules, "fixture-pickup pickup\n").unwrap();
+    let report = stdout(run(&[
+        "--audit-retail",
+        path(&tmp.0),
+        "--actor-profiles",
+        path(&aliases),
+        "--actor-rules",
+        path(&rules),
+    ]));
+    assert_eq!(field(&report, "actors"), "2");
+    assert_eq!(field(&report, "actors_bound"), "1");
+}
+
+#[test]
+fn retail_play_rejects_stage_path_traversal_before_import() {
+    let tmp = Scratch::new();
+    local_extraction(&tmp);
+    rejection(
+        &["--play-retail-course", path(&tmp.0), "../01-01"],
+        "invalid stage archive name",
+    );
+}
+
+#[test]
+fn retail_audit_reports_bad_optional_metadata_and_still_checks_courses() {
+    let tmp = Scratch::new();
+    local_extraction(&tmp);
+    fs::create_dir_all(tmp.path("files/WorldMap")).unwrap();
+    fs::write(tmp.path("files/WorldMap/RouteInfo.arc"), b"broken").unwrap();
+    let report = stdout(run(&["--audit-retail", path(&tmp.0)]));
+    assert_eq!(field(&report, "metadata_errors"), "1");
+    assert_eq!(field(&report, "course_files_simulated"), "1");
+}

@@ -667,3 +667,74 @@ fn voice_controls_change_gain_without_resurrecting_a_finished_voice() {
     assert_eq!(mix(&mut mixer, 2), [[0, 0]; 2]);
     assert!(!mixer.set_voice_muted(id, false));
 }
+
+fn stepped_loop() -> BrstmStreamPlayer {
+    let mut samples = vec![6000; 240];
+    samples[120..].fill(-6000);
+    looped(&samples)
+}
+#[test]
+fn source_time_crossfade_reduces_the_loop_seam_discontinuity() {
+    let mut plain = stepped_loop();
+    let mut smooth = stepped_loop();
+    assert_eq!(smooth.set_loop_crossfade_ms(2), 96);
+    let dry: Vec<_> = (0..241).map(|_| plain.next_stereo().unwrap()[0]).collect();
+    let fade: Vec<_> = (0..241).map(|_| smooth.next_stereo().unwrap()[0]).collect();
+    assert!((fade[240] - fade[239]).abs() < (dry[240] - dry[239]).abs());
+}
+
+#[test]
+fn source_time_blend_caps_at_half_of_the_loop_body() {
+    let mut stream = stepped_loop();
+    stream.set_loop(Some(200), 0).unwrap();
+    assert_eq!(stream.set_loop_crossfade_ms(u16::MAX), 20);
+    assert_eq!(stream.set_loop_crossfade_ms(0), 0);
+    assert_eq!(stream.position(), 0);
+}
+
+#[test]
+fn crossfade_does_not_create_a_loop_on_a_one_shot_stream() {
+    let mut stream = BrstmStreamPlayer::from_wav(&wave(48000, 1, &[20, 30], false)).unwrap();
+    assert_eq!(stream.set_loop_crossfade_ms(10), 0);
+    assert!(stream.next_stereo().is_some());
+    assert!(stream.next_stereo().is_some());
+    assert!(stream.next_stereo().is_none());
+}
+
+#[test]
+fn mixer_crossfade_applies_to_music_installed_after_configuration() {
+    let mut preset = NativeAudioMixer::new(MixRate::Hz48000, 2);
+    preset.set_loop_crossfade_ms(2);
+    preset.set_bgm(Some(stepped_loop()), 0);
+    let mut live = NativeAudioMixer::new(MixRate::Hz48000, 2);
+    live.set_bgm(Some(stepped_loop()), 0);
+    live.set_loop_crossfade_ms(2);
+    assert_eq!(mix(&mut preset, 500), mix(&mut live, 500));
+}
+
+#[test]
+fn fractional_hurry_loop_blend_resumes_identically_from_snapshot() {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 2);
+    mixer.set_music_state(MusicState {
+        hurry: true,
+        ..Default::default()
+    });
+    mixer.set_bgm(Some(stepped_loop()), 0);
+    mixer.set_loop_crossfade_ms(2);
+    mix(&mut mixer, 183);
+    let mut replay = NativeAudioMixer::from_snapshot(&mixer.snapshot());
+    assert_eq!(mix(&mut mixer, 460), mix(&mut replay, 460));
+}
+
+#[test]
+fn changing_blend_keeps_the_main_cursor_frozen_while_paused() {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 2);
+    mixer.set_bgm(Some(stepped_loop()), 0);
+    mix(&mut mixer, 152);
+    let before = mixer.bgm_position();
+    mixer.set_pause_duck_q15(Some(8192));
+    mixer.set_paused(true);
+    mixer.set_loop_crossfade_ms(2);
+    mix(&mut mixer, 200);
+    assert_eq!(mixer.bgm_position(), before);
+}

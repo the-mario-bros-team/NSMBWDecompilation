@@ -10,5 +10,6 @@ pub mod layout_tree;
 pub mod localized;
 pub mod navigation;
 pub mod screens;
+pub mod settings;
 
 pub use layout_tree::{Color, Point, Rect, UiFrame, UiQuad, UiText};

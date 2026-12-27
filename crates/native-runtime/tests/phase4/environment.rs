@@ -264,3 +264,168 @@ fn dark_cave_spotlight_follows_player_and_has_a_circular_radius() {
     assert!(light.illuminates(point(center.x + 24.0, center.y)));
     assert!(!light.illuminates(point(center.x + 20.0, center.y + 20.0)));
 }
+
+fn modified_stage() -> GameSession {
+    let mut game = session(CourseUnlockGraph::default());
+    enter(&mut game, course(0, 0), 1);
+    let mut grid = CollisionGrid::new(32, 16);
+    for x in 0..32 {
+        grid.set(
+            x,
+            0,
+            native_runtime::TileCell::for_kind(native_runtime::TileKind::Solid),
+        );
+    }
+    game.set_collision_grid(grid);
+    game.players[0].position = point(56.0, 28.0);
+    game.players[0].motion = Motion::Grounded;
+    game
+}
+
+fn zone(game: &mut GameSession, mods: native_runtime::water_ice::ZoneModifiers) {
+    let id = game.active_stage().unwrap().current_area();
+    game.configure_zone_modifiers(BTreeMap::from([(id, mods)]))
+        .unwrap();
+}
+
+#[test]
+fn zone_conveyors_move_grounded_players_without_input() {
+    let mut game = modified_stage();
+    zone(
+        &mut game,
+        native_runtime::water_ice::ZoneModifiers {
+            conveyor: 2.0,
+            ..Default::default()
+        },
+    );
+    game.tick(&[]).unwrap();
+    assert!(game.players[0].position.x > 57.0);
+}
+
+#[test]
+fn zone_conveyor_leaves_airborne_momentum_alone() {
+    let mut game = modified_stage();
+    game.players[0].motion = Motion::Airborne;
+    game.players[0].position.y = 100.0;
+    zone(
+        &mut game,
+        native_runtime::water_ice::ZoneModifiers {
+            conveyor: 2.0,
+            ..Default::default()
+        },
+    );
+    game.tick(&[]).unwrap();
+    assert_eq!(game.players[0].position.x, 56.0);
+}
+
+#[test]
+fn zone_quicksand_slows_ground_motion_but_leaves_a_short_jump() {
+    let mut game = modified_stage();
+    game.players[0].velocity.x = 4.0;
+    zone(
+        &mut game,
+        native_runtime::water_ice::ZoneModifiers {
+            quicksand: Some(0.25),
+            ..Default::default()
+        },
+    );
+    game.tick(&[Input {
+        jump: true,
+        jump_held: true,
+        ..Input::default()
+    }])
+    .unwrap();
+    assert!(game.players[0].position.x < 58.0);
+    assert!(game.players[0].position.y > 28.0);
+}
+
+#[test]
+fn eight_ticks_of_zone_wind_and_lighting_replay_exactly_after_restore() {
+    let mut game = modified_stage();
+    zone(
+        &mut game,
+        native_runtime::water_ice::ZoneModifiers {
+            wind: Some(Wind {
+                acceleration: 1.0,
+                period: 4,
+                active_ticks: 2,
+            }),
+            spotlight: Some(64.0),
+            ..Default::default()
+        },
+    );
+    game.tick(&[]).unwrap();
+    assert_eq!(&game.snapshot()[4..6], &10_u16.to_le_bytes());
+    let mut replay = GameSession::from_snapshot(&game.snapshot()).unwrap();
+    for _ in 0..8 {
+        let a = game.tick(&[]).unwrap();
+        assert_eq!(a, replay.tick(&[]).unwrap());
+        assert_eq!(a.spotlights[0].radius, 64.0);
+    }
+    assert!(game.players[0].position.x > 56.0);
+}
+
+#[test]
+fn dark_zone_replaces_only_the_base_spotlight() {
+    let mut game = modified_stage();
+    game.set_environment(Environment {
+        spotlight_radius: Some(20.0),
+        ..Environment::default()
+    });
+    zone(
+        &mut game,
+        native_runtime::water_ice::ZoneModifiers {
+            spotlight: Some(90.0),
+            ..Default::default()
+        },
+    );
+    let result = game.tick(&[]).unwrap();
+    assert_eq!(result.spotlights[0].radius, 90.0);
+    assert_eq!(result.spotlights[0].center, game.players[0].position);
+}
+
+#[test]
+fn zone_validation_rejects_bad_ids_and_unsafe_numeric_values() {
+    let mut game = modified_stage();
+    let id = game.active_stage().unwrap().current_area();
+    use native_runtime::water_ice::ZoneModifiers;
+    for (key, mods) in [
+        (255, ZoneModifiers::default()),
+        (
+            id,
+            ZoneModifiers {
+                conveyor: f32::NAN,
+                ..Default::default()
+            },
+        ),
+        (
+            id,
+            ZoneModifiers {
+                quicksand: Some(1.1),
+                ..Default::default()
+            },
+        ),
+        (
+            id,
+            ZoneModifiers {
+                spotlight: Some(0.0),
+                ..Default::default()
+            },
+        ),
+        (
+            id,
+            ZoneModifiers {
+                wind: Some(Wind {
+                    acceleration: 1.0,
+                    period: 3,
+                    active_ticks: 5,
+                }),
+                ..Default::default()
+            },
+        ),
+    ] {
+        assert!(game
+            .configure_zone_modifiers(BTreeMap::from([(key, mods)]))
+            .is_err());
+    }
+}

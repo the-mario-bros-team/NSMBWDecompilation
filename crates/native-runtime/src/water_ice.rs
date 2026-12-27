@@ -89,6 +89,64 @@ pub struct Environment {
     pub spotlight_radius: Option<f32>,
 }
 
+/// Per-zone authored overrides. Ground effects apply only at contact.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct ZoneModifiers {
+    pub wind: Option<Wind>,
+    pub conveyor: f32,
+    /// Retained horizontal momentum on quicksand (0 through 1).
+    pub quicksand: Option<f32>,
+    pub spotlight: Option<f32>,
+}
+
+impl ZoneModifiers {
+    pub fn valid(self) -> bool {
+        self.wind.is_none_or(|wind| {
+            wind.acceleration.is_finite()
+                && wind.acceleration.abs() <= 6.0
+                && (wind.period == 0 || wind.active_ticks <= wind.period)
+        }) && self.conveyor.is_finite()
+            && self.conveyor.abs() <= 6.0
+            && self
+                .quicksand
+                .is_none_or(|drag| (0.0..=1.0).contains(&drag))
+            && self
+                .spotlight
+                .is_none_or(|radius| radius.is_finite() && radius > 0.0)
+    }
+
+    pub fn environment(self, mut base: Environment) -> Environment {
+        base.wind = self.wind.or(base.wind);
+        base.spotlight_radius = self.spotlight.or(base.spotlight_radius);
+        base
+    }
+
+    pub(crate) fn ground(
+        self,
+        player: &mut crate::Player,
+        mut input: crate::Input,
+    ) -> crate::Input {
+        use crate::player::Motion;
+        if matches!(player.motion, Motion::Grounded | Motion::Crouching) {
+            if let Some(retained) = self.quicksand {
+                player.velocity.x *= retained;
+                input.jump_held = false;
+            }
+            if self.conveyor != 0.0 {
+                player.velocity.x = (player.velocity.x + self.conveyor).clamp(-6.0, 6.0);
+            }
+        }
+        input
+    }
+}
+
+crate::snapshot::state_fields!(ZoneModifiers {
+    wind,
+    conveyor,
+    quicksand,
+    spotlight
+});
+
 impl Default for Environment {
     fn default() -> Self {
         Self {

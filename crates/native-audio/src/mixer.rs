@@ -233,6 +233,7 @@ pub struct NativeAudioMixer {
     priority_gain: Ramp,
     filtered: [i64; 2],
     crossfade_total: u32,
+    loop_crossfade_ms: Option<u16>,
     crossfade_left: u32,
     bgm_duck: Ramp,
     duck_target_q15: u16,
@@ -287,6 +288,7 @@ impl NativeAudioMixer {
             },
             filtered: [0; 2],
             crossfade_total: 0,
+            loop_crossfade_ms: None,
             crossfade_left: 0,
             bgm_duck: Ramp {
                 current: 32768,
@@ -412,6 +414,7 @@ impl NativeAudioMixer {
     ) {
         self.percussion = percussion;
         self.priority = priority;
+        self.apply_loop_crossfade();
         self.percussion_gain
             .set(if self.music.percussion { 32768 } else { 0 }, 0);
         self.priority_gain
@@ -456,6 +459,30 @@ impl NativeAudioMixer {
         }
     }
 
+    /// Apply a source-time crossfade to looping music and all adaptive stems.
+    /// Current cursors and the pause preview's independent cursor are preserved.
+    pub fn set_loop_crossfade_ms(&mut self, milliseconds: u16) {
+        self.loop_crossfade_ms = Some(milliseconds);
+        self.apply_loop_crossfade();
+    }
+
+    fn apply_loop_crossfade(&mut self) {
+        if let Some(milliseconds) = self.loop_crossfade_ms {
+            for stream in [
+                &mut self.bgm,
+                &mut self.old_bgm,
+                &mut self.percussion,
+                &mut self.priority,
+                &mut self.pause_preview,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                stream.set_loop_crossfade_ms(milliseconds);
+            }
+        }
+    }
+
     pub fn set_bgm(&mut self, next: Option<BrstmStreamPlayer>, crossfade_frames: u32) {
         self.old_bgm = if crossfade_frames > 0 {
             self.bgm.take()
@@ -463,6 +490,7 @@ impl NativeAudioMixer {
             None
         };
         self.bgm = next;
+        self.apply_loop_crossfade();
         self.crossfade_total = crossfade_frames;
         self.crossfade_left = crossfade_frames;
         if let Some(track) = &mut self.percussion {

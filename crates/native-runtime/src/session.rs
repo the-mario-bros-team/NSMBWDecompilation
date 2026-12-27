@@ -16,7 +16,7 @@ use crate::{
     stage::{AreaLink, StageRuntime},
     stage_dynamics::{StageDynamics, StageDynamicsState},
     tile_collision::{CollisionGrid, TileKind},
-    water_ice::{Environment, Hazard, Spotlight},
+    water_ice::{Environment, Hazard, Spotlight, ZoneModifiers},
     world::{CourseId, CourseUnlockGraph, ProgressEvent, ToadHouseVisit},
     yoshi::Yoshi,
 };
@@ -65,6 +65,7 @@ pub struct GameSession {
     pub(crate) dynamics: StageDynamicsState,
     pub(crate) disconnected: u8,
     pub(crate) ironman: bool,
+    pub(crate) zone_modifiers: BTreeMap<u8, ZoneModifiers>,
     pub(crate) area_checkpoints: BTreeMap<u8, (Option<CheckpointSpec>, bool)>,
 }
 crate::snapshot::state_fields!(GameSession {
@@ -87,12 +88,15 @@ crate::snapshot::state_fields!(GameSession {
     campaign,
     environment,
     environment_start;
-    default course_play, authored_actors, course_events, area_links, area_checkpoints, dynamics, disconnected, ironman
+    default course_play, authored_actors, course_events, area_links, area_checkpoints, dynamics, disconnected, ironman, zone_modifiers
 });
 
 impl GameSession {
     pub(crate) fn validate_snapshot(&self) -> Result<(), crate::snapshot::SnapshotError> {
         use crate::snapshot::SnapshotError::InvalidState;
+        if !self.valid_zone_modifiers(&self.zone_modifiers) {
+            return Err(InvalidState("invalid zone modifiers"));
+        }
         if self.disconnected != 0
             && self.multiplayer.as_ref().is_none_or(|team| {
                 team.is_competitive()
@@ -180,6 +184,7 @@ impl GameSession {
             dynamics: StageDynamicsState::default(),
             disconnected: 0,
             ironman: false,
+            zone_modifiers: BTreeMap::new(),
             area_checkpoints: BTreeMap::new(),
             zone_min: Vec3 {
                 x: -1000.,
@@ -228,6 +233,35 @@ impl GameSession {
     pub fn active_stage(&self) -> Option<&StageRuntime> {
         self.stage.as_ref()
     }
+    fn valid_zone_modifiers(&self, modifiers: &BTreeMap<u8, ZoneModifiers>) -> bool {
+        modifiers.iter().all(|(&zone, modifier)| {
+            modifier.valid()
+                && self
+                    .stage
+                    .as_ref()
+                    .is_some_and(|stage| stage.has_area(zone))
+        })
+    }
+
+    pub fn configure_zone_modifiers(
+        &mut self,
+        modifiers: BTreeMap<u8, ZoneModifiers>,
+    ) -> Result<(), &'static str> {
+        if self.phase != SessionPhase::Stage || !self.valid_zone_modifiers(&modifiers) {
+            return Err("zone modifiers require valid zones and finite ranges");
+        }
+        self.zone_modifiers = modifiers;
+        Ok(())
+    }
+
+    fn zone_modifier(&self) -> ZoneModifiers {
+        self.stage
+            .as_ref()
+            .and_then(|stage| self.zone_modifiers.get(&stage.current_area()))
+            .copied()
+            .unwrap_or_default()
+    }
+
     pub fn tick_count(&self) -> u64 {
         self.tick
     }
@@ -257,6 +291,7 @@ impl GameSession {
         self.authored_actors = AuthoredActors::default();
         self.course_events = EventState::default();
         self.area_links.clear();
+        self.zone_modifiers.clear();
         self.dynamics = StageDynamicsState::default();
         self.disconnected = 0;
         self.ironman = false;
@@ -486,6 +521,7 @@ impl GameSession {
         self.authored_actors = AuthoredActors::default();
         self.course_events = EventState::default();
         self.area_links.clear();
+        self.zone_modifiers.clear();
         self.dynamics = StageDynamicsState::default();
         self.disconnected = 0;
         self.ironman = false;
@@ -1091,6 +1127,8 @@ impl GameSession {
         let mut interact_pressed = [false; 4];
         let spatial_party = self.players.len() > 1;
         let advanced = self.dynamics.spec.advanced_movement;
+        let modifier = self.zone_modifier();
+        let environment = modifier.environment(self.environment);
         for ((i, p), pressed) in self
             .players
             .iter_mut()
@@ -1124,10 +1162,11 @@ impl GameSession {
                     glider.pre_move(p, i as u8, input, interact);
                 }
             }
+            let input = modifier.ground(p, input);
             let previous_coins = p.coins;
             let pound = input.ground_pound || p.motion == Motion::GroundPound;
             let (physics, airborne) = if advanced {
-                let submerged = self.environment.submerged(p.position)
+                let submerged = environment.submerged(p.position)
                     || self.grid.kind_at(p.position) == TileKind::Water;
                 self.dynamics.seats[i].prepare(p, input, submerged, &mut self.audio)
             } else {
@@ -1138,7 +1177,7 @@ impl GameSession {
                 &self.grid,
                 &mut self.hud,
                 &mut self.audio,
-                self.environment,
+                environment,
                 elapsed,
             );
             if advanced {
@@ -1452,7 +1491,11 @@ impl GameSession {
                         .and_then(|m| m.players.get(*i))
                         .is_none_or(|mp| mp.alive)
                 })
-                .filter_map(|(_, p)| self.environment.spotlight(p.position))
+                .filter_map(|(_, p)| {
+                    self.zone_modifier()
+                        .environment(self.environment)
+                        .spotlight(p.position)
+                })
                 .collect(),
         })
     }
@@ -1499,6 +1542,7 @@ impl GameSession {
     pub fn return_to_map(&mut self) {
         if self.phase == SessionPhase::CourseClear {
             self.stage = None;
+            self.zone_modifiers.clear();
             self.phase = SessionPhase::WorldMap;
         }
     }

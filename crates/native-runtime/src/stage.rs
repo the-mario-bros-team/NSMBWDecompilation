@@ -144,6 +144,10 @@ impl StageRuntime {
         }
     }
 
+    pub fn has_area(&self, id: u8) -> bool {
+        self.course.course.areas.iter().any(|area| area.id == id)
+    }
+
     pub fn current_area(&self) -> u8 {
         self.current_area
     }

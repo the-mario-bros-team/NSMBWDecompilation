@@ -143,6 +143,48 @@ pub fn render_navigation(flow: &ScreenFlow, courses: &[CourseChoice]) -> UiFrame
                 "Next / Previous  Change     Confirm  Choose     Back  Previous",
             );
         }
+        Screen::Options => {
+            let settings = flow.settings;
+            use crate::accessibility::HudPalette;
+            let labels = [
+                format!(
+                    "Controls / {}",
+                    if settings.swap_jump_interact {
+                        "Swap jump and interact"
+                    } else {
+                        "Standard"
+                    }
+                ),
+                format!("Music / {}%", settings.music * 10),
+                format!("Effects / {}%", settings.effects * 10),
+                format!(
+                    "Display / {}",
+                    match settings.palette {
+                        HudPalette::Standard => "Standard",
+                        HudPalette::HighContrast => "High contrast",
+                        HudPalette::Colorblind => "Colorblind",
+                    }
+                ),
+                format!(
+                    "Sound captions / {}",
+                    if settings.captions { "On" } else { "Off" }
+                ),
+                "Return".into(),
+            ];
+            for (index, label) in labels.into_iter().enumerate() {
+                row(
+                    &mut frame,
+                    format!("setting-{index}"),
+                    label,
+                    104.0 + index as f32 * 30.0,
+                    usize::from(flow.selected) == index,
+                );
+            }
+            hint(
+                &mut frame,
+                "Confirm / Left / Right  Adjust     Back  Return",
+            );
+        }
         Screen::Controls => {
             let actions = [
                 "Move  /  Left and right",
@@ -172,6 +214,35 @@ pub fn render_navigation(flow: &ScreenFlow, courses: &[CourseChoice]) -> UiFrame
         }
         _ => {}
     }
+    frame
+}
+
+pub fn render_hint_shop(flow: &ScreenFlow, medals: u16) -> UiFrame {
+    let mut frame = UiFrame::default();
+    for (index, (name, price)) in crate::settings::HINTS.into_iter().enumerate() {
+        let status = if flow.settings.hint_owned(flow.save_slot, index as u8) {
+            "Unlocked".into()
+        } else {
+            format!("{price} Star Coins")
+        };
+        row(
+            &mut frame,
+            format!("hint-{index}"),
+            format!("{name} / {status}"),
+            124.0 + index as f32 * 34.0,
+            usize::from(flow.selected) == index,
+        );
+    }
+    frame.texts.push(text(
+        "hint-credit".into(),
+        format!(
+            "Star Coins available: {}",
+            flow.settings.hint_budget(flow.save_slot, medals)
+        ),
+        240.0,
+        false,
+    ));
+    hint(&mut frame, "Confirm  Unlock     Back  World map");
     frame
 }
 

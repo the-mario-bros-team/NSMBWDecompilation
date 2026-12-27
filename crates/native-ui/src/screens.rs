@@ -14,6 +14,7 @@ pub enum Screen {
     CharacterSelect,
     Controls,
     Credits,
+    HintShop,
 }
 
 impl Screen {
@@ -43,6 +44,10 @@ pub enum MenuAction {
     Characters,
     Controls,
     Credits,
+    Settings,
+    Hints,
+    Decrease,
+    Increase,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -80,6 +85,7 @@ pub struct ScreenFlow {
     pub player_count: u8,
     pub mode: GameMode,
     pub selected: u8,
+    pub settings: crate::settings::Settings,
     pub quick_save_count: u32,
     pub copied_slots: Vec<(u8, u8)>,
     pub erased_slots: Vec<u8>,
@@ -99,6 +105,7 @@ impl Default for ScreenFlow {
             player_count: 1,
             mode: GameMode::Story,
             selected: 0,
+            settings: Default::default(),
             quick_save_count: 0,
             copied_slots: Vec::new(),
             erased_slots: Vec::new(),
@@ -114,6 +121,12 @@ impl Default for ScreenFlow {
 
 impl ScreenFlow {
     pub fn handle(&mut self, action: MenuAction) {
+        if action == MenuAction::Settings
+            && matches!(self.screen, Screen::Title | Screen::PauseMenu)
+        {
+            self.open_options();
+            return;
+        }
         if action == MenuAction::Controls
             && matches!(
                 self.screen,
@@ -166,6 +179,7 @@ impl ScreenFlow {
                 _ => {}
             },
             Screen::WorldMap => match action {
+                MenuAction::Hints => self.enter(Screen::HintShop),
                 MenuAction::Courses => self.enter(Screen::CourseSelect),
                 MenuAction::Characters => self.open_characters(),
                 MenuAction::Confirm => self.enter(Screen::Stage),
@@ -224,11 +238,48 @@ impl ScreenFlow {
                 _ => {}
             },
             Screen::Options => match action {
-                MenuAction::Back | MenuAction::Confirm => self.enter(self.return_from_options),
-                MenuAction::Next => self.selected = (self.selected + 1) % 5,
-                MenuAction::Previous => self.selected = (self.selected + 4) % 5,
+                MenuAction::Back => self.enter(self.return_from_options),
+                MenuAction::Next => self.selected = (self.selected + 1) % 6,
+                MenuAction::Previous => self.selected = (self.selected + 5) % 6,
+                MenuAction::Confirm | MenuAction::Decrease | MenuAction::Increase => {
+                    self.edit_setting(action)
+                }
                 _ => {}
             },
+            Screen::HintShop => match action {
+                MenuAction::Next => self.selected = (self.selected + 1) % 3,
+                MenuAction::Previous => self.selected = (self.selected + 2) % 3,
+                MenuAction::Back => self.enter(Screen::WorldMap),
+                _ => {}
+            },
+        }
+    }
+
+    fn edit_setting(&mut self, action: MenuAction) {
+        use crate::accessibility::HudPalette;
+        let volume = |value: u8| {
+            if action == MenuAction::Decrease {
+                value.saturating_sub(1)
+            } else {
+                value.saturating_add(1).min(10)
+            }
+        };
+        match self.selected {
+            0 => self.settings.swap_jump_interact = !self.settings.swap_jump_interact,
+            1 => self.settings.music = volume(self.settings.music),
+            2 => self.settings.effects = volume(self.settings.effects),
+            3 => {
+                let palettes = [
+                    HudPalette::Standard,
+                    HudPalette::HighContrast,
+                    HudPalette::Colorblind,
+                ];
+                let step = if action == MenuAction::Decrease { 2 } else { 1 };
+                self.settings.palette = palettes[(self.settings.palette as usize + step) % 3];
+            }
+            4 => self.settings.captions = !self.settings.captions,
+            5 if action == MenuAction::Confirm => self.enter(self.return_from_options),
+            _ => {}
         }
     }
 
@@ -448,5 +499,30 @@ mod credits_tests {
             flow.handle(action);
             assert_eq!(flow.screen, Screen::WorldMap);
         }
+    }
+}
+
+#[cfg(test)]
+mod options_tests {
+    use super::*;
+
+    #[test]
+    fn controls_audio_and_display_can_be_edited_in_one_options_visit() {
+        let mut flow = ScreenFlow::default();
+        flow.handle(MenuAction::Settings);
+        flow.handle(MenuAction::Confirm);
+        assert!(flow.settings.swap_jump_interact);
+        flow.handle(MenuAction::Next);
+        flow.handle(MenuAction::Decrease);
+        assert_eq!(flow.settings.music, 9);
+        flow.handle(MenuAction::Next);
+        flow.handle(MenuAction::Next);
+        flow.handle(MenuAction::Increase);
+        assert_eq!(
+            flow.settings.palette,
+            crate::accessibility::HudPalette::HighContrast
+        );
+        flow.handle(MenuAction::Back);
+        assert_eq!(flow.screen, Screen::Title);
     }
 }

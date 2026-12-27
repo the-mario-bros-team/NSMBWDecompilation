@@ -90,7 +90,7 @@ impl ActorBindings {
             .map(String::as_str)
     }
 
-    fn has_rule(&self, sprite: u16) -> bool {
+    pub(super) fn has_rule(&self, sprite: u16) -> bool {
         self.profile(sprite)
             .is_some_and(|id| self.rules.contains_key(&id))
     }

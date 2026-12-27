@@ -47,6 +47,7 @@ pub enum Command {
     StartAssist,
     StopAssist,
     TakeOverDemo,
+    PlayHint(u8),
 }
 
 /// Optional rules for an authored run. Ironman shares one life per attempt.
@@ -134,6 +135,7 @@ struct EngineState {
     course_features: BTreeMap<CourseId, CourseFeatures>,
     course_events: BTreeMap<CourseId, CourseEvents>,
     stage_dynamics: BTreeMap<CourseId, StageDynamics>,
+    zone_modifiers: BTreeMap<CourseId, BTreeMap<u8, native_runtime::water_ice::ZoneModifiers>>,
     area_links: BTreeMap<CourseId, Vec<AreaLink>>,
     actor_rules: BTreeMap<CourseId, ActorRules>,
     arena: Option<arena::ActiveArena>,
@@ -147,7 +149,7 @@ struct EngineState {
     demo: Option<(Arc<native_runtime::party_replay::PartyReplay>, u32)>,
     speedrun: Option<native_runtime::speedrun::RaceClock>,
     ghost: Option<Arc<ghost::Ghost>>,
-    hud_palette: native_ui::accessibility::HudPalette,
+    hint_movies: BTreeMap<u8, Arc<native_runtime::party_replay::PartyReplay>>,
     captions: Option<native_ui::accessibility::CaptionQueue>,
     challenges: ChallengeRules,
     rush_round: Option<u8>,
@@ -226,6 +228,7 @@ impl NativeEngine {
                 course_features: BTreeMap::new(),
                 course_events: BTreeMap::new(),
                 stage_dynamics: BTreeMap::new(),
+                zone_modifiers: BTreeMap::new(),
                 area_links: BTreeMap::new(),
                 actor_rules: BTreeMap::new(),
                 arena: None,
@@ -239,7 +242,7 @@ impl NativeEngine {
                 demo: None,
                 speedrun: None,
                 ghost: None,
-                hud_palette: Default::default(),
+                hint_movies: BTreeMap::new(),
                 captions: None,
                 challenges: ChallengeRules::default(),
                 rush_round: None,
@@ -347,6 +350,32 @@ impl NativeEngine {
         }
         dynamics.validate().map_err(EngineError::Stage)?;
         self.state.stage_dynamics.insert(id, dynamics);
+        Ok(())
+    }
+
+    pub fn register_zone_modifiers(
+        &mut self,
+        course: CourseId,
+        zones: BTreeMap<u8, native_runtime::water_ice::ZoneModifiers>,
+    ) -> Result<(), EngineError> {
+        let registered = self
+            .state
+            .courses
+            .get(&course)
+            .ok_or(EngineError::UnknownCourse(course))?;
+        if zones.iter().any(|(&id, modifiers)| {
+            !modifiers.valid()
+                || !registered
+                    .spec
+                    .stage
+                    .course
+                    .areas
+                    .iter()
+                    .any(|zone| zone.id == id)
+        }) {
+            return Err(EngineError::Stage("invalid zone modifier"));
+        }
+        self.state.zone_modifiers.insert(course, zones);
         Ok(())
     }
 
@@ -610,6 +639,10 @@ impl NativeEngine {
         self.state.mixer.set_pause_duck_q15(gain);
     }
 
+    pub fn set_bgm_loop_crossfade_ms(&mut self, milliseconds: u16) {
+        self.state.mixer.set_loop_crossfade_ms(milliseconds);
+    }
+
     pub fn set_bgm(&mut self, stream: Option<BrstmStreamPlayer>, crossfade_samples: u32) {
         self.state.mixer.set_bgm(stream, crossfade_samples);
     }
@@ -655,7 +688,11 @@ impl NativeEngine {
         if let Some(clock) = &mut self.state.speedrun {
             clock.leave();
         }
-        self.state.hud_palette = previous.state.hud_palette;
+        self.state.screen.settings = previous.state.screen.settings;
+        self.state
+            .hint_movies
+            .clone_from(&previous.state.hint_movies);
+        self.apply_settings(native_ui::settings::Settings::default());
         self.state.challenges = previous.state.challenges;
         self.set_sound_captions(previous.state.captions.is_some());
     }
@@ -699,15 +736,59 @@ impl NativeEngine {
     }
 
     pub fn set_hud_palette(&mut self, palette: native_ui::accessibility::HudPalette) {
-        self.state.hud_palette = palette;
+        self.state.screen.settings.palette = palette;
     }
 
     pub fn set_sound_captions(&mut self, enabled: bool) {
+        self.state.screen.settings.captions = enabled;
         if enabled {
             self.state.captions.get_or_insert_with(Default::default);
         } else {
             self.state.captions = None;
         }
+    }
+
+    pub fn settings_bytes(&self) -> [u8; 17] {
+        self.state.screen.settings.to_bytes()
+    }
+
+    pub fn load_settings(&mut self, bytes: &[u8]) -> Result<(), EngineError> {
+        let settings =
+            native_ui::settings::Settings::from_bytes(bytes).map_err(EngineError::Stage)?;
+        let old = self.state.screen.settings;
+        self.state.screen.settings = settings;
+        self.apply_settings(old);
+        Ok(())
+    }
+
+    fn apply_settings(&mut self, old: native_ui::settings::Settings) {
+        let settings = self.state.screen.settings;
+        let gain = |step: u8| (u32::from(step) * 32768 / 10) as u16;
+        if old.music != settings.music {
+            self.state
+                .mixer
+                .ramp_bus_q15(AudioBus::Music, gain(settings.music), 0);
+        }
+        if old.effects != settings.effects {
+            self.state
+                .mixer
+                .ramp_bus_q15(AudioBus::Effects, gain(settings.effects), 0);
+        }
+        if old.captions != settings.captions {
+            self.set_sound_captions(settings.captions);
+        }
+    }
+
+    pub fn register_hint_movie(
+        &mut self,
+        hint: u8,
+        tape: native_runtime::party_replay::PartyReplay,
+    ) -> Result<(), EngineError> {
+        if usize::from(hint) >= native_ui::settings::HINTS.len() || tape.ticks() == 0 {
+            return Err(EngineError::Stage("invalid hint movie"));
+        }
+        self.state.hint_movies.insert(hint, Arc::new(tape));
+        Ok(())
     }
 
     pub fn set_ghost_replay(
@@ -776,6 +857,19 @@ impl NativeEngine {
                 self.state.demo = None;
                 None
             }
+            Some(Command::PlayHint(hint)) => {
+                let slot = self.state.screen.save_slot;
+                if !self.state.screen.settings.hint_owned(slot, hint) {
+                    return Err(EngineError::Stage("hint movie is locked"));
+                }
+                let movie = self
+                    .state
+                    .hint_movies
+                    .get(&hint)
+                    .ok_or(EngineError::Stage("hint movie is unavailable"))?;
+                self.start_demo(movie.as_ref().clone())?;
+                None
+            }
             Some(Command::TakeOverDemo) => {
                 self.state.demo = None;
                 None
@@ -792,8 +886,19 @@ impl NativeEngine {
                 .demo
                 .as_ref()
                 .and_then(|(tape, tick)| tape.input_at(*tick));
-            committed_save =
-                self.gameplay(demo.as_ref().map_or(inputs, |frame| frame.as_slice()))?;
+            let remapped: [Input; 4];
+            let live = if self.state.screen.settings.swap_jump_interact {
+                remapped = std::array::from_fn(|seat| {
+                    let mut input = inputs.get(seat).copied().unwrap_or_default();
+                    std::mem::swap(&mut input.jump, &mut input.interact);
+                    input.jump_held = input.jump;
+                    input
+                });
+                &remapped[..self.session.players.len()]
+            } else {
+                inputs
+            };
+            committed_save = self.gameplay(demo.as_ref().map_or(live, |frame| frame.as_slice()))?;
             if let Some(clock) = &mut self.state.speedrun {
                 clock.advance();
                 if self.state.screen.screen == Screen::CourseClear {
@@ -875,7 +980,7 @@ impl NativeEngine {
             reference.overlay(world, split, stage.current_area());
         }
         let mut ui = presentation::render(&self.state, &self.session);
-        self.state.hud_palette.apply(&mut ui);
+        self.state.screen.settings.palette.apply(&mut ui);
         Ok(EngineFrame {
             tick: self.state.tick,
             screen: self.state.screen.screen,
@@ -901,6 +1006,7 @@ impl NativeEngine {
             .map_err(EngineError::Stage)?;
         self.state.armed_stars[usize::from(to)] = 0;
         self.state.screen.copied_slots.push((from, to));
+        self.state.screen.settings.copy_hints(from, to);
         Ok(self.save_bytes())
     }
 
@@ -970,6 +1076,17 @@ impl NativeEngine {
                 self.state.screen.enter(Screen::Credits);
                 return Ok(None);
             }
+            (Screen::HintShop, MenuAction::Confirm) => {
+                let slot = self.state.screen.save_slot;
+                let hint = self.state.screen.selected;
+                let medals = presentation::profile_medals(&self.session);
+                self.state
+                    .screen
+                    .settings
+                    .unlock_hint(slot, hint, medals)
+                    .map_err(EngineError::Stage)?;
+                return Ok(None);
+            }
             (Screen::WorldMap, MenuAction::Pause) => return Ok(None),
             (Screen::Stage, action) if action != MenuAction::Pause => return Ok(None),
             (Screen::SaveSelect, MenuAction::Copy) => {
@@ -984,6 +1101,7 @@ impl NativeEngine {
                     .map_err(EngineError::Stage)?;
                 self.state.armed_stars[usize::from(slot)] = 0;
                 self.state.screen.erased_slots.push(slot);
+                self.state.screen.settings.erase_hints(slot);
                 return Ok(Some(self.save_bytes()));
             }
             (Screen::GameOver, MenuAction::Confirm) => {
@@ -993,7 +1111,11 @@ impl NativeEngine {
             _ => {}
         }
 
+        let previous = self.state.screen.settings;
         self.state.screen.handle(action);
+        if previous != self.state.screen.settings {
+            self.apply_settings(previous);
+        }
         let to = self.state.screen.screen;
         if to != from {
             match to {
@@ -1114,6 +1236,11 @@ impl NativeEngine {
             environment.gravity_scale *= 0.55;
         }
         self.session.set_environment(environment);
+        if let Some(zones) = self.state.zone_modifiers.get(&id) {
+            self.session
+                .configure_zone_modifiers(zones.clone())
+                .map_err(EngineError::Stage)?;
+        }
         if mode == MultiplayerMode::StoryCoop {
             if let Some(rules) = self.state.actor_rules.get(&id) {
                 self.session

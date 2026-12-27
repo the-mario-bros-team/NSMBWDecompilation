@@ -49,6 +49,18 @@ Create a `rollback::NativeRollback` from an active two- to four-seat stage. Subm
 
 A complete profile shows five badges for the finale, course clears, regular coins, bonus coins, and all exits. Five stars shine when the profile has never used assistance. The versioned native save archive preserves the distinction between an offered guide and an activated guide. Legacy saves without that distinction are interpreted conservatively.
 
+## User-supplied extraction compatibility
+
+`--audit-retail GAME-DIR [--ticks N]` scans the extraction's Stage archives, optionally uses typed world-map routes and the sound archive's cue table for metadata counts, and exercises each course file whose default entrance and collision objects the native importer can load. The audit defaults to one tick per file and reports parsed, rejected and simulated files separately. The input may be the extraction root or its files directory.
+
+`--play-retail-course GAME-DIR STAGE` runs one supplied archive through the existing native adapter and accepts the normal deterministic replay and export options. It resolves collision tilesets inside the extraction. Supply `--actor-profiles` and `--actor-rules` to attach authored behaviors. Unbound placements remain markers. Route and sound tables are counted as metadata, and the playback uses the native adapter's original cue effects.
+
+Register `ZoneModifiers` by course and area for gusts, moving ground, quicksand drag, or an overridden spotlight radius. Engine snapshots and runtime snapshots preserve the modifiers.
+
+Open settings from pause or with `MenuAction::Settings`. Audio, input mapping, display and captions persist through `settings_bytes` and `load_settings`. On the world map, `MenuAction::Hints` opens a shop that spends Star Coin credit without removing it from campaign progress. Purchase flags belong to each profile in the settings image. Call `register_hint_movie` with an authored party replay and `Command::PlayHint` during the stage to view it.
+
+Use `set_bgm_loop_crossfade_ms` to blend the end of supplied looping streams into the start around their existing loop markers. The mixer shares this policy with adaptive stems and retains each playback cursor.
+
 ## Authored archive and campaign replay
 
 `--course-archive PATH --goal X,Y,W,H --ticks N` plays one caller-authored U8 course. The goal specifies the lower-left corner and size in native world units. Set `--course-file N` or `--entrance N` to override the defaults. Pass each authored collision tileset with `--tileset SLOT PATH` (slots 0–3). The bridge reads the collision table and tile-object commands from the supplied archive. Use `--save-in PATH` to select a slot from an existing save image and `--out-save PATH` to export the resulting save.

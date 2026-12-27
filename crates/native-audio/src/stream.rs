@@ -89,6 +89,16 @@ impl BrstmStreamPlayer {
         Ok(())
     }
 
+    /// Set a blend around the existing loop marker, in source-time
+    /// milliseconds. Very short loops use at most half their length.
+    pub fn set_loop_crossfade_ms(&mut self, milliseconds: u16) -> usize {
+        let requested = u64::from(self.sample_rate) * u64::from(milliseconds) / 1000;
+        self.loop_blend = self.loop_start.map_or(0, |start| {
+            (requested.min(((self.samples - start) / 2) as u64)) as usize
+        });
+        self.loop_blend
+    }
+
     pub fn rewind(&mut self) {
         self.cursor_q16 = 0;
     }

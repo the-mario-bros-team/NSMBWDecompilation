@@ -8,6 +8,8 @@ native-nsmbw --headless-demo --ticks N [--out-png PATH] [--out-wav PATH]
 native-nsmbw --course-arc PATH --ticks N [--goal X,Y,W,H] [--actor-profiles PATH] [--actor-rules PATH]
             [--tileset SLOT PATH] [--course-file N] [--entrance N] [--save-in PATH] [--area-links PATH]
 native-nsmbw --audit-course-actors PATH [--actor-profiles PATH] [--actor-rules PATH] [--summary-json PATH]
+native-nsmbw --audit-retail GAME-DIR [--ticks N]
+native-nsmbw --play-retail-course GAME-DIR STAGE [--ticks N]
 native-nsmbw --validate-pack PATH [--tileset SLOT PATH] [--actor-profiles PATH] [--actor-rules PATH]
 native-nsmbw --campaign-soak --ticks N
 native-nsmbw --full-suite-smoke [--ticks N] [--out-png PATH] [--out-wav PATH]
@@ -35,6 +37,8 @@ pub(super) enum Mode {
     Archive,
     ActorAudit,
     ValidatePack,
+    AuditRetail,
+    RetailCourse,
     Campaign,
     FullSuite,
     Benchmark,
@@ -59,6 +63,7 @@ pub(super) struct Options {
     pub script_path: Option<PathBuf>,
     pub archive: Option<ArchiveOptions>,
     pub actor_audit: Option<PathBuf>,
+    pub extraction: Option<native_runtime::disc::DiscLayout>,
     pub actor_rules: Option<PathBuf>,
     pub actor_profiles: Option<PathBuf>,
     pub save_slot: Option<u8>,
@@ -80,6 +85,7 @@ pub(super) struct ArchiveOptions {
     pub entrance: Option<u8>,
     pub save_in: Option<PathBuf>,
     pub area_links: Option<PathBuf>,
+    pub extraction: Option<native_runtime::disc::DiscLayout>,
 }
 
 pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<Options>, String> {
@@ -98,6 +104,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         (false, false, false);
     let (mut area_links, mut seed) = (None, None);
     let mut tilesets = [None, None, None, None];
+    let mut extraction = None;
     while let Some(arg) = args.next() {
         let flag = arg.to_str().ok_or("option name must be valid UTF-8")?;
         let mut value = || args.next().ok_or_else(|| format!("{flag} needs a value"));
@@ -133,6 +140,28 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             "--validate-pack" => {
                 once(&mut mode, Mode::ValidatePack, flag)?;
                 archive = Some(PathBuf::from(value()?));
+            }
+            "--audit-retail" | "--play-retail-course" => {
+                let play = flag == "--play-retail-course";
+                once(
+                    &mut mode,
+                    if play {
+                        Mode::RetailCourse
+                    } else {
+                        Mode::AuditRetail
+                    },
+                    flag,
+                )?;
+                let root = PathBuf::from(value()?);
+                let disc = native_runtime::disc::DiscLayout::open(&root)
+                    .map_err(|error| error.to_string())?;
+                if play {
+                    let stage = value()?
+                        .into_string()
+                        .map_err(|_| "stage name must be UTF-8")?;
+                    archive = Some(disc.stage_path(&stage).map_err(|error| error.to_string())?);
+                }
+                extraction = Some(disc);
             }
             "--campaign-soak" => once(&mut mode, Mode::Campaign, flag)?,
             "--full-suite-smoke" => once(&mut mode, Mode::FullSuite, flag)?,
@@ -231,19 +260,38 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         .or_else(|| play_replay.as_ref().map(|_| Mode::Demo))
         .ok_or("choose --headless-demo, --course-archive, --campaign-soak, --full-suite-smoke or --benchmark-ticks or --benchmark-campaign")?;
     if actor_rules.is_some()
-        && !matches!(mode, Mode::Archive | Mode::ActorAudit | Mode::ValidatePack)
+        && !matches!(
+            mode,
+            Mode::Archive
+                | Mode::ActorAudit
+                | Mode::ValidatePack
+                | Mode::AuditRetail
+                | Mode::RetailCourse
+        )
     {
         return Err("actor rules require an authored archive or actor audit".into());
     }
     if actor_profiles.is_some()
-        && !matches!(mode, Mode::Archive | Mode::ActorAudit | Mode::ValidatePack)
+        && !matches!(
+            mode,
+            Mode::Archive
+                | Mode::ActorAudit
+                | Mode::ValidatePack
+                | Mode::AuditRetail
+                | Mode::RetailCourse
+        )
     {
         return Err("actor profiles require an authored archive or actor audit".into());
     }
     if challenges != native_engine::ChallengeRules::default()
         && !matches!(
             mode,
-            Mode::Demo | Mode::Boss | Mode::BossRush | Mode::Archive | Mode::Campaign
+            Mode::Demo
+                | Mode::Boss
+                | Mode::BossRush
+                | Mode::Archive
+                | Mode::Campaign
+                | Mode::RetailCourse
         )
     {
         return Err(
@@ -264,7 +312,12 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     if inputs.is_some() && script_path.is_some() {
         return Err("choose --inputs or --script".into());
     }
-    if ghost_replay.is_some() && !matches!(mode, Mode::Demo | Mode::Boss | Mode::Archive) {
+    if ghost_replay.is_some()
+        && !matches!(
+            mode,
+            Mode::Demo | Mode::Boss | Mode::Archive | Mode::RetailCourse
+        )
+    {
         return Err("ghost replay requires a single playable course".into());
     }
     if screenshot_tick.is_some() && png.is_none() && ppm.is_none() {
@@ -272,7 +325,11 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     }
     if matches!(
         mode,
-        Mode::ActorAudit | Mode::ValidatePack | Mode::Benchmark | Mode::CampaignBenchmark
+        Mode::ActorAudit
+            | Mode::ValidatePack
+            | Mode::AuditRetail
+            | Mode::Benchmark
+            | Mode::CampaignBenchmark
     ) && (ppm.is_some()
         || speedrun
         || ghost_replay.is_some()
@@ -306,6 +363,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             entrance,
             save_in,
             area_links,
+            extraction: extraction.clone(),
         })
     } else {
         if goal.is_some()
@@ -326,6 +384,29 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         Mode::Boss | Mode::Archive | Mode::Campaign if play_replay.is_none() => {
             Some(demo_ticks.ok_or("headless mode requires --ticks")?)
         }
+        Mode::RetailCourse if play_replay.is_none() => demo_ticks.or(Some(180)),
+        Mode::AuditRetail => {
+            if players.is_some()
+                || save_slot.is_some()
+                || inputs.is_some()
+                || script_path.is_some()
+                || record_replay.is_some()
+                || play_replay.is_some()
+                || verify_determinism
+                || seed.is_some()
+                || png.is_some()
+                || wav.is_some()
+                || save_out.is_some()
+                || width.is_some()
+                || height.is_some()
+            {
+                return Err(
+                    "retail audit accepts only a tick budget, actor manifests, and summary output"
+                        .into(),
+                );
+            }
+            demo_ticks
+        }
         Mode::BossRush if play_replay.is_none() => demo_ticks.or(Some(super::boss_rush::TICKS)),
         Mode::FullSuite if play_replay.is_none() => {
             demo_ticks.or(Some(super::full_suite::DEFAULT_TICKS))
@@ -335,7 +416,8 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         | Mode::BossRush
         | Mode::Archive
         | Mode::Campaign
-        | Mode::FullSuite => demo_ticks,
+        | Mode::FullSuite
+        | Mode::RetailCourse => demo_ticks,
         Mode::ActorAudit | Mode::ValidatePack => {
             if demo_ticks.is_some()
                 || players.is_some()
@@ -435,6 +517,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         script_path,
         archive,
         actor_audit,
+        extraction,
         actor_rules,
         actor_profiles,
         save_slot,

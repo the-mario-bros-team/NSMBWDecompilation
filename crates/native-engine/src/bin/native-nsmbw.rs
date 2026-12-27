@@ -14,6 +14,8 @@ mod demo;
 mod full_suite;
 #[path = "native_nsmbw/options.rs"]
 mod options;
+#[path = "native_nsmbw/retail.rs"]
+mod retail;
 
 use native_audio::{MixRate, NativeAudioMixer, PcmVoice};
 use native_engine::{
@@ -195,10 +197,10 @@ fn headless_worker(args: &Options) -> Result<String, Box<dyn Error>> {
             .name("native-smoke".into())
             .stack_size(8 * 1024 * 1024)
             .spawn_scoped(scope, || {
-                if args.mode == Mode::ValidatePack {
-                    authored::validate_pack(args)
-                } else {
-                    headless(args)
+                match args.mode {
+                    Mode::ValidatePack => authored::validate_pack(args),
+                    Mode::AuditRetail => retail::audit(args),
+                    _ => headless(args),
                 }
                 .map_err(|err| err.to_string())
             })?;
@@ -411,6 +413,7 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     let (gameplay_ticks, clears, reloads) = driver.stats(&engine, &frame, tick_start);
     let mode = match args.mode {
         Mode::Archive => "course-archive",
+        Mode::RetailCourse => "play-retail-course",
         Mode::Campaign => "campaign-soak",
         Mode::FullSuite => "full-suite-smoke",
         Mode::Boss => "boss-demo",
@@ -425,6 +428,11 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     let save_slot = engine.screen().save_slot + 1;
     let players = engine.screen().player_count;
     let verified = args.verify_determinism;
+    let retail_summary = if args.mode == Mode::RetailCourse {
+        retail::course_metadata(args)?
+    } else {
+        String::new()
+    };
     let race_summary = engine
         .speedrun()
         .and_then(|clock| clock.current().or_else(|| clock.last_split()))
@@ -435,7 +443,7 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
             )
         });
     Ok(format!(
-        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"determinism_verified\":{verified},\"seed\":{seed},\"area\":{area},\"cleared_courses\":{clears},\"reloads\":{reloads},\"save_slot\":{save_slot},\"players\":{players},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"{smoke_summary}{race_summary}}}",
+        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"determinism_verified\":{verified},\"seed\":{seed},\"area\":{area},\"cleared_courses\":{clears},\"reloads\":{reloads},\"save_slot\":{save_slot},\"players\":{players},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"{smoke_summary}{race_summary}{retail_summary}}}",
         ticks,
         ticks as u128 * SAMPLES_PER_TICK as u128,
         pixels.pixel_digest(),

@@ -12,6 +12,9 @@ use native_ui::{
 
 pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
     let screen = state.screen.screen;
+    if screen == Screen::HintShop {
+        return native_ui::navigation::render_hint_shop(&state.screen, profile_medals(session));
+    }
     let mut frame = state
         .layouts
         .iter()
@@ -366,7 +369,8 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         | Screen::PauseMenu
         | Screen::CourseSelect
         | Screen::CharacterSelect
-        | Screen::Controls => return frame,
+        | Screen::Controls
+        | Screen::HintShop => return frame,
         Screen::CourseClear if state.match_result.is_some() => "Match complete".into(),
         Screen::CourseClear => "Course clear".into(),
         Screen::GameOver => "Game over".into(),
@@ -390,6 +394,16 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         clip: None,
     });
     frame
+}
+
+pub(crate) fn profile_medals(session: &GameSession) -> u16 {
+    session
+        .save_slot()
+        .courses
+        .iter()
+        .flatten()
+        .map(|entry| entry.star_coins().count_ones() as u16)
+        .sum()
 }
 
 fn hud_state(state: &EngineState, session: &GameSession) -> HudState {

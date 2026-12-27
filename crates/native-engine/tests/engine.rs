@@ -960,3 +960,90 @@ fn low_gravity_launch_gains_height_over_the_same_inputs() {
     }
     assert!(low.session().players[0].position.y > normal.session().players[0].position.y);
 }
+
+#[test]
+fn settings_menu_persists_audio_volume_in_a_new_engine() {
+    let mut game = configured();
+    assert_eq!(
+        menu(&mut game, MenuAction::Settings).screen,
+        Screen::Options
+    );
+    menu(&mut game, MenuAction::Next);
+    let ui = menu(&mut game, MenuAction::Decrease).ui;
+    assert!(ui.texts.iter().any(|text| text.text == "Music / 90%"));
+    let bytes = game.settings_bytes();
+    let mut loaded = configured();
+    loaded.load_settings(&bytes).unwrap();
+    assert_eq!(loaded.settings_bytes(), bytes);
+    menu(&mut loaded, MenuAction::Settings);
+    let result = menu(&mut loaded, MenuAction::Next);
+    assert!(result
+        .ui
+        .texts
+        .iter()
+        .any(|text| text.text == "Music / 90%"));
+}
+
+#[test]
+fn swapped_controls_route_live_interact_input_to_jump() {
+    let mut game = configured();
+    menu(&mut game, MenuAction::Settings);
+    menu(&mut game, MenuAction::Confirm);
+    menu(&mut game, MenuAction::Back);
+    map(&mut game, 1);
+    menu(&mut game, MenuAction::Confirm);
+    let result = game
+        .tick(
+            None,
+            &[Input {
+                interact: true,
+                ..Default::default()
+            }],
+        )
+        .unwrap();
+    assert!(result.cues.iter().any(|(_, cue)| *cue == AudioCue::Jump));
+}
+
+#[test]
+fn corrupted_settings_leave_an_existing_preference_unchanged() {
+    let mut game = configured();
+    game.set_hud_palette(native_ui::accessibility::HudPalette::Colorblind);
+    let before = game.settings_bytes();
+    let mut broken = before;
+    broken[6] ^= 1;
+    assert!(game.load_settings(&broken).is_err());
+    assert_eq!(game.settings_bytes(), before);
+}
+
+#[test]
+fn hint_shop_purchase_preserves_campaign_coins_and_enables_authored_movie() {
+    let mut raw = Save::parse(&valid_save()).unwrap();
+    raw.regular[0].courses[0][0].set_star_coins(3);
+    let mut game = NativeEngine::boot(&raw.to_bytes(), CourseUnlockGraph::default(), None).unwrap();
+    game.register_course(course(0, 0), spec(region(140.0, 180.0)))
+        .unwrap();
+    game.register_hint_movie(0, ghost_tape(1, 12)).unwrap();
+    map(&mut game, 1);
+    assert_eq!(menu(&mut game, MenuAction::Hints).screen, Screen::HintShop);
+    let purchase = menu(&mut game, MenuAction::Confirm);
+    assert!(purchase
+        .ui
+        .texts
+        .iter()
+        .any(|text| text.text == "Jump timing / Unlocked"));
+    assert_eq!(game.session().save_slot().courses[0][0].star_coins(), 3);
+    menu(&mut game, MenuAction::Back);
+    menu(&mut game, MenuAction::Confirm);
+    game.tick(Some(Command::PlayHint(0)), &[]).unwrap();
+    assert_eq!(game.demo_tick(), Some(1));
+}
+
+#[test]
+fn locked_hint_movie_cannot_start_during_gameplay() {
+    let mut game = configured();
+    game.register_hint_movie(1, ghost_tape(1, 12)).unwrap();
+    map(&mut game, 1);
+    menu(&mut game, MenuAction::Confirm);
+    assert!(game.tick(Some(Command::PlayHint(1)), &[]).is_err());
+    assert_eq!(game.demo_tick(), None);
+}

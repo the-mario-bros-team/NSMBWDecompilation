@@ -12,6 +12,7 @@ pub mod bosses;
 pub mod campaign;
 pub mod course_events;
 pub mod course_play;
+pub mod disc;
 pub mod encounter;
 pub mod enemies;
 pub mod hud_state;
@@ -54,7 +55,7 @@ pub use session::{GameSession, SessionPhase, SessionTick};
 pub use snapshot::SnapshotError;
 pub use stage::{EntranceResult, StageRuntime, TickReport};
 pub use tile_collision::{CollisionGrid, Contact, TileCell, TileKind};
-pub use water_ice::{Environment, Hazard, Spotlight, Tide, Wind};
+pub use water_ice::{Environment, Hazard, Spotlight, Tide, Wind, ZoneModifiers};
 pub use world::{
     CourseId, CourseUnlockGraph, MapNetwork, ProgressEvent, ToadHousePhase, ToadHouseVisit,
     UnlockEdge, WorldProgress,

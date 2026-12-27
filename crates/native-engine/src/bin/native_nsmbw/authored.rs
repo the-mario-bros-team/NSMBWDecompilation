@@ -20,11 +20,16 @@ pub(super) fn boot(
     players: u8,
     bindings: ActorBindings,
 ) -> Result<NativeEngine, Box<dyn Error>> {
-    let archive = CourseArchive::parse(fs::read(&options.path)?)?;
+    let bytes = if let Some(disc) = &options.extraction {
+        disc.read_asset(&options.path)?
+    } else {
+        fs::read(&options.path)?
+    };
+    let archive = CourseArchive::parse(bytes)?;
     boot_archive(&archive, options, slot, players, bindings)
 }
 
-fn boot_archive(
+pub(super) fn boot_archive(
     archive: &CourseArchive,
     options: &ArchiveOptions,
     slot: Option<u8>,
@@ -37,11 +42,25 @@ fn boot_archive(
     }
     .ok_or("course file is missing")?;
     let mut tilesets = [None, None, None, None];
-    for (slot, path) in options.tilesets.iter().enumerate() {
-        if let Some(path) = path {
-            let name = std::str::from_utf8(file.course.tileset(slot))
-                .map_err(|_| "tileset name must be UTF-8")?;
-            tilesets[slot] = Some(load_collision_tileset(name, fs::read(path)?)?);
+    for (slot, (path, tileset)) in options.tilesets.iter().zip(&mut tilesets).enumerate() {
+        if path.is_none() && options.extraction.is_none() {
+            continue;
+        }
+        let name = std::str::from_utf8(file.course.tileset(slot))
+            .map_err(|_| "tileset name must be UTF-8")?;
+        let bytes = if let Some(path) = path {
+            Some(fs::read(path)?)
+        } else if let Some(disc) = options.extraction.as_ref().filter(|_| !name.is_empty()) {
+            match disc.tileset_path(name) {
+                Ok(path) => Some(disc.read_asset(&path)?),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+                Err(error) => return Err(error.into()),
+            }
+        } else {
+            None
+        };
+        if let Some(bytes) = bytes {
+            *tileset = Some(load_collision_tileset(name, bytes)?);
         }
     }
     let save = options
