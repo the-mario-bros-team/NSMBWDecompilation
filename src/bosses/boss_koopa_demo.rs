@@ -2493,14 +2493,14 @@ pub unsafe fn sample_tile_grid_8065cb20(
     let half = platform::read_f32(crate::platform::rel(0x807C_8B04)); // observed: 8.0
     let step = platform::read_f32(crate::platform::rel(0x807C_8B08)); // observed: 16.0
 
-    let base = ((radius * scale) as i32) + 3;
-    let n_i = base * 2 + 1;
+    let base = (crate::rel_fill::fctiwz(radius * scale) as i32).wrapping_add(3);
+    let n_i = base.wrapping_mul(2).wrapping_add(1);
     if n_i <= 0 {
         return 0;
     }
     let n = n_i as usize;
-    let x0 = (x * scale) as i32; // fctiwz truncation
-    let y0 = (y * scale) as i32;
+    let x0 = crate::rel_fill::fctiwz(x * scale) as i32;
+    let y0 = crate::rel_fill::fctiwz(y * scale) as i32;
 
     // Pass 1: fill the grid.
     let mut found = false;
@@ -2514,8 +2514,10 @@ pub unsafe fn sample_tile_grid_8065cb20(
             let flag = flag_row + j * 0x1E0;
 
             // `fadds fctiwz` gives 8 + 16*(x - n) and -(16*(y - n) - 8).
-            let gx = (half + step * ((x0 + j as i32 - base) as f32)) as i32;
-            let gy = (-(step * ((y0 + i as i32 - base) as f32) - half)) as i32;
+            let col = x0.wrapping_add(j as i32).wrapping_sub(base);
+            let row = y0.wrapping_add(i as i32).wrapping_sub(base);
+            let gx = crate::rel_fill::fctiwz(half + step * col as f32);
+            let gy = crate::rel_fill::fctiwz(-(step * row as f32 - half));
             platform::write_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4, gx as u16);
             platform::write_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6, gy as u16);
 
@@ -2571,7 +2573,7 @@ pub unsafe fn sample_tile_grid_8065cb20(
     }
 
     // Pass 2: mark cells close to (x, y) and propagate edge bits.
-    let limit = 2 * base; // 2*n
+    let limit = base.wrapping_mul(2);
     let mut marked = false;
     if limit > 1 {
         for i in 1..(limit as usize) {

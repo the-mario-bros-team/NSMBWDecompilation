@@ -3107,6 +3107,8 @@ pub unsafe fn fill_contact_record(this: usize, point_src: usize, pair: usize) {
         (partner_body.pos().x() + partner_body.center_offset().x()) as f64,
     ) as u8;
 
+    // The first query runs before the effect even though its result is discarded.
+    call1(vmethod(partner, VPTR, 0x6C), partner as u32);
     let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 3]);
     let base = position.as_mut_ptr() as usize;
     platform::write_u32(base, point_source.unk_90());
@@ -3120,21 +3122,25 @@ pub unsafe fn fill_contact_record(this: usize, point_src: usize, pair: usize) {
     );
     call3(D_ACTOR_SLIDE_COMBO_SE, partner as u32, code as i8 as u32, 0);
 
+    let state = platform::read_u32(crate::platform::rel(CONTACT_DESC_A));
+    let none = platform::read_u32(crate::platform::rel(CONTACT_DESC_NONE));
+    let speed_x = crate::game::layouts::AgTblSideSpeedX::at(crate::platform::rel(SIDE_SPEED_X)).item_0(side as usize);
+    let speed_y = platform::read_u32(0x8042_C1BC);
+    let fall_limit = platform::read_u32(0x8042_C1C0);
+    let accel = platform::read_u32(0x8042_C1B8);
     let slot = call1(D_EN_COMBO_CALC_PL_STAR_CNT, partner as u32);
+    let killer = platform::read_u32(pair + 4);
+    let class = call1(vmethod(killer as usize, VPTR, 0x6C), killer) as usize;
+    let killer_slot = platform::read_u8(class);
 
     en.set_death_pending(1);
-    en.set_death_speed_x(f32::from_bits(crate::game::layouts::AgTblSideSpeedX::at(crate::platform::rel(SIDE_SPEED_X)).item_0(side as usize)));
-    en.set_death_speed_y(f32::from_bits(platform::read_u32(0x8042_C1BC)));
-    en.set_death_fall_limit(f32::from_bits(platform::read_u32(0x8042_C1C0)));
-    en.set_death_accel(f32::from_bits(platform::read_u32(0x8042_C1B8)));
-    en.set_death_state(platform::read_u32(crate::platform::rel(CONTACT_DESC_A)));
+    en.set_death_speed_x(f32::from_bits(speed_x));
+    en.set_death_speed_y(f32::from_bits(speed_y));
+    en.set_death_fall_limit(f32::from_bits(fall_limit));
+    en.set_death_accel(f32::from_bits(accel));
+    en.set_death_state(state);
     en.set_death_unk_428(slot);
-    en.set_death_unk_42c(platform::read_u32(crate::platform::rel(CONTACT_DESC_NONE)));
+    en.set_death_unk_42c(none);
     en.set_death_variant(side);
-
-    let class = call1(
-        vmethod(partner, 0x60, 0x6C),
-        partner as u32,
-    ) as usize;
-    en.set_death_killer_slot(platform::read_u8(class));
+    en.set_death_killer_slot(killer_slot);
 }

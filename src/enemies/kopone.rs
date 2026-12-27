@@ -686,9 +686,7 @@ pub unsafe fn da_en_kopone_execute_state_die(this: usize) {
         call1(vmethod(kopone.light_mask_anim_addr() as usize, 0, 0x14), kopone.light_mask_anim_addr());
         let timer = kopone.light_level();
         if timer != 0 {
-            // observed: the `2^52+2^31` fold then `fctiw`; the value is integral
-            // so the truncating cast is exact.
-            let next = (timer as i32 as f32 - read_f32(rel(LIGHT_FADE_STEP))) as i32;
+            let next = crate::rel_fill::fctiwz(timer as i32 as f32 - read_f32(rel(LIGHT_FADE_STEP))) as i32;
             kopone.set_light_level(next as u32);
             if next < 1 {
                 kopone.set_light_level(0);

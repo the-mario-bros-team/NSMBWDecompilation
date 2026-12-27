@@ -336,7 +336,7 @@ pub unsafe fn para_bomb_spawner_pick_free_x_8074b8d0(actor: usize) -> f32 {
     let base = low + 0.25f32 * span;
     let range = (low + span - 32.0f32) - base;
     // `fdivs` + `fctiwz` + `addi r29,r3,1`: truncating conversion, then +1.
-    let bound = ((range / 48.0f32) as i32).wrapping_add(1) as u32;
+    let bound = crate::rel_fill::fctiwz(range / 48.0f32).wrapping_add(1);
     for _ in 0..50 {
         let slot = abi_call1!(0x800B_2EE0, bound);
         // The candidate is stored to the stack slot passed to `para_bomb_spawner_is_x_free_8074ba10`
