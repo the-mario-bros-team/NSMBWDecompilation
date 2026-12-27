@@ -342,19 +342,21 @@ pub unsafe fn wm_anim_frame_update(actor: usize) {
     DPyMdlBase::at(controller).set_unk_144(shared);
     DPyMdlBase::at(controller).set_unk_148(shared);
     DPyMdlBase::at(controller).set_unk_14c(shared);
-    let anim_id = crate::game::layouts::DaPlBase::at(actor as usize).unk_1070();
-    if !flag_test(actor, 0xBB) && !flag_test(actor, 0x5E) && anim_id > 0x19 {
+    if platform::call2(0x8005_6CF0, actor as u32, 0xBB) == 0
+        && platform::call2(0x8005_6CF0, actor as u32, 0x5E) == 0
+        && crate::game::layouts::DaPlBase::at(actor).unk_1070() as i32 > 0x19
+    {
         let _ = vcall0(controller, 0x48);
     }
-    if anim_id < 10 {
+    if (crate::game::layouts::DaPlBase::at(actor).unk_1070() as i32) < 10 {
         let _ = vcall0(controller, 0x44);
     }
-    if anim_id == 0x78 {
+    if crate::game::layouts::DaPlBase::at(actor).unk_1070() == 0x78 {
         crate::game::layouts::DaPlBase::at(actor as usize).set_unk_1070(0x77);
         platform::call3(FUN_80057E70, actor as u32, 0xAD, 0);
         platform::call3(FUN_80057E70, actor as u32, 0xAE, 0);
     }
-    if crate::game::layouts::DaPlBase::at(actor as usize).unk_1070() < 0x3C {
+    if (crate::game::layouts::DaPlBase::at(actor).unk_1070() as i32) < 0x3C {
         platform::call0(AUDIO_LONG_ANIM_STOP);
     }
 }
@@ -12022,7 +12024,8 @@ pub unsafe fn d_ac_py_finalize_state_balloon(this: usize) {
     platform::call2(FUN_80147250, this as u32, 0);
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_1074(0x7F);
     let _ = vcall60_0(this, 0x430);
-    let bit = 1u32 << (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as u32;
+    let owner = crate::game::layouts::DActor::at(this).owner_player();
+    let bit = 1u32.checked_shl(owner as u32 & 63).unwrap_or(0);
     platform::write_u32(
         W93_SDA_59B0_WORD,
         platform::read_u32(W93_SDA_59B0_WORD) | bit,
@@ -12350,47 +12353,7 @@ pub unsafe fn d_ac_py_set_balloon_button_a(this: usize) -> u32 {
 /// medium - the guards and calls are literal; the camera/partner roles are
 /// inferred from the called helpers.
 pub unsafe fn d_ac_py_set_balloon_in_disp_out_by_yoshi(this: usize, mode: u32) -> u32 {
-    if platform::call1(W93_FUN_80050D80, this as u32) == 0 {
-        return 0;
-    }
-    if mode == 2 || mode == 0 {
-        if platform::call1(W93_FUN_8004DDE0, this as u32) != 0
-            && platform::call2(FUN_80056CF0, this as u32, 0x5A) == 0
-        {
-            return 0;
-        }
-        if platform::call2(FUN_80056CF0, this as u32, 0xB8) != 0 {
-            return 0;
-        }
-    } else {
-        let camera = platform::read_u32(SDA_58B0_OBJECT) as usize;
-        if vcall60_0(this, 0xE0) != 0 && DBg::at(camera).auto_scroll_active() == 0 {
-            return 0;
-        }
-    }
-    let partner = platform::call1(FUN_8012DBE0, this as u32) as usize;
-    if partner != 0 {
-        let target = platform::call1(FUN_8012DBE0, this as u32) as usize;
-        let _ = vcall1(target, 0x11C, mode);
-    }
-    platform::call2(FUN_80056C70, this as u32, 0xB8);
-    if platform::call2(FUN_80056CF0, this as u32, 0xB9) == 0 {
-        let _ = vcall60_2(this, 0x118, 0xB, 0);
-    } else {
-        let _ = vcall60_0(this, 0x278);
-    }
-    if mode == 2 || mode == 0 {
-        let _ = vcall60_2(this, 0x434, 0x2C, 0);
-        platform::call5(
-            FUN_800D8BB0,
-            platform::read_u32(SDA_5678_WORD),
-            (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32,
-            4,
-            0,
-            0,
-        );
-    }
-    1
+    platform::call3(0x8013_9210, this as u32, mode, 1)
 }
 
 /// Accumulates the source actor's position and two offsets into `out`.

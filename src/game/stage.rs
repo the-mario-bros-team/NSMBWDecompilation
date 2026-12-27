@@ -6586,7 +6586,7 @@ pub unsafe fn stage_effect_screen_matrix(_this: u32, out: usize) {
         let mut back = read_f32(W31_F_MINUS_HALF) as f64;
         let mut front = read_f32(W31_F_HALF_B) as f64;
         let (d6, d7, d8, d9);
-        if call0_ret(0x801D_D1D0) == 0 {
+        if call0_ret(0x800B_54B0) as u8 == 0 {
             let inset = read_f32(W31_F_INSET) as f64;
             back = -(read_f32(W31_F_HALF_B) as f64) + inset;
             front = read_f32(W31_F_HALF_B) as f64 - inset;
@@ -7062,7 +7062,7 @@ pub unsafe fn hash_3079926_b_82942_b90(value: u32) -> i32 {
 /// high - the 4-byte `b 0x800C3BAC` is verified in the ELF and the export is
 /// the target body verbatim.
 pub unsafe fn line_angle_normalise_plus_c000_thunk(value: u16) -> i32 {
-    line_angle_normalise_plus_c000(value)
+    crate::platform::guest_fn!(0x800C_3BACusize, fn(u16) -> i32)(value)
 }
 
 // ---------------------------------------------------------------------------
@@ -11061,7 +11061,7 @@ pub unsafe fn trigger_height_clamp_to_scene_ceiling(this: usize, record: usize) 
         value = (bg.unk_8fe94() as f64 - read_f32(W91_F_6) as f64) as f32 as f64;
     }
     let ceiling = bg.unk_90038() as f64;
-    if value <= ceiling {
+    if !(value > ceiling) {
         value
     } else {
         ceiling
@@ -11109,7 +11109,7 @@ pub unsafe fn trigger_height_clamp_to_scene_z_extent(this: usize, record: usize)
         value = (read_f32(W91_F_6) as f64 + bg.unk_8fe94() as f64) as f32 as f64;
     }
     let ceiling = (scene_z + bg.unk_9003c()) as f64;
-    if ceiling <= value {
+    if !(value < ceiling) {
         value
     } else {
         ceiling
@@ -12012,8 +12012,8 @@ pub unsafe fn trigger_height_snap_to_camera_z_window(this: usize, point: usize) 
     } else {
         delta = read_f32(W91_F_6) + centre;
     }
-    let front = crate::platform::in_frame(0x8007_8A70, || d_bg_get_left_limit(this));
-    let back = crate::platform::in_frame(0x8007_8C10, || d_bg_get_right_limit(this));
+    let front = crate::platform::guest_fn!(0x8007_8A70usize, fn(usize) -> f32)(this);
+    let back = crate::platform::guest_fn!(0x8007_8C10usize, fn(usize) -> f32)(this);
     let mut result = delta;
     if read_u32(G_GAME_MODE) != 2 {
         result = front;
@@ -12124,8 +12124,8 @@ pub unsafe fn calculate_scroll_bounds_fit_scales(depth: f32, scale: f32, out: us
     m_vec2.set_y(read_f32(W91_F_ONE_ALT));
     let colour_a = read_f32(G_BG_COL_A);
     let colour_b = read_f32(G_BG_COL_B);
-    let front = crate::platform::in_frame(0x8007_8A70, || d_bg_get_left_limit(this));
-    let back = crate::platform::in_frame(0x8007_8C10, || d_bg_get_right_limit(this));
+    let front = crate::platform::guest_fn!(0x8007_8A70usize, fn(usize) -> f32)(this);
+    let back = crate::platform::guest_fn!(0x8007_8C10usize, fn(usize) -> f32)(this);
     let reference = read_f32(W96_F_REF_HEIGHT);
     let mut left = reference;
     if bg_rect.unk_0() - reference < front {
@@ -15097,13 +15097,13 @@ pub unsafe fn viewport_record_from_source_spans_and_frame(source: usize, frame: 
     let dx = ((f_90 / den_y) * width) as f64;
     let dh = (low_scale * f_a0 * height) as f64;
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u32; 4]);
     platform::call4(
         W102_VIEW_CALC,
-        matrix.as_mut_ptr() as u32,
-        matrix.as_mut_ptr().wrapping_add(1) as u32,
-        matrix.as_mut_ptr().wrapping_add(2) as u32,
         matrix.as_mut_ptr().wrapping_add(3) as u32,
+        matrix.as_mut_ptr().wrapping_add(2) as u32,
+        matrix.as_mut_ptr().wrapping_add(1) as u32,
+        matrix.as_mut_ptr().wrapping_add(0) as u32,
     );
 
     let base = read_f32(W102_F_6780) as f64;
@@ -15111,13 +15111,13 @@ pub unsafe fn viewport_record_from_source_spans_and_frame(source: usize, frame: 
     s_viewport_record_s.set_origin_y((base + dz) as f32);
 
     // observed: each of the three terms is rounded to f32 before the sum.
-    let x0 = (double_of(matrix[0]) - basis) as f32;
-    let x1 = (base * (((double_of(matrix[2]) - basis) as f32) as f64)) as f32;
+    let x0 = (double_of(matrix[3]) - basis) as f32;
+    let x1 = (base * (((double_of(matrix[1]) - basis) as f32) as f64)) as f32;
     let x2 = (dx - ((base * dy) as f32) as f64) as f32;
     s_viewport_record_s.set_unk_0(x0 + x1 + x2);
 
-    let y0 = (double_of(matrix[1]) - basis) as f32;
-    let y1 = (base * (((double_of(matrix[3]) - basis) as f32) as f64)) as f32;
+    let y0 = (double_of(matrix[2]) - basis) as f32;
+    let y1 = (base * (((double_of(matrix[0]) - basis) as f32) as f64)) as f32;
     let y2 = (dh - ((base * dz) as f32) as f64) as f32;
     s_viewport_record_s.set_y(y0 + y1 + y2);
 
@@ -16353,6 +16353,8 @@ pub unsafe fn lift_draw_toge_sprites_masked(this: usize, owner: usize, mask: u32
 /// medium - every offset and factor is literal; the two `^ 0x80000000`
 /// conversions are the signed-int-to-double idiom and are read as `i32` casts.
 pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second: i32, flags: u32) {
+    let effect_node_submit_translated =
+        crate::platform::guest_fn!(0x800B_E7B0usize, fn(usize, usize));
     let s_lift_actor_s = SLiftActorS::at(this);
     let word_a = read_u32(W100_CELL_WORD_A);
     let word_b = read_u32(W100_CELL_WORD_B);
@@ -16365,7 +16367,7 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_20ec(second_f);
         s_lift_actor_s.set_unk_20f0(word_c);
         let vector = crate::platform::GuestLocal::new( [second_f, word_b as f32, word_c as f32]);
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_A, vector.as_ptr() as usize));
+        effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_A, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_20f4(read_f32(W104_F_68C0) * first_f);
         s_lift_actor_s.set_unk_20f8(read_f32(W104_F_68D4) * second_f);
         s_lift_actor_s.set_unk_20fc(zero);
@@ -16375,7 +16377,7 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_2170(second_f);
         s_lift_actor_s.set_unk_2174(word_c);
         let vector = crate::platform::GuestLocal::new( [second_f, word_b as f32, word_c as f32]);
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_B, vector.as_ptr() as usize));
+        effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_B, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_2178(zero);
         s_lift_actor_s.set_unk_217c(read_f32(W104_F_68D4) * second_f);
         s_lift_actor_s.set_unk_2180(zero);
@@ -16385,7 +16387,7 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_21f4(word_b);
         s_lift_actor_s.set_unk_21f8(word_c);
         let vector = crate::platform::GuestLocal::new( [first_f, word_b as f32, word_c as f32]);
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_C, vector.as_ptr() as usize));
+        effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_C, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_21fc(read_f32(W104_F_68D8) * first_f);
         s_lift_actor_s.set_unk_2200(read_f32(W104_F_68BC) * second_f);
         s_lift_actor_s.set_unk_2204(zero);
@@ -16395,7 +16397,7 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_2278(word_b);
         s_lift_actor_s.set_unk_227c(word_c);
         let vector = crate::platform::GuestLocal::new( [first_f, word_b as f32, word_c as f32]);
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_D, vector.as_ptr() as usize));
+        effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_D, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_2280(read_f32(W104_F_68D8) * first_f);
         s_lift_actor_s.set_unk_2284(zero);
         s_lift_actor_s.set_unk_2288(zero);

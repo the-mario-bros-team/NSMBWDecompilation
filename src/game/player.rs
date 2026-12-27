@@ -15125,23 +15125,29 @@ pub unsafe fn da_pl_base_finalize_state_crouch() {}
 ///
 /// Symbol: `daPlBase_c::executeState_Slip()`
 pub unsafe fn da_pl_base_execute_state_slip(player: usize) {
+    let d_bc_get_saka_angle = crate::platform::guest_fn!(0x8007_08C0usize, fn(usize, u32) -> i32);
+    let da_pl_base_change_action_slip_end =
+        crate::platform::guest_fn!(0x8004_88F0usize, fn(usize, u32));
+    let d_ac_py_key_trigger_jump = crate::platform::guest_fn!(0x8005_E6F0usize, fn(usize) -> bool);
+    let d_ac_py_key_trigger_cross = crate::platform::guest_fn!(0x8005_E4E0usize, fn(usize) -> u32);
+    let m3d_fanm_is_stop = crate::platform::guest_fn!(0x8016_9020usize, fn(usize) -> bool);
     // Each Rust callee with a stack frame runs in its own original frame
     // (`platform::in_frame`), so stack addresses its guest calls leave behind
     // match the original's: 0x80057AD0 -> 0x800579C0 stores the address of a
     // block at its own `r1+8` in +0x14A0. The leaves 0x8004C450, 0x800483F0,
     // 0x800708C0 and 0x8005E4E0 have no frame and need no wrap.
-    platform::in_frame(0x8004_C480, || da_pl_base_gravity_set(player));
+    crate::platform::guest_fn!(0x8004_C480usize, fn(usize))(player);
     call_actor_slot1(player, 0x44C);
-    platform::in_frame(0x8004_B730, || da_pl_base_move_speed_set(player));
-    da_pl_base_power_set(player);
+    crate::platform::guest_fn!(0x8004_B730usize, fn(usize))(player);
+    crate::platform::guest_fn!(0x8004_C450usize, fn(usize))(player);
     // observed 0x80048200..0x80048204: decrement the byte at +0x490.
-    crate::runtime::cpp::s_lib_calc_timer(player + 0x490);
+    crate::platform::guest_fn!(0x8004_83F0usize, fn(usize) -> u8)(player + 0x490);
 
     // observed 0x80048208..0x80048268: ground bit 0 selects a target angle
     // derived from the animation height; otherwise the target is 0.
     let target = if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) != 0 {
         let direction = DActor::at(player as usize).facing() as u32;
-        let height = crate::game::stage::d_bc_get_saka_angle(player + ACTOR_ANIM, direction) as i16;
+        let height = d_bc_get_saka_angle(player + ACTOR_ANIM, direction) as i16;
         // observed: `2^52` magic int->float, `fmuls` by 0.3f, `fctiwz`.
         (height as f32 * E241_ANGLE_SCALE_03) as i32
     } else {
@@ -15162,14 +15168,14 @@ pub unsafe fn da_pl_base_execute_state_slip(player: usize) {
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d8() & 8) != 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_490(9);
     } else {
-        if platform::in_frame(0x8005_7AD0, || da_pl_base_check_jump_trigger(player)) != 0 {
+        if crate::platform::guest_fn!(0x8005_7AD0usize, fn(usize) -> u32)(player) != 0 {
             return;
         }
         if value != 0
             && (crate::game::layouts::DaPlBase::at(player as usize).unk_490() as i8) == 0
-            && platform::in_frame(0x8004_B380, || da_pl_base_check_slip_end_key(player)) != 0
+            && crate::platform::guest_fn!(0x8004_B380usize, fn(usize) -> u32)(player) != 0
         {
-            platform::in_frame(0x8004_88F0, || da_pl_base_change_action_slip_end(player, 0));
+            da_pl_base_change_action_slip_end(player, 0);
             return;
         }
     }
@@ -15179,7 +15185,7 @@ pub unsafe fn da_pl_base_execute_state_slip(player: usize) {
         0 => {
             if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) != 0 {
                 call_actor_slot(player, 0x39C, value);
-            } else if platform::in_frame(0x8005_E6F0, || d_ac_py_key_trigger_jump(player + ACTOR_MOVE_STATE))
+            } else if d_ac_py_key_trigger_jump(player + ACTOR_MOVE_STATE)
                 || d_ac_py_key_trigger_cross(player + ACTOR_MOVE_STATE) != 0
             {
                 call_actor_slot3(player, 0x294, IFACE_NAME_8035431C, 0);
@@ -15193,7 +15199,7 @@ pub unsafe fn da_pl_base_execute_state_slip(player: usize) {
             let interface =
                 crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize).model()
                     as usize;
-            if platform::in_frame(0x8016_9020, || crate::resource::registry::m3d_fanm_is_stop(interface + 0x28)) {
+            if m3d_fanm_is_stop(interface + 0x28) {
                 call_actor_slot3(player, 0x294, W22_ANIM_NAME_8035439C as u32, 1);
             }
         }
@@ -15202,8 +15208,8 @@ pub unsafe fn da_pl_base_execute_state_slip(player: usize) {
             let interface =
                 crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize).model()
                     as usize;
-            if platform::in_frame(0x8016_9020, || crate::resource::registry::m3d_fanm_is_stop(interface + 0x28)) {
-                platform::in_frame(0x8004_88F0, || da_pl_base_change_action_slip_end(player, 1));
+            if m3d_fanm_is_stop(interface + 0x28) {
+                da_pl_base_change_action_slip_end(player, 1);
             }
         }
         _ => {}
@@ -16353,12 +16359,13 @@ pub unsafe fn da_pl_base_initialize_state_anime_play(player: usize) {
 ///
 /// Symbol: `daPlBase_c::executeState_AnimePlay()`
 pub unsafe fn da_pl_base_execute_state_anime_play(player: usize) {
+    let da_pl_base_is_status = crate::platform::guest_fn!(0x8005_6CF0usize, fn(usize, u32) -> u32);
     let model = call_actor_slot1(player, 0x3C4) as usize;
     DBaseActor::at(player as usize).set_gravity(ActUnkDaPlBaseExecuteStateAnimePlayModel::at(model).unk_0());
 
     let _ = call_actor_slot1(player, 0x44C);
-    da_pl_base_move_speed_set(player);
-    da_pl_base_power_set(player);
+    crate::platform::guest_fn!(0x8004_B730usize, fn(usize))(player);
+    crate::platform::guest_fn!(0x8004_C450usize, fn(usize))(player);
 
     if da_pl_base_is_status(player, 3) == 0 && call_actor_slot1(player, 0x374) != 0 {
         return;
@@ -16585,10 +16592,10 @@ pub unsafe fn da_pl_base_finalize_state_wait_jump(player: usize) {
 ///
 /// Symbol: `daPlBase_c::executeState_WaitJump()`
 pub unsafe fn da_pl_base_execute_state_wait_jump(player: usize) {
-    da_pl_base_gravity_set(player);
+    crate::platform::guest_fn!(0x8004_C480usize, fn(usize))(player);
     let _ = call_actor_slot1(player, 0x44C);
-    da_pl_base_move_speed_set(player);
-    da_pl_base_air_power_set(player);
+    crate::platform::guest_fn!(0x8004_B730usize, fn(usize))(player);
+    crate::platform::guest_fn!(0x8004_C310usize, fn(usize))(player);
 
     if DBaseActor::at(player as usize).speed().y() <= W22_ZERO {
         let _ = call_actor_slot3(player, 0x294, IFACE_NAME_8035431C, 0);
@@ -20868,7 +20875,8 @@ pub(crate) const E275_PLACEMENT_FLAG: usize = 0x8042_9CD4;
 ///
 /// Symbol: `daPyMng_c::courseIn()`
 pub unsafe fn da_py_mng_course_in() {
-    da_py_mng_create_course_init();
+    let da_py_demo_mng_init_course_in = crate::platform::guest_fn!(0x8005_B470usize, fn(usize));
+    crate::platform::guest_fn!(0x8005_EF50usize, fn())();
     platform::write_u32(E275_PLACEMENT_FLAG, 0);
     da_py_demo_mng_init_course_in(platform::read_u32(MANAGER_80429C94) as usize);
 }

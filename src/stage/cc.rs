@@ -54,7 +54,7 @@ pub unsafe fn segment_side_x(x: f64, y: f64, a: usize, b: usize) -> u32 {
     let dx = (x - ax) as f32;
     let line = (dx * (m_vec2_view.y() - m_vec2.y())) / (m_vec2_view.x() - m_vec2.x())
         + m_vec2.y();
-    if y <= line as f64 {
+    if !((line as f64) < y) {
         3
     } else {
         2
@@ -687,6 +687,12 @@ pub unsafe fn collision_area_resolve(a: usize, b: usize, pa: usize, pb: usize) -
 /// [`segment_side_x`]'s documented return values, and the flag semantics are
 /// inferred from the shared tail with `0x8008D8B0`.
 pub unsafe fn stage_area_overlap_x(a: usize, b: usize) -> u32 {
+    let collision_area_center_x = crate::platform::guest_fn!(0x8008_C510usize, fn(usize) -> f32);
+    let collision_area_center_y = crate::platform::guest_fn!(0x8008_C570usize, fn(usize) -> f32);
+    let collision_area_min_y = crate::platform::guest_fn!(0x8008_C550usize, fn(usize) -> f32);
+    let collision_area_max_y = crate::platform::guest_fn!(0x8008_C530usize, fn(usize) -> f32);
+    let segment_side_x =
+        crate::platform::guest_fn!(0x8008_D3D0usize, fn(f64, f64, usize, usize) -> u32);
     let cc = DCc::at(a);
     let cc_stage_fields = DCcStageFieldsS::at(a);
     let cc_stage_fields_view = DCcStageFieldsS::at(b);
@@ -699,8 +705,8 @@ pub unsafe fn stage_area_overlap_x(a: usize, b: usize) -> u32 {
     }
     let b_min_y = collision_area_min_y(b) as f64;
     let b_max_y = collision_area_max_y(b) as f64;
-    let b_max_x = collision_area_max_x(b) as f64;
-    let b_min_x = collision_area_min_x(b) as f64;
+    let b_max_x = crate::platform::guest_fn!(0x8008_C4D0usize, fn(usize) -> f32)(b) as f64;
+    let b_min_x = crate::platform::guest_fn!(0x8008_C4F0usize, fn(usize) -> f32)(b) as f64;
     let edge0 = a_center_x + cc.unk_40();
     let edge1 = a_center_x + cc.unk_44();
     let edge2 = a_center_x + cc.unk_48();

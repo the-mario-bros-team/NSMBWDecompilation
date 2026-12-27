@@ -44,7 +44,7 @@ pub unsafe fn da_py_demo_mng_set_course_out_list(object: usize, value: u32) {
     let mut slot = 0usize;
     loop {
         if ActUnk8005d050ObjectArr::at(object).arr_70_x4(slot) == 0xFFFF_FFFF {
-            ActUnk8005d050ObjectArr::at(object).set_arr_70_x4(slot, value);
+            ActUnk8005d050ObjectArr::at(object).set_arr_70_x4(slot, value as i8 as i32 as u32);
             return;
         }
         slot += 1;

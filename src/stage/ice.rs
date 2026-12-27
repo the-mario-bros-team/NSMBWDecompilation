@@ -705,6 +705,8 @@ pub unsafe fn da_ice_melt_effect(object: usize) {
 /// # Confidence
 /// medium - the gates and calls are literal; the child-record role is inferred.
 pub unsafe fn da_ice_call_back_head(object: usize, other: usize) {
+    let da_ice_check_under_break =
+        crate::platform::guest_fn!(0x8011_DCF0usize, fn(usize, usize) -> u32);
     let ice = DaIce::at(object);
     let mut disabled = true;
     if ice.unk_60c() == 0 {
@@ -721,7 +723,7 @@ pub unsafe fn da_ice_call_back_head(object: usize, other: usize) {
         return;
     }
     if (ice.unk_538() & 0xE) == 0
-        && crate::platform::in_frame(0x8011_DCF0, || da_ice_check_under_break(object, other)) == 0
+        && da_ice_check_under_break(object, other) == 0
     {
         return;
     }
@@ -3423,6 +3425,7 @@ pub unsafe fn da_ice_plcombobreak_req(owner: u32, low: u32, event: usize) {
 /// medium - the sequence is literal; the slot id comes from a callee whose
 /// prototype is inferred from its single argument.
 pub unsafe fn da_ice_treadcombobreak_req(owner: u32, low: u32, event: usize) {
+    let da_ice_break_req = crate::platform::guest_fn!(0x8011_EB00usize, fn(usize, u8, u32));
     let player = platform::call1(FUN_80162590, owner) as usize;
     let slot = platform::call1(W94_FUN_8009F5F0, event as u32);
     let channel = platform::call2(FUN_8009F710, (player + 0x510) as u32, slot);
@@ -3442,7 +3445,7 @@ pub unsafe fn da_ice_treadcombobreak_req(owner: u32, low: u32, event: usize) {
         channel,
         name as i32 as u32,
     );
-    crate::platform::in_frame(0x8011_EB00, || da_ice_break_req(owner as usize, low as u8, 0xFFFF_FFFF));
+    da_ice_break_req(owner as usize, low as u8, 0xFFFF_FFFF);
     let vtable = platform::read_u32(event + DActor::OFFSET_VPTR) as usize;
     let get_name = crate::platform::guest_fn!(platform::read_u32(vtable + 0x6C) as usize, fn(usize) -> usize);
     crate::game::layouts::RecDaIceTreadcombobreakReqPlayer::at(player as usize).set_owner_player( platform::read_u8(get_name(event)));
@@ -4563,7 +4566,7 @@ pub unsafe fn da_ice_check_bg_in(this: usize) -> u32 {
     let right = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + half_width;
     let mut x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - half_width;
     loop {
-        if right <= x {
+        if !(x < right) {
             return w106_call_f64_f64_u32_u32_u32_ret(
                 W106_FUN_800709C0,
                 right as f64,

@@ -20412,7 +20412,7 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_get_initial_prev_axis(out: usize, _un
             compose(out as u32, (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_8) as u32, BASIS_TABLE_B as u32);
             compose(out as u32, (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32, out as u32);
         } else if column == 0x18 {
-            let ones = crate::platform::GuestLocal::new( [read_f32(F32_1_0_AT_8042EFEC); 3]);
+            let ones = crate::platform::GuestLocal::at_frame(0x68, [read_f32(F32_1_0_AT_8042EFEC); 3]);
             compose(out as u32, (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_8) as u32, ones.as_ptr() as u32);
             compose(out as u32, (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32, out as u32);
         } else {
@@ -21740,7 +21740,7 @@ pub unsafe fn nw4r_ef_emitter_emission(this: usize, param_2: u32, param_3: usize
             let controller = Nw4rEfEmitter::at(this).effect() as usize;
             let context = Nw4rEfEmitterUnkBc::at(controller).unk_20() as usize;
             let matrix = call2(FN_80289070, this as u32, 0) as usize;
-            let mut scratch = crate::platform::GuestLocal::new( [0u32; 4]);
+            let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 4]);
             call3(
                 FN_801C1160,
                 matrix as u32,
@@ -21800,17 +21800,17 @@ pub unsafe fn nw4r_ef_emitter_emission(this: usize, param_2: u32, param_3: usize
             } else {
                 // observed: the hook receives the same packet as six separate
                 // pointers; the layout matches the export's stack locals.
-                let mut count_slot = crate::platform::GuestLocal::new( [count]);
-                let mut flags_slot = crate::platform::GuestLocal::new( [flags]);
-                let mut floats = crate::platform::GuestLocal::new( [0u32; 6]);
+                let mut count_slot = crate::platform::GuestLocal::at_frame(0x14, [count]);
+                let mut flags_slot = crate::platform::GuestLocal::at_frame(0x10, [Nw4rEfEmitter::at(this).unk_24()]);
+                let mut floats = crate::platform::GuestLocal::at_frame(0x28, [0u32; 6]);
                 let mut i = 0usize;
                 while i < 6 {
                     floats[i] = Nw4rEfEmitter::at(this).unk_4c_x4(i);
                     i += 1;
                 }
-                let mut pair = crate::platform::GuestLocal::new( [Nw4rEfEmitterUnkB8::at(descriptor).unk_12(), 0u16]);
-                let mut angle_slot = crate::platform::GuestLocal::new( [angle]);
-                let mut record = crate::platform::GuestLocal::new( [0u32; 12]);
+                let mut pair = crate::platform::GuestLocal::at_frame(0x8, [Nw4rEfEmitterUnkB8::at(descriptor).unk_12(), 0u16]);
+                let mut angle_slot = crate::platform::GuestLocal::at_frame(0xc, [angle]);
+                let mut record = crate::platform::GuestLocal::at_frame(0x40, [0u32; 12]);
                 i = 0;
                 while i < 12 {
                     record[i] = RecNw4rEfEmitterEmissionParam3::at(param_3).unk_0(i);
@@ -29769,12 +29769,14 @@ pub unsafe fn nw4r_ef_anim_curve_execute_u8(desc: usize, out: usize, index: u32,
 /// stride, the missing dither byte and the per-selected-channel LCG step); the
 /// `0xAB` tag is `unknown:` in meaning, only its dispatch is reproduced.
 pub unsafe fn nw4r_ef_anim_curve_execute_f32(desc: usize, out: usize, index: u32, salt: u32, frames: u32) {
+    let nw4r_ef_anim_baked_execute_f32 =
+        crate::platform::guest_fn!(0x8028_DFC0usize, fn(usize, usize, u32, u32));
     // observed: sdata2 0x8042EC04 = FLT_EPSILON.
     let epsilon = read_f32(F32_1_1921ENEG_7_AT_8042EC04);
 
     // observed: `lbz r0,0(r3); cmpli r0,0xAB` selects the plain word sampler.
     if Nw4rEfAnimCurveHeader::at(desc).unk_0() == 0xab {
-        platform::in_frame(0x8028_DFC0, || nw4r_ef_anim_baked_execute_f32(desc, out, index, frames));
+        nw4r_ef_anim_baked_execute_f32(desc, out, index, frames);
         return;
     }
 

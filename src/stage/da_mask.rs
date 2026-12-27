@@ -954,6 +954,8 @@ pub unsafe fn da_mask_calc_dark_hand_light(object: usize) {
 /// # Confidence
 /// high - the export is a single unconditional branch into `0x801260F0`.
 pub unsafe fn da_mask_check_ground_sub(unused: u32, bounds: usize, point: usize) -> u32 {
+    let da_mask_check_cave_sub =
+        crate::platform::guest_fn!(0x8012_60F0usize, fn(u32, usize, usize) -> u32);
     da_mask_check_cave_sub(unused, bounds, point)
 }
 

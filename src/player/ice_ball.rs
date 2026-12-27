@@ -659,6 +659,7 @@ pub unsafe fn da_ice_ball_poison_splash(height: f64, object: usize) {
 /// high - the timer, the counter table, the mask `0x1FE000` and every call are
 /// literal.
 pub unsafe fn da_ice_ball_execute_state_fire_move(object: usize) {
+    let da_ice_ball_set_delete_effect = crate::platform::guest_fn!(0x8012_3A00usize, fn(usize));
     platform::call1(FUN_80094560, (object + 0xAC) as u32);
     let timer = DaIceBall::at(object).unk_3d0();
     if timer != 0 {
@@ -670,17 +671,17 @@ pub unsafe fn da_ice_ball_execute_state_fire_move(object: usize) {
     }
     platform::call1(FUN_8006CE70, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
-    da_ice_ball_chg_zpos(object);
-    da_ice_ball_bg_check(object);
+    crate::platform::guest_fn!(0x8012_3B70usize, fn(usize))(object);
+    crate::platform::guest_fn!(0x8012_3970usize, fn(usize) -> bool)(object);
     if DActor::at(object).bc().unk_88() & 0x1F_E000 == 0 {
-        if da_ice_ball_waterline_check(object) != 0 {
+        if crate::platform::guest_fn!(0x8012_3D70usize, fn(usize) -> u32)(object) != 0 {
             da_ice_ball_set_delete_effect(object);
             platform::call1(FUN_80162510, object as u32);
-        } else if da_ice_ball_check_delete_bg(object) != 0 {
+        } else if crate::platform::guest_fn!(0x8012_3CA0usize, fn(usize) -> u32)(object) != 0 {
             post_contact_event(object, 0x269);
             da_ice_ball_set_delete_effect(object);
             platform::call1(FUN_80162510, object as u32);
-        } else if da_ice_ball_cull_check(object) != 0 {
+        } else if crate::platform::guest_fn!(0x8012_3C00usize, fn(usize) -> u32)(object) != 0 {
             platform::call1(FUN_80162510, object as u32);
         }
     } else {
@@ -766,6 +767,7 @@ pub unsafe fn da_ice_ball_initialize_state_move(object: usize) {
 /// # Confidence
 /// high - the timer, the three transform calls and the branch tree are literal.
 pub unsafe fn da_ice_ball_execute_state_move(object: usize) {
+    let da_ice_ball_set_delete_effect = crate::platform::guest_fn!(0x8012_3A00usize, fn(usize));
     platform::call1(FUN_80094560, (object + 0xAC) as u32);
     let timer = DaIceBall::at(object).unk_3d0();
     if timer != 0 {
@@ -778,11 +780,11 @@ pub unsafe fn da_ice_ball_execute_state_move(object: usize) {
     platform::call1(FUN_8006CD90, object as u32);
     platform::call1(FUN_8006CE70, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
-    da_ice_ball_chg_zpos(object);
-    if da_ice_ball_waterline_check(object) != 0 {
+    crate::platform::guest_fn!(0x8012_3B70usize, fn(usize))(object);
+    if crate::platform::guest_fn!(0x8012_3D70usize, fn(usize) -> u32)(object) != 0 {
         da_ice_ball_set_delete_effect(object);
         platform::call1(FUN_80162510, object as u32);
-    } else if da_ice_ball_bg_check(object) {
+    } else if crate::platform::guest_fn!(0x8012_3970usize, fn(usize) -> bool)(object) {
         post_contact_event(object, 0x269);
         da_ice_ball_set_delete_effect(object);
         platform::call1(FUN_80162510, object as u32);
@@ -790,7 +792,7 @@ pub unsafe fn da_ice_ball_execute_state_move(object: usize) {
         post_contact_event(object, 0x269);
         da_ice_ball_set_delete_effect(object);
         platform::call1(FUN_80162510, object as u32);
-    } else if da_ice_ball_cull_check(object) != 0 {
+    } else if crate::platform::guest_fn!(0x8012_3C00usize, fn(usize) -> u32)(object) != 0 {
         platform::call1(FUN_80162510, object as u32);
     }
 }

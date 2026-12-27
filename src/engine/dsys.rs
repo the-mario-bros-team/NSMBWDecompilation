@@ -1871,10 +1871,10 @@ unsafe fn widget() -> usize {
 pub unsafe fn tag_processor_place_check(param_1: u32, param_2: u32) -> u32 {
     // observed: r3 is never read by the body.
     let _ = param_1;
-    if param_2 > 999 {
+    if (param_2 as i32) >= 1000 {
         return 4;
     }
-    if param_2 > 99 {
+    if (param_2 as i32) >= 100 {
         return 3;
     }
     let signed = (param_2 as i32) >> 31;
@@ -2067,7 +2067,7 @@ pub unsafe fn tag_processor_get_world_num(this: usize, text: usize) -> u32 {
 /// high - the handle, the digit count and the width are literal.
 pub unsafe fn tag_processor_get_course_num(this: usize) -> u32 {
     let value = platform::read_u32(text_context() + 0x3B8);
-    let digits = tag_processor_place_check(this as u32, value);
+    let digits = crate::platform::call2(0x800E_6930, this as u32, value);
     platform::call5(FN_800CDC70, value, (this + 4) as u32, 0x10, digits, 1);
     platform::call1(FN_802E441C, (this + 4) as u32)
 }
@@ -2479,7 +2479,7 @@ pub unsafe fn hash_10_f7_d37_b_1_c2_a8_d79(param_1: usize, param_2: usize, param
         if value <= low {
             return zero as f64;
         }
-        if value < high {
+        if !(value >= high) {
             return ((value - low) / (high - low)) as f64;
         }
         return one as f64;
@@ -2488,7 +2488,7 @@ pub unsafe fn hash_10_f7_d37_b_1_c2_a8_d79(param_1: usize, param_2: usize, param
     if low <= value {
         return zero as f64;
     }
-    if high < value {
+    if !(value <= high) {
         return ((value - low) / (high - low)) as f64;
     }
     one as f64
@@ -3499,7 +3499,7 @@ pub unsafe fn tag_processor_get_total_collection_coin(this: usize) -> u32 {
 /// high - the counter offset and the digit helper's arguments are literal.
 pub unsafe fn tag_processor_get_save_file_number(this: usize) -> u32 {
     let handle = platform::read_u32(text_context() + 0x3C0);
-    let digits = tag_processor_place_check(this as u32, handle);
+    let digits = crate::platform::call2(0x800E_6930, this as u32, handle);
     platform::call5(FN_800CDC70, handle, (this + 4) as u32, 0x10, digits, 1);
     platform::call1(FN_802E441C, (this + 4) as u32)
 }
@@ -6840,7 +6840,7 @@ pub unsafe fn d_screen_get_screen_size_800e2580() -> u64 {
 /// constant store are literal; the preceding `ldexpf` block is the dead
 /// register save of `f31`/`ps31`.
 pub unsafe fn d_screen_get_screen_scale(p1: f32, p2: f32, p3: f32, p4: f32, out: usize) {
-    let pair = platform::in_frame(0x800E_2580, || d_screen_get_screen_size_800e2580());
+    let pair = crate::platform::guest_fn!(0x800E_2580usize, fn() -> u64)();
     let high = f32::from_bits((pair >> 32) as u32);
     let low = f32::from_bits(pair as u32);
 
@@ -6877,7 +6877,7 @@ pub unsafe fn d_screen_get_screen_scale(p1: f32, p2: f32, p3: f32, p4: f32, out:
 /// medium - the subtraction, division and `(int) & 1` correction are literal;
 /// the `2^52` idiom is transcribed as a Rust integer-to-float cast.
 pub unsafe fn d_screen_get_screen_pos_y() -> f32 {
-    if call0_ret(THUNK_801DD1D0) as u8 != 1 {
+    if call0_ret(0x800B_54B0) as u8 != 1 {
         // observed 0x800E27F0 `lwz r4,-0x5200(r13)` then `0x800E2800 lwz r4,0x0(r4)`
         // then `0x800E2808 lhz r3,0x4(r4)` - the cell holds a pointer.
         let display =
@@ -7632,6 +7632,8 @@ pub unsafe fn d_water_entry_mng_circle_check(
     param_5: usize,
     param_6: usize,
 ) -> i32 {
+    let d_water_entry_mng_get_pos_distanceto_angle =
+        crate::platform::guest_fn!(0x800E_B6B0usize, fn(u32, usize) -> i32);
     let base = param_1 as usize;
     let position = param_2 as usize;
     let position_view = RecDWaterEntryMngCircleCheck::at(position);
@@ -7722,7 +7724,7 @@ pub unsafe fn d_water_entry_mng_circle_check(
     // observed 0x800EB8D0: the angle helper reads a two-float point, and the
     // original passes `r1 + 8`, where the `dx`/`dy` pair is contiguous.
     let point = crate::platform::GuestLocal::new( [*dx, dy]);
-    let angle = platform::in_frame(0x800E_B6B0, || d_water_entry_mng_get_pos_distanceto_angle(base as u32, point.as_ptr() as usize));
+    let angle = d_water_entry_mng_get_pos_distanceto_angle(base as u32, point.as_ptr() as usize);
     platform::write_u16(param_6, angle as u16);
     // observed 0x800EB8E0 `extsb r3,r0`: the returned type byte is sign-extended.
     record_view.kind() as i8 as i32
@@ -9564,7 +9566,7 @@ pub unsafe fn d_switch_flag_mng_init2(param_1: u32, param_2: u32) {
     let base_view = DSwitchFlagMng::at(base);
     let flag = param_2;
     if flag != 0 {
-        platform::in_frame(0x800E_3F20, || d_switch_flag_mng_clear_time(param_1));
+        crate::platform::call1(0x800E_3F20, param_1);
         let fill = platform::read_u32(F_CONST_63B0);
         for slot in 0..8usize {
             let words = base + slot * 8; // puVar2: advances 8 words per slot
@@ -11108,36 +11110,20 @@ unsafe fn lane_matrix(matrix: u32, temp: u32, ext: u32, a: f64, b: f64, c: f64) 
 /// literal in the instruction stream; only the record field names are unknown.
 pub unsafe fn d_save_mng_start_nand_save(source: usize) -> u32 {
     let source_view = DSaveMng::at(source);
-    // observed: the copies fill 0x3FA0 of the 0x3FE0-byte frame; the remaining
-    // 0x40 bytes are uninitialised stack in the original and zeroed here.
-    let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x3FE0]);
-
-    // observed: header = source + 0x20 .. + 0x6C0, copied to buffer + 0.
-    platform::call3(
-        0x8000_4364, // memcpy
-        buffer.as_mut_ptr() as u32,
-        (source + 0x20) as u32,
-        0x6A0,
-    );
-
-    // observed: three A records at 0x6A0 and three B records at 0x2320, each
-    // slot 0x980 bytes; the A/B bases differ by three slots.
+    // The DOL copies the header and both record sets inline, with no memcpy calls.
+    let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x3FA0]);
+    let base = buffer.as_mut_ptr() as usize;
+    let copy_words = |dst: usize, src: usize, len: usize| {
+        for offset in (0..len).step_by(4) {
+            platform::write_u32(dst + offset, platform::read_u32(src + offset));
+        }
+    };
+    copy_words(base, source + 0x20, 0x6A0);
     for i in 0..3usize {
         let first = platform::call2(FN_800E0380, source as u32, i as u32) as usize;
-        platform::call3(
-            0x8000_4364, // memcpy
-            (buffer.as_mut_ptr().add(0x6A0 + i * 0x980)) as u32,
-            first as u32,
-            0x980,
-        );
-
+        copy_words(base + 0x6A0 + i * 0x980, first, 0x980);
         let second = platform::call2(FN_800E03B0, source as u32, i as u32) as usize;
-        platform::call3(
-            0x8000_4364, // memcpy
-            (buffer.as_mut_ptr().add(0x2320 + i * 0x980)) as u32,
-            second as u32,
-            0x980,
-        );
+        copy_words(base + 0x2320 + i * 0x980, second, 0x980);
     }
 
     let result = platform::call2(
@@ -11343,7 +11329,7 @@ pub unsafe fn d_wan_kusari_ready(manager: u32) {
         WanKusariNode::at(node).set_rail_end_y(y2);
         WanKusariNode::at(node).set_rail_end_z(layer);
 
-        platform::in_frame(0x800E_A7D0, || d_wan_kusari_piece_calc_pos_angle(node));
+        crate::platform::guest_fn!(0x800E_A7D0usize, fn(usize))(node);
         x1 = x2;
         y1 = y2;
         node = WanKusariNode::at(node).next() as usize;
@@ -14559,6 +14545,14 @@ pub unsafe fn d_wm_map_ex_anim_info_construct(this: usize, name: u32) -> u32 {
 /// # Confidence
 /// high - the allocation, the name resolution and the three calls are literal.
 pub unsafe fn d_wm_map_ex_anim_info_create(manager: u32, record: usize, param_3: u32) -> u32 {
+    let d_wm_map_ex_anim_info_construct =
+        crate::platform::guest_fn!(0x800F_1BF0usize, fn(usize, u32) -> u32);
+    let d_wm_map_ex_anim_info_create_anim =
+        crate::platform::guest_fn!(0x800F_1F80usize, fn(usize, usize, usize, u32));
+    let d_wm_map_ex_anim_info_create_bind_node_list =
+        crate::platform::guest_fn!(0x800F_20B0usize, fn(usize, usize));
+    let d_wm_map_ex_anim_info_bind_node =
+        crate::platform::guest_fn!(0x800F_1E30usize, fn(usize, usize));
     let object = platform::call1(FN_802B9210, 0x94);
 
     let mut result = 0u32;
@@ -14567,12 +14561,12 @@ pub unsafe fn d_wm_map_ex_anim_info_create(manager: u32, record: usize, param_3:
         let base_view = Nw4rG3dResNode::at(base as usize);
         let offset = (base_view.relative_offset() as u32);
         let name = if offset == 0 { 0 } else { base.wrapping_add(offset) };
-        result = platform::in_frame(0x800F_1BF0, || d_wm_map_ex_anim_info_construct(object as usize, name));
+        result = d_wm_map_ex_anim_info_construct(object as usize, name);
     }
 
-    platform::in_frame(0x800F_1F80, || d_wm_map_ex_anim_info_create_anim(result as usize, manager as usize, record, param_3));
-    platform::in_frame(0x800F_20B0, || d_wm_map_ex_anim_info_create_bind_node_list(result as usize, manager as usize));
-    platform::in_frame(0x800F_1E30, || d_wm_map_ex_anim_info_bind_node(result as usize, manager as usize));
+    d_wm_map_ex_anim_info_create_anim(result as usize, manager as usize, record, param_3);
+    d_wm_map_ex_anim_info_create_bind_node_list(result as usize, manager as usize);
+    d_wm_map_ex_anim_info_bind_node(result as usize, manager as usize);
 
     result
 }
@@ -17312,7 +17306,7 @@ pub unsafe fn d_csv_data_init_route_struct(param_1: usize, param_2: u32) {
 
     let mut index: u32 = 0;
     let mut offset: u32 = 0;
-    while index < param_2 {
+    while (index as i32) < param_2 as i32 {
         platform::call3(FN_800046B4_B, block.wrapping_add(offset), 0, 5);
         offset = offset.wrapping_add(5);
         index = index.wrapping_add(1);
@@ -23644,13 +23638,13 @@ pub unsafe fn d_wm_lib_get_normalized_screen_pos(param_1: u32, param_2: u32, par
 /// high - the register shuffling and both calls are literal.
 pub unsafe fn d_wm_lib_get_normalized_project_screen_pos(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
     let mut projected = crate::platform::GuestLocal::new( [0u32; 4]);
-    platform::in_frame(0x800F_9CD0, || d_wm_lib_project_screen_pos(projected.as_mut_ptr() as u32, param_2));
+    crate::platform::call2(0x800F_9CD0, projected.as_mut_ptr() as u32, param_2);
 
     let mut pair = crate::platform::GuestLocal::new( [0f32; 2]);
     pair[0] = read_f32(projected.as_ptr() as usize);
     pair[1] = read_f32(projected.as_ptr() as usize + 4);
 
-    d_wm_lib_get_normalized_screen_pos(param_1, pair.as_mut_ptr() as u32, param_3, param_4);
+    crate::platform::call4(0x800F_9DB0, param_1, pair.as_mut_ptr() as u32, param_3, param_4);
 }
 
 // ---------------------------------------------------------------------------
@@ -23801,13 +23795,13 @@ pub unsafe fn check_screen_x_in_band_800fa070(param_1: u32) -> u32 {
 pub unsafe fn d_wm_lib_check_half_area_y(param_1: u32) -> u32 {
     let mut quarter = crate::platform::GuestLocal::new( [0u32; 4]);
     let mut three_quarters = crate::platform::GuestLocal::new( [0u32; 4]);
-    hash_ebe11615_96_e70_de8(
+    crate::platform::guest_fn!(0x800F_9F10usize, fn(u32, u32))(
         quarter.as_mut_ptr() as u32,
         three_quarters.as_mut_ptr() as u32,
     );
 
     let mut projected = crate::platform::GuestLocal::new( [0u32; 4]);
-    platform::in_frame(0x800F_9CD0, || d_wm_lib_project_screen_pos(projected.as_mut_ptr() as u32, param_1));
+    crate::platform::call2(0x800F_9CD0, projected.as_mut_ptr() as u32, param_1);
 
     let y = read_f32(projected.as_ptr() as usize + 4);
     let lower = read_f32(quarter.as_ptr() as usize + 4);
@@ -24250,13 +24244,7 @@ const G_SCENE_MANAGER_E: usize = SDA_BASE - 0x54F4; // 0x8042A18C
 pub unsafe fn d_wm_lib_open_stat_over_write(param_1: i32, param_2: i32) -> i32 {
     match param_1 {
         0 => param_2,
-        1 => {
-            if param_2 > 1 {
-                1
-            } else {
-                param_2
-            }
-        }
+        1 => param_2.max(1),
         2 => 2,
         3 => 3,
         _ => param_1,
@@ -24295,10 +24283,12 @@ pub unsafe fn d_wm_lib_open_stat_over_write(param_1: i32, param_2: i32) -> i32 {
 /// # Confidence
 /// high - the loop and both calls are literal.
 pub unsafe fn d_wm_lib_get_root_point_num(param_1: u32, param_2: u32, param_3: u32) -> i32 {
+    let d_wm_lib_get_root_point_of =
+        crate::platform::guest_fn!(0x800F_A6C0usize, fn(u32, u32, i32, u32) -> i32);
     let mut count = 0i32;
     let mut index = 0i32;
     loop {
-        index = platform::in_frame(0x800F_A6C0, || d_wm_lib_get_root_point_of(param_1, param_2, index, param_3));
+        index = d_wm_lib_get_root_point_of(param_1, param_2, index, param_3);
         if index < 0 {
             break;
         }
@@ -25804,9 +25794,13 @@ pub unsafe fn d_wm_lib_make_route_name_by_material_name(param_1: u32, param_2: u
 /// # Confidence
 /// high - the loop, both compares and the bias are literal.
 pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_3: u32) -> u32 {
+    let d_wm_lib_get_end_point_name_from_route_name =
+        crate::platform::guest_fn!(0x800F_92C0usize, fn(u32, u32));
+    let d_wm_lib_make_route_name_by_material_name =
+        crate::platform::guest_fn!(0x800F_B670usize, fn(u32, u32));
     // The reference half: `param_1 + 5..+9`, copied once before the walk.
     let mut reference = crate::platform::GuestLocal::new( [0u8; 5]);
-    platform::in_frame(0x800F_92C0, || d_wm_lib_get_end_point_name_from_route_name(param_1, reference.as_mut_ptr() as u32));
+    d_wm_lib_get_end_point_name_from_route_name(param_1, reference.as_mut_ptr() as u32);
 
     // The candidate name, rebuilt for every entry of the sheet record.
     let mut name = crate::platform::GuestLocal::new( [0u8; 10]);
@@ -25818,12 +25812,12 @@ pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_
         let sheet = scene
             .wrapping_add((scene_view.sheet_index() as i32) as usize * SHEET_STRIDE_A)
             .wrapping_add(SHEET_TABLE_A) as u32;
-        if index >= d_wm_map_model_get_material_num(sheet) {
+        if index >= crate::platform::guest_fn!(0x800F_11D0usize, fn(u32) -> u32)(sheet) {
             break;
         }
 
-        let entry = d_wm_map_model_get_material_name(sheet, index);
-        platform::in_frame(0x800F_B670, || d_wm_lib_make_route_name_by_material_name(entry, name.as_mut_ptr() as u32));
+        let entry = crate::platform::guest_fn!(0x800F_11E0usize, fn(u32, u32) -> u32)(sheet, index);
+        d_wm_lib_make_route_name_by_material_name(entry, name.as_mut_ptr() as u32);
 
         // Last character of the entry, sign-extended, as the digit it may be.
         let length = platform::call1(FN_802DC69C, entry) as i32;
@@ -25831,7 +25825,7 @@ pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_
         if ((last - 0x30) as u32 & 0xFF) < 10 && last - 0x30 == param_2 as i32 {
             // `0x800F92C0(name, tmp)` puts the candidate's own `+5..+9` at tmp.
             let mut tail = crate::platform::GuestLocal::new( [0u8; 5]);
-            platform::in_frame(0x800F_92C0, || d_wm_lib_get_end_point_name_from_route_name(name.as_ptr() as u32, tail.as_mut_ptr() as u32));
+            d_wm_lib_get_end_point_name_from_route_name(name.as_ptr() as u32, tail.as_mut_ptr() as u32);
             if platform::call3(FN_802E1BD0, param_1, name.as_ptr() as u32, 10) != 0
                 && platform::call3(FN_802E1BD0, reference.as_ptr() as u32, tail.as_ptr() as u32, 5)
                     == 0
@@ -25843,7 +25837,7 @@ pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_
         index += 1;
     }
 
-    platform::in_frame(0x800F_A7E0, || d_wm_lib_get_route_type(name.as_ptr() as u32))
+    crate::platform::guest_fn!(0x800F_A7E0usize, fn(u32) -> u32)(name.as_ptr() as u32)
 }
 
 // ---------------------------------------------------------------------------
@@ -25887,10 +25881,14 @@ pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_
 /// # Confidence
 /// high - every offset, the bias and the counts are literal.
 pub unsafe fn d_wm_lib_find_short_material(param_1: u32, param_2: u32, param_3: u32) {
+    let d_wm_lib_get_start_point_name_from_route_name =
+        crate::platform::guest_fn!(0x800F_9270usize, fn(u32, u32));
+    let d_wm_lib_make_route_name_by_material_name =
+        crate::platform::guest_fn!(0x800F_B670usize, fn(u32, u32));
     let wanted = param_2.wrapping_add(1);
 
     let mut field = crate::platform::GuestLocal::new( [0u8; 5]);
-    platform::in_frame(0x800F_9270, || d_wm_lib_get_start_point_name_from_route_name(param_1, field.as_mut_ptr() as u32));
+    d_wm_lib_get_start_point_name_from_route_name(param_1, field.as_mut_ptr() as u32);
 
     let mut name = crate::platform::GuestLocal::new( [0u8; 10]);
     let mut index = 0u32;
@@ -25900,18 +25898,18 @@ pub unsafe fn d_wm_lib_find_short_material(param_1: u32, param_2: u32, param_3: 
         let sheet = scene
             .wrapping_add((scene_view.sheet_index() as i32) as usize * SHEET_STRIDE_A)
             .wrapping_add(SHEET_TABLE_A) as u32;
-        if index >= d_wm_map_model_get_material_num(sheet) {
+        if index >= crate::platform::guest_fn!(0x800F_11D0usize, fn(u32) -> u32)(sheet) {
             break;
         }
 
-        let entry = d_wm_map_model_get_material_name(sheet, index);
-        platform::in_frame(0x800F_B670, || d_wm_lib_make_route_name_by_material_name(entry, name.as_mut_ptr() as u32));
+        let entry = crate::platform::guest_fn!(0x800F_11E0usize, fn(u32, u32) -> u32)(sheet, index);
+        d_wm_lib_make_route_name_by_material_name(entry, name.as_mut_ptr() as u32);
 
         let length = platform::call1(FN_802DC69C, entry) as i32;
         let last = platform::read_u8(entry.wrapping_add((length - 1) as u32) as usize) as i8 as i32;
         if ((last - 0x30) as u32 & 0xFF) < 10 && last - 0x30 == wanted as i32 {
             let mut wide = crate::platform::GuestLocal::new( [0u8; 5]);
-            platform::in_frame(0x800F_9270, || d_wm_lib_get_start_point_name_from_route_name(name.as_ptr() as u32, wide.as_mut_ptr() as u32));
+            d_wm_lib_get_start_point_name_from_route_name(name.as_ptr() as u32, wide.as_mut_ptr() as u32);
             if platform::call3(
                 FN_802E1BD0,
                 wide.as_ptr() as u32,
@@ -26051,6 +26049,22 @@ pub unsafe fn d_wm_lib_is_material_anim_play_end(param_1: u32, param_2: u8, para
 /// high for the control flow, the digits and every call argument; medium for
 /// the guard-key byte modelled as `0`.
 pub unsafe fn d_wm_lib_make_mat_name_by_route_name(param_1: u32, param_2: u32, param_3: u32) -> u32 {
+    let d_wm_map_model_is_material_exist =
+        crate::platform::guest_fn!(0x800F_11C0usize, fn(u32, u32) -> u32);
+    let d_wm_lib_get_end_point_name_from_route_name =
+        crate::platform::guest_fn!(0x800F_92C0usize, fn(u32, u32));
+    let d_wm_lib_find_route_by_material =
+        crate::platform::guest_fn!(0x800F_B6C0usize, fn(u32, u32, u32) -> u32);
+    let d_wm_lib_get_start_point_name_from_route_name =
+        crate::platform::guest_fn!(0x800F_9270usize, fn(u32, u32));
+    let d_wm_lib_get_course_no_from_point_name =
+        crate::platform::guest_fn!(0x800F_9530usize, fn(u32) -> i32);
+    let d_wm_lib_is_course_omote_clear =
+        crate::platform::guest_fn!(0x800F_AD60usize, fn(u8, u8) -> u32);
+    let d_wm_lib_is_material_anim_play_end =
+        crate::platform::guest_fn!(0x800F_B900usize, fn(u32, u8, u8) -> bool);
+    let d_wm_lib_find_short_material =
+        crate::platform::guest_fn!(0x800F_B7F0usize, fn(u32, u32, u32));
     let manager = param_1;
     let manager_view = DWmMapModel::at(manager as usize);
     let record = param_2;
@@ -26080,39 +26094,39 @@ pub unsafe fn d_wm_lib_make_mat_name_by_route_name(param_1: u32, param_2: u32, p
             if d_wm_map_model_is_material_exist(manager, key.as_ptr() as u32) != 0 {
                 // Dead copy: the field is written and never read.
                 let mut field = crate::platform::GuestLocal::new( [0u8; 5]);
-                platform::in_frame(0x800F_92C0, || d_wm_lib_get_end_point_name_from_route_name(record, field.as_mut_ptr() as u32));
+                d_wm_lib_get_end_point_name_from_route_name(record, field.as_mut_ptr() as u32);
 
                 let mut entry = crate::platform::GuestLocal::new( [0u8; 10]);
-                let group = platform::in_frame(0x800F_B6C0, || d_wm_lib_find_route_by_material(record, index, entry.as_mut_ptr() as u32));
+                let group = d_wm_lib_find_route_by_material(record, index, entry.as_mut_ptr() as u32);
 
                 let mut code = crate::platform::GuestLocal::new( [0u8; 5]);
-                platform::in_frame(0x800F_9270, || d_wm_lib_get_start_point_name_from_route_name(entry.as_ptr() as u32, code.as_mut_ptr() as u32));
-                let value = platform::in_frame(0x800F_9530, || d_wm_lib_get_course_no_from_point_name(code.as_ptr() as u32)) as u32;
+                d_wm_lib_get_start_point_name_from_route_name(entry.as_ptr() as u32, code.as_mut_ptr() as u32);
+                let value = d_wm_lib_get_course_no_from_point_name(code.as_ptr() as u32) as u32;
 
                 // `+0x7D4` is re-read for each of the three calls, as the
                 // original does.
-                platform::in_frame(0x800F_A8C0, || d_wm_lib_get_clear_status(
+                crate::platform::guest_fn!(0x800F_A8C0usize, fn(u8, u8) -> i32)(
                     manager_view.unk_7d4() as u8,
                     value as u8,
-                ));
+                );
 
                 let mut published = false;
                 if group == 0 {
                     let predicate = manager_view.unk_7d4();
-                    if platform::in_frame(0x800F_AD60, || d_wm_lib_is_course_omote_clear(predicate as u8, value as u8)) != 0 {
-                        published = platform::in_frame(0x800F_B900, || d_wm_lib_is_material_anim_play_end(entry.as_ptr() as u32, b'a', index as u8));
+                    if d_wm_lib_is_course_omote_clear(predicate as u8, value as u8) != 0 {
+                        published = d_wm_lib_is_material_anim_play_end(entry.as_ptr() as u32, b'a', index as u8);
                     }
                 } else if group == 1
-                    && platform::in_frame(0x800F_ADB0, || d_wm_lib_is_course_ura_clear(
+                    && crate::platform::guest_fn!(0x800F_ADB0usize, fn(u32, u32) -> u32)(
                         manager_view.unk_7d4(),
                         value,
-                    )) != 0
+                    ) != 0
                 {
-                    published = platform::in_frame(0x800F_B900, || d_wm_lib_is_material_anim_play_end(entry.as_ptr() as u32, b'a', index as u8));
+                    published = d_wm_lib_is_material_anim_play_end(entry.as_ptr() as u32, b'a', index as u8);
                 }
 
                 if published {
-                    platform::in_frame(0x800F_B7F0, || d_wm_lib_find_short_material(record, index, out));
+                    d_wm_lib_find_short_material(record, index, out);
                 } else {
                     platform::call3(FN_802E19F8_C, out, key.as_ptr() as u32, 0xE);
                 }
