@@ -116,7 +116,9 @@ use crate::runtime::cpp::{ptmf_scall, Descriptor};
 /// medium - the descriptor offset, argument swap and tail return are literal;
 /// the argument roles follow the `0x8002CAE0`/`0x800408C0` siblings.
 pub unsafe fn call_ptmf_scall_8014a660(object: usize, receiver: usize) -> u32 {
-    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
+    let (target, adjusted) =
+        crate::runtime::cpp::ptmf_scall_target(receiver, Descriptor::new(object + 0x0C));
+    crate::platform::call3(target, adjusted as u32, receiver as u32, object as u32)
 }
 
 // ---------------------------------------------------------------------------
