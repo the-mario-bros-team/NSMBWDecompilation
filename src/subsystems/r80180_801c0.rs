@@ -2724,13 +2724,6 @@ unsafe fn lane_p107_format_measure(
     format: u32,
     args: u32,
 ) -> f32 {
-    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
-    let regs = crate::platform::GuestLocal::at_frame(8, [writer, format, args]);
-    let saved = regs.as_ptr() as u32;
-    let list = crate::platform::GuestLocal::at_frame(
-        0x68,
-        [0x0200_0000, saved.wrapping_add(0x130), saved],
-    );
     let rect = GuestLocal::at_frame(0x78, [0.0f32; 4]);
     let rect_ptr = rect.as_mut_ptr() as u32;
     let scratch = GuestLocal::at_frame_unwritten(
@@ -2744,7 +2737,7 @@ unsafe fn lane_p107_format_measure(
         scratch.as_mut_ptr() as u32
     };
     let size = read_u32(size_slot);
-    let length = platform::call4(formatter, buffer, size, format, list.as_ptr() as u32) as i32;
+    let length = platform::call4(formatter, buffer, size, format, args) as i32;
 
     let state = GuestLocal::at_frame_unwritten(0x88, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
@@ -2772,13 +2765,6 @@ unsafe fn lane_p107_format_into_rect(
     format: u32,
     args: u32,
 ) {
-    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
-    let regs = crate::platform::GuestLocal::at_frame(8, [writer, rect, format, args]);
-    let saved = regs.as_ptr() as u32;
-    let list = crate::platform::GuestLocal::at_frame(
-        0x68,
-        [0x0300_0000, saved.wrapping_add(0x120), saved],
-    );
     let scratch = GuestLocal::at_frame_unwritten(
         8u32.wrapping_sub(read_u32(size_slot).wrapping_add(7) & !7),
         [0u8; 0x100],
@@ -2790,13 +2776,42 @@ unsafe fn lane_p107_format_into_rect(
         scratch.as_mut_ptr() as u32
     };
     let size = read_u32(size_slot);
-    let length = platform::call4(formatter, buffer, size, format, list.as_ptr() as u32) as i32;
+    let length = platform::call4(formatter, buffer, size, format, args) as i32;
 
     let state = GuestLocal::at_frame_unwritten(0x78, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
     lane_p107_copy_text_state(state_ptr, writer as usize);
     platform::guest_fn!(measure, fn(u32, u32, u32, i32))(state_ptr as u32, rect, buffer, length);
     platform::call2(0x8018_8D90, state_ptr as u32, 0);
+}
+
+/// Rebuilds, from a hook's entry registers, the `va_list` that the six
+/// variadic formatted-text prologues (`0x8018BDE0`, `0x8018BFE0`,
+/// `0x8018C1E0`, `0x8018E7A0`, `0x8018E9A0`, `0x8018EBA0`) build, and runs
+/// `body` with its address (the `args` of those bodies).
+pub unsafe fn lane_p107_with_va_list<R>(
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+    fixed: u32,
+    body: impl FnOnce(u32) -> R,
+) -> R {
+    let mut save = [0u32; 24];
+    save[..8].copy_from_slice(&gprs[3..11]);
+    for (index, fpr) in fprs[1..9].iter().enumerate() {
+        let bits = fpr[0].to_bits();
+        save[8 + index * 2] = (bits >> 32) as u32;
+        save[9 + index * 2] = bits as u32;
+    }
+    let save_area = GuestLocal::at_frame(0x08, save);
+    let va_list = GuestLocal::at_frame(
+        0x68,
+        [
+            fixed << 24,
+            gprs[1].wrapping_add(8),
+            save_area.as_ptr() as u32,
+        ],
+    );
+    body(va_list.as_ptr() as u32)
 }
 
 // ---------------------------------------------------------------------------
