@@ -8386,10 +8386,10 @@ unsafe fn append_command_entry(
     kind: u8,
 ) {
     let count = Nw4rEfCreationQueue::at(entries).unk_0();
-    if count >= 0x400 {
+    if (count as i32) >= 0x400 {
         return;
     }
-    let entry = entries + count as usize * 0x30;
+    let entry = (entries as u32).wrapping_add(count.wrapping_mul(0x30)) as usize;
 
     Nw4rEfCreationQueueElem30::at(entry).set_unk_4(kind);
     Nw4rEfCreationQueueElem30::at(entry).set_unk_5(0);
@@ -9698,7 +9698,7 @@ pub unsafe fn nw4r_ef_creation_queue_add_emitter_creation(
 /// are raw-verified.
 pub unsafe fn nw4r_ef_creation_queue_execute(buffer: usize) {
     let mut i = 0u32;
-    while i < Nw4rEfCreationQueue::at(buffer).unk_0() {
+    while (i as i32) < (Nw4rEfCreationQueue::at(buffer).unk_0() as i32) {
         let slot = buffer + Nw4rEfCreationQueue::OFFSET_UNK_4 + i as usize * 0x30;
         let kind = Nw4rEfCreationQueueSlot::at(slot).unk_0();
         let flags = Nw4rEfCreationQueueSlot::at(slot).flags();
@@ -12538,12 +12538,16 @@ pub unsafe fn nw4r_ef_get_type_position_circle(vector: usize, mode: i32) -> u32 
     let y = Nw4rMathVEC3::at(vector).unk_4();
     let z = Nw4rMathVEC3::at(vector).unk_8();
 
-    // `// unknown:` the C uses uninitialised locals for mode > 2; mode 0 is
-    // used as the fallback so the body stays defined.
     let (a, b, c) = match mode {
         1 => (x, z, -y),
         2 => (-y, x, z),
-        _ => (x, y, z),
+        0 => (x, y, z),
+        _ => {
+            // Other modes leave the vector at r1+8 untouched.
+            let slot = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
+            let _ = slot.as_ptr();
+            (slot[0], slot[1], slot[2])
+        }
     };
 
     // observed 0x8028E658..0x8028E678: `bc 4,1`/`bc 4,0` skip the failure arms
@@ -12601,7 +12605,13 @@ pub unsafe fn nw4r_ef_get_type_position_rectangle(vector: usize, mode: i32) -> u
     let (a, b, c) = match mode {
         1 => (x, z, -y),
         2 => (-y, x, z),
-        _ => (x, y, z),
+        0 => (x, y, z),
+        _ => {
+            // Other modes leave the vector at r1+8 untouched.
+            let slot = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
+            let _ = slot.as_ptr();
+            (slot[0], slot[1], slot[2])
+        }
     };
 
     // observed 0x8028E768..0x8028E788: the failure arms are taken only for an
@@ -12650,7 +12660,12 @@ pub unsafe fn nw4r_ef_get_type_position_plane(vector: usize, mode: i32) -> u32 {
     let value = match mode {
         1 => Nw4rMathVEC3::at(vector).unk_8(),
         2 => Nw4rMathVEC3::at(vector).unk_0(),
-        _ => Nw4rMathVEC3::at(vector).unk_4(),
+        0 => Nw4rMathVEC3::at(vector).unk_4(),
+        _ => {
+            let slot = crate::platform::GuestLocal::at_frame_unwritten(0xC, 0.0f32);
+            let _ = slot.as_ptr();
+            *slot
+        }
     };
 
     // observed 0x8028E858..0x8028E87C: `bc 4,1` returns 2 only for GT, then
@@ -14116,20 +14131,21 @@ pub unsafe fn nw4r_lyt_text_box_get_text_draw_rect(rect: usize, object: usize, r
         Nw4rUtTextWriterBaseWcharT::at(record).set_unk_60(Nw4rLytTextBox::at(object).tag_processor());
     }
 
-    let mut local = crate::platform::GuestLocal::new( [0u32; 25]);
+    let mut local = crate::platform::GuestLocal::at_frame(0x20, [0u32; 25]);
     let mut i = 0;
     while i < 25 {
         local[i] = Nw4rUtTextWriterBaseWcharT::at(record).unk_0(i);
         i += 1;
     }
 
-    platform::in_frame(0x802A_F4F0, || nw4r_lyt_unnamed_lyt_text_box_cpp_calc_string_rect_impl(
+    let calc = crate::platform::guest_fn!(0x802A_F4F0usize, fn(f32, usize, usize, u32, i32));
+    calc(
         Nw4rLytTextBox::at(object).unk_4c(),
         rect,
         local.as_mut_ptr() as usize,
         Nw4rLytTextBox::at(object).text_buffer(),
         Nw4rLytTextBox::at(object).text_length() as i32,
-    ));
+    );
     call2(FN_802307E0, local.as_mut_ptr() as u32, 0xffff_ffff);
 
     let width = Nw4rUtRect::at(rect).unk_8() - Nw4rUtRect::at(rect).unk_0();
@@ -14193,19 +14209,23 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_string_rect_impl(
     count: i32,
 ) {
     let zero = read_f32(F32_0_0_AT_8042F088); // sdata2 0.0f
-    let mut bound = [0f32; 4];
-    bound[0] = zero;
-    bound[1] = zero;
-    bound[2] = zero;
-    bound[3] = zero;
+    let mut bound = [zero; 4];
+    let store = |b: &[f32; 4]| {
+        let rect = Nw4rUtRect::at(bounds);
+        rect.set_unk_0(b[0]);
+        rect.set_unk_4(b[1]);
+        rect.set_unk_8(b[2]);
+        rect.set_unk_c(b[3]);
+    };
+    store(&bound);
     Nw4rUtTextWriterBaseWcharT::at(record).set_unk_2c(zero);
     Nw4rUtTextWriterBaseWcharT::at(record).set_unk_30(zero);
 
     let mut cursor = offset as i32;
     let mut remaining = count;
     loop {
-        let mut sample = crate::platform::GuestLocal::new( [0f32; 4]);
-        let mut flag = crate::platform::GuestLocal::new( [0u8; 8]);
+        let mut sample = crate::platform::GuestLocal::at_frame(0x10, [0f32; 4]);
+        let mut flag = crate::platform::GuestLocal::at_frame(8, [0u8; 8]);
         let used = call_f32x5(
             FN_802AE9C0,
             scale,
@@ -14220,19 +14240,20 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_string_rect_impl(
         remaining = remaining.wrapping_sub(used);
 
         merge_bounds(&mut bound, &sample);
+        store(&bound);
 
         if flag[0] != 0 {
-            let mut extra = crate::platform::GuestLocal::new( [0f32; 4]);
             call_f32x5(
                 FN_802AE9C0,
                 scale,
-                extra.as_mut_ptr() as u32,
+                sample.as_mut_ptr() as u32,
                 record as u32,
                 SDA_80429B00 as u32,
                 1,
                 flag.as_mut_ptr() as u32,
             );
-            merge_bounds(&mut bound, &extra);
+            merge_bounds(&mut bound, &sample);
+            store(&bound);
         }
 
         if remaining <= 0 {
@@ -14240,10 +14261,6 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_string_rect_impl(
         }
     }
 
-    Nw4rUtRect::at(bounds).set_unk_0(bound[0]);
-    Nw4rUtRect::at(bounds).set_unk_4(bound[1]);
-    Nw4rUtRect::at(bounds).set_unk_8(bound[2]);
-    Nw4rUtRect::at(bounds).set_unk_c(bound[3]);
 }
 
 /// Constructs a `wnd1` window object from a resource and a four-word descriptor.
@@ -18858,14 +18875,14 @@ unsafe fn billboard_record(
     zero: usize,
     one: usize,
 ) {
-    let mut reference = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut reference = crate::platform::GuestLocal::at_frame(0x40, [0f32; 3]);
     let cb = crate::platform::guest_fn!(callback, fn(u32, u32, u32) -> u32);
     cb(reference.as_mut_ptr() as u32, ctx as u32, node as u32);
 
     let multiply = crate::platform::guest_fn!(FN_801C1530_MAT, fn(u32, u32, u32) -> u32);
     let bias = if mode & 8 == 0 { node + Nw4rEfParticle::OFFSET_PREV_AXIS_X } else { ctx + Nw4rEfDrawStripeStrategyAheadContextStripe::OFFSET_UNK_C8 };
 
-    let mut axis0 = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut axis0 = crate::platform::GuestLocal::at_frame(0x10, [0f32; 3]);
     multiply(
         reference.as_ptr() as u32,
         bias as u32,
@@ -18881,7 +18898,7 @@ unsafe fn billboard_record(
         ],
     );
 
-    let mut axis2 = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut axis2 = crate::platform::GuestLocal::at_frame(0x1C, [0f32; 3]);
     multiply(
         axis0.as_ptr() as u32,
         reference.as_ptr() as u32,
@@ -18900,7 +18917,7 @@ unsafe fn billboard_record(
     Nw4rEfParticle::at(node).set_prev_axis_y(axis2[1]);
     Nw4rEfParticle::at(node).set_prev_axis_z(axis2[2]);
 
-    let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame(0xB0, [0f32; 12]);
     matrix[0] = axis0[0];
     matrix[1] = reference[0];
     matrix[2] = axis2[0];
@@ -18947,11 +18964,11 @@ unsafe fn billboard_record(
     scale = rotated;
     let other = scale * Nw4rEfParticleUnkC8::at(transform).unk_5c();
 
-    let sincos = crate::platform::guest_fn!(FN_802961E0_BASIS, fn(f32, u32, u32) -> u32);
-    let mut pair = crate::platform::GuestLocal::new( [0f32; 2]);
-    sincos(centre[1], pair.as_mut_ptr() as u32, (pair.as_mut_ptr() as usize + 4) as u32);
-    let s0 = pair[0];
-    let s1 = pair[1];
+    let sincos = crate::platform::guest_fn!(FN_802961E0_BASIS, fn(f64, *mut f32, *mut f32));
+    let sin = crate::platform::GuestLocal::at_frame(0xC, 0.0f32);
+    let cos = crate::platform::GuestLocal::at_frame(8, 0.0f32);
+    sincos(centre[1] as f64, sin.as_mut_ptr(), cos.as_mut_ptr());
+    let (s0, s1) = (*sin, *cos);
 
     let d0 = s1 * scaled;
     let c8 = -(s0 * other);
@@ -18960,7 +18977,7 @@ unsafe fn billboard_record(
     let a8 = s1 * other;
     let a4 = (f2 - f1 * b0) - f2 * a8;
 
-    let mut side = crate::platform::GuestLocal::new( [0f32; 12]);
+    let mut side = crate::platform::GuestLocal::at_frame(0x80, [0f32; 12]);
     side[0] = d0;
     side[1] = read_f32(zero);
     side[2] = c8;
@@ -18975,7 +18992,7 @@ unsafe fn billboard_record(
     side[11] = a4;
 
     let compose = crate::platform::guest_fn!(FN_801C0540_MAT, fn(u32, u32, u32) -> u32);
-    let mut result = crate::platform::GuestLocal::new( [0f32; 12]);
+    let mut result = crate::platform::GuestLocal::at_frame(0x50, [0f32; 12]);
     compose(
         matrix.as_ptr() as u32,
         side.as_ptr() as u32,
@@ -19981,7 +19998,7 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
     limit: i32,
     flag: usize,
 ) -> u32 {
-    let mut state = crate::platform::GuestLocal::new( [0i32; 4]);
+    let mut state = crate::platform::GuestLocal::at_frame(0x28, [0i32; 4]);
     let resource = Nw4rUtTextWriterBaseWcharT::at(ctx).unk_48() as usize;
     call2(FN_8022F910, state.as_mut_ptr() as u32, resource as u32);
     let mut first_offset = state[0];
@@ -20013,7 +20030,7 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
     let mut previous_offset = 0i32;
     // observed 0x802AEAAC..0x802AEB10: the draw context is five words,
     // `[ctx, offset, 0, 0, first_pass]`; the callee writes the new offset back.
-    let mut code_state = crate::platform::GuestLocal::new([0u32; 5]);
+    let mut code_state = crate::platform::GuestLocal::at_frame(0x38, [0u32; 5]);
     code_state[0] = ctx as u32;
 
     loop {
@@ -20025,7 +20042,7 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
         // observed 0x802AEAE0: the low 16 bits of the returned code are compared.
         let code16 = (code as u32) & 0xffff;
         if code16 < 0x20 {
-            let mut run = crate::platform::GuestLocal::new( [0f32; 4]);
+            let mut run = crate::platform::GuestLocal::at_frame(8, [0f32; 4]);
             run[0] = carriage;
             run[1] = 0.0;
             run[2] = 0.0;
@@ -22454,8 +22471,8 @@ pub unsafe fn nw4r_ef_emitter_form_cylinder_emission_sub(
 
         // The sin/cos outputs are guest stack slots in the original; host
         // locals passed to the guest call trip the host-pointer guard.
-        let mut sin_angle = crate::platform::GuestLocal::new(0.0f32);
-        let mut cos_angle = crate::platform::GuestLocal::new(0.0f32);
+        let mut sin_angle = crate::platform::GuestLocal::at_frame(0xC, 0.0f32);
+        let mut cos_angle = crate::platform::GuestLocal::at_frame(8, 0.0f32);
         trig(
             (base_angle + offset) as f64,
             sin_angle.as_mut_ptr(),
@@ -22466,8 +22483,8 @@ pub unsafe fn nw4r_ef_emitter_form_cylinder_emission_sub(
 
         // observed: the axis record is (sin, 0, -cos) and the ring vector is
         // (radial*sin, 0, radial_z*-cos), both scaled by the distance factor.
-        let axis = crate::platform::GuestLocal::new( [sin_angle, zero, -cos_angle]);
-        let mut ring = crate::platform::GuestLocal::new( [
+        let axis = crate::platform::GuestLocal::at_frame(0x40, [sin_angle, zero, -cos_angle]);
+        let mut ring = crate::platform::GuestLocal::at_frame(0x34, [
             radial * (sin_angle * length),
             zero,
             radial_z * (-cos_angle * length),
@@ -22481,12 +22498,14 @@ pub unsafe fn nw4r_ef_emitter_form_cylinder_emission_sub(
         };
 
         // observed: the middle vector reuses the *pre-normalised* x/z pair.
-        let middle_vec = crate::platform::GuestLocal::new( [ring[0], middle, ring[2]]);
-        let _ = nw4r_ef_normalize(ring.as_mut_ptr() as usize, ring.as_ptr() as usize);
-        let mut middle_norm = crate::platform::GuestLocal::new( *middle_vec);
-        let _ = nw4r_ef_normalize(middle_norm.as_mut_ptr() as usize, middle_norm.as_ptr() as usize);
+        let middle_vec = crate::platform::GuestLocal::at_frame(0x58, [ring[0], middle, ring[2]]);
+        let ptr = ring.as_mut_ptr() as u32;
+        call2(0x8029_60F0, ptr, ptr);
+        let mut middle_norm = crate::platform::GuestLocal::at_frame(0x28, *middle_vec);
+        let ptr = middle_norm.as_mut_ptr() as u32;
+        call2(0x8029_60F0, ptr, ptr);
 
-        let mut out = crate::platform::GuestLocal::new( [zero; 3]);
+        let mut out = crate::platform::GuestLocal::at_frame(0x4C, [zero; 3]);
         visit(
             ctx,
             out.as_mut_ptr() as usize,
@@ -22826,30 +22845,32 @@ pub unsafe fn nw4r_ef_emitter_form_torus_emission(
             ring_angle = two * (pi * ((particle_lcg(node) >> 16) as f32 / divisor));
         }
 
-        let mut sin_arc = crate::platform::GuestLocal::new(0.0f32);
-        let mut cos_arc = crate::platform::GuestLocal::new(0.0f32);
+        let mut sin_arc = crate::platform::GuestLocal::at_frame(0x14, 0.0f32);
+        let mut cos_arc = crate::platform::GuestLocal::at_frame(0x10, 0.0f32);
         trig((start + arc) as f64, sin_arc.as_mut_ptr(), cos_arc.as_mut_ptr());
         let sin_arc = *sin_arc;
         let cos_arc = *cos_arc;
-        let mut sin_ring = crate::platform::GuestLocal::new(0.0f32);
-        let mut cos_ring = crate::platform::GuestLocal::new(0.0f32);
+        let mut sin_ring = crate::platform::GuestLocal::at_frame(0xC, 0.0f32);
+        let mut cos_ring = crate::platform::GuestLocal::at_frame(8, 0.0f32);
         trig(ring_angle as f64, sin_ring.as_mut_ptr(), cos_ring.as_mut_ptr());
         let sin_ring = *sin_ring;
         let cos_ring = *cos_ring;
 
         // observed: v1 is the ellipse term, v2 the offset term and v3 the
         // pre-normalised copy of v1's x/z pair with a zero y.
-        let mut v1 = crate::platform::GuestLocal::new( [
+        let mut v1 = crate::platform::GuestLocal::at_frame(0x48, [
             radial * (sin_arc + sin_arc * (ratio * cos_ring)) / (one + ratio),
             depth * sin_ring,
             height * (cos_arc * (-ratio * cos_ring) - cos_arc) / (one + ratio),
         ]);
-        let pre = crate::platform::GuestLocal::new( *v1);
-        let _ = nw4r_ef_normalize(v1.as_mut_ptr() as usize, v1.as_ptr() as usize);
-        let mut v3 = crate::platform::GuestLocal::new( [pre[0], zero, pre[2]]);
-        let _ = nw4r_ef_normalize(v3.as_mut_ptr() as usize, v3.as_ptr() as usize);
+        let pre = crate::platform::GuestLocal::at_frame(0x60, *v1);
+        let ptr = v1.as_mut_ptr() as u32;
+        call2(0x8029_60F0, ptr, ptr);
+        let mut v3 = crate::platform::GuestLocal::at_frame(0x3C, [pre[0], zero, pre[2]]);
+        let ptr = v3.as_mut_ptr() as u32;
+        call2(0x8029_60F0, ptr, ptr);
 
-        let mut v2 = crate::platform::GuestLocal::new( if zero == ratio {
+        let mut v2 = crate::platform::GuestLocal::at_frame(0x30, if zero == ratio {
             [
                 sin_arc * (radial * cos_ring),
                 depth * sin_ring,
@@ -22862,9 +22883,10 @@ pub unsafe fn nw4r_ef_emitter_form_torus_emission(
                 height * (cos_arc * (-ratio * cos_ring)) / (one + ratio),
             ]
         });
-        let _ = nw4r_ef_normalize(v2.as_mut_ptr() as usize, v2.as_ptr() as usize);
+        let ptr = v2.as_mut_ptr() as u32;
+        call2(0x8029_60F0, ptr, ptr);
 
-        let mut out = crate::platform::GuestLocal::new( [zero; 3]);
+        let mut out = crate::platform::GuestLocal::at_frame(0x54, [zero; 3]);
         visit(
             ctx,
             out.as_mut_ptr() as usize,
@@ -23072,7 +23094,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
                         one_minus_mip,
                     );
                 } else if format - 8 < 3 {
-                    let mut tlut = crate::platform::GuestLocal::new( [0u8; 0x10]);
+                    let mut tlut = crate::platform::GuestLocal::at_frame(0x18, [0u8; 0x10]);
                     tlut_init(
                         tlut.as_mut_ptr() as usize,
                         Nw4rEfTextureData::at(object).palette(),
@@ -23176,7 +23198,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_2c(f32::from_bits(Nw4rEfParticleElem8::at(chan).unk_70().to_bits()));
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_30(f32::from_bits(Nw4rEfParticleElem8::at(chan).unk_74().to_bits()));
 
-                let mut matrix = crate::platform::GuestLocal::new( [zero; 12]);
+                let mut matrix = crate::platform::GuestLocal::at_frame(0x48, [zero; 12]);
                 identity(matrix.as_mut_ptr() as usize);
 
                 let mut scale_x = Nw4rEfParticleElem8::at(chan).unk_70();
@@ -23185,8 +23207,8 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
                 if zero != angle {
                     let dx = scale_x - half;
                     let dy = scale_y - half;
-                    let mut sin_angle = crate::platform::GuestLocal::new(0.0f32);
-                    let mut cos_angle = crate::platform::GuestLocal::new(0.0f32);
+                    let mut sin_angle = crate::platform::GuestLocal::at_frame(0x14, 0.0f32);
+                    let mut cos_angle = crate::platform::GuestLocal::at_frame(0x10, 0.0f32);
                     trig(angle as f64, sin_angle.as_mut_ptr(), cos_angle.as_mut_ptr());
                     let sin_angle = *sin_angle;
                     let cos_angle = *cos_angle;
@@ -23306,7 +23328,8 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission_sub(
     let visit = crate::platform::guest_fn!(FN_80296820, fn(u32, usize, usize, usize, usize, usize, usize));
     let draw = crate::platform::guest_fn!(platform::read_u32(Nw4rEfParticleManager::at(emitter).vtable() as usize + 0x14) as usize, fn(f64, usize, u32, usize, usize, u32, usize, u32, u32));
 
-    let _ = nw4r_ef_normalize(dir, dir);
+    let ptr = dir as u32;
+    call2(0x8029_60F0, ptr, ptr);
 
     let v0 = Nw4rMathVEC3::at(vec).unk_0();
     let v1 = Nw4rMathVEC3::at(vec).unk_4();
@@ -23315,7 +23338,7 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission_sub(
     // `ps_sum0` adds v1*v1.
     let length2 = square_length(&[v2, v0, v1]);
 
-    let mut offset = crate::platform::GuestLocal::new( [v0, v1, v2]);
+    let mut offset = crate::platform::GuestLocal::at_frame(0x38, [v0, v1, v2]);
     if length2 <= flt_min {
         let a = particle_lcg(node);
         let b = particle_lcg(node);
@@ -23326,9 +23349,10 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission_sub(
             two * ((c >> 16) as f32 / divisor) - one,
         ];
     }
-    let _ = nw4r_ef_normalize(offset.as_mut_ptr() as usize, offset.as_ptr() as usize);
+    let ptr = offset.as_mut_ptr() as u32;
+    call2(0x8029_60F0, ptr, ptr);
 
-    let mut axis = crate::platform::GuestLocal::new( [v0, zero, v2]);
+    let mut axis = crate::platform::GuestLocal::at_frame(0x2C, [v0, zero, v2]);
     // observed 0x8029967C..0x80299690: the axis copy (v0, 0, v2) gets its own
     // squared length (same `ps_mul`/fused `ps_madd`/`ps_sum0` shape).
     if square_length(&[v2, v0, zero]) <= flt_min {
@@ -23340,9 +23364,10 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission_sub(
             two * ((b >> 16) as f32 / divisor) - one,
         ];
     }
-    let _ = nw4r_ef_normalize(axis.as_mut_ptr() as usize, axis.as_ptr() as usize);
+    let ptr = axis.as_mut_ptr() as u32;
+    call2(0x8029_60F0, ptr, ptr);
 
-    let mut out = crate::platform::GuestLocal::new( [zero; 3]);
+    let mut out = crate::platform::GuestLocal::at_frame(0x20, [zero; 3]);
     visit(
         ctx,
         out.as_mut_ptr() as usize,
@@ -23726,7 +23751,7 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
     }
 
     // observed: `object+0xF8` is `3 * table index + flag pair`.
-    let mut shape = crate::platform::GuestLocal::new( [0u8; 12]);
+    let mut shape = crate::platform::GuestLocal::at_frame(0x24, [0u8; 12]);
     let mut curve_index = 0u32;
     let mut normalise = 0u8;
     let mut window = 0u8;
@@ -23765,7 +23790,9 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
     let shape_ptr = shape.as_mut_ptr() as usize;
     let curve = shape_ptr + 0x04;
 
-    let mut vertical = crate::platform::GuestLocal::new( zero);
+    let mut vertical = crate::platform::GuestLocal::at_frame(0x20, zero);
+    let pan = crate::platform::guest_fn!(0x8028_37C0usize, fn(f32, usize) -> f32);
+    let surround = crate::platform::guest_fn!(0x8028_38A0usize, fn(f32, usize) -> f32);
     let mut edge = 0.0f64;
     let mut sin_x = zero;
     let mut sin_neg_x = zero;
@@ -23800,22 +23827,22 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
             );
             *vertical = Nw4rSndDetailVoice::at(object).unk_b0() + Nw4rSndDetailVoiceElem18::at(cell).unk_38();
         }
-        sin_x = nw4r_snd_util_calc_pan_ratio(read_f32(shape_ptr), curve);
-        sin_neg_x = nw4r_snd_util_calc_pan_ratio(-read_f32(shape_ptr), curve);
-        cos_y = nw4r_snd_util_calc_surround_pan_ratio(*vertical, curve);
-        cos_neg_y = nw4r_snd_util_calc_surround_pan_ratio(two - *vertical, curve);
+        sin_x = pan(read_f32(shape_ptr), curve);
+        sin_neg_x = pan(-read_f32(shape_ptr), curve);
+        cos_y = surround(*vertical, curve);
+        cos_neg_y = surround(two - *vertical, curve);
     } else {
         let dx = Nw4rSndDetailVoice::at(object).unk_ac() as f64 + Nw4rSndDetailVoiceElem18::at(cell).unk_34() as f64;
         let dy = Nw4rSndDetailVoice::at(object).unk_b0() as f64 + Nw4rSndDetailVoiceElem18::at(cell).unk_38() as f64;
         if row == 0 {
-            sin_x = nw4r_snd_util_calc_pan_ratio(dx as f32, curve);
+            sin_x = pan(dx as f32, curve);
             sin_neg_x = zero;
         } else if row == 1 {
             sin_x = zero;
-            sin_neg_x = nw4r_snd_util_calc_pan_ratio(-(dx as f32), curve);
+            sin_neg_x = pan(-(dx as f32), curve);
         }
-        cos_y = nw4r_snd_util_calc_surround_pan_ratio(dy as f32, curve);
-        cos_neg_y = nw4r_snd_util_calc_surround_pan_ratio(two - (dy as f32), curve);
+        cos_y = surround(dy as f32, curve);
+        cos_neg_y = surround(two - (dy as f32), curve);
     }
 
     let curve_at = crate::platform::guest_fn!(FN_80283760, fn(f64) -> f64);
@@ -24733,14 +24760,14 @@ pub unsafe fn nw4r_ef_emitter_form_calc_velocity(
         // `0x802961E0` writes its signed value through `r3` and its cosine term
         // through `r4`; both are single `f32` stores (W = 1).
         let trig = crate::platform::guest_fn!(FN_802961E0, fn(f64, *mut f32, *mut f32));
-        let mut sin1 = crate::platform::GuestLocal::new(zero);
-        let mut cos1 = crate::platform::GuestLocal::new(zero);
+        let mut sin1 = crate::platform::GuestLocal::at_frame(0x1C, zero);
+        let mut cos1 = crate::platform::GuestLocal::at_frame(0x18, zero);
         trig((two * (pi * r1)) as f64, sin1.as_mut_ptr(), cos1.as_mut_ptr());
-        let mut sin2 = crate::platform::GuestLocal::new(zero);
-        let mut cos2 = crate::platform::GuestLocal::new(zero);
+        let mut sin2 = crate::platform::GuestLocal::at_frame(0x14, zero);
+        let mut cos2 = crate::platform::GuestLocal::at_frame(0x10, zero);
         trig((two * (pi * r2)) as f64, sin2.as_mut_ptr(), cos2.as_mut_ptr());
-        let mut sin3 = crate::platform::GuestLocal::new(zero);
-        let mut cos3 = crate::platform::GuestLocal::new(zero);
+        let mut sin3 = crate::platform::GuestLocal::at_frame(0xC, zero);
+        let mut cos3 = crate::platform::GuestLocal::at_frame(8, zero);
         trig((two * (pi * r3)) as f64, sin3.as_mut_ptr(), cos3.as_mut_ptr());
         let (sin1, cos1, sin2, cos2, sin3, cos3) =
             (*sin1, *cos1, *sin2, *cos2, *sin3, *cos3);
@@ -27122,8 +27149,8 @@ pub unsafe fn nw4r_ef_emitter_restruct_matrix(
     call1(FN_801C04D0, out as u32);
 
     // observed: `0x80295C00` copies parent+0x0C, +0x1C and +0x2C.
-    let mut translation = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    nw4r_ef_mtx_get_translate(parent, translation.as_mut_ptr() as usize);
+    let mut translation = crate::platform::GuestLocal::at_frame(0x2C, [0.0f32; 3]);
+    call2(0x8029_5C00, parent as u32, translation.as_mut_ptr() as u32);
 
     if mode == MODE_COPY {
         // observed: `0x80238200(out, out, translation)` translates `out` by the
@@ -30742,6 +30769,10 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission(
     // observed: sdata2 0x8042EF08 = 1.0e-5, 0x8042EF0C = pi,
     // 0x8042EF10 = 3.7450704e-7, 0x8042EEEC = 1.0, 0x8042EEF0 = 0.0,
     // 0x8042EEF4 = 0.01, 0x8042EEE4 = 65536.0, 0x8042EEE8 = 2.0.
+    let emit_cube = crate::platform::guest_fn!(
+        0x8029_9510usize,
+        fn(f64, u32, usize, usize, usize, usize, u32, u32)
+    );
     let eps = read_f32(F32_0_00001_AT_8042EF08) as f64;
     let pi = read_f32(F32_3_1416_AT_8042EF0C) as f64;
     let near_pi = read_f32(F32_3_7451ENEG_7_AT_8042EF10) as f64;
@@ -30855,13 +30886,11 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission(
                 dir[b] = pb;
                 dir[pole] = if sign < zero { reciprocal * -length } else { reciprocal * length };
             }
-            // The slots' addresses are taken here, in this body's own frame
-            // (`in_frame` moves the frame its closure sees).
             let vec = crate::platform::GuestLocal::at_frame(vec_slot, point);
             let dir = crate::platform::GuestLocal::at_frame(dir_slot, dir);
             let vec_at = vec.as_mut_ptr() as usize;
             let dir_at = dir.as_mut_ptr() as usize;
-            platform::in_frame(0x8029_9510, || nw4r_ef_emitter_form_cube_emission_sub(
+            emit_cube(
                 scale,
                 ctx,
                 vec_at,
@@ -30870,7 +30899,7 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission(
                 emitter,
                 param_9,
                 param_10,
-            ));
+            );
         };
 
         // observed 0x802999C0..0x80299CC8: the -y face as a spiral from the
@@ -31163,7 +31192,7 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission(
         let dir = crate::platform::GuestLocal::at_frame(0x8, dir);
         let vec_at = vec.as_mut_ptr() as usize;
         let dir_at = dir.as_mut_ptr() as usize;
-        platform::in_frame(0x8029_9510, || nw4r_ef_emitter_form_cube_emission_sub(
+        emit_cube(
             scale,
             ctx,
             vec_at,
@@ -31172,7 +31201,7 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission(
             emitter,
             param_9,
             param_10,
-        ));
+        );
         index += 1;
     }
 }

@@ -704,7 +704,7 @@ pub unsafe fn d_actor_mng_all_enemy_death(arg1: u32, mode: u32) -> u32 {
 
         let id = FBase::at(object).profile_name();
         if mode == 2 || id != 0x1F1 {
-            call_actor_slot(object, 0xB0, 0);
+            crate::game::worldmap::vcall60_0(object, 0xB0);
             platform::call1(FN_80162510_B, object as u32);
         }
 
@@ -860,7 +860,7 @@ pub unsafe fn d_actor_mng_soroban_playercheck(manager: usize) {
                         && u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & (1u32 << index)
                             != 0
                         && da_pl_base_is_status(player, 0x53) == 0
-                        && call_actor_slot(player, 0xE0, 0) == 0
+                        && crate::game::worldmap::vcall60_0(player, 0xE0) == 0
                     {
                         candidates[found as usize] = index as u8;
                         found += 1;

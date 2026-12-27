@@ -590,15 +590,13 @@ pub unsafe fn vec2_sub(out: usize, a: usize, b: usize) {
 /// `fcmpo` + `cror` (see `0x8000D8C4..0x8000D914`), so a NaN input takes the
 /// "differs" branch; the comparisons below reproduce the C pseudocode.
 pub unsafe fn vec2_differs_from(a: usize, b: usize) -> bool {
-    let mut delta = crate::platform::GuestLocal::new( [0u32; 2]);
-    vec2_sub(delta.as_mut_ptr() as usize, a, b);
+    let mut delta = crate::platform::GuestLocal::at_frame(8, [0u32; 2]);
+    crate::platform::call3(0x8000_D870, delta.as_mut_ptr() as u32, a as u32, b as u32);
     let dx = f32::from_bits(delta[0]);
     let dy = f32::from_bits(delta[1]);
     let eps = read_f32(DUP_TOLERANCE_F32);
 
-    // observed: `if (dx < eps) { if (-eps < dx) { if (dy < eps) ...
-    // Only the all-inside case returns false.
-    !(dx < eps && -eps < dx && dy < eps && -eps < dy)
+    dx >= eps || dx <= -eps || dy >= eps || dy <= -eps
 }
 
 /// Length of the 2D delta `b - a`.
@@ -1333,13 +1331,13 @@ pub unsafe fn d2d_res_acc_mult_c_ctor(this: usize) -> usize {
 /// `0x800069CC`, `0x800069D0`, `0x800069D8`, `0x800069F4`).
 pub unsafe fn d2d_res_acc_mult_c_dtor(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        if this + D2dResAccMult::OFFSET_UNK_C != 0 {
-            // observed 0x800069C8/0x800069D0: two identical `beq` tests on the
-            // same `addic. r3,r31,0x0C` result; this one is on `+0x30`.
-            if this + D2dResAccMult::OFFSET_UNK_30 != 0 {
-                platform::call2(FN_80229030, (this + D2dResAccMult::OFFSET_UNK_30) as u32, 0);
+        let inner = (this as u32).wrapping_add(D2dResAccMult::OFFSET_UNK_C as u32);
+        if inner != 0 {
+            let child = (this as u32).wrapping_add(D2dResAccMult::OFFSET_UNK_30 as u32);
+            if child != 0 {
+                platform::call2(FN_80229030, child, 0);
             }
-            platform::call2(FN_802B63B0, (this + D2dResAccMult::OFFSET_UNK_C) as u32, 0);
+            platform::call2(FN_802B63B0, inner, 0);
         }
         if free_flag > 0 {
             platform::call1(FN_802B9280, this as u32);
@@ -2707,7 +2705,7 @@ pub unsafe fn d3d_draw_screen_setup(
     }
 
     // observed 0x8000E9F0: `addi r3,r1,0x40`; `0x802D0E50(&desc, global)`.
-    let mut desc = crate::platform::GuestLocal::new( [0u32; 14]);
+    let mut desc = crate::platform::GuestLocal::at_frame(0x40, [0u32; 14]);
     let desc_ptr = desc.as_mut_ptr() as usize;
     platform::call2(FN_802D0E50, desc_ptr as u32, global as u32);
 
@@ -2742,7 +2740,7 @@ pub unsafe fn d3d_draw_screen_setup(
     let y = RecD3dDrawScreenSetupOffset::at(offset).unk_4()
         * ((RecD3dDrawScreenSetupGlobal::at(global).unk_c() as i32) as u16 as f32);
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame(0x10, [0u32; 12]);
     let matrix_ptr = matrix.as_mut_ptr() as usize;
 
     // observed 0x8000EAFC..0x8000EB10.
@@ -2754,7 +2752,7 @@ pub unsafe fn d3d_draw_screen_setup(
         matrix_ptr,
     );
 
-    if flag == 0 {
+    if flag != 0 {
         // observed 0x8000EB1C..0x8000EB30: `(0, 0, translate)`.
         call_f64x3_ptr2(
             FN_801C0C10,
@@ -2848,22 +2846,23 @@ pub unsafe fn d3d_draw_screen(a: usize, b: usize, translate: f32) {
     }
 
     // observed 0x8000EE54..0x8000EE80: `local_10` = pair A, `local_18` = pair B.
-    let mut pair_a = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut pair_a = crate::platform::GuestLocal::at_frame(0x10, [0u32; 2]);
     pair_a[0] = platform::read_u32(sda1(SDA_EDF0_FIRST));
     pair_a[1] = platform::read_u32(sda1(SDA_EDF0_FIRST) + 4);
-    let mut pair_b = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut pair_b = crate::platform::GuestLocal::at_frame(8, [0u32; 2]);
     pair_b[0] = platform::read_u32(sda1(SDA_EDF0_PAIR));
     pair_b[1] = platform::read_u32(sda1(SDA_EDF0_PAIR) + 4);
 
-    platform::in_frame(0x8000_E910, || d3d_draw_screen_setup(
+    let setup = crate::platform::guest_fn!(0x8000_E910usize, fn(f32, u32, u32, usize, usize));
+    setup(
         translate,
         a as u32,
         b as u32,
         pair_a.as_mut_ptr() as usize,
         pair_b.as_mut_ptr() as usize,
-    ));
-    platform::in_frame(0x8000_EBF0, || crate::render::gx::d3d_draw_quad(a as u32, b as u32));
-    d3d_draw_screen_end();
+    );
+    platform::call2(0x8000_EBF0, a as u32, b as u32);
+    platform::call0(0x8000_EDD0);
 }
 
 /// Tessellates a two-point curve, accumulates its segment lengths and emits

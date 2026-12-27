@@ -21,10 +21,10 @@ mod from_actor {
 
 /// Updates a four-float interpolation record and its active byte.
 ///
-/// When the state poll at `0x801DD1D0` reports a non-zero byte, the body reads
-/// the global `u16` counter through `0x8042A480 + 0x06` and derives a
+/// When the state poll at `0x800B54B0` returns a zero byte, the body reads
+/// the `u16` counter at `**0x8042A480 + 0x06` and derives a
 /// half-speed step between the record's two boundary floats. The four values
-/// are always written, even on the zero-byte path (where they are zero).
+/// are always written, even on the nonzero path (where they are zero).
 ///
 /// # Original
 /// - Ghidra: `FUN_800156B0` at `0x800156B0` (200 bytes)
@@ -51,7 +51,7 @@ pub unsafe fn small_score_scissor_mask_set(this: usize) {
     let score = DSmallScore::at(this);
     let zero = read_f32(SDA_ZERO_F32);
     // observed 0x800156E0: call through the 0x800B54B0 thunk; no arguments.
-    let active = call0_r(FN_801DD1D0) as u8 != 0;
+    let active = call0_r(0x800B_54B0) as u8 != 0;
 
     let mut local_24 = zero;
     let mut local_20 = zero;
@@ -61,7 +61,8 @@ pub unsafe fn small_score_scissor_mask_set(this: usize) {
     // observed 0x800156E8: `bne` skips the block when the poll byte is
     // non-zero, so the scissor values are only computed when it is zero.
     if !active {
-        let counter_object = platform::read_u32(SDA_FRAME_COUNTER_PTR) as usize;
+        let globals = platform::read_u32(SDA_FRAME_COUNTER_PTR) as usize;
+        let counter_object = platform::read_u32(globals) as usize;
         let counter_object_fields = UirSmallScoreCounterObject::at(counter_object);
         let counter = counter_object_fields.unk_6() as f32;
         local_1c = score.unk_1c8();

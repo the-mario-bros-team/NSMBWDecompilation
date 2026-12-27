@@ -130,23 +130,22 @@ pub unsafe fn small_score_manager_dt(this: usize, free_base: i32) -> usize {
 /// medium - the stores and the wrap are literal; the two floats are inferred
 /// to be fade values.
 pub unsafe fn small_score_manager_create_small_score(this: usize, position: u32, score: u32, player: u32) {
-    let index = crate::game::layouts::DSmallScoreManager::at(this as usize).unk_4a10() as usize;
-    let record = this + index * 0x224;
-    let record_fields = UirSmallScoreManagerRecord::at(record);
+    let manager = crate::game::layouts::DSmallScoreManager::at(this);
+    let record = || this.wrapping_add(manager.unk_4a10().wrapping_mul(0x224) as usize);
     // observed: `r4..r6` pass straight through to 0x80015CE0.
-    platform::call4(W92_FUN_80015CE0, (record + 0x148) as u32, position, score, player);
+    platform::call4(W92_FUN_80015CE0, (record() + 0x148) as u32, position, score, player);
     // observed: `rlwinm. r0,r3,0,24,31` tests the low byte only.
-    let value = if call0_u32(W92_FUN_801DD1D0) & 0xFF == 0 {
+    let value = if call0_u32(0x800B_54B0) & 0xFF == 0 {
         platform::read_f32(W92_R2_5D40_0_8)
     } else {
         platform::read_f32(W92_R2_5D3C_1_0)
     };
-    record_fields.set_unk_304(value);
-    record_fields.set_unk_308(value);
-    let next = index + 1;
-    crate::game::layouts::DSmallScoreManager::at(this as usize).set_unk_4a10(next as u32);
-    if next > 0x1D {
-        crate::game::layouts::DSmallScoreManager::at(this as usize).set_unk_4a10(0);
+    UirSmallScoreManagerRecord::at(record()).set_unk_304(value);
+    UirSmallScoreManagerRecord::at(record()).set_unk_308(value);
+    let next = manager.unk_4a10().wrapping_add(1);
+    manager.set_unk_4a10(next);
+    if (next as i32) >= 30 {
+        manager.set_unk_4a10(0);
     }
 }
 
@@ -174,12 +173,12 @@ pub unsafe fn small_score_manager_create_small_score(this: usize, position: u32,
 /// medium - the scan, stores and constants are literal; the fade role is
 /// inferred from the neighbouring [`small_score_manager_create_small_score`].
 pub unsafe fn small_score_manager_create_goal_score(this: usize, position: u32, score: u32, player: u32) {
-    let mut index = crate::game::layouts::DSmallScoreManager::at(this as usize).unk_4a14() as usize;
+    let mut index = crate::game::layouts::DSmallScoreManager::at(this as usize).unk_4a14();
     let record = loop {
-        if index > 3 {
+        if (index as i32) >= 4 {
             return;
         }
-        let candidate = this + index * 0x224;
+        let candidate = this.wrapping_add(index.wrapping_mul(0x224) as usize);
         let candidate_fields = UirSmallScoreManagerCandidate::at(candidate);
         if candidate_fields.unk_439c() == 0 {
             break candidate;
@@ -191,7 +190,7 @@ pub unsafe fn small_score_manager_create_goal_score(this: usize, position: u32, 
     platform::call4(W92_FUN_80015CE0, (record + 0x4180) as u32, position, score, player);
     SmallScoreGoalRecord::at(record).set_unk_439c(1);
     // observed: `rlwinm. r0,r3,0,24,31` tests the low byte only.
-    let value = if call0_u32(W92_FUN_801DD1D0) & 0xFF == 0 {
+    let value = if call0_u32(0x800B_54B0) & 0xFF == 0 {
         platform::read_f32(W92_R2_5D40_0_8)
     } else {
         platform::read_f32(W92_R2_5D38_1_1)

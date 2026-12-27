@@ -291,7 +291,7 @@ pub unsafe fn d_en_pre_execute(this: usize) -> u32 {
         let status = platform::call2(DEnCOwnerVtable::at(owner_vtable).unk_14() as usize, owner, 0x8035_8004);
         // `neg`/`or`/`rlwinm. r0,r0,1,31,31` is the `status != 0` test
         // (`0x800952A0`-`0x800952AC`), not a sign test on the word.
-        if status != 0 {
+        if status == 0 {
             let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
             if platform::call1(ActUnk80095240VtableView::at(vtable).unk_150() as usize, this as u32) != 0 {
                 let word = read_u32(read_u32(W69_G_INPUT_STATE) as usize + 0x30);
@@ -728,7 +728,7 @@ pub unsafe fn d_en_player_fumi_jump(_this: usize, other: usize, value: f32) {
 ///
 /// Symbol: `dEn_c::FumiScoreSet(dActor_c*)`
 pub unsafe fn d_en_fumi_score_set(this: usize, other: usize) {
-    d_en_set_fumi_combo_score(this, other);
+    platform::call2(0x8009_67F0, this as u32, other as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -767,18 +767,20 @@ pub unsafe fn d_en_set_fumi_combo_score(this: usize, other: usize) {
     if index < 0 {
         return;
     }
-    let mut point = crate::platform::GuestLocal::new( [0u32;
- 3]);
+    let mut point = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
     platform::call2(0x8006_CED0, point.as_mut_ptr() as u32, this as u32);
     let y = DBaseActor::at(this as usize).pos().y() + read_f32(W69_F_SAMPLE_Y);
     point[1] = y.to_bits();
+    let mode = DEn::at(this).unk_510();
+    if !matches!(mode, 1 | 2) {
+        return;
+    }
     let owner = read_u32(W69_G_NOTICE_OWNER);
     let vtable = read_u32(other + DActor::OFFSET_VPTR) as usize;
     let kind = platform::call1(ActUnk800967f0VtableView::at(vtable).unk_6c() as usize, other as u32) as usize;
-    // `0x80096880` / `0x800968B8` load the byte with `lwz`+`extsb`, so the
-    // argument is a sign-extended `s8`.
+    // Both paths use lbz followed by extsb.
     let kind = DEnCKind::at(kind as usize).unk_0() as i8 as i32 as u32;
-    match DEn::at(this).unk_510() {
+    match mode {
         1 => {
             platform::call5(
                 0x800E_1F80,
@@ -2070,15 +2072,19 @@ pub unsafe fn d_en_calc_carry_pos(out: usize, this: usize, point: usize) {
 /// medium - the probe call, every guard and all four slot offsets are literal;
 /// only the `f1`/`param_1` correspondence is inferred from the call sites.
 pub unsafe fn d_en_water_line_proc(scale: f64, this: usize, point: usize) -> i32 {
-    let mut height = crate::platform::GuestLocal::new( read_f32(W113_F_6EB8));
-    let code = d_bc_check_water(
+    let mut height = crate::platform::GuestLocal::at_frame(8, read_f32(W113_F_6EB8));
+    let water = crate::platform::guest_fn!(0x8007_5270usize, fn(f64, f64, u32, *mut f32) -> u32);
+    let code = water(
         DEnCPoint::at(point).unk_0() as f64,
         DEnCPoint::at(point).unk_4() as f64,
         DActor::at(this as usize).layer() as u32,
-        ((height.as_mut_ptr() as *mut f32)) as usize,
+        height.as_mut_ptr(),
     ) as i32;
     let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
-    let mut target = crate::platform::GuestLocal::new( [DBaseActor::at(this as usize).pos().x(), *height, read_f32(W113_F_6E7C)]);
+    let mut target = crate::platform::GuestLocal::at_frame(
+        0xC,
+        [DBaseActor::at(this as usize).pos().x(), *height, read_f32(W113_F_6E7C)],
+    );
     let record = target.as_mut_ptr() as usize;
 
     let enemy = DEn { addr: this as u32 };
@@ -2238,8 +2244,9 @@ pub unsafe fn d_en_execute_state_die_fall(this: usize) {
     DBaseActor::at(this as usize).angle().set_x(((DBaseActor::at(this as usize).angle().x() as u16).wrapping_add(step as i16 as u16)) as i16);
     DBaseActor::at(this as usize).angle().set_y(((DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(target as i16 as u16)) as i16);
     platform::call1(FN_8006CDE0_A223, this as u32);
-    d_en_pos_move(this);
-    do_stuff_and_mark_dead(read_f32(F_ONE_A223) as f64, this, this + 0xac);
+    platform::call1(0x8009_55F0, this as u32);
+    let finish = crate::platform::guest_fn!(0x8009_7170usize, fn(f64, usize, usize));
+    finish(read_f32(F_ONE_A223) as f64, this, this + 0xAC);
 }
 
 // ---------------------------------------------------------------------------
@@ -2535,9 +2542,10 @@ pub unsafe fn d_en_hit_callback_shell(this: usize, target: usize, source: usize)
     let kind_ptr = platform::call1(ActUnk800a0700VtableView::at(vtable).unk_6c() as usize, other as u32) as usize;
     let kind = DEnCKindPtr::at(kind_ptr).unk_0();
 
-    let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut point = crate::platform::GuestLocal::at_frame(0x18, [0u32; 3]);
     point[0] = ActUnk800a0700TargetArr::at(target).unk_90();
     point[1] = ActUnk800a0700TargetArr::at(target).unk_94();
+    point[2] = read_u32(F_POINT_Z_6DA0_D);
     platform::call2(0x8009_54D0, this as u32, point.as_mut_ptr() as u32);
 
     let mut pending = 0xFFFF_FFFFu32;
@@ -2553,7 +2561,7 @@ pub unsafe fn d_en_hit_callback_shell(this: usize, target: usize, source: usize)
         pending = platform::call2(W223C_RESOLVE_VARIANT_WORD, (this + 0x510) as u32, next);
     } else {
         let manager = read_u32(W69_G_EVENT_MANAGER);
-        let mut text = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut text = crate::platform::GuestLocal::at_frame(8, [0u32; 2]);
         platform::call2(0x8006_A4B0, text.as_mut_ptr() as u32, (this + 0xac) as u32);
         platform::call4(0x8019_7F00, manager, 0x17B, text.as_mut_ptr() as u32, 0);
     }
@@ -2917,7 +2925,7 @@ pub unsafe fn d_en_hit_callback_yoshi_hip_attk(this: usize, _arg: u32, event: us
 pub unsafe fn d_en_hit_callback_yoshi_fire(this: usize, other: usize, event: usize) -> u32 {
     let actor = DCc::at(event).owner() as usize;
     let flag = (!(DBaseActor::at(actor).speed().x() >= read_f32(F_HEIGHT_6D88_D))) as u32;
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [0u32; 3]);
     platform::call2(
         0x8006_CED0,
         position.as_mut_ptr() as u32,
@@ -2934,7 +2942,7 @@ pub unsafe fn d_en_hit_callback_yoshi_fire(this: usize, other: usize, event: usi
     let vtable = read_u32(actor + DActor::OFFSET_VPTR) as usize;
     let name = platform::call1(ActUnk800a0550VtableView::at(vtable).unk_6c() as usize, actor as u32) as usize;
     let slot = read_u8(name);
-    let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut point = crate::platform::GuestLocal::at_frame(0x10, [0u32; 3]);
     point[0] = ActUnk800a0550OtherArr::at(other).unk_90();
     point[1] = ActUnk800a0550OtherArr::at(other).unk_94();
     point[2] = read_u32(F_POINT_Z_6DA0_D);
