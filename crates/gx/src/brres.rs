@@ -3,6 +3,7 @@
 mod anim;
 mod chr0;
 mod clr0;
+mod mat;
 mod pat0;
 mod scn0;
 mod skin;
@@ -20,6 +21,10 @@ pub use anim::{
 };
 pub use chr0::{Chr0, Chr0Channel, Chr0Node};
 pub use clr0::{Mdl0ChannelColors, Mdl0MaterialColors};
+pub use mat::{
+    Channel, ChannelControl, Combiner, CombinerOperation, CoordinateSource, IndirectStage,
+    IndirectTev, Material, MaterialTexture, PixelState, TevStage, TextureCoordinate, TextureSrt,
+};
 pub use scn0::{
     CameraAim, LightKind, Scn0, Scn0Ambient, Scn0Camera, Scn0Light, Scn0LightSet, Scn0Specular,
 };
