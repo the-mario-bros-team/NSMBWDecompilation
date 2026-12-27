@@ -2543,6 +2543,41 @@ fn unlock_owned_stores(
     ))
 }
 
+/// OSTryLockMutex always returns to the caller, including on a busy mutex.
+/// The accounted validator also verifies the other owner's list in that case.
+pub(super) fn direct_try_lock_stores(
+    mem: &Mem,
+    cpu: &Cpu,
+    protected: &mut Vec<Range<usize>>,
+) -> Option<(Vec<Store>, u64, u32)> {
+    let mutex = cpu.gpr[3];
+    if mutex == 0 {
+        return None;
+    }
+    let (path, stores) = mutex_stores(
+        mem,
+        protected,
+        mutex,
+        ThreadOperation::MutexTryLock,
+        &mut Vec::new(),
+    )?;
+    let Path::Mutex {
+        current,
+        result: Some(result),
+    } = path
+    else {
+        return None;
+    };
+    let cycles = if result == 0 {
+        41
+    } else if word(mem, mutex + MUTEX_OWNER)? == current {
+        45
+    } else {
+        52 + u64::from(word(mem, current + OWNED_TAIL)? == 0)
+    };
+    Some((stores, cycles, result))
+}
+
 /// The direct path must never block, inherit priority, or enter the scheduler.
 /// Reuse the accounted list walk and its mirror-aware overlap checks.
 pub(super) fn direct_mutex_stores(

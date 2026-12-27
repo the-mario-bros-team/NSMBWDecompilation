@@ -3133,16 +3133,24 @@ impl System {
         let body = self.native_body(pc);
         // DIRECT_ORIGINAL deliberately excludes the sleeping receive adapter.
         // Only the checked transfer can intercept it during a nested call.
-        let message = self.in_native
+        let checked_nested = self.in_native
             && self.direct.integer_leaves
             && match body {
                 None => pc == integer_sync::RECEIVE,
                 Some(RegisteredBody::Function(_)) => {
-                    matches!(pc, integer_sync::SEND | integer_sync::RECEIVE)
+                    matches!(
+                        pc,
+                        integer_sync::SEND
+                            | integer_sync::RECEIVE
+                            | integer_sync::WAKE_THREAD
+                            | integer_sync::TRY_LOCK
+                            | integer_sync::WPAD_INIT
+                            | integer_sync::END_PAD
+                    )
                 }
                 _ => false,
             };
-        if !message
+        if !checked_nested
             && !body.is_some_and(|b| b.supports_entry(&self.cpu) && !b.requires_accounting())
         {
             return false;
@@ -3173,7 +3181,7 @@ impl System {
             self.direct.other_thread += 1;
             return false;
         }
-        if message {
+        if checked_nested {
             return self.try_direct_sync(pc).is_some();
         }
         let Some(body) = body else { return false };
@@ -3200,7 +3208,14 @@ impl System {
                 && match pc {
                     integer_sync::GKI_DISABLE
                     | integer_sync::GKI_ENABLE
+                    | integer_sync::GETBUF
+                    | integer_sync::GETPOOLBUF
+                    | integer_sync::ENQUEUE
+                    | integer_sync::DEQUEUE
+                    | integer_sync::CANCEL
+                    | integer_sync::TV_FORMAT
                     | integer_sync::READ_MBOX
+                    | integer_sync::GKI_SEND
                     | integer_sync::FREEBUF
                     | integer_sync::AX_SERVICE
                     | threads::INSTALL_CONTEXT => self.try_direct_sync(pc).is_some(),
