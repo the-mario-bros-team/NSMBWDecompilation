@@ -1,4 +1,7 @@
-//! A Wii disc image extracted to a folder the way Dolphin's Extract Entire
+#![forbid(unsafe_code)]
+
+//! Read a Wii disc image directly with [`Image::bundle_source`] or
+//! extract it to a folder the way Dolphin's Extract Entire
 //! Disc lays out the game partition, which is what the port plays from:
 //! `sys/` (boot.bin, bi2.bin, apploader.img, main.dol, fst.bin), `files/`,
 //! and the partition's ticket.bin, tmd.bin, cert.bin and h3.bin. The raw
@@ -16,6 +19,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use nod::{Disc, PartitionKind};
+
+mod bundle_source;
+pub use bundle_source::BundleSource;
 
 /// The file name endings of the images [`Image::open`] reads.
 pub const EXTENSIONS: &[&str] = &["iso", "gcm", "wbfs", "rvz", "wia", "ciso", "gcz", "nfs", "tgc"];
@@ -140,6 +146,7 @@ impl Image {
         let mut partition = self.disc.open_partition_kind(PartitionKind::Data).map_err(|e| format!("The disc has no game partition ({e})."))?;
         let meta = partition.meta().map_err(|e| format!("The game partition cannot be read ({e})."))?;
         let fst = meta.fst().map_err(|e| format!("The disc's file table is damaged ({e})."))?;
+        bundle_source::validate_fst(&fst, u64::from_be_bytes(partition_size))?;
         let files: Vec<_> = fst.nodes.iter().skip(1).filter(|n| n.is_file()).collect();
         let sys: [(&str, &[u8]); 5] = [("boot.bin", &meta.raw_boot[..]), ("bi2.bin", &meta.raw_bi2[..]), ("apploader.img", &meta.raw_apploader), ("main.dol", &meta.raw_dol), ("fst.bin", &meta.raw_fst)];
         let extra = [("ticket.bin", &meta.raw_ticket), ("tmd.bin", &meta.raw_tmd), ("cert.bin", &meta.raw_cert_chain), ("h3.bin", &meta.raw_h3_table)];
