@@ -1,0 +1,539 @@
+//! Fixed-capacity deterministic stereo mixer.
+
+use crate::stream::BrstmStreamPlayer;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MixRate {
+    Hz32000,
+    Hz48000,
+}
+impl MixRate {
+    pub const fn hz(self) -> u32 {
+        match self {
+            Self::Hz32000 => 32_000,
+            Self::Hz48000 => 48_000,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct VoiceHandle(u64);
+
+#[derive(Clone, Debug)]
+pub struct PcmVoice {
+    samples: Vec<i16>,
+    source_rate: u32,
+    cursor_q16: u64,
+    step_q16: u32,
+    looping: bool,
+    volume: Ramp,
+    pan: u8,
+    priority: u8,
+    id: VoiceHandle,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Ramp {
+    current: i32,
+    target: i32,
+    left: u32,
+}
+impl Ramp {
+    fn set(&mut self, target: i32, frames: u32) {
+        self.target = target;
+        self.left = frames;
+        if frames == 0 {
+            self.current = target;
+        }
+    }
+    fn step(&mut self) -> i32 {
+        if self.left != 0 {
+            let d = self.target - self.current;
+            let n = self.left as i32;
+            self.current += d / n;
+            self.left -= 1;
+            if self.left == 0 {
+                self.current = self.target;
+            }
+        }
+        self.current
+    }
+}
+
+impl PcmVoice {
+    pub fn new(samples: Vec<i16>, source_rate: u32, looping: bool, priority: u8, pan: u8) -> Self {
+        Self {
+            samples,
+            source_rate: source_rate.max(1),
+            cursor_q16: 0,
+            step_q16: 1 << 16,
+            looping,
+            volume: Ramp {
+                current: 32768,
+                target: 32768,
+                left: 0,
+            },
+            pan: pan.min(127),
+            priority,
+            id: VoiceHandle(0),
+        }
+    }
+    pub fn set_pitch_q16(&mut self, ratio: u32, output_rate: MixRate) {
+        self.step_q16 = ((u64::from(self.source_rate) * u64::from(ratio.max(1)))
+            / u64::from(output_rate.hz()))
+        .clamp(1, u64::from(u32::MAX)) as u32;
+    }
+    pub fn ramp_volume_q15(&mut self, target: u16, frames: u32) {
+        self.volume.set(i32::from(target.min(32768)), frames);
+    }
+    pub fn handle(&self) -> VoiceHandle {
+        self.id
+    }
+    pub fn priority(&self) -> u8 {
+        self.priority
+    }
+    fn next(&mut self) -> Option<i16> {
+        if self.samples.is_empty() {
+            return None;
+        }
+        let end = (self.samples.len() as u64) << 16;
+        if self.cursor_q16 >= end {
+            if !self.looping {
+                return None;
+            }
+            self.cursor_q16 %= end;
+        }
+        let at = (self.cursor_q16 >> 16) as usize;
+        let next = if at + 1 == self.samples.len() {
+            if self.looping {
+                0
+            } else {
+                at
+            }
+        } else {
+            at + 1
+        };
+        let frac = (self.cursor_q16 & 0xffff) as i64;
+        let s = (i64::from(self.samples[at])
+            + (((i64::from(self.samples[next]) - i64::from(self.samples[at])) * frac) >> 16))
+            as i32;
+        let volume = self.volume.step();
+        self.cursor_q16 = self.cursor_q16.saturating_add(u64::from(self.step_q16));
+        Some((s * volume / 32768) as i16)
+    }
+}
+
+pub struct NativeAudioMixer {
+    rate: MixRate,
+    voices: Vec<PcmVoice>,
+    max_voices: usize,
+    next_id: u64,
+    bgm: Option<BrstmStreamPlayer>,
+    old_bgm: Option<BrstmStreamPlayer>,
+    crossfade_total: u32,
+    crossfade_left: u32,
+    bgm_duck: Ramp,
+    duck_target_q15: u16,
+    muted: bool,
+    paused: bool,
+    master: Ramp,
+}
+
+impl NativeAudioMixer {
+    pub fn new(rate: MixRate, max_voices: usize) -> Self {
+        Self {
+            rate,
+            voices: Vec::with_capacity(max_voices),
+            max_voices,
+            next_id: 1,
+            bgm: None,
+            old_bgm: None,
+            crossfade_total: 0,
+            crossfade_left: 0,
+            bgm_duck: Ramp {
+                current: 32768,
+                target: 32768,
+                left: 0,
+            },
+            duck_target_q15: 16384,
+            muted: false,
+            paused: false,
+            master: Ramp {
+                current: 32768,
+                target: 32768,
+                left: 0,
+            },
+        }
+    }
+    pub fn rate(&self) -> MixRate {
+        self.rate
+    }
+    pub fn active_voices(&self) -> usize {
+        self.voices.len()
+    }
+    pub fn bgm_position(&self) -> Option<usize> {
+        self.bgm.as_ref().map(BrstmStreamPlayer::position)
+    }
+    pub fn set_muted(&mut self, muted: bool) {
+        self.muted = muted;
+    }
+    pub fn set_paused(&mut self, paused: bool) {
+        self.paused = paused;
+    }
+    pub fn ramp_master_q15(&mut self, target: u16, frames: u32) {
+        self.master.set(i32::from(target.min(32768)), frames);
+    }
+    pub fn set_duck_q15(&mut self, target: u16) {
+        self.duck_target_q15 = target.min(32768);
+    }
+    pub fn set_bgm(&mut self, mut next: Option<BrstmStreamPlayer>, crossfade_frames: u32) {
+        if let Some(stream) = &mut next {
+            let rate = ((u64::from(stream.sample_rate()) << 16) / u64::from(self.rate.hz()))
+                .clamp(1, u64::from(u32::MAX)) as u32;
+            stream.set_pitch_q16(rate);
+        }
+        self.old_bgm = if crossfade_frames > 0 {
+            self.bgm.take()
+        } else {
+            None
+        };
+        self.bgm = next;
+        self.crossfade_total = crossfade_frames;
+        self.crossfade_left = crossfade_frames;
+        if crossfade_frames == 0 {
+            self.old_bgm = None;
+        }
+    }
+    pub fn play(&mut self, mut voice: PcmVoice) -> Option<VoiceHandle> {
+        if self.max_voices == 0 {
+            return None;
+        }
+        if self.voices.len() == self.max_voices {
+            let (i, lowest) = self
+                .voices
+                .iter()
+                .enumerate()
+                .min_by_key(|(_, v)| (v.priority, v.id.0))?;
+            if voice.priority <= lowest.priority {
+                return None;
+            }
+            self.voices.swap_remove(i);
+        }
+        let handle = VoiceHandle(self.next_id);
+        self.next_id = self.next_id.wrapping_add(1).max(1);
+        voice.id = handle;
+        self.voices.push(voice);
+        Some(handle)
+    }
+    pub fn stop(&mut self, handle: VoiceHandle) -> bool {
+        if let Some(i) = self.voices.iter().position(|v| v.id == handle) {
+            self.voices.swap_remove(i);
+            true
+        } else {
+            false
+        }
+    }
+    /// Mix into caller-owned stereo frames. This method performs no allocation.
+    pub fn mix(&mut self, output: &mut [[i16; 2]]) {
+        if self.paused {
+            output.fill([0, 0]);
+            return;
+        }
+        for frame in output {
+            let sfx_active = !self.voices.is_empty();
+            let duck_target = if sfx_active {
+                i32::from(self.duck_target_q15)
+            } else {
+                32768
+            };
+            if self.bgm_duck.target != duck_target {
+                self.bgm_duck.set(duck_target, 64);
+            }
+            let duck = self.bgm_duck.step();
+            let mut sum = [0i64; 2];
+            if let Some(bgm) = &mut self.bgm {
+                if let Some(s) = bgm.next_stereo() {
+                    let gain = if self.crossfade_total == 0 {
+                        32768
+                    } else {
+                        (32768u64 * u64::from(self.crossfade_total - self.crossfade_left)
+                            / u64::from(self.crossfade_total)) as i64
+                    };
+                    sum[0] += i64::from(s[0]) * gain / 32768 * i64::from(duck) / 32768;
+                    sum[1] += i64::from(s[1]) * gain / 32768 * i64::from(duck) / 32768;
+                }
+            }
+            if let Some(old) = &mut self.old_bgm {
+                if let Some(s) = old.next_stereo() {
+                    let gain = if self.crossfade_total == 0 {
+                        0
+                    } else {
+                        (32768u64 * u64::from(self.crossfade_left)
+                            / u64::from(self.crossfade_total)) as i64
+                    };
+                    sum[0] += i64::from(s[0]) * gain / 32768 * i64::from(duck) / 32768;
+                    sum[1] += i64::from(s[1]) * gain / 32768 * i64::from(duck) / 32768;
+                }
+            }
+            let mut i = 0;
+            while i < self.voices.len() {
+                let pan = self.voices[i].pan;
+                if let Some(sample) = self.voices[i].next() {
+                    let (l, r) = pan_gains(pan);
+                    sum[0] += i64::from(sample) * i64::from(l) / 32768;
+                    sum[1] += i64::from(sample) * i64::from(r) / 32768;
+                    i += 1;
+                } else {
+                    self.voices.swap_remove(i);
+                }
+            }
+            if self.crossfade_left > 0 {
+                self.crossfade_left -= 1;
+                if self.crossfade_left == 0 {
+                    self.old_bgm = None;
+                }
+            }
+            let master = self.master.step();
+            *frame = if self.muted {
+                [0, 0]
+            } else {
+                [
+                    soft_limit(sum[0] * i64::from(master) / 32768),
+                    soft_limit(sum[1] * i64::from(master) / 32768),
+                ]
+            };
+        }
+    }
+}
+
+fn pan_gains(pan: u8) -> (u32, u32) {
+    let p = u32::from(pan.min(127));
+    ((127 - p) * 32768 / 127, p * 32768 / 127)
+}
+fn soft_limit(x: i64) -> i16 {
+    let magnitude = u128::from(x.unsigned_abs());
+    let y = if magnitude <= 24576 {
+        magnitude
+    } else {
+        let excess = magnitude - 24576;
+        24576 + excess * 8191 / (excess + 8191)
+    };
+    let y = y.min(32767) as i64;
+    (if x < 0 { -y } else { y }).clamp(-32768, 32767) as i16
+}
+pub fn pcm_digest(samples: &[[i16; 2]]) -> u64 {
+    let mut h = 0xcbf29ce484222325u64;
+    for frame in samples {
+        for s in frame {
+            for b in s.to_le_bytes() {
+                h ^= u64::from(b);
+                h = h.wrapping_mul(0x100000001b3);
+            }
+        }
+    }
+    h
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn voice(data: &[i16], priority: u8, pan: u8) -> PcmVoice {
+        PcmVoice::new(data.to_vec(), 32000, false, priority, pan)
+    }
+    fn bgm(sample: u8) -> BrstmStreamPlayer {
+        let (mut bytes, configs) = crate::stream::tests::parsed();
+        for (header, end) in [(400, 416), (416, 432), (432, 440), (440, 448)] {
+            bytes[header] = 0;
+            bytes[header + 1..end].fill(sample);
+        }
+        let parsed = game_files::brstm::parse(&bytes).unwrap();
+        BrstmStreamPlayer::from_brstm(&parsed, 0, &configs).unwrap()
+    }
+    #[test]
+    fn creates_both_mix_rates() {
+        assert_eq!(
+            NativeAudioMixer::new(MixRate::Hz32000, 2).rate(),
+            MixRate::Hz32000
+        );
+        assert_eq!(MixRate::Hz48000.hz(), 48000);
+    }
+    #[test]
+    fn plays_mono_voice_centered() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 4);
+        m.play(voice(&[12000], 1, 64));
+        let mut o = [[0; 2]; 1];
+        m.mix(&mut o);
+        assert!(o[0][0] > 0 && o[0][1] > 0);
+    }
+    #[test]
+    fn hard_left_pan_silences_right() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 2);
+        m.play(voice(&[10000], 1, 0));
+        let mut o = [[0; 2]; 1];
+        m.mix(&mut o);
+        assert_eq!(o[0][1], 0);
+        assert!(o[0][0] > 0);
+    }
+    #[test]
+    fn hard_right_pan_silences_left() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 2);
+        m.play(voice(&[10000], 1, 127));
+        let mut o = [[0; 2]; 1];
+        m.mix(&mut o);
+        assert_eq!(o[0][0], 0);
+        assert!(o[0][1] > 0);
+    }
+    #[test]
+    fn volume_ramp_reaches_exact_target() {
+        let mut v = voice(&[10000; 4], 1, 64);
+        v.ramp_volume_q15(0, 2);
+        assert!(v.next().unwrap() > 0);
+        assert_eq!(v.next(), Some(0));
+    }
+    #[test]
+    fn pitch_ratio_advances_source_cursor() {
+        let mut v = voice(&[100, 200, 300, 400], 1, 64);
+        v.set_pitch_q16(2 << 16, MixRate::Hz32000);
+        assert_eq!(v.next(), Some(100));
+        assert_eq!(v.next(), Some(300));
+    }
+    #[test]
+    fn voice_ends_at_pcm_boundary() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 2);
+        m.play(voice(&[9], 1, 64));
+        let mut o = [[0; 2]; 2];
+        m.mix(&mut o);
+        assert_eq!(o[1], [0, 0]);
+        assert_eq!(m.active_voices(), 0);
+    }
+    #[test]
+    fn looping_voice_wraps() {
+        let mut v = PcmVoice::new(vec![1, 2], 32000, true, 1, 64);
+        assert_eq!(v.next(), Some(1));
+        assert_eq!(v.next(), Some(2));
+        assert_eq!(v.next(), Some(1));
+    }
+    #[test]
+    fn higher_priority_steals_low_priority_voice() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 1);
+        let low = m.play(voice(&[1; 8], 2, 64)).unwrap();
+        let high = m.play(voice(&[2; 8], 8, 64)).unwrap();
+        assert_ne!(low, high);
+        assert_eq!(m.active_voices(), 1);
+    }
+    #[test]
+    fn equal_priority_does_not_steal() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 1);
+        m.play(voice(&[1], 2, 64));
+        assert!(m.play(voice(&[2], 2, 64)).is_none());
+    }
+    #[test]
+    fn stop_uses_voice_handle() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 2);
+        let h = m.play(voice(&[1; 4], 2, 64)).unwrap();
+        assert!(m.stop(h));
+        assert!(!m.stop(h));
+    }
+    #[test]
+    fn mute_outputs_silence() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 2);
+        m.play(voice(&[12000], 1, 64));
+        m.set_muted(true);
+        let mut o = [[5, 5]];
+        m.mix(&mut o);
+        assert_eq!(o, [[0, 0]]);
+    }
+    #[test]
+    fn pause_freezes_mix_as_silence() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 2);
+        m.play(voice(&[12000], 1, 64));
+        m.set_paused(true);
+        let mut o = [[5, 5]];
+        m.mix(&mut o);
+        assert_eq!(o, [[0, 0]]);
+        assert_eq!(m.active_voices(), 1);
+    }
+    #[test]
+    fn master_ramp_can_fade_to_silence() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 2);
+        m.play(voice(&[12000; 4], 1, 64));
+        m.ramp_master_q15(0, 2);
+        let mut o = [[0; 2]; 2];
+        m.mix(&mut o);
+        assert_eq!(o[1], [0, 0]);
+    }
+    #[test]
+    fn limiter_bounds_clipped_sum() {
+        assert!(soft_limit(100000) < 32000);
+        assert!(soft_limit(-100000) > -32000);
+        assert_eq!(soft_limit(1000), 1000);
+    }
+    #[test]
+    fn digest_is_repeatable_and_content_sensitive() {
+        let a = [[1, -2], [300, -400]];
+        assert_eq!(pcm_digest(&a), pcm_digest(&a));
+        assert_ne!(pcm_digest(&a), pcm_digest(&[[1, -2], [300, -399]]));
+    }
+    #[test]
+    fn two_second_loop_mix_is_repeatable_without_dropout() {
+        let pcm = vec![8192; 32_000];
+        let mut a = NativeAudioMixer::new(MixRate::Hz32000, 4);
+        let mut b = NativeAudioMixer::new(MixRate::Hz32000, 4);
+        a.play(PcmVoice::new(pcm.clone(), 32_000, true, 5, 48));
+        b.play(PcmVoice::new(pcm, 32_000, true, 5, 48));
+        let mut out_a = vec![[0; 2]; 64_000];
+        let mut out_b = vec![[0; 2]; 64_000];
+        a.mix(&mut out_a);
+        b.mix(&mut out_b);
+        assert!(out_a.iter().all(|frame| *frame != [0, 0]));
+        assert_eq!(pcm_digest(&out_a), pcm_digest(&out_b));
+    }
+    #[test]
+    fn zero_voice_capacity_rejects_trigger() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 0);
+        assert!(m.play(voice(&[1], 1, 64)).is_none());
+    }
+    #[test]
+    fn brstm_bgm_reaches_mix_output() {
+        assert_ne!(bgm(0x77).next_stereo(), Some([0, 0]));
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 2);
+        m.set_bgm(Some(bgm(0x77)), 0);
+        let mut out = [[0; 2]; 1];
+        m.mix(&mut out);
+        assert!(out[0][0] > 0 && out[0][1] > 0, "{out:?}");
+    }
+    #[test]
+    fn brstm_bgm_is_resampled_to_mixer_rate() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz48000, 2);
+        m.set_bgm(Some(bgm(0x77)), 0);
+        let mut output = [[0; 2]; 3];
+        m.mix(&mut output);
+        assert_ne!(output, [[0; 2]; 3]);
+        assert_eq!(m.bgm_position(), Some(1));
+    }
+    #[test]
+    fn bgm_switch_crossfades_old_into_new_stream() {
+        let mut m = NativeAudioMixer::new(MixRate::Hz32000, 1);
+        m.set_bgm(Some(bgm(0x77)), 0);
+        let mut first = [[0; 2]; 1];
+        m.mix(&mut first);
+        m.set_bgm(Some(bgm(0x22)), 4);
+        let mut fade = [[0; 2]; 5];
+        m.mix(&mut fade);
+        assert!(fade[0][0] > fade[4][0]);
+    }
+    #[test]
+    fn sfx_activity_ducks_bgm_with_a_ramped_gain() {
+        let mut normal = NativeAudioMixer::new(MixRate::Hz32000, 1);
+        normal.set_bgm(Some(bgm(0x77)), 0);
+        let mut expected = [[0; 2]; 1];
+        normal.mix(&mut expected);
+        let mut ducked = NativeAudioMixer::new(MixRate::Hz32000, 1);
+        ducked.set_bgm(Some(bgm(0x77)), 0);
+        ducked.set_duck_q15(0);
+        ducked.play(voice(&[0; 16], 1, 64));
+        let mut actual = [[0; 2]; 1];
+        ducked.mix(&mut actual);
+        assert!(actual[0][0] < expected[0][0]);
+    }
+}
