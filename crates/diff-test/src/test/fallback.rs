@@ -1,19 +1,32 @@
-//! Deterministic inputs for bodies with no comparable ordinary state.
+//! Deterministic inputs for exhausted searches and unresolved callee differences.
 //! These only supply entry registers and initial RAM. Calls and results use
 //! the same interpreter, scripted callees and comparisons as ordinary seeds.
 
 use super::{Cpu, Image, Variant, OBJ_BASE, OBJ_SIZE, OBJ_STRIDE};
 use crate::image::PTR_LO;
 
-// Four argument patterns for each memory layout. The caller also enforces
-// the original overall search budget and --seed prefix.
-pub(super) const LIMIT: usize = 24;
+// Preserve the original four groups of six seeds, including --seed replay.
+pub(super) const GLOBALS: usize = 24;
+pub(super) const LIMIT: usize = GLOBALS + 16;
 
 fn object(i: u32) -> u32 {
     OBJ_BASE + i * OBJ_STRIDE + 0x40
 }
 
 pub(super) fn arguments(cpu: &mut Cpu, index: usize) {
+    if index >= GLOBALS {
+        let lane = (index - GLOBALS) % 4;
+        // Empty input, scalar indices, object plus size, and a pair of
+        // distinct buffers with a bounded length and optional output.
+        cpu.gpr[3..11].fill(0);
+        match lane {
+            0 => {}
+            1 => cpu.gpr[3..7].copy_from_slice(&[1, 2, 3, 1]),
+            2 => cpu.gpr[3..7].copy_from_slice(&[object(0), 1, 4, 1]),
+            _ => cpu.gpr[3..7].copy_from_slice(&[object(0), object(1), 4, object(3)]),
+        }
+        return;
+    }
     // Include an all-pointer case, a receiver plus small scalar arguments,
     // and common (dst, src, len) and (this, a, b, count) signatures.
     let pointers = [8, 1, 2, 3][index / 6];
@@ -97,8 +110,20 @@ pub(super) fn words(image: &Image, index: usize) -> Variant {
             out.push((start, bytes));
         }
     };
+    let layout = if index >= GLOBALS {
+        // Vary globals independently of the argument registers. The last
+        // layout gives singleton pointers a distinct graph from the receiver.
+        let group = (index - GLOBALS) / 4;
+        let value: u32 = [0, 1, 0, object(7)][group];
+        for &(lo, hi) in &image.zero_fill {
+            add(lo, value.to_be_bytes().repeat(((hi - lo) / 4) as usize));
+        }
+        [0, 2, 1, 5][group]
+    } else {
+        index
+    };
     for i in 0..8 {
-        add(OBJ_BASE + i * OBJ_STRIDE, arena(i, index));
+        add(OBJ_BASE + i * OBJ_STRIDE, arena(i, layout));
     }
     // Give scripted pointer returns a terminating, zero-filled record too.
     add(0x80F0_0000, vec![0; 0x9000]);
@@ -106,7 +131,13 @@ pub(super) fn words(image: &Image, index: usize) -> Variant {
         let start = lo.next_multiple_of(4);
         let end = hi & !3;
         if start < end {
-            let value = if index % 6 == 5 { object(0) } else { 0 };
+            let value = if index >= GLOBALS {
+                [0, 1, object(7), object(7)][(index - GLOBALS) / 4]
+            } else if index % 6 == 5 {
+                object(0)
+            } else {
+                0
+            };
             add(
                 start,
                 value.to_be_bytes().repeat(((end - start) / 4) as usize),
@@ -126,6 +157,99 @@ mod tests {
     const PC: u32 = 0x8000_4000;
     const BLR: u32 = 0x4e80_0020;
     type Runtime = dyn GuestRuntime + 'static;
+
+    const GLOBAL: u32 = 0x8036_0000;
+
+    fn global_fixture(call: bool, bss: bool) -> (Tester, TableBody) {
+        // Optional out-of-line version: mflr r31; bl pc+16; mtlr r31; blr.
+        let mut code = Vec::new();
+        if call {
+            code.extend([0x7fe8_02a6, 0x4800_000d, 0x7fe8_03a6, BLR]);
+        }
+        // Accept indices 0 and 1 through CTR so ordinary comparison
+        // steering cannot already solve the fixture by flipping a CR test.
+        // lis r11,0x8036; lwz r3,0(r11); addi r4,r3,1; mtctr r4; bdzlr; bdzlr;
+        // lis r11,0x4100; lwz r3,0(r11); blr
+        code.extend([
+            0x3d60_8036,
+            0x806b_0000,
+            0x3883_0001,
+            0x7c89_03a6,
+            0x4e40_0020,
+            0x4e40_0020,
+            0x3d60_4100,
+            0x806b_0000,
+            BLR,
+        ]);
+        let mut image = Image::program(PC, &code);
+        if bss {
+            image.zero_fill.push((GLOBAL, GLOBAL + 4));
+        }
+        let body = TableBody {
+            addr: PC,
+            body: |rt, _, _| rt.memory().read_u32(GLOBAL).unwrap(),
+            kind: BodyKind::Word,
+        };
+        (Tester::new(Rc::new(image), Narrows::new()), body)
+    }
+
+    #[test]
+    fn global_indices_replay_and_detect_a_nonzero_result_bug() {
+        let (mut tester, mut body) = global_fixture(false, true);
+        let good = tester.test(&body, 40, None);
+        assert_eq!((good.status, good.seed), ("pass", 104));
+        assert!(good.passed > 4);
+        body.body = |_, _, _| 0;
+        let bad = tester.test(&body, 40, None);
+        assert_eq!(bad.status, "FAIL");
+        assert!(bad.passed >= 4);
+        let replay = tester.test(&body, 40, Some(bad.seed));
+        assert_eq!((replay.status, replay.message), ("FAIL", bad.message));
+    }
+
+    #[test]
+    fn global_callee_must_run_and_an_extra_write_still_fails() {
+        let (mut tester, mut body) = global_fixture(true, true);
+        assert_eq!(tester.test(&body, 40, Some(79)).status, "suspect");
+        let good = tester.test(&body, 40, None);
+        assert_eq!(good.status, "pass");
+        assert!(good.suspects > 0 && good.passed > 0);
+        body.body = |rt, _, _| {
+            let result = rt.memory().read_u32(GLOBAL).unwrap();
+            rt.memory().write_u32(GLOBAL, 123).unwrap();
+            result
+        };
+        let bad = tester.test(&body, 40, None);
+        assert_eq!(bad.status, "FAIL");
+        assert!(bad.message.contains("memory"));
+    }
+
+    #[test]
+    fn global_inputs_detect_an_extra_call() {
+        let (mut tester, mut body) = global_fixture(false, true);
+        body.body = |rt, r, _| {
+            rt.call_registers(PTR_LO, &[r[3]], &[]).unwrap();
+            rt.memory().read_u32(GLOBAL).unwrap()
+        };
+        let bad = tester.test(&body, 40, None);
+        assert_eq!(bad.status, "FAIL");
+        assert!(bad.message.contains("Rust also calls"));
+    }
+
+    #[test]
+    fn global_inputs_cannot_clear_a_suspect_with_an_unrelated_match() {
+        let (mut tester, mut body) = global_fixture(true, false);
+        body.body = |rt, r, _| {
+            if r[3] == 0 {
+                rt.call_registers(PC + 16, &[0], &[]).unwrap().r3
+            } else {
+                0
+            }
+        };
+        let report = tester.test(&body, 40, None);
+        assert_eq!(report.status, "suspect");
+        assert!(report.passed > 0 && report.suspects > 0);
+    }
 
     fn fixture(code: &[u32], body: hle_os::NativeBody) -> (Tester, TableBody) {
         let image = Rc::new(Image::program(PC, code));
