@@ -4317,19 +4317,17 @@ pub unsafe fn d_bg_calc_auto_scroll(scene: usize) {
                     crate::game::layouts::RecDBgCalcAutoScrollManager::at(manager as usize)
                         .unk_3c(),
                 );
-                if left <= window_x as f64 {
-                    if right < window_x as f64 {
-                        window_x = right as f32;
-                    }
-                } else {
+                // observed 0x8007A520..0x8007A570: `if v < lo { lo } else if v > hi
+                // { hi }` (`bc 4,0` / `bc 4,1`), so a NaN is left as it is.
+                if (window_x as f64) < left {
                     window_x = left as f32;
+                } else if (window_x as f64) > right {
+                    window_x = right as f32;
                 }
-                if floor <= window_z as f64 {
-                    if ceiling < window_z as f64 {
-                        window_z = ceiling as f32;
-                    }
-                } else {
+                if (window_z as f64) < floor {
                     window_z = floor as f32;
+                } else if (window_z as f64) > ceiling {
+                    window_z = ceiling as f32;
                 }
                 let face = bg.auto_scroll_axis_mask();
                 if face == 0 {

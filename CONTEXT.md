@@ -392,6 +392,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 30:**
+  - **`0x80079E80` passes** (local debug `diff-test --only`): the `+0xAC`/`+0xB0` window clamps are
+    `if v < lo {lo} else if v > hi {hi}` (`bc 4,0`/`bc 4,1`), so a NaN stays; the Rust's `lo <= v` form sent NaN to `lo`.
+  - **`0x8028FEA0` FAIL -> `alias`** (fails only when pointer arguments overlap): the "3 ulp" was the `-1` cap arms'
+    mirror offset: all four cap arms load `+FLT_EPSILON` (`lfs f3,-0x4450(r2)`) and add it to the hit y; the Rust
+    subtracted it in the `-1` arms. Candidates now sit at the original's `r1+0x44/0x38/0x2C/0x20/0x14`, basis at `r1+8`.
+  - `0x80021C80`: first loop calls `0x80021B30` by address; still FAIL (second-loop slot). `0x80187710` (stack word
+    `0x81700114` 253.0 vs -inf before call 23, outside the 0x190 frame) and `0x801769B0` not changed.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 29:** final four, none closed yet.
   - `GuestCallResult` was not extended: neither "leftover register" lead holds. `0x8017E920` never reads r5
     (`0x801C4070` writes it first), and `0x801C1160`'s only f6 read is `ps_sum0 f6,f5,f6,f5`, whose `c` operand

@@ -984,7 +984,7 @@ pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
     let mut last_params = 0u32;
     let mut slot = 0u32;
     while (index as i32) < missing {
-        slot = crate::platform::in_frame(0x8002_1B30, || yossy_color_search(this));
+        slot = platform::call1(0x8002_1B30, this as u32); // `bl 0x80021B30` by address.
         if slot & 0xFFFF == 0xFFFF {
             return;
         }
