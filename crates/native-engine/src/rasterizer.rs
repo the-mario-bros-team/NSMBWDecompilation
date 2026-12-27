@@ -16,6 +16,7 @@ pub enum Resolution {
     R640x360,
     R854x480,
     R1280x720,
+    R1920x1080,
 }
 
 impl Resolution {
@@ -24,6 +25,7 @@ impl Resolution {
             Self::R640x360 => (640, 360),
             Self::R854x480 => (854, 480),
             Self::R1280x720 => (1280, 720),
+            Self::R1920x1080 => (1920, 1080),
         }
     }
 }
@@ -53,6 +55,7 @@ pub struct Framebuffer {
     width: u32,
     height: u32,
     rgba: Vec<u8>,
+    logical: Option<Box<Self>>,
     seed: u64,
     sprite_order: Vec<usize>,
     lights: Vec<(Point, f32)>,
@@ -75,6 +78,7 @@ impl Framebuffer {
             width,
             height,
             rgba: vec![0; (width * height * 4) as usize],
+            logical: (width >= 1280).then(|| Box::new(Self::new(Resolution::R640x360))),
             seed: 0,
             sprite_order: Vec::new(),
             lights: Vec::new(),
@@ -84,12 +88,18 @@ impl Framebuffer {
     /// Select the deterministic procedural background and particle variation.
     pub fn set_seed(&mut self, seed: u64) {
         self.seed = seed;
+        if let Some(logical) = &mut self.logical {
+            logical.set_seed(seed);
+        }
     }
 
     /// Retained sprite and spotlight capacity. Repeated renders within these
     /// capacities use the same pixel buffer and perform no heap allocation.
     pub fn scene_capacity(&self) -> (usize, usize) {
-        (self.sprite_order.capacity(), self.lights.capacity())
+        self.logical.as_ref().map_or_else(
+            || (self.sprite_order.capacity(), self.lights.capacity()),
+            |frame| frame.scene_capacity(),
+        )
     }
 
     pub fn dimensions(&self) -> (u32, u32) {
@@ -133,6 +143,32 @@ impl Framebuffer {
     }
 
     pub fn render(&mut self, frame: &EngineFrame) {
+        if let Some(logical) = &mut self.logical {
+            logical.render(frame);
+            let factor = (self.width / logical.width) as usize;
+            let row_bytes = self.width as usize * 4;
+            for (source, rows) in logical
+                .rgba
+                .chunks_exact(logical.width as usize * 4)
+                .zip(self.rgba.chunks_exact_mut(row_bytes * factor))
+            {
+                let (row, repeats) = rows.split_at_mut(row_bytes);
+                for (pixel, dest) in source
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .zip(row.chunks_exact_mut(factor * 4))
+                {
+                    for out in dest.as_chunks_mut::<4>().0 {
+                        *out = *pixel;
+                    }
+                }
+                for repeat in repeats.chunks_exact_mut(row_bytes) {
+                    repeat.copy_from_slice(row);
+                }
+            }
+            return;
+        }
         self.background(frame.screen, frame.world.is_some());
         if let Some(world) = &frame.world {
             self.parallax(world.camera.x, frame.scenery);

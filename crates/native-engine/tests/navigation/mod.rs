@@ -441,3 +441,44 @@ fn importing_world_map_rejects_bindings_for_absent_nodes() {
     )
     .is_err());
 }
+
+#[test]
+fn corrupted_native_save_boots_from_backup_with_selected_profile_intact() {
+    let mut raw = Save::parse(&valid_save()).unwrap();
+    raw.header.selected_file = 2;
+    raw.regular[2].score = 12200;
+    let encoded = native_runtime::SaveSession::parse(&raw.to_bytes())
+        .unwrap()
+        .archive_bytes();
+    let mut corrupted = encoded.clone();
+    corrupted[500] ^= 1;
+    let (mut game, recovered) = native_engine::retail_bridge::boot_from_save_with_backup(
+        &corrupted,
+        &encoded,
+        CourseUnlockGraph::default(),
+        None,
+    )
+    .unwrap();
+    assert!(recovered);
+    let picker = menu(&mut game, MenuAction::Confirm);
+    assert_eq!(picker.screen, Screen::SaveSelect);
+    assert_eq!(game.screen().save_slot, 2);
+    assert_eq!(game.session().save_profile(2).unwrap().0.score, 12200);
+    assert_eq!(game.save_archive_bytes(), encoded);
+}
+
+#[test]
+fn archived_profile_copy_and_erase_survive_boot_through_save_picker() {
+    let mut raw = Save::parse(&valid_save()).unwrap();
+    raw.regular[0].score = 891;
+    let archive = native_runtime::SaveSession::parse(&raw.to_bytes())
+        .unwrap()
+        .archive_bytes();
+    let mut game = boot_from_save(&archive, CourseUnlockGraph::default(), None).unwrap();
+    menu(&mut game, MenuAction::Confirm);
+    game.tick(Some(Command::CopySaveTo(1)), &[]).unwrap();
+    menu(&mut game, MenuAction::Erase);
+    let result = native_runtime::SaveSession::parse(&game.save_archive_bytes()).unwrap();
+    assert!(result.slot(native_runtime::SlotKind::Regular, 0).is_empty());
+    assert_eq!(result.slot(native_runtime::SlotKind::Regular, 1).score, 891);
+}

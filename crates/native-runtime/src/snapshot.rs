@@ -393,7 +393,7 @@ state_fields!(Actor {
 });
 state_enum!(AudioCue {
     0 => Jump, 1 => Coin, 2 => Stomp, 3 => PowerUp, 4 => Checkpoint, 5 => Goal,
-    6 => HurryUp, 7 => AreaChange
+    6 => HurryUp, 7 => AreaChange, 8 => BattleCountdown
 });
 state_enum!(BossKind { 0 => Koopaling, 1 => BowserJr, 2 => Bowser });
 state_enum!(BossState {

@@ -509,3 +509,24 @@ fn campaign_benchmark_does_not_accept_external_replay_controls() {
         "benchmark accepts only",
     );
 }
+
+#[test]
+fn command_line_exports_a_full_hd_png() {
+    let scratch = Scratch::new();
+    let image = scratch.0.join("full-hd.png");
+    let report = demo(
+        "1",
+        &[
+            "--out-png",
+            image.to_str().unwrap(),
+            "--width",
+            "1920",
+            "--height",
+            "1080",
+        ],
+    );
+    let data = fs::read(image).unwrap();
+    assert_eq!(&data[..8], b"\x89PNG\r\n\x1a\n");
+    assert_eq!((be32(&data, 16), be32(&data, 20)), (1920, 1080));
+    assert_eq!(field(&report, "height"), "1080");
+}

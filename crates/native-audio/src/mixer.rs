@@ -46,6 +46,7 @@ pub struct PcmVoice {
     step_q16: u32,
     looping: bool,
     volume: Ramp,
+    muted: bool,
     gains: (u32, u32),
     spatial: Option<SpatialSource>,
     priority: u8,
@@ -93,6 +94,7 @@ impl PcmVoice {
                 target: 32768,
                 left: 0,
             },
+            muted: false,
             gains: pan_gains(pan),
             spatial: None,
             priority,
@@ -168,6 +170,53 @@ pub enum AudioBus {
     Effects,
 }
 
+/// Presets for authored acoustic zones. Room processing applies to the effects bus.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RoomReverb {
+    #[default]
+    Dry,
+    Cavern,
+    StoneHall,
+    HauntedRoom,
+}
+
+#[derive(Clone)]
+struct Echo {
+    ring: Vec<[i64; 2]>,
+    cursor: usize,
+    wet: i64,
+    feedback: i64,
+}
+
+impl Echo {
+    fn new(room: RoomReverb, rate: MixRate) -> Option<Self> {
+        let (milliseconds, wet, feedback) = match room {
+            RoomReverb::Dry => return None,
+            RoomReverb::Cavern => (120, 12288, 14336),
+            RoomReverb::StoneHall => (76, 8192, 10240),
+            RoomReverb::HauntedRoom => (180, 10240, 17408),
+        };
+        Some(Self {
+            ring: vec![[0; 2]; (rate.hz() * milliseconds / 1000) as usize],
+            cursor: 0,
+            wet,
+            feedback,
+        })
+    }
+
+    fn mix(&mut self, dry: &mut [i64; 2]) {
+        let delayed = self.ring[self.cursor];
+        for channel in 0..2 {
+            // Mix mostly same-side reflection with some cross-room energy.
+            let reflected = (delayed[channel] * 3 + delayed[1 - channel]) / 4;
+            self.ring[self.cursor][channel] =
+                (dry[channel] + reflected * self.feedback / 32768).clamp(-(1 << 26), 1 << 26);
+            dry[channel] += reflected * self.wet / 32768;
+        }
+        self.cursor = (self.cursor + 1) % self.ring.len();
+    }
+}
+
 #[derive(Clone)]
 pub struct NativeAudioMixer {
     rate: MixRate,
@@ -195,6 +244,10 @@ pub struct NativeAudioMixer {
     master: Ramp,
     music_bus: Ramp,
     effects_bus: Ramp,
+    music_muted: bool,
+    effects_muted: bool,
+    room: RoomReverb,
+    echo: Option<Echo>,
 }
 
 /// Opaque in-process snapshot. Sample data is shared and playback state is owned.
@@ -246,6 +299,10 @@ impl NativeAudioMixer {
             pause_gain_q15: None,
             pause_preview: None,
             pause_filtered: [0; 2],
+            music_muted: false,
+            effects_muted: false,
+            room: RoomReverb::Dry,
+            echo: None,
             master: Ramp {
                 current: 32768,
                 target: 32768,
@@ -316,6 +373,20 @@ impl NativeAudioMixer {
             AudioBus::Effects => &mut self.effects_bus,
         };
         ramp.set(i32::from(target.min(32768)), frames);
+    }
+
+    pub fn set_room(&mut self, room: RoomReverb) {
+        if self.room != room {
+            self.echo = Echo::new(room, self.rate);
+            self.room = room;
+        }
+    }
+
+    pub fn set_bus_muted(&mut self, bus: AudioBus, muted: bool) {
+        match bus {
+            AudioBus::Music => self.music_muted = muted,
+            AudioBus::Effects => self.effects_muted = muted,
+        }
     }
 
     pub fn set_duck_q15(&mut self, target: u16) {
@@ -421,6 +492,22 @@ impl NativeAudioMixer {
         voice.update_emitter(self.listener_x);
         true
     }
+    pub fn set_voice_muted(&mut self, handle: VoiceHandle, muted: bool) -> bool {
+        let Some(voice) = self.voices.iter_mut().find(|voice| voice.id == handle) else {
+            return false;
+        };
+        voice.muted = muted;
+        true
+    }
+
+    pub fn ramp_voice_q15(&mut self, handle: VoiceHandle, target: u16, frames: u32) -> bool {
+        let Some(voice) = self.voices.iter_mut().find(|voice| voice.id == handle) else {
+            return false;
+        };
+        voice.ramp_volume_q15(target, frames);
+        true
+    }
+
     pub fn set_voice_priority(&mut self, handle: VoiceHandle, priority: u8) -> bool {
         let Some(voice) = self.voices.iter_mut().find(|voice| voice.id == handle) else {
             return false;
@@ -468,7 +555,7 @@ impl NativeAudioMixer {
                 for frame in output {
                     let mut sample = preview.next_stereo().unwrap_or([0, 0]).map(i64::from);
                     filter_music(&mut sample, &mut self.pause_filtered, self.music.underwater);
-                    *frame = if self.muted {
+                    *frame = if self.muted || self.music_muted {
                         [0, 0]
                     } else {
                         sample.map(|channel| soft_limit(channel * gain / 32768))
@@ -482,11 +569,13 @@ impl NativeAudioMixer {
         for frame in output {
             let effects_gain = i64::from(self.effects_bus.step());
             let music_gain = i64::from(self.music_bus.step());
+            let effects_gain = if self.effects_muted { 0 } else { effects_gain };
+            let music_gain = if self.music_muted { 0 } else { music_gain };
             let sfx_active = effects_gain != 0
                 && self
                     .voices
                     .iter()
-                    .any(|voice| voice.gains != (0, 0) && voice.has_audio());
+                    .any(|voice| !voice.muted && voice.gains != (0, 0) && voice.has_audio());
             let duck_target = if sfx_active {
                 i32::from(self.duck_target_q15)
             } else {
@@ -547,14 +636,20 @@ impl NativeAudioMixer {
             let mut effects = [0_i64; 2];
             let mut i = 0;
             while i < self.voices.len() {
-                let (l, r) = self.voices[i].gains;
-                if let Some(sample) = self.voices[i].next() {
-                    effects[0] += i64::from(sample) * i64::from(l) / 32768;
-                    effects[1] += i64::from(sample) * i64::from(r) / 32768;
+                let voice = &mut self.voices[i];
+                let (l, r) = voice.gains;
+                if let Some(sample) = voice.next() {
+                    if !voice.muted {
+                        effects[0] += i64::from(sample) * i64::from(l) / 32768;
+                        effects[1] += i64::from(sample) * i64::from(r) / 32768;
+                    }
                     i += 1;
                 } else {
                     self.voices.swap_remove(i);
                 }
+            }
+            if let Some(echo) = &mut self.echo {
+                echo.mix(&mut effects);
             }
             for (sum, effects) in sum.iter_mut().zip(effects) {
                 *sum = *sum * music_gain / 32768 + effects * effects_gain / 32768;

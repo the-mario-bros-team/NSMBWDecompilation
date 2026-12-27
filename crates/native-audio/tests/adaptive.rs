@@ -1,6 +1,6 @@
 use native_audio::{
-    AudioBus, BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice, SpatialSource,
-    StreamError,
+    AudioBus, BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice, RoomReverb,
+    SpatialSource, StreamError,
 };
 
 fn chunk(wav: &mut Vec<u8>, name: &[u8; 4], bytes: &[u8]) {
@@ -561,4 +561,109 @@ fn muted_underwater_preview_advances_silently() {
     mix(&mut visible, 11);
     mixer.set_muted(false);
     assert_eq!(mix(&mut mixer, 31), mix(&mut visible, 31));
+}
+
+fn impulse(room: RoomReverb) -> NativeAudioMixer {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 4);
+    mixer.set_room(room);
+    mixer.play(PcmVoice::new(vec![16000], 48000, false, 2, 0));
+    mixer
+}
+
+#[test]
+fn room_reflection_arrives_at_the_expected_delayed_stereo_sample() {
+    let rendered = mix(&mut impulse(RoomReverb::Cavern), 5761);
+    assert_eq!(rendered[0], [16000, 0]);
+    assert!(rendered[1..5760].iter().all(|&frame| frame == [0, 0]));
+    assert_eq!(rendered[5760], [4500, 1500]);
+}
+
+#[test]
+fn room_presets_have_distinct_delay_and_digest() {
+    for (room, first) in [
+        (RoomReverb::StoneHall, 3648),
+        (RoomReverb::HauntedRoom, 8640),
+    ] {
+        let wet = mix(&mut impulse(room), 9000);
+        let dry = mix(&mut impulse(RoomReverb::Dry), 9000);
+        assert_eq!(
+            wet.iter()
+                .enumerate()
+                .skip(1)
+                .find(|(_, frame)| **frame != [0, 0])
+                .unwrap()
+                .0,
+            first
+        );
+        assert_ne!(
+            native_audio::mixer::pcm_digest(&wet),
+            native_audio::mixer::pcm_digest(&dry)
+        );
+    }
+}
+
+#[test]
+fn snapshot_reproduces_echo_during_a_pause_and_resume() {
+    let mut wet = impulse(RoomReverb::StoneHall);
+    mix(&mut wet, 1200);
+    let mut copy = NativeAudioMixer::from_snapshot(&wet.snapshot());
+    copy.set_paused(true);
+    assert_eq!(magnitude(&mix(&mut copy, 4200)), 0);
+    copy.set_paused(false);
+    assert_eq!(mix(&mut wet, 8000), mix(&mut copy, 8000));
+}
+
+#[test]
+fn leaving_a_room_discards_its_tail() {
+    let mut wet = impulse(RoomReverb::Cavern);
+    mix(&mut wet, 200);
+    wet.set_room(RoomReverb::Dry);
+    assert_eq!(magnitude(&mix(&mut wet, 12000)), 0);
+}
+
+#[test]
+fn selecting_the_same_room_keeps_spatial_tail() {
+    let mut wet = impulse(RoomReverb::Cavern);
+    mix(&mut wet, 1000);
+    let mut expected = wet.clone();
+    wet.set_room(RoomReverb::Cavern);
+    assert_eq!(mix(&mut wet, 5000), mix(&mut expected, 5000));
+}
+
+#[test]
+fn two_oppositely_panned_voices_reflect_independently() {
+    let mut mixer = impulse(RoomReverb::Cavern);
+    mixer.play(PcmVoice::new(vec![-8000], 48000, false, 2, 127));
+    let stereo = mix(&mut mixer, 5761);
+    assert_eq!(stereo[0], [16000, -8000]);
+    assert_eq!(stereo[5760], [3750, -750]);
+}
+
+#[test]
+fn bus_mute_does_not_freeze_music_or_voice_cursors() {
+    let mut mixer = preview_mixer();
+    mixer.play(PcmVoice::new(vec![6000, 400, -3000], 48000, true, 2, 0));
+    let mut expected = mixer.clone();
+    mixer.set_bus_muted(AudioBus::Music, true);
+    mixer.set_bus_muted(AudioBus::Effects, true);
+    assert_eq!(magnitude(&mix(&mut mixer, 3)), 0);
+    mix(&mut expected, 3);
+    mixer.set_bus_muted(AudioBus::Effects, false);
+    mixer.set_bus_muted(AudioBus::Music, false);
+    mix(&mut mixer, 64);
+    mix(&mut expected, 64);
+    assert_eq!(mix(&mut mixer, 16), mix(&mut expected, 16));
+}
+
+#[test]
+fn voice_controls_change_gain_without_resurrecting_a_finished_voice() {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 2);
+    let id = mixer
+        .play(PcmVoice::new(vec![6000; 2], 48000, false, 2, 0))
+        .unwrap();
+    assert!(mixer.ramp_voice_q15(id, 16384, 0));
+    assert_eq!(mix(&mut mixer, 1), [[3000, 0]]);
+    assert!(mixer.set_voice_muted(id, true));
+    assert_eq!(mix(&mut mixer, 2), [[0, 0]; 2]);
+    assert!(!mixer.set_voice_muted(id, false));
 }

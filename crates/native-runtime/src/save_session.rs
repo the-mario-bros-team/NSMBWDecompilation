@@ -2,6 +2,8 @@ use crate::world::{CourseUnlockGraph, ProgressEvent, WorldProgress};
 use game_files::save::{Save, Slot};
 use std::{fs, path::Path};
 
+const ARCHIVE_HEADER: &[u8; 8] = b"NSAV\x01\0\0\0";
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SlotKind {
     Regular,
@@ -62,7 +64,28 @@ impl SaveSession {
     }
 
     pub fn parse(bytes: &[u8]) -> Result<Self, game_files::Error> {
-        let save = Save::parse(bytes)?;
+        let raw = if bytes.starts_with(b"NSAV") {
+            if !bytes.starts_with(ARCHIVE_HEADER) {
+                return Err(game_files::Error(
+                    "native save: unsupported archive version".into(),
+                ));
+            }
+            if bytes.len() != ARCHIVE_HEADER.len() + game_files::save::SIZE + 4 {
+                return Err(game_files::Error(
+                    "native save: invalid archive length".into(),
+                ));
+            }
+            let end = bytes.len() - 4;
+            if checksum(&bytes[..end]).to_be_bytes() != bytes[end..] {
+                return Err(game_files::Error(
+                    "native save: archive checksum mismatch".into(),
+                ));
+            }
+            &bytes[ARCHIVE_HEADER.len()..end]
+        } else {
+            bytes
+        };
+        let save = Save::parse(raw)?;
         let selected = usize::try_from(save.header.selected_file)
             .unwrap_or(0)
             .min(2);
@@ -71,6 +94,30 @@ impl SaveSession {
             selected,
             selected_kind: SlotKind::Regular,
         })
+    }
+
+    /// Validate the primary image, or open an independently validated backup.
+    /// The boolean is true only when the backup was used. This does not write either file.
+    pub fn recover(primary: &[u8], backup: &[u8]) -> Result<(Self, bool), game_files::Error> {
+        match Self::parse(primary) {
+            Ok(save) => Ok((save, false)),
+            Err(primary) => Self::parse(backup)
+                .map(|save| (save, true))
+                .map_err(|backup| {
+                    game_files::Error(format!("primary save: {primary}; backup save: {backup}"))
+                }),
+        }
+    }
+
+    pub fn selected_index(&self) -> usize {
+        self.selected
+    }
+
+    pub fn archive_bytes(&self) -> Vec<u8> {
+        let mut bytes = ARCHIVE_HEADER.to_vec();
+        bytes.extend(self.to_bytes());
+        bytes.extend(checksum(&bytes).to_be_bytes());
+        bytes
     }
 
     pub fn read(path: impl AsRef<Path>) -> Result<Self, Box<dyn std::error::Error>> {
@@ -190,14 +237,19 @@ impl SaveSession {
 
 fn seal(bytes: &mut [u8]) {
     let end = bytes.len() - 4;
+    let crc = checksum(&bytes[..end]);
+    bytes[end..].copy_from_slice(&crc.to_be_bytes());
+}
+
+fn checksum(bytes: &[u8]) -> u32 {
     let mut crc = u32::MAX;
-    for &byte in &bytes[..end] {
+    for &byte in bytes {
         crc ^= u32::from(byte);
         for _ in 0..8 {
             crc = (crc >> 1) ^ (0xedb8_8320 & 0u32.wrapping_sub(crc & 1));
         }
     }
-    bytes[end..].copy_from_slice(&(!crc).to_be_bytes());
+    !crc
 }
 
 #[cfg(test)]
@@ -303,5 +355,93 @@ mod tests {
         assert_eq!(decoded.to_bytes(), encoded);
         assert_eq!(encoded[0x100], 0x4a);
         assert_eq!(encoded[HEADER + 0x500], 0xb7);
+    }
+}
+
+#[cfg(test)]
+mod archive_tests {
+    use super::*;
+
+    fn save() -> SaveSession {
+        let mut save = SaveSession::parse(&SaveSession::empty_image()).unwrap();
+        for slot in 0..3 {
+            let profile = save.slot_mut(SlotKind::Regular, slot).unwrap();
+            profile.completion.0 &= !game_files::save::Completion::EMPTY;
+            profile.score = 3000 + slot as u32;
+            save.quick_save(slot).unwrap();
+        }
+        save.select_file(2).unwrap();
+        save
+    }
+
+    #[test]
+    fn archive_migration_preserves_all_regular_quick_and_header_bytes() {
+        let original = save();
+        let reopened = SaveSession::parse(&original.archive_bytes()).unwrap();
+        assert_eq!(reopened.to_bytes(), original.to_bytes());
+        assert_eq!(reopened.selected_index(), 2);
+        assert_eq!(reopened.archive_bytes(), original.archive_bytes());
+    }
+
+    #[test]
+    fn a_new_archive_version_is_rejected_before_inner_decode() {
+        let mut data = save().archive_bytes();
+        data[4] += 1;
+        assert!(SaveSession::parse(&data)
+            .unwrap_err()
+            .to_string()
+            .contains("version"));
+    }
+
+    #[test]
+    fn checksum_rejects_a_corrupted_game_id_outside_the_raw_header_crc() {
+        let mut data = save().archive_bytes();
+        data[ARCHIVE_HEADER.len() + 3] ^= 1;
+        assert!(SaveSession::parse(&data)
+            .unwrap_err()
+            .to_string()
+            .contains("checksum"));
+    }
+
+    #[test]
+    fn trailing_and_truncated_data_are_rejected() {
+        let mut bytes = save().archive_bytes();
+        bytes.push(0);
+        assert!(SaveSession::parse(&bytes).is_err());
+        bytes.truncate(bytes.len() - 2);
+        assert!(SaveSession::parse(&bytes).is_err());
+    }
+
+    #[test]
+    fn corrupted_archive_recovers_only_from_a_valid_backup() {
+        let original = save();
+        let mut damaged = original.archive_bytes();
+        damaged[1000] ^= 1;
+        let (recovered, used_backup) =
+            SaveSession::recover(&damaged, &original.to_bytes()).unwrap();
+        assert!(used_backup);
+        assert_eq!(recovered.to_bytes(), original.to_bytes());
+        assert!(SaveSession::recover(&damaged, &damaged).is_err());
+    }
+
+    #[test]
+    fn healthy_primary_takes_precedence_over_backup() {
+        let original = save();
+        let (loaded, used_backup) =
+            SaveSession::recover(&original.to_bytes(), &SaveSession::empty_image()).unwrap();
+        assert!(!used_backup);
+        assert_eq!(loaded.archive_bytes(), original.archive_bytes());
+    }
+
+    #[test]
+    fn copy_and_erase_preserve_the_other_profiles_through_migration() {
+        let mut loaded = SaveSession::parse(&save().archive_bytes()).unwrap();
+        loaded.copy_file(2, 1).unwrap();
+        loaded.erase_file(2).unwrap();
+        let reopened = SaveSession::parse(&loaded.archive_bytes()).unwrap();
+        assert_eq!(reopened.slot(SlotKind::Regular, 0).score, 3000);
+        assert_eq!(reopened.slot(SlotKind::Regular, 1).score, 3002);
+        assert!(reopened.slot(SlotKind::Regular, 2).is_empty());
+        assert!(reopened.slot(SlotKind::Quick, 2).is_empty());
     }
 }

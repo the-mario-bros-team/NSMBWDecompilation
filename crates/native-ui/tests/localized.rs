@@ -225,6 +225,7 @@ fn competitive_overlay_covers_four_players_bubbles_elimination_and_ties() {
         MatchPlayer {
             id: 0,
             coins: 2,
+            stars: 0,
             score: 200,
             bubbled: true,
             alive: true,
@@ -232,6 +233,7 @@ fn competitive_overlay_covers_four_players_bubbles_elimination_and_ties() {
         MatchPlayer {
             id: 1,
             coins: 7,
+            stars: 0,
             score: 700,
             bubbled: false,
             alive: true,
@@ -239,6 +241,7 @@ fn competitive_overlay_covers_four_players_bubbles_elimination_and_ties() {
         MatchPlayer {
             id: 2,
             coins: 0,
+            stars: 0,
             score: 0,
             bubbled: false,
             alive: false,
@@ -246,6 +249,7 @@ fn competitive_overlay_covers_four_players_bubbles_elimination_and_ties() {
         MatchPlayer {
             id: 3,
             coins: 7,
+            stars: 0,
             score: 700,
             bubbled: false,
             alive: true,
@@ -258,7 +262,7 @@ fn competitive_overlay_covers_four_players_bubbles_elimination_and_ties() {
         "P2 WIN",
         "P3 OUT",
         "P4 WIN",
-        "7 C / 700 P",
+        "7 C  0 S  700 P",
     ] {
         assert!(f.texts.iter().any(|t| t.text == label));
     }
@@ -304,4 +308,76 @@ fn authored_binary_bmg_reaches_the_formatter() {
         .unwrap();
     assert_eq!(words(&f), "道A");
     assert_eq!(f.quads[0].pane, "bmg-button");
+}
+
+fn ranked_party() -> [MatchPlayer; 4] {
+    [2, 0, 3, 1].map(|id| MatchPlayer {
+        id,
+        coins: 2,
+        stars: 1,
+        score: 1200,
+        bubbled: false,
+        alive: true,
+    })
+}
+
+#[test]
+fn battle_timer_highlights_the_last_three_seconds() {
+    let regular = HudRenderer::battle_timer(4);
+    let urgent = HudRenderer::battle_timer(3);
+    assert_eq!(urgent.texts[0].text, "TIME 003");
+    assert_ne!(regular.texts[0].colors, urgent.texts[0].colors);
+}
+
+#[test]
+fn changing_only_one_seats_medals_changes_its_hud_line() {
+    let mut players = ranked_party();
+    let start = HudRenderer::competitive(MatchMode::CoinBattle, &players, &[]);
+    players[1].stars += 1;
+    let next = HudRenderer::competitive(MatchMode::CoinBattle, &players, &[]);
+    assert_eq!(
+        start
+            .texts
+            .iter()
+            .zip(&next.texts)
+            .filter(|(a, b)| a != b)
+            .count(),
+        1
+    );
+    assert_ne!(start.stable_hash(), next.stable_hash());
+}
+
+#[test]
+fn podium_uses_score_order_and_shares_winner_platform_height() {
+    let frame = HudRenderer::battle_podium(&ranked_party(), &[2, 0]);
+    assert_eq!(
+        frame
+            .texts
+            .iter()
+            .map(|t| t.text.as_str())
+            .collect::<Vec<_>>(),
+        ["#1  P3", "#1  P1", "#3  P4", "#4  P2"]
+    );
+    assert_eq!(frame.quads[0].points[0].y, frame.quads[1].points[0].y);
+    assert!(frame.quads[0].points[0].y < frame.quads[2].points[0].y);
+}
+
+#[test]
+fn podium_caps_geometry_at_four_seats() {
+    let players = ranked_party().repeat(2);
+    let frame = HudRenderer::battle_podium(&players, &[2]);
+    assert_eq!(frame.quads.len(), 4);
+    assert_eq!(frame.texts.len(), 4);
+    assert!(frame
+        .quads
+        .iter()
+        .flat_map(|quad| quad.points)
+        .all(|p| (0.0..640.0).contains(&p.x)));
+}
+
+#[test]
+fn demo_takeover_prompt_has_a_stable_pane() {
+    let hint = HudRenderer::demo_hint();
+    assert_eq!(hint.texts[0].pane, "demo-hint");
+    assert_eq!(hint.stable_hash(), HudRenderer::demo_hint().stable_hash());
 }

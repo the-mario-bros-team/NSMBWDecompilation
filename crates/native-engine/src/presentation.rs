@@ -19,9 +19,15 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         .map_or_else(UiFrame::default, |(_, layout)| evaluate(layout, None));
     let mut hud = hud_state(state, session);
     let party = std::mem::take(&mut hud.players);
+    let competing = session
+        .multiplayer
+        .as_ref()
+        .is_some_and(Multiplayer::is_competitive);
     let mut overlay = match screen {
         Screen::WorldMap if state.selected.is_some() => HudRenderer::world_map(&hud),
-        Screen::Stage | Screen::PauseMenu | Screen::CourseClear | Screen::GameOver => {
+        Screen::Stage | Screen::PauseMenu | Screen::CourseClear | Screen::GameOver
+            if !competing =>
+        {
             HudRenderer::stage(&hud)
         }
         _ => UiFrame::default(),
@@ -31,6 +37,9 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
     }
     frame.quads.append(&mut overlay.quads);
     frame.texts.append(&mut overlay.texts);
+    if state.demo.is_some() && screen == Screen::Stage {
+        frame.texts.extend(HudRenderer::demo_hint().texts);
+    }
     if screen == Screen::SaveSelect {
         let slots = std::array::from_fn(|i| {
             session
@@ -156,6 +165,7 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
                 .map(|p| MatchPlayer {
                     id: p.id,
                     coins: p.coins,
+                    stars: p.stars,
                     score: p.score,
                     bubbled: p.bubble,
                     alive: p.alive,
@@ -168,6 +178,25 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
             frame
                 .texts
                 .extend(HudRenderer::competitive(mode, &players, winners).texts);
+            if let Some(result) = &state.match_result {
+                let ranked: Vec<_> = result
+                    .standings
+                    .iter()
+                    .filter_map(|standing| {
+                        players
+                            .iter()
+                            .find(|player| player.id == standing.player)
+                            .copied()
+                    })
+                    .collect();
+                let podium = HudRenderer::battle_podium(&ranked, winners);
+                frame.quads.extend(podium.quads);
+                frame.texts.extend(podium.texts);
+            } else {
+                frame
+                    .texts
+                    .extend(HudRenderer::battle_timer(session.hud.timer_seconds).texts);
+            }
         } else if let Some(team) = &session.multiplayer {
             let statuses = std::array::from_fn(|seat| {
                 let Some(mate) = team.players.get(seat) else {

@@ -4,7 +4,6 @@ use crate::{rasterizer::TileVisual, CourseSpec, EngineError, NativeEngine};
 use game_files::{
     archive_files,
     course::{Stage, StageFile},
-    save::Save,
     tileset::{parse_collision, parse_objects, Tileset},
 };
 use native_runtime::course_play::CourseFeatures;
@@ -304,12 +303,30 @@ pub fn boot_from_save(
     graph: CourseUnlockGraph,
     campaign: Option<Campaign>,
 ) -> Result<NativeEngine, ImportError> {
-    let save = Save::parse(bytes).map_err(ImportError::File)?;
-    let mut engine = NativeEngine::boot(bytes, graph, campaign).map_err(ImportError::File)?;
-    engine.state.screen.save_slot = u8::try_from(save.header.selected_file)
-        .ok()
-        .filter(|&slot| slot < 3)
-        .unwrap_or(0);
+    let save = native_runtime::SaveSession::parse(bytes).map_err(ImportError::File)?;
+    boot_validated_save(save, graph, campaign)
+}
+
+/// Recover a corrupt input using a separate, validated backup without mutating either file.
+pub fn boot_from_save_with_backup(
+    bytes: &[u8],
+    backup: &[u8],
+    graph: CourseUnlockGraph,
+    campaign: Option<Campaign>,
+) -> Result<(NativeEngine, bool), ImportError> {
+    let (save, recovered) =
+        native_runtime::SaveSession::recover(bytes, backup).map_err(ImportError::File)?;
+    Ok((boot_validated_save(save, graph, campaign)?, recovered))
+}
+
+fn boot_validated_save(
+    save: native_runtime::SaveSession,
+    graph: CourseUnlockGraph,
+    campaign: Option<Campaign>,
+) -> Result<NativeEngine, ImportError> {
+    let mut engine =
+        NativeEngine::boot(&save.to_bytes(), graph, campaign).map_err(ImportError::File)?;
+    engine.state.screen.save_slot = save.selected_index() as u8;
     Ok(engine)
 }
 

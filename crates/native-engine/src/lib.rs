@@ -12,7 +12,8 @@ pub use frame::{EngineFrame, FrameDigests};
 
 use game_files::{brlyt::Layout, course::StageFile};
 use native_audio::{
-    AudioBus, BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice, SpatialSource,
+    AudioBus, BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice, RoomReverb,
+    SpatialSource,
 };
 use native_runtime::{
     authored_actors::ActorRules,
@@ -43,6 +44,7 @@ pub enum Command {
     UseStock { player: u8, item: StockItem },
     StartAssist,
     StopAssist,
+    TakeOverDemo,
 }
 
 /// Stage authored by the caller. Goal and collectible regions test the
@@ -131,6 +133,8 @@ struct EngineState {
     star_music_frames: u16,
     opened_star_road: u8,
     map_routes: Vec<native_runtime::world::UnlockEdge>,
+    room_audio: BTreeMap<(CourseId, u8), RoomReverb>,
+    demo: Option<(Arc<native_runtime::party_replay::PartyReplay>, u32)>,
 }
 
 impl EngineState {
@@ -175,7 +179,19 @@ impl NativeEngine {
             state: EngineState {
                 screen: ScreenFlow::default(),
                 mixer: NativeAudioMixer::new(MixRate::Hz48000, 32),
-                cues: Vec::new(),
+                cues: vec![CueVoice {
+                    cue: AudioCue::BattleCountdown,
+                    voice: PcmVoice::new(
+                        (0..1600)
+                            .map(|i| if i % 60 < 30 { 1600 - i } else { i - 1600 })
+                            .collect(),
+                        SAMPLE_RATE as u32,
+                        false,
+                        15,
+                        64,
+                    ),
+                    range: None,
+                }],
                 layouts: Vec::new(),
                 courses: BTreeMap::new(),
                 selected: None,
@@ -203,6 +219,8 @@ impl NativeEngine {
                 star_music_frames: 0,
                 opened_star_road: 0,
                 map_routes: Vec::new(),
+                room_audio: BTreeMap::new(),
+                demo: None,
             },
         })
     }
@@ -217,6 +235,10 @@ impl NativeEngine {
 
     pub fn selected_course(&self) -> Option<CourseId> {
         self.state.selected
+    }
+
+    pub fn save_archive_bytes(&self) -> Vec<u8> {
+        self.session.save_archive_bytes()
     }
 
     pub fn save_bytes(&self) -> Vec<u8> {
@@ -484,6 +506,35 @@ impl NativeEngine {
         self.state.priority_music = enabled;
     }
 
+    pub fn register_room_audio(
+        &mut self,
+        course: CourseId,
+        area: u8,
+        room: RoomReverb,
+    ) -> Result<(), EngineError> {
+        let registered = self
+            .state
+            .courses
+            .get(&course)
+            .ok_or(EngineError::UnknownCourse(course))?;
+        if !registered
+            .spec
+            .stage
+            .course
+            .areas
+            .iter()
+            .any(|zone| zone.id == area)
+        {
+            return Err(EngineError::Stage("room audio requires a registered area"));
+        }
+        self.state.room_audio.insert((course, area), room);
+        Ok(())
+    }
+
+    pub fn set_audio_bus_muted(&mut self, bus: AudioBus, muted: bool) {
+        self.state.mixer.set_bus_muted(bus, muted);
+    }
+
     pub fn ramp_audio_bus_q15(&mut self, bus: AudioBus, target: u16, frames: u32) {
         self.state.mixer.ramp_bus_q15(bus, target, frames);
     }
@@ -543,6 +594,27 @@ impl NativeEngine {
         self.state.mixer.bgm_position()
     }
 
+    /// Use an authored input recording for the current stage. Pause freezes
+    /// the cursor. Taking over preserves the entire game and audio state.
+    pub fn start_demo(
+        &mut self,
+        replay: native_runtime::party_replay::PartyReplay,
+    ) -> Result<(), EngineError> {
+        if self.state.screen.screen != Screen::Stage {
+            return Err(EngineError::Stage("demo requires active play"));
+        }
+        if replay.ticks() == 0 || usize::from(replay.players()) != self.session.players.len() {
+            return Err(EngineError::Stage("demo input must match the active party"));
+        }
+        self.session.stop_assist();
+        self.state.demo = Some((Arc::new(replay), 0));
+        Ok(())
+    }
+
+    pub fn demo_tick(&self) -> Option<u32> {
+        self.state.demo.as_ref().map(|(_, tick)| *tick)
+    }
+
     pub fn snapshot(&self) -> EngineSnapshot {
         EngineSnapshot {
             runtime: self.session.snapshot(),
@@ -592,6 +664,11 @@ impl NativeEngine {
                     return Err(EngineError::Stage("course assist requires active play"));
                 }
                 self.session.start_assist().map_err(EngineError::Stage)?;
+                self.state.demo = None;
+                None
+            }
+            Some(Command::TakeOverDemo) => {
+                self.state.demo = None;
                 None
             }
             Some(Command::StopAssist) => {
@@ -601,7 +678,19 @@ impl NativeEngine {
             None => None,
         };
         if self.state.screen.screen == Screen::Stage {
-            committed_save = self.gameplay(inputs)?;
+            let demo = self
+                .state
+                .demo
+                .as_ref()
+                .and_then(|(tape, tick)| tape.input_at(*tick));
+            committed_save =
+                self.gameplay(demo.as_ref().map_or(inputs, |frame| frame.as_slice()))?;
+            if let Some((tape, tick)) = &mut self.state.demo {
+                *tick += 1;
+                if *tick == tape.ticks() || self.state.screen.screen != Screen::Stage {
+                    self.state.demo = None;
+                }
+            }
         }
         self.state.tick = self.state.tick.wrapping_add(1);
         let mut cues = Vec::new();
@@ -641,6 +730,14 @@ impl NativeEngine {
                     || self.state.star_music_frames != 0
                     || self.session.authored_shield_active()),
         });
+        let room = self
+            .session
+            .active_stage()
+            .zip(self.state.selected)
+            .and_then(|(stage, course)| self.state.room_audio.get(&(course, stage.current_area())))
+            .copied()
+            .unwrap_or_default();
+        self.state.mixer.set_room(room);
         self.state.mixer.set_paused(paused);
         let mut pcm = [[0, 0]; SAMPLES_PER_TICK];
         self.state.mixer.mix(&mut pcm);
@@ -794,6 +891,7 @@ impl NativeEngine {
         }
         self.state.screen.enter(to);
         self.state.active = None;
+        self.state.demo = None;
         self.state.world = None;
         self.state.lights.clear();
         self.state.effects.clear();

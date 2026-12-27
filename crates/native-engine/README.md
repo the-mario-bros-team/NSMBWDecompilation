@@ -8,9 +8,11 @@ Drive the controller by calling `tick` 60 times per second with menu commands or
 
 ## Software rendering and import
 
-Create a reusable `rasterizer::Framebuffer` with `Resolution::R640x360`, `R854x480`, or `R1280x720`. Call `render(&frame)` after a tick. `rgba()` returns tightly packed pixels in row order, `pixel_digest()` hashes those bytes, and `write_png` and `write_ppm` accept any `std::io::Write`. The renderer uses procedural markers, a bitmap font, and no texture assets.
+Create a reusable `rasterizer::Framebuffer` with `Resolution::R640x360`, `R854x480`, `R1280x720`, or `R1920x1080`. The 720p and 1080p presets replicate each pixel of the 640×360 framebuffer by 2×2 and 3×3 respectively. Call `render(&frame)` after a tick. `rgba()` returns tightly packed pixels in row order, `pixel_digest()` hashes those bytes, and `write_png` and `write_ppm` accept any `std::io::Write`. The renderer uses procedural markers, a bitmap font, and no texture assets.
 
 For an authored course, call `retail_bridge::CourseArchive::parse` with the archive bytes and `register` with the desired file, entrance, tilesets, grid dimensions, and gameplay rules. Registration expands the chosen collision layer and retains the visible placement layers. The selected entrance determines the starting zone and spawn. `retail_bridge::boot_from_save` validates the save image and highlights the header-selected slot.
+
+Use `save_archive_bytes` for a versioned, checksummed native save that preserves all three profiles and their quick slots. Both save formats can be opened by `boot_from_save`. Pass a separately kept backup to `boot_from_save_with_backup` to recover a corrupt input.
 
 ## Native demo and benchmark
 
@@ -26,6 +28,10 @@ The demo prints a JSON object with the final framebuffer FNV-1a digest, the dige
 Use `--benchmark-campaign` to time the four-seat, nine-world smoke route, including save reload, boss and bubble milestones, and the credits. It defaults to 2,800 ticks and returns a nonzero exit status if it runs out of ticks before completion.
 
 The benchmark times engine ticks, rasterization, and an independent stereo mixer workload. It reports whether the warmed raster scratch capacities stayed stable. The framebuffer reuses its pixel, sprite-order and spotlight buffers as long as the scene fits those capacities.
+
+Start a `PartyReplay` with `NativeEngine::start_demo` during an active stage. Each gameplay tick uses one recorded input for each seat. Send `Command::TakeOverDemo` with live input to hand off on that tick. Pause and snapshots preserve the demo cursor.
+
+Register a `RoomReverb` preset by course and area with `register_room_audio`. Echo follows panned effects and freezes during pause. Mixer music and effects mutes leave playback cursors running, and an active voice handle can be muted or gain-ramped independently.
 
 ## Authored archive and campaign replay
 

@@ -210,6 +210,10 @@ impl GameSession {
     pub fn tick_count(&self) -> u64 {
         self.tick
     }
+    pub fn save_archive_bytes(&self) -> Vec<u8> {
+        self.save.archive_bytes()
+    }
+
     pub fn save_bytes(&self) -> Vec<u8> {
         self.save.to_bytes()
     }
@@ -923,7 +927,7 @@ impl GameSession {
         }
         let cue_start = self.audio.events().len();
         let previous_timer = self.hud.timer_seconds;
-        self.hud.tick();
+        let second_elapsed = self.hud.tick();
         if previous_timer > 100 && self.hud.timer_seconds == 100 {
             self.audio.emit(AudioCue::HurryUp);
         }
@@ -932,6 +936,9 @@ impl GameSession {
             .multiplayer
             .as_ref()
             .is_some_and(Multiplayer::is_competitive);
+        if competitive && second_elapsed && self.hud.timer_seconds <= 3 {
+            self.audio.emit(AudioCue::BattleCountdown);
+        }
         let free_for_all = self
             .multiplayer
             .as_ref()

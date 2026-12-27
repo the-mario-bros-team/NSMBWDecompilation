@@ -17,7 +17,7 @@ Headless modes also accept --script PATH, --inputs SCRIPT, --width W --height H,
 --out-png PATH, --out-wav PATH, --out-save PATH, --save-slot 1..3,
 and --multiplayer 1..4.\nRecord or play a party input file with --record-replay PATH, --play-replay PATH or --verify-replay PATH.\nSet an optional unsigned --seed N for rendering and the replay trace.\nUse --verify-determinism to compare a second run and --summary-json PATH to save the report.
 
-Resolutions: 640x360 (default), 854x480, 1280x720.
+Resolutions: 640x360 (default), 854x480, 1280x720, 1920x1080.
 Script: one action per tick: . idle, l left, r right, j jump,
 L left+jump, R right+jump, b bubble, i interact, s ability, c crouch, p ground pound.\nTicks after the script are idle.
 Script files also accept whitespace, # comments and repeats such as r*60.
@@ -297,6 +297,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         (None, None) | (Some(640), Some(360)) => Resolution::R640x360,
         (Some(854), Some(480)) => Resolution::R854x480,
         (Some(1280), Some(720)) => Resolution::R1280x720,
+        (Some(1920), Some(1080)) => Resolution::R1920x1080,
         (None, _) | (_, None) => return Err("provide --width and --height together".into()),
         _ => return Err("unsupported resolution, see --help".into()),
     };

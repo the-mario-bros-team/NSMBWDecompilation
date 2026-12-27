@@ -107,6 +107,7 @@ pub enum MatchMode {
 pub struct MatchPlayer {
     pub id: u8,
     pub coins: u16,
+    pub stars: u8,
     pub score: u32,
     pub bubbled: bool,
     pub alive: bool,
@@ -297,9 +298,80 @@ impl HudRenderer {
             add_text(
                 &mut frame,
                 &format!("match-stats-{}", player.id),
-                format!("{} C / {} P", player.coins, player.score),
+                format!("{} C  {} S  {} P", player.coins, player.stars, player.score),
                 Point { x, y: 442.0 },
                 [244, 216, 126, 255],
+            );
+        }
+        frame
+    }
+
+    pub fn demo_hint() -> UiFrame {
+        let mut frame = UiFrame::default();
+        add_text(
+            &mut frame,
+            "demo-hint",
+            "DEMO   TAKE CONTROL TO PLAY".into(),
+            Point { x: 16.0, y: 376.0 },
+            [244, 216, 126, 255],
+        );
+        frame
+    }
+
+    pub fn battle_timer(seconds: u32) -> UiFrame {
+        let mut frame = UiFrame::default();
+        add_text(
+            &mut frame,
+            "battle-timer",
+            format!("TIME {seconds:03}"),
+            Point { x: 266.0, y: 12.0 },
+            if seconds <= 3 {
+                [255, 171, 116, 255]
+            } else {
+                [255; 4]
+            },
+        );
+        frame
+    }
+
+    /// Players are in score order, with all shared winners first.
+    pub fn battle_podium(players: &[MatchPlayer], winners: &[u8]) -> UiFrame {
+        let mut frame = UiFrame::default();
+        for (index, player) in players.iter().take(4).enumerate() {
+            let won = winners.contains(&player.id);
+            let x = 64.0 + index as f32 * 132.0;
+            let rank = if won { 1 } else { index + 1 };
+            let y = if won { 184.0 } else { 212.0 };
+            let color = if won {
+                [245, 204, 107, 255]
+            } else {
+                [157, 200, 232, 255]
+            };
+            frame.quads.push(UiQuad {
+                pane: format!("podium-{}", player.id),
+                points: [
+                    Point { x, y },
+                    Point { x: x + 112.0, y },
+                    Point { x, y: 290.0 },
+                    Point {
+                        x: x + 112.0,
+                        y: 290.0,
+                    },
+                ],
+                colors: [color; 4],
+                material: None,
+                alpha: 255,
+                clip: None,
+            });
+            add_text(
+                &mut frame,
+                &format!("battle-place-{}", player.id),
+                format!("#{rank}  P{}", player.id + 1),
+                Point {
+                    x: x + 14.0,
+                    y: y + 12.0,
+                },
+                [24, 32, 46, 255],
             );
         }
         frame

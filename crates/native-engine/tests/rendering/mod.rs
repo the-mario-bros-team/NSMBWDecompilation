@@ -673,3 +673,46 @@ fn a_single_layer_descriptor_changes_parallax_without_changing_ui() {
     assert_ne!(render(&world).pixel_digest(), plain);
     assert_eq!(world.digests().ui, original_ui);
 }
+
+#[test]
+fn hd_uses_exact_two_by_two_logical_pixel_blocks() {
+    let source = scene();
+    let low = render(&source);
+    let mut hd = Framebuffer::new(Resolution::R1280x720);
+    hd.render(&source);
+    for (x, y) in [(0, 0), (639, 359), (329, 111), (27, 149)] {
+        let source = low.pixel(x, y);
+        assert_eq!(hd.pixel(x * 2, y * 2), source);
+        assert_eq!(hd.pixel(x * 2 + 1, y * 2 + 1), source);
+    }
+}
+
+#[test]
+fn full_hd_preserves_every_source_pixel_and_aspect_ratio() {
+    let source = scene();
+    let low = render(&source);
+    let mut hd = Framebuffer::new(Resolution::R1920x1080);
+    hd.render(&source);
+    for y in 0..360 {
+        for x in 0..640 {
+            let source = low.pixel(x, y);
+            assert!((0..3).all(|dy| (0..3).all(|dx| hd.pixel(x * 3 + dx, y * 3 + dy) == source)));
+        }
+    }
+}
+
+#[test]
+fn high_resolution_seed_and_scratch_capacity_survive_repeated_draws() {
+    let source = scene();
+    let mut hd = Framebuffer::new(Resolution::R1920x1080);
+    hd.set_seed(2);
+    hd.render(&source);
+    let digest = hd.pixel_digest();
+    let scratch = hd.scene_capacity();
+    hd.render(&source);
+    assert_eq!(hd.pixel_digest(), digest);
+    assert_eq!(hd.scene_capacity(), scratch);
+    hd.set_seed(80);
+    hd.render(&source);
+    assert_ne!(hd.pixel_digest(), digest);
+}

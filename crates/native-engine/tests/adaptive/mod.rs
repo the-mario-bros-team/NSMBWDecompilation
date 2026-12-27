@@ -352,3 +352,177 @@ fn story_coop_uses_story_hud_instead_of_match_standings() {
         .iter()
         .any(|t| t.text == "P4 BUBBLE"));
 }
+
+fn recorded_inputs() -> native_runtime::party_replay::PartyReplay {
+    use native_runtime::party_replay::PartyReplay;
+    let mut tape = PartyReplay::new(4).unwrap();
+    for tick in 0..12 {
+        tape.push(&std::array::from_fn::<_, 4, _>(|seat| Input {
+            right: seat == 0,
+            left: seat == 1,
+            jump: seat == 2 && tick == 2,
+            ..Input::default()
+        }))
+        .unwrap();
+    }
+    PartyReplay::from_bytes(&tape.to_bytes()).unwrap()
+}
+
+#[test]
+fn competitive_demo_matches_direct_four_seat_inputs_and_restores_cursor() {
+    for mode in [MultiplayerMode::CoinBattle, MultiplayerMode::FreeForAll] {
+        let mut direct = game(mode, coin_stage());
+        menu(&mut direct, MenuAction::Confirm);
+        let mut demo = NativeEngine::from_snapshot(&direct.snapshot()).unwrap();
+        let tape = recorded_inputs();
+        demo.start_demo(tape.clone()).unwrap();
+        for tick in 0..tape.ticks() {
+            if tick == 4 {
+                demo = NativeEngine::from_snapshot(&demo.snapshot()).unwrap();
+                assert_eq!(demo.demo_tick(), Some(4));
+            }
+            let recorded = demo.tick(None, &[]).unwrap();
+            let live = direct.tick(None, &tape.input_at(tick).unwrap()).unwrap();
+            assert_eq!(recorded.digests().world, live.digests().world);
+            assert_eq!(recorded.digests().pcm, live.digests().pcm);
+            assert_eq!(
+                direct.session().snapshot_digest(),
+                demo.session().snapshot_digest()
+            );
+            let mut underlying = recorded.ui;
+            underlying.texts.retain(|text| text.pane != "demo-hint");
+            assert_eq!(underlying.stable_hash(), live.digests().ui);
+        }
+        assert_eq!(demo.demo_tick(), None);
+    }
+}
+
+#[test]
+fn demo_takeover_uses_live_input_at_the_requested_tick() {
+    let mut demo = game(MultiplayerMode::StoryCoop, coin_stage());
+    menu(&mut demo, MenuAction::Confirm);
+    demo.start_demo(recorded_inputs()).unwrap();
+    frame(&mut demo);
+    let mut expected = NativeEngine::from_snapshot(&demo.snapshot()).unwrap();
+    let stop = Some(native_engine::Command::TakeOverDemo);
+    let right = [Input {
+        right: true,
+        ..Input::default()
+    }; 4];
+    let left = [Input {
+        left: true,
+        ..Input::default()
+    }; 4];
+    let taken = demo.tick(stop, &left).unwrap();
+    assert_ne!(
+        taken.digests().world,
+        expected.tick(stop, &right).unwrap().digests().world
+    );
+    assert!(taken.ui.texts.iter().all(|text| text.pane != "demo-hint"));
+}
+
+#[test]
+fn paused_demo_stays_on_same_input_until_gameplay_resumes() {
+    let mut demo = game(MultiplayerMode::StoryCoop, coin_stage());
+    menu(&mut demo, MenuAction::Confirm);
+    demo.start_demo(recorded_inputs()).unwrap();
+    menu(&mut demo, MenuAction::Pause);
+    for _ in 0..3 {
+        frame(&mut demo);
+    }
+    assert_eq!(demo.demo_tick(), Some(0));
+    menu(&mut demo, MenuAction::Pause);
+    assert_eq!(demo.demo_tick(), Some(1));
+}
+
+#[test]
+fn demo_must_match_active_party_and_have_inputs() {
+    use native_runtime::party_replay::PartyReplay;
+    let mut demo = game(MultiplayerMode::StoryCoop, coin_stage());
+    assert!(demo.start_demo(recorded_inputs()).is_err());
+    menu(&mut demo, MenuAction::Confirm);
+    assert!(demo.start_demo(PartyReplay::new(4).unwrap()).is_err());
+    let mut solo = PartyReplay::new(1).unwrap();
+    solo.push(&[Input::default()]).unwrap();
+    assert!(demo.start_demo(solo).is_err());
+    assert_eq!(demo.demo_tick(), None);
+}
+
+#[test]
+fn countdown_chimes_once_per_second_and_replays_the_podium() {
+    let mut stage = coin_stage();
+    stage.time_limit = 4;
+    stage.star_coins[0] = Some(region(28.0, 38.0));
+    let mut game = game(MultiplayerMode::CoinBattle, stage);
+    menu(&mut game, MenuAction::Confirm);
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    let mut chimes = vec![];
+    for tick in 2..=240 {
+        let output = frame(&mut game);
+        let replay = frame(&mut restored);
+        assert_eq!(output.digests(), replay.digests());
+        if output
+            .cues
+            .iter()
+            .any(|(_, cue)| *cue == AudioCue::BattleCountdown)
+        {
+            assert!(output.pcm.iter().any(|sample| *sample != [0, 0]));
+            chimes.push(tick);
+        }
+    }
+    assert_eq!(chimes, [60, 120, 180, 240]);
+    assert_eq!(game.match_result().unwrap().standings[0].stars, 1);
+    assert!(frame(&mut game)
+        .ui
+        .quads
+        .iter()
+        .any(|q| q.pane == "podium-0"));
+}
+
+#[test]
+fn story_timer_does_not_emit_battle_chimes() {
+    let mut stage = coin_stage();
+    stage.time_limit = 2;
+    let mut game = game(MultiplayerMode::StoryCoop, stage);
+    menu(&mut game, MenuAction::Confirm);
+    for _ in 1..60 {
+        assert!(!frame(&mut game)
+            .cues
+            .iter()
+            .any(|(_, cue)| *cue == AudioCue::BattleCountdown));
+    }
+}
+
+#[test]
+fn authored_room_reverb_follows_the_active_course_and_checkpoint() {
+    let mut game = game(MultiplayerMode::StoryCoop, coin_stage());
+    let course = course(0, 0);
+    assert!(game
+        .register_room_audio(course, 255, native_audio::RoomReverb::Cavern)
+        .is_err());
+    game.register_room_audio(course, 1, native_audio::RoomReverb::StoneHall)
+        .unwrap();
+    game.set_sound(AudioCue::Jump, effect(16000, 1));
+    let mut dry = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    dry.register_room_audio(course, 1, native_audio::RoomReverb::Dry)
+        .unwrap();
+    menu(&mut game, MenuAction::Confirm);
+    menu(&mut dry, MenuAction::Confirm);
+    let jump = [Input {
+        jump: true,
+        ..Input::default()
+    }];
+    assert_eq!(
+        game.tick(None, &jump).unwrap().pcm,
+        dry.tick(None, &jump).unwrap().pcm
+    );
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    for tick in 1..=6 {
+        let wet = frame(&mut game);
+        let plain = frame(&mut dry);
+        assert_eq!(wet.digests(), frame(&mut restored).digests());
+        if tick == 4 {
+            assert_ne!(wet.digests().pcm, plain.digests().pcm);
+        }
+    }
+}

@@ -10,6 +10,7 @@ pub enum MultiplayerMode {
 pub struct Standing {
     pub player: u8,
     pub coins: u16,
+    pub stars: u8,
     pub score: u32,
 }
 
@@ -58,8 +59,8 @@ impl Multiplayer {
             return None;
         }
         let rank = |p: &Standing| match self.mode {
-            MultiplayerMode::CoinBattle => u32::from(p.coins),
-            _ => p.score,
+            MultiplayerMode::CoinBattle => (u32::from(p.coins), p.stars, p.score),
+            _ => (p.score, p.stars, u32::from(p.coins)),
         };
         let mut standings: Vec<_> = self
             .players
@@ -67,6 +68,7 @@ impl Multiplayer {
             .map(|p| Standing {
                 player: p.id,
                 coins: p.coins,
+                stars: p.stars,
                 score: p.score,
             })
             .collect();
@@ -290,5 +292,60 @@ mod tests {
         m.collect_star(3);
         assert_eq!(m.players[3].stars, 1);
         assert_eq!(m.players[3].score, 1000);
+    }
+}
+
+#[cfg(test)]
+mod battle_tests {
+    use super::*;
+
+    fn battle(mode: MultiplayerMode) -> Multiplayer {
+        Multiplayer::new(
+            mode,
+            4,
+            Vec3::ZERO,
+            Vec3 {
+                x: 100.0,
+                y: 100.0,
+                z: 0.0,
+            },
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn coins_rank_before_stars_in_coin_battle() {
+        let mut party = battle(MultiplayerMode::CoinBattle);
+        party.collect_coin(0, 3);
+        party.collect_coin(1, 2);
+        party.collect_star(1);
+        assert_eq!(party.result().unwrap().winners, [0]);
+    }
+
+    #[test]
+    fn stars_decide_equal_coin_tallies() {
+        let mut party = battle(MultiplayerMode::CoinBattle);
+        party.collect_coin(0, 2);
+        party.collect_coin(1, 2);
+        party.collect_star(1);
+        let result = party.result().unwrap();
+        assert_eq!(result.winners, [1]);
+        assert_eq!(result.standings[0].stars, 1);
+    }
+
+    #[test]
+    fn free_for_all_uses_stars_before_coins_at_equal_points() {
+        let mut party = battle(MultiplayerMode::FreeForAll);
+        party.collect_coin(0, 10);
+        party.collect_star(3);
+        assert_eq!(party.result().unwrap().winners, [3]);
+    }
+
+    #[test]
+    fn exact_ties_share_first_place_in_seat_order() {
+        let mut party = battle(MultiplayerMode::CoinBattle);
+        party.collect_star(3);
+        party.collect_star(1);
+        assert_eq!(party.result().unwrap().winners, [1, 3]);
     }
 }
