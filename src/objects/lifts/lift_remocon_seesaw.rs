@@ -381,17 +381,18 @@ pub unsafe fn track_remo_lift_rider_806d1d30(actor: usize) {
 /// medium - the two clamps and both constants are explicit; the float
 /// prototype is `// inferred:` from the `(double)` casts in the C.
 pub unsafe fn calculate_angle(actor: usize) -> u32 {
-    let angle = call_f32x2_u32(
+    let raw = call_f32x2_u32(
         0x800B_3980,
         platform::read_f32(crate::platform::rel(0x807C_B4F0)),
         platform::read_f32(crate::platform::rel(0x807C_B4F4)),
         DaLiftRemoconSeesaw::at(actor).rider_slot() as i32 as u32,
-    ) as u16 as i16 as i32;
+    );
+    let angle = raw as i16 as i32;
     if angle < 0x1A2C {
         if angle < -0x1A2B {
             0xFFFF_E5D4
         } else {
-            angle as u32
+            raw
         }
     } else {
         0x1A2C

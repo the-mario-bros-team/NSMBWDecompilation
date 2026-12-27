@@ -1075,13 +1075,13 @@ pub unsafe fn wiggler_forward_ledge_probe_80a70fe0(actor: usize) -> u32 {
     };
     let probe_y = ro_f32(F_4) + body.pos().y();
 
-    let mut position = GuestLocal::new([0u32; 3]);
+    let mut position = GuestLocal::at_frame(0x10, [0u32; 3]);
     position[0] = probe_x.to_bits();
     position[1] = probe_y.to_bits();
     position[2] = body.pos().z().to_bits();
 
-    let mut height = GuestLocal::new([ro_f32(F_0).to_bits()]);
-    let mut hit = GuestLocal::new([0xFFFF_FFFFu32]);
+    let mut height = GuestLocal::at_frame(0xC, [ro_f32(F_0).to_bits()]);
+    let mut hit = GuestLocal::at_frame(8, [0xFFFF_FFFFu32]);
     let probed = call6(
         D_BC_CHECK_GROUND,
         position.as_mut_ptr() as u32,

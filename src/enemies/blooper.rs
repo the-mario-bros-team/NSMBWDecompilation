@@ -244,12 +244,12 @@ pub unsafe fn da_en_gesso_execute_state_swim_wait(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(zero);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(zero);
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let target = if other == 0
-            || other_body.pos().y() < read_f32(crate::platform::rel(DAT_80B2D438)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y()
+        let target = if other != 0
+            && other_body.pos().y() >= read_f32(crate::platform::rel(DAT_80B2D438)) + DBaseActor::at(actor).pos().y()
         {
-            crate::platform::rel(DESC_80B71F90)
-        } else {
             crate::platform::rel(DESC_80B71F10)
+        } else {
+            crate::platform::rel(DESC_80B71F90)
         };
         call2(
             platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,

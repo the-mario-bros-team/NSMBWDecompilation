@@ -615,10 +615,8 @@ pub unsafe fn glpole_record_player_grab_and_award_score_80a67f40(actor: usize, t
     // observed: the export recovers `actor`, `target`, `player` and `bucket`
     // from the four live incoming registers `r3..r6`; the `0x802DCD70`
     // prologue is the `_savegpr_26` pair and returns nothing.
-    let mut z = crate::game::layouts::DBaseActor::at(actor as usize).pos().z();
-    let mut x = crate::game::layouts::DBaseActor::at(actor as usize).pos().x();
-    // observed: the export loads `+0xB0` into the y slot of the spawn vector
-    // and overwrites it before the spawn, so only the recomputed y is used.
+    let pos = DBaseActor::at(actor).pos();
+    let mut point = crate::platform::GuestLocal::at_frame(8, [pos.x(), pos.y(), pos.z()]);
     let height = goal.reference_height() - target_body.pos().y();
 
     let mut bucket = bucket;
@@ -645,20 +643,26 @@ pub unsafe fn glpole_record_player_grab_and_award_score_80a67f40(actor: usize, t
         if (bucket & 0xFFFF) == 0 && da_en_glpole_is_top_of_flag_pole(actor as u32, goal.recorded_mask() as u32, player as i32) != 0 {
             state = 9;
         }
-        let slot = goal.slot_count() as usize;
-        write_f32(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A3C, target_body.pos().y());
-        platform::write_u16(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A38, state as u16);
-        platform::write_u8(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A44, player as u8);
-        platform::write_u32(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A40, (slot + 1) as u32);
-        platform::write_u8(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A45, 0);
-        if slot == 0 {
-            platform::write_u8(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A45, 1);
+        // Each indexed store reloads the slot count from +0xA9C.
+        let field = |offset: usize| {
+            (actor as u32)
+                .wrapping_add((goal.slot_count() as u32) << 4)
+                .wrapping_add(offset as u32) as usize
+        };
+        write_f32(field(DaEnGlpole::OFFSET_UNK_A3C), target_body.pos().y());
+        platform::write_u16(field(DaEnGlpole::OFFSET_UNK_A38), state as u16);
+        platform::write_u8(field(DaEnGlpole::OFFSET_UNK_A44), player as u8);
+        platform::write_u32(field(DaEnGlpole::OFFSET_UNK_A40), goal.slot_count().wrapping_add(1) as u32);
+        platform::write_u8(field(DaEnGlpole::OFFSET_UNK_A45), 0);
+        if goal.slot_count() == 0 {
+            platform::write_u8(field(DaEnGlpole::OFFSET_UNK_A45), 1);
         } else {
             platform::in_frame(crate::platform::rel(0x80A6_7D50u32), || da_en_glpole_fun_80_a0_a9_f0(actor));
         }
-        x -= read_f32(crate::platform::rel(F32_80B2D628));
-        let y = goal.spawn_base_y() + read_f32(crate::platform::rel(TBL_80B2D618) + slot * 4);
-        let mut point = crate::platform::GuestLocal::new( [x, y, z]);
+        point[0] -= read_f32(crate::platform::rel(F32_80B2D628));
+        let table = crate::platform::rel(TBL_80B2D618) as u32;
+        let offset = (goal.slot_count() as u32) << 2;
+        point[1] = goal.spawn_base_y() + read_f32(table.wrapping_add(offset) as usize);
         if state == 9 {
             call4(D_GAME_COM_CREATE_SMALL_SCORE, point.as_mut_ptr() as u32, 0x10, player, 1);
             call3(DA_PY_MNG_ADD_REST, player, 1, 1);
@@ -677,7 +681,7 @@ pub unsafe fn glpole_record_player_grab_and_award_score_80a67f40(actor: usize, t
                 player,
             );
         }
-        goal.set_slot_count((slot + 1) as i32);
+        goal.set_slot_count(goal.slot_count().wrapping_add(1));
     }
     bucket
 }
@@ -1034,7 +1038,7 @@ pub unsafe fn glpole_capture_players_then_change_state_80a684f0(actor: usize) {
 
     // Timed path.
     if goal.attached_mask() == 0 {
-        goal.set_timer(read_f32(crate::platform::rel(F32_80B493A0)) as u16);
+        goal.set_timer(crate::rel_fill::fctiwz(read_f32(crate::platform::rel(F32_80B493A0))) as u16);
     }
     let mut bit = 1u8;
     let mut index = 0u32;
@@ -1081,7 +1085,7 @@ pub unsafe fn glpole_capture_players_then_change_state_80a684f0(actor: usize) {
             );
         } else {
             goal.set_all_attached(1);
-            goal.set_timer(read_f32(crate::platform::rel(F32_80B493A4)) as u16);
+            goal.set_timer(crate::rel_fill::fctiwz(read_f32(crate::platform::rel(F32_80B493A4))) as u16);
         }
     }
 }
