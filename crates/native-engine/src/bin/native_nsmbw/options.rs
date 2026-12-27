@@ -4,7 +4,7 @@ use std::{ffi::OsString, path::PathBuf};
 
 pub(super) const HELP: &str = "\
 native-nsmbw --headless-demo --ticks N [--out-png PATH] [--out-wav PATH]
-native-nsmbw --course-archive PATH --goal X,Y,W,H --ticks N
+native-nsmbw --course-arc PATH --ticks N [--goal X,Y,W,H]
             [--tileset SLOT PATH] [--course-file N] [--entrance N] [--save-in PATH]
 native-nsmbw --campaign-soak --ticks N
 native-nsmbw --boss-demo --ticks N
@@ -12,7 +12,7 @@ native-nsmbw --benchmark-ticks N [--width W --height H]
 
 Headless modes also accept --script PATH, --inputs SCRIPT, --width W --height H,
 --out-png PATH, --out-wav PATH, --out-save PATH, --save-slot 1..3,
-and --multiplayer 1..4.
+and --multiplayer 1..4.\nRecord or play a party input file with --record-replay PATH or --play-replay PATH.\nUse --verify-determinism to compare a second run and --summary-json PATH to save the report.
 
 Resolutions: 640x360 (default), 854x480, 1280x720.
 Script: one action per tick: . idle, l left, r right, j jump,
@@ -31,7 +31,7 @@ pub(super) enum Mode {
 
 pub(super) struct Options {
     pub mode: Mode,
-    pub ticks: usize,
+    pub ticks: Option<usize>,
     pub resolution: Resolution,
     pub png: Option<PathBuf>,
     pub wav: Option<PathBuf>,
@@ -40,14 +40,18 @@ pub(super) struct Options {
     pub script_path: Option<PathBuf>,
     pub archive: Option<ArchiveOptions>,
     pub save_slot: Option<u8>,
-    pub players: u8,
+    pub players: Option<u8>,
+    pub record_replay: Option<PathBuf>,
+    pub play_replay: Option<PathBuf>,
+    pub verify_determinism: bool,
+    pub summary_json: Option<PathBuf>,
 }
 
 pub(super) struct ArchiveOptions {
     pub path: PathBuf,
-    pub goal: Aabb,
+    pub goal: Option<Aabb>,
     pub tilesets: [Option<PathBuf>; 4],
-    pub file: u8,
+    pub file: Option<u8>,
     pub entrance: Option<u8>,
     pub save_in: Option<PathBuf>,
 }
@@ -59,6 +63,8 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         (None, None, None, None, None);
     let (mut script_path, mut save_out) = (None, None);
     let (mut save_slot, mut players) = (None, None);
+    let (mut record_replay, mut play_replay, mut summary_json) = (None, None, None);
+    let (mut verify_determinism, mut archive_requires_goal) = (false, false);
     let mut tilesets = [None, None, None, None];
     while let Some(arg) = args.next() {
         let flag = arg.to_str().ok_or("option name must be valid UTF-8")?;
@@ -82,10 +88,15 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                 once(&mut players, n as u8, flag)?;
             }
             "--campaign-soak" => once(&mut mode, Mode::Campaign, flag)?,
-            "--course-archive" => {
+            "--course-archive" | "--course-arc" => {
                 once(&mut mode, Mode::Archive, flag)?;
                 archive = Some(PathBuf::from(value()?));
+                archive_requires_goal = flag == "--course-archive";
             }
+            "--record-replay" => once(&mut record_replay, PathBuf::from(value()?), flag)?,
+            "--play-replay" => once(&mut play_replay, PathBuf::from(value()?), flag)?,
+            "--summary-json" => once(&mut summary_json, PathBuf::from(value()?), flag)?,
+            "--verify-determinism" => verify_determinism = true,
             "--goal" => once(&mut goal, goal_region(value()?)?, flag)?,
             "--course-file" => {
                 let n = number(value()?, flag)?;
@@ -141,16 +152,25 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         }
     }
     let mode = mode
+        .or_else(|| play_replay.as_ref().map(|_| Mode::Demo))
         .ok_or("choose --headless-demo, --course-archive, --campaign-soak or --benchmark-ticks")?;
+    if play_replay.is_some()
+        && (inputs.is_some() || script_path.is_some() || record_replay.is_some())
+    {
+        return Err("replay playback cannot be combined with script input or recording".into());
+    }
     if inputs.is_some() && script_path.is_some() {
         return Err("choose --inputs or --script".into());
     }
     let archive = if let Some(path) = archive {
+        if archive_requires_goal && goal.is_none() {
+            return Err("--course-archive requires --goal X,Y,W,H".into());
+        }
         Some(ArchiveOptions {
             path,
-            goal: goal.ok_or("--course-archive requires --goal X,Y,W,H")?,
+            goal,
             tilesets,
-            file: file.unwrap_or(1),
+            file: file.or(archive_requires_goal.then_some(1)),
             entrance,
             save_in,
         })
@@ -166,10 +186,13 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         None
     };
     let ticks = match mode {
-        Mode::Demo => demo_ticks.ok_or("--headless-demo requires --ticks")?,
-        Mode::Boss | Mode::Archive | Mode::Campaign => {
-            demo_ticks.ok_or("headless mode requires --ticks")?
+        Mode::Demo if play_replay.is_none() => {
+            Some(demo_ticks.ok_or("--headless-demo requires --ticks")?)
         }
+        Mode::Boss | Mode::Archive | Mode::Campaign if play_replay.is_none() => {
+            Some(demo_ticks.ok_or("headless mode requires --ticks")?)
+        }
+        Mode::Demo | Mode::Boss | Mode::Archive | Mode::Campaign => demo_ticks,
         Mode::Benchmark => {
             if demo_ticks.is_some()
                 || png.is_some()
@@ -179,10 +202,13 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                 || save_out.is_some()
                 || save_slot.is_some()
                 || players.is_some()
+                || record_replay.is_some()
+                || play_replay.is_some()
+                || verify_determinism
             {
                 return Err("benchmark accepts only a tick count and optional resolution".into());
             }
-            benchmark_ticks.ok_or("--benchmark-ticks requires a count")?
+            Some(benchmark_ticks.ok_or("--benchmark-ticks requires a count")?)
         }
     };
     let resolution = match (width, height) {
@@ -198,6 +224,18 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     if save_out.is_some() && (save_out == png || save_out == wav) {
         return Err("save and media must use different paths".into());
     }
+    let outputs: Vec<_> = [&png, &wav, &save_out, &record_replay, &summary_json]
+        .into_iter()
+        .flatten()
+        .collect();
+    for (i, path) in outputs.iter().enumerate() {
+        if outputs[..i].contains(path)
+            || play_replay.as_ref() == Some(*path)
+            || script_path.as_ref() == Some(*path)
+        {
+            return Err("input and output files need distinct paths".into());
+        }
+    }
     Ok(Some(Options {
         mode,
         ticks,
@@ -209,7 +247,11 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         script_path,
         archive,
         save_slot,
-        players: players.unwrap_or(1),
+        players,
+        record_replay,
+        play_replay,
+        verify_determinism,
+        summary_json,
     }))
 }
 

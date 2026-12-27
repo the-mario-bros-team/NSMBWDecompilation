@@ -1,3 +1,4 @@
+mod atlas;
 mod campaign;
 mod course_play;
 mod environment;

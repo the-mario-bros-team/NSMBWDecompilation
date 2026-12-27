@@ -426,3 +426,265 @@ fn compact_story_actions_match_script_file_controls() {
         demo("20", &["--multiplayer", "2", "--script", path(&script)])
     );
 }
+
+#[test]
+fn course_arc_can_explore_authored_archive_without_a_goal() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = authored(&tmp);
+    let output = stdout(run(&[
+        "--course-arc",
+        path(&arc),
+        "--tileset",
+        "0",
+        path(&tiles),
+        "--ticks",
+        "30",
+        "--inputs",
+        "",
+    ]));
+    assert_eq!(field(&output, "mode"), "course-archive");
+    assert_eq!(field(&output, "screen"), "Stage");
+    assert_eq!(field(&output, "gameplay_ticks"), "30");
+}
+
+#[test]
+fn course_arc_alias_matches_existing_archive_mode_with_a_goal() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = authored(&tmp);
+    let mut args = archive(&arc, &tiles, &[]);
+    let legacy = stdout(run_owned(&args));
+    args[0] = "--course-arc".into();
+    assert_eq!(stdout(run_owned(&args)), legacy);
+}
+
+#[test]
+fn archive_alias_rejects_an_invalid_u8_file() {
+    let tmp = Scratch::new();
+    let file = tmp.path("invalid.arc");
+    fs::write(&file, b"broken archive").unwrap();
+    let output = run(&["--course-arc", path(&file), "--ticks", "10"]);
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+}
+
+#[test]
+fn replay_infers_tick_count_and_party_size_from_recording() {
+    let tmp = Scratch::new();
+    let file = tmp.path("party.nirp");
+    let recorded = demo(
+        "70",
+        &[
+            "--record-replay",
+            path(&file),
+            "--multiplayer",
+            "3",
+            "--inputs",
+            "Rrrj",
+        ],
+    );
+    let replay = stdout(run(&["--play-replay", path(&file)]));
+    assert_eq!(field(&replay, "ticks"), "70");
+    assert_eq!(field(&replay, "players"), "3");
+    assert_eq!(recorded, replay);
+}
+
+#[test]
+fn independently_controlled_four_player_replay_verifies() {
+    use native_runtime::{party_replay::PartyReplay, Input};
+    let tmp = Scratch::new();
+    let file = tmp.path("independent.nirp");
+    let mut tape = PartyReplay::new(4).unwrap();
+    for i in 0..100 {
+        tape.push(&[
+            Input {
+                right: i > 10,
+                ..Input::default()
+            },
+            Input {
+                left: i > 10,
+                ..Input::default()
+            },
+            Input {
+                jump: i % 20 == 0,
+                ..Input::default()
+            },
+            Input {
+                spin: i % 8 == 0,
+                ..Input::default()
+            },
+        ])
+        .unwrap();
+    }
+    fs::write(&file, tape.to_bytes()).unwrap();
+    let output = stdout(run(&["--play-replay", path(&file), "--verify-determinism"]));
+    assert_eq!(field(&output, "determinism_verified"), "true");
+    assert_eq!(field(&output, "players"), "4");
+    assert_ne!(
+        field(&output, "state_digest"),
+        field(&demo("100", &["--multiplayer", "4"]), "state_digest")
+    );
+}
+
+#[test]
+fn boss_replay_preserves_dynamic_attack_and_exit_controls() {
+    let tmp = Scratch::new();
+    let file = tmp.path("arena.nirp");
+    let first = stdout(run(&[
+        "--boss-demo",
+        "--ticks",
+        "320",
+        "--record-replay",
+        path(&file),
+    ]));
+    let second = stdout(run(&["--boss-demo", "--play-replay", path(&file)]));
+    assert_eq!(field(&first, "screen"), "CourseClear");
+    assert_eq!(first, second);
+}
+
+#[test]
+fn campaign_replay_matches_across_save_reload() {
+    let tmp = Scratch::new();
+    let file = tmp.path("campaign.nirp");
+    let first = stdout(run(&[
+        "--campaign-soak",
+        "--ticks",
+        "400",
+        "--record-replay",
+        path(&file),
+    ]));
+    let second = stdout(run(&["--campaign-soak", "--play-replay", path(&file)]));
+    assert_eq!(field(&first, "cleared_courses"), "5");
+    assert_eq!(field(&first, "reloads"), "1");
+    assert_eq!(first, second);
+}
+
+#[test]
+fn authored_archive_replay_matches_world_pixels_and_stereo_output() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = authored(&tmp);
+    let replay = tmp.path("archive.nirp");
+    let before = tmp.path("before.wav");
+    let after = tmp.path("after.wav");
+    let recorded = stdout(run_owned(&archive(
+        &arc,
+        &tiles,
+        &["--record-replay", path(&replay), "--out-wav", path(&before)],
+    )));
+    let played = stdout(run_owned(&archive(
+        &arc,
+        &tiles,
+        &[
+            "--play-replay",
+            path(&replay),
+            "--verify-determinism",
+            "--out-wav",
+            path(&after),
+        ],
+    )));
+    for key in [
+        "pixel_digest",
+        "pcm_digest",
+        "replay_digest",
+        "state_digest",
+    ] {
+        assert_eq!(field(&recorded, key), field(&played, key));
+    }
+    assert_eq!(fs::read(before).unwrap(), fs::read(after).unwrap());
+}
+
+#[test]
+fn summary_json_matches_stdout_and_reports_verification() {
+    let tmp = Scratch::new();
+    let summary = tmp.path("summary.json");
+    let output = demo(
+        "12",
+        &["--summary-json", path(&summary), "--verify-determinism"],
+    );
+    assert_eq!(fs::read_to_string(summary).unwrap(), output);
+    assert_eq!(field(&output, "determinism_verified"), "true");
+}
+
+#[test]
+fn summary_does_not_overwrite_an_existing_file() {
+    let tmp = Scratch::new();
+    let summary = tmp.path("summary.json");
+    fs::write(&summary, "keep").unwrap();
+    let output = run(&[
+        "--headless-demo",
+        "--ticks",
+        "2",
+        "--summary-json",
+        path(&summary),
+    ]);
+    assert!(!output.status.success());
+    assert_eq!(fs::read_to_string(summary).unwrap(), "keep");
+}
+
+#[test]
+fn playback_rejects_conflicting_script_input() {
+    rejection(
+        &["--play-replay", "test.nirp", "--inputs", "r"],
+        "playback cannot be combined",
+    );
+}
+
+#[test]
+fn sealed_replay_rejects_wrong_party_or_wrong_initial_session() {
+    let tmp = Scratch::new();
+    let replay = tmp.path("wrong.nirp");
+    demo(
+        "20",
+        &["--record-replay", path(&replay), "--multiplayer", "2"],
+    );
+    rejection(
+        &["--play-replay", path(&replay), "--multiplayer", "4"],
+        "tick count or party size",
+    );
+    rejection(
+        &["--boss-demo", "--play-replay", path(&replay)],
+        "initial state differs",
+    );
+}
+
+#[test]
+fn sealed_replay_detects_changed_frame_digest() {
+    let tmp = Scratch::new();
+    let replay = tmp.path("changed.nirp");
+    demo("20", &["--record-replay", path(&replay)]);
+    let mut bytes = fs::read(&replay).unwrap();
+    *bytes.last_mut().unwrap() ^= 1;
+    fs::write(&replay, bytes).unwrap();
+    rejection(&["--play-replay", path(&replay)], "frame digest mismatch");
+}
+
+#[test]
+fn record_and_summary_require_distinct_paths() {
+    let tmp = Scratch::new();
+    let file = tmp.path("same");
+    rejection(
+        &[
+            "--headless-demo",
+            "--ticks",
+            "2",
+            "--record-replay",
+            path(&file),
+            "--summary-json",
+            path(&file),
+        ],
+        "distinct paths",
+    );
+    assert!(!file.exists());
+}
+
+#[test]
+fn course_arc_defaults_to_lowest_available_file_when_course_one_is_absent() {
+    let tmp = Scratch::new();
+    let archive = tmp.path("course-two.arc");
+    fs::write(
+        &archive,
+        pack(&[("course", &[("course2.bin", stage_bytes())])]),
+    )
+    .unwrap();
+    let output = stdout(run(&["--course-arc", path(&archive), "--ticks", "12"]));
+    assert_eq!(field(&output, "gameplay_ticks"), "12");
+}

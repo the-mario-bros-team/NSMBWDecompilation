@@ -58,3 +58,11 @@ Story co-op players can set `Input::bubble` to float in a rescue bubble. Contact
 Use `register_course_features` or `CourseArchive::register_with_features` to supply an authored midpoint checkpoint, an optional glider, and timed assist inputs. Midpoint checkpoints preserve the current attempt's progress and respawn eligible players after a hazard wipeout. Engine snapshots preserve the active checkpoint, bubble timers, glider pickups, thrown seed, and assist cursor.
 
 Set `Input::interact` to mount the glider and collect nearby fruit or seeds. Hold jump in midair for a short burst of lift. A second interaction throws a carried seed, and every three fruits grant a power reward. An authored solo assist is available after eight course losses. `Command::StartAssist` starts the route and `Command::StopAssist` returns control. The compact replay inputs `b` and `i` map to bubble and interact.
+
+## Party replay and nine-world progression
+
+`--course-arc PATH --ticks N` runs a caller-authored U8 course through the same archive adapter as `--course-archive`. Supply collision tilesets with `--tileset SLOT PATH` when the selected layer references them. Use `--goal X,Y,W,H` to test a finish region. Omitting it runs the simulation without a reachable exit.
+
+Use `--record-replay PATH` to record the controls sent to each party slot. Use `--play-replay PATH` to infer the party size and tick count from the recording. Playback defaults to the demo. For a campaign, arena, or archive run, supply the same mode and setup options when playing the tape. Recordings written by the CLI include the initial and final state digests and the ordered frame digest, which are checked during playback. Use `--verify-determinism` to run an independent simulation and compare the runtime snapshot and frame digests on every tick. `--summary-json PATH` writes the same JSON report printed to standard output.
+
+`Campaign::original` supplies a nine-world roster and route graph for original courses. The regular route runs through each world's ambush arena and castle. Secret exits open optional cannon nodes, which activate on the map and save their destination unlock. Stage authors supply the course geometry and register an arena for each ambush. The active save profile exposes five badges for the finale, regular clears, regular coins, bonus coins, and all exits.

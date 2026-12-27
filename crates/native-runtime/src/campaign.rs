@@ -1,6 +1,6 @@
 //! Campaign rules over the supplied course roster, route graph, and save slot.
 
-use crate::world::{CourseId, CourseUnlockGraph, WorldProgress};
+use crate::world::{CourseId, CourseUnlockGraph, UnlockEdge, WorldProgress};
 use game_files::save::{Completion, CourseFlags, Slot};
 use std::collections::BTreeMap;
 
@@ -9,6 +9,15 @@ pub const STAR_ROAD_WORLD: u8 = 8;
 pub const WORLD_STAR_COINS: u8 = 24;
 pub const SUPER_GUIDE_DEATHS: u8 = 8;
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ProfileBadges {
+    pub finale: bool,
+    pub regular_exits: bool,
+    pub regular_coins: bool,
+    pub bonus_coins: bool,
+    pub all_exits: bool,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CourseRole {
     Regular,
@@ -16,6 +25,8 @@ pub enum CourseRole {
     Castle,
     Airship,
     StarRoad,
+    Cannon,
+    Ambush,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +54,9 @@ impl Campaign {
             let id = course.id;
             if CourseId::new(id.world, id.course).is_none() || course.star_coins & !7 != 0 {
                 return Err("invalid campaign course or Star Coin mask");
+            }
+            if course.role == CourseRole::Cannon && (course.secret_exit || course.star_coins != 0) {
+                return Err("cannon nodes cannot contain coins or a secret exit");
             }
             match (id.world, course.role) {
                 (0..REGULAR_WORLDS, CourseRole::StarRoad) => {
@@ -74,6 +88,142 @@ impl Campaign {
             }
         }
         Ok(Self { courses: roster })
+    }
+
+    /// A complete original course roster and progression graph.
+    pub fn original() -> (Self, CourseUnlockGraph) {
+        let id = |world, course| CourseId { world, course };
+        let mut courses = Vec::new();
+        let mut graph = CourseUnlockGraph::default();
+        let mut route = |from, to, requires_secret| {
+            graph.add(UnlockEdge {
+                from,
+                to,
+                requires_secret,
+            })
+        };
+        for world in 0..REGULAR_WORLDS {
+            let node = |course| id(world, course);
+            for index in 0..8 {
+                courses.push(CampaignCourse {
+                    id: node(index),
+                    role: match index {
+                        3 => CourseRole::Tower,
+                        6 => CourseRole::Airship,
+                        7 => CourseRole::Castle,
+                        _ => CourseRole::Regular,
+                    },
+                    secret_exit: index == 1 && world + 2 < REGULAR_WORLDS,
+                    star_coins: 7,
+                });
+            }
+            for (from, to) in [
+                (0, 1),
+                (1, 2),
+                (2, 9),
+                (9, 3),
+                (3, 4),
+                (4, 5),
+                (5, 6),
+                (6, 7),
+            ] {
+                route(node(from), node(to), false);
+            }
+            courses.push(CampaignCourse {
+                id: node(9),
+                role: CourseRole::Ambush,
+                secret_exit: false,
+                star_coins: 0,
+            });
+            if world + 1 < REGULAR_WORLDS {
+                route(node(7), id(world + 1, 0), false);
+            }
+            if world + 2 < REGULAR_WORLDS {
+                courses.push(CampaignCourse {
+                    id: node(8),
+                    role: CourseRole::Cannon,
+                    secret_exit: false,
+                    star_coins: 0,
+                });
+                route(node(1), node(8), true);
+                route(node(8), id(world + 2, 0), false);
+            }
+            courses.push(CampaignCourse {
+                id: id(STAR_ROAD_WORLD, world),
+                role: CourseRole::StarRoad,
+                secret_exit: false,
+                star_coins: 7,
+            });
+        }
+        let campaign = Self::new(courses).expect("original campaign roster is complete");
+        debug_assert!(campaign.validate_graph(&graph).is_ok());
+        (campaign, graph)
+    }
+
+    /// Check that every authored route has usable endpoints and exit rules.
+    pub fn validate_graph(&self, graph: &CourseUnlockGraph) -> Result<(), &'static str> {
+        for edge in graph.edges() {
+            let from = self
+                .course(edge.from)
+                .ok_or("route source is outside the campaign")?;
+            let to = self
+                .course(edge.to)
+                .ok_or("route destination is outside the campaign")?;
+            if from.id == to.id
+                || to.role == CourseRole::StarRoad
+                || (edge.requires_secret && !from.secret_exit)
+            {
+                return Err("invalid campaign route or exit");
+            }
+        }
+        for id in self.cannons() {
+            if self.cannon_destination(graph, id).is_none() {
+                return Err("cannon needs a secret approach and one forward destination");
+            }
+        }
+        Ok(())
+    }
+
+    pub fn cannons(&self) -> impl Iterator<Item = CourseId> + '_ {
+        self.courses
+            .values()
+            .filter(|course| course.role == CourseRole::Cannon)
+            .map(|course| course.id)
+    }
+
+    pub fn cannon_destination(&self, graph: &CourseUnlockGraph, id: CourseId) -> Option<CourseId> {
+        if self.course(id)?.role != CourseRole::Cannon
+            || !graph.edges().iter().any(|edge| {
+                edge.to == id
+                    && edge.requires_secret
+                    && self
+                        .course(edge.from)
+                        .is_some_and(|source| source.secret_exit)
+            })
+        {
+            return None;
+        }
+        let mut exits = graph.edges().iter().filter(|edge| edge.from == id);
+        let edge = exits.next()?;
+        (exits.next().is_none()
+            && !edge.requires_secret
+            && edge.to.world > id.world
+            && edge.to.world < REGULAR_WORLDS
+            && self.course(edge.to).is_some_and(|course| {
+                !matches!(course.role, CourseRole::Cannon | CourseRole::Ambush)
+            }))
+        .then_some(edge.to)
+    }
+
+    pub fn badges(&self, slot: &Slot) -> ProfileBadges {
+        let rank = self.completion_flags(slot);
+        ProfileBadges {
+            finale: rank & Completion::FINAL_BOSS != 0,
+            regular_exits: rank & Completion::COMPLETE != 0,
+            regular_coins: rank & Completion::ALL_REGULAR_COINS != 0,
+            bonus_coins: rank & Completion::ALL_SPECIAL_COINS != 0,
+            all_exits: rank & Completion::ALL_GOALS != 0,
+        }
     }
 
     pub fn course(&self, id: CourseId) -> Option<&CampaignCourse> {

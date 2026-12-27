@@ -1,7 +1,5 @@
 use super::demo;
-use native_engine::{
-    replay::InputScript, retail_bridge::boot_from_save, Command, EngineFrame, NativeEngine,
-};
+use native_engine::{retail_bridge::boot_from_save, Command, EngineFrame, NativeEngine};
 use native_runtime::{CourseId, CourseUnlockGraph, Environment, Input, UnlockEdge, Wind};
 use native_ui::screens::{MenuAction, Screen};
 use std::error::Error;
@@ -81,11 +79,14 @@ impl Soak {
         Ok(engine)
     }
 
+    pub(super) fn default_input(&self) -> Input {
+        demo::default_input(self.course_ticks)
+    }
+
     pub(super) fn tick(
         &mut self,
         engine: &mut NativeEngine,
-        index: usize,
-        script: Option<&InputScript>,
+        inputs: &[Input],
     ) -> Result<EngineFrame, Box<dyn Error>> {
         if self.cleared == RELOAD_AFTER && self.reloads == 0 {
             let bytes = engine.save_bytes();
@@ -114,18 +115,14 @@ impl Soak {
             Screen::GameOver => return Err("campaign soak reached Game Over".into()),
             _ => None,
         };
-        let input = if before == Screen::Stage {
-            let action = script.map_or_else(
-                || demo::default_input(self.course_ticks),
-                |script| script.input_at(index),
-            );
+        let controls = if before == Screen::Stage {
             self.course_ticks += 1;
-            action
+            inputs
         } else {
-            Input::default()
+            &[]
         };
         let start = engine.session().tick_count();
-        let frame = engine.tick(command, &[input])?;
+        let frame = engine.tick(command, controls)?;
         self.gameplay_ticks += engine.session().tick_count().wrapping_sub(start);
         if frame.screen == Screen::CourseClear && before != Screen::CourseClear {
             if frame.committed_save.is_none() {

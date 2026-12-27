@@ -188,6 +188,20 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         Screen::WorldMap => match state.selected {
             None => "No courses registered".into(),
             Some(id) if !session.can_enter(id).unwrap_or(false) => "Course locked".into(),
+            Some(id)
+                if session
+                    .campaign_course(id)
+                    .is_some_and(|course| course.role == native_runtime::CourseRole::Cannon) =>
+            {
+                "Warp cannon".into()
+            }
+            Some(id)
+                if session
+                    .campaign_course(id)
+                    .is_some_and(|course| course.role == native_runtime::CourseRole::Ambush) =>
+            {
+                "Ambush arena".into()
+            }
             Some(_) => return frame,
         },
         Screen::Stage => return frame,

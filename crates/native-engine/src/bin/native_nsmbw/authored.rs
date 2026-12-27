@@ -15,11 +15,11 @@ pub(super) fn boot(
     players: u8,
 ) -> Result<NativeEngine, Box<dyn Error>> {
     let archive = CourseArchive::parse(fs::read(&options.path)?)?;
-    let file = archive
-        .files()
-        .iter()
-        .find(|file| file.number == options.file)
-        .ok_or("course file is missing")?;
+    let file = match options.file {
+        Some(number) => archive.files().iter().find(|file| file.number == number),
+        None => archive.files().iter().min_by_key(|file| file.number),
+    }
+    .ok_or("course file is missing")?;
     let mut tilesets = [None, None, None, None];
     for (slot, path) in options.tilesets.iter().enumerate() {
         if let Some(path) = path {
@@ -42,6 +42,15 @@ pub(super) fn boot(
         .iter()
         .map(|object| (object.kind, ProfileId(object.kind)))
         .collect();
+    let dimensions = grid_size(file);
+    let goal = options.goal.unwrap_or_else(|| {
+        demo::zone(
+            (dimensions.0 as f32 + 1.0) * CELL_SIZE,
+            0.0,
+            CELL_SIZE,
+            CELL_SIZE,
+        )
+    });
     archive.register(
         &mut engine,
         CourseId {
@@ -49,15 +58,15 @@ pub(super) fn boot(
             course: 0,
         },
         CourseImport {
-            file_number: options.file,
+            file_number: file.number,
             entrance: options.entrance,
             profiles,
             tilesets: &tilesets,
             collision_layer: 1,
-            grid_size: grid_size(file),
+            grid_size: dimensions,
             time_limit: 180,
             environment: Environment::default(),
-            normal_goal: options.goal,
+            normal_goal: goal,
             secret_goal: None,
             star_coins: [None; 3],
         },

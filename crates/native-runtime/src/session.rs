@@ -251,6 +251,44 @@ impl GameSession {
         })
     }
 
+    pub fn profile_badges(&self) -> Option<crate::ProfileBadges> {
+        self.campaign
+            .as_ref()
+            .map(|campaign| campaign.badges(self.save_slot()))
+    }
+
+    pub fn campaign_cannons(&self) -> impl Iterator<Item = CourseId> + '_ {
+        self.campaign.iter().flat_map(Campaign::cannons)
+    }
+
+    /// Record the cannon map node and return the authored landing node.
+    pub fn activate_cannon(&mut self, id: CourseId) -> Result<CourseId, &'static str> {
+        if self.phase != SessionPhase::WorldMap || !self.can_enter(id)? {
+            return Err("cannon requires an accessible world map node");
+        }
+        let campaign = self.campaign.as_ref().ok_or("campaign is missing")?;
+        let target = campaign
+            .cannon_destination(&self.graph, id)
+            .ok_or("cannon route is invalid")?;
+        self.save.record_completion(
+            SlotKind::Regular,
+            self.slot,
+            self.graph.clone(),
+            ProgressEvent {
+                course: id,
+                player: 0,
+                normal_exit: true,
+                secret_exit: false,
+                star_coins: 0,
+                award_lives: 0,
+                award_score: 0,
+            },
+        )?;
+        campaign.update_completion(self.save.slot_mut(SlotKind::Regular, self.slot)?);
+        self.save.quick_save(self.slot)?;
+        Ok(target)
+    }
+
     /// A house is an authored map node with its own progress record.
     pub fn claim_gift(&mut self, course: CourseId, item: StockItem) -> Result<(), &'static str> {
         if self.phase != SessionPhase::WorldMap || !self.can_enter(course)? {
@@ -326,6 +364,12 @@ impl GameSession {
         }
         if self.campaign.is_some() && !self.can_enter(course)? {
             return Err("campaign course is locked");
+        }
+        if self
+            .campaign_course(course)
+            .is_some_and(|course| course.role == crate::CourseRole::Cannon)
+        {
+            return Err("cannons activate on the map");
         }
         let modes = self.save_slot().player_modes;
         self.players = (0..usize::from(players))

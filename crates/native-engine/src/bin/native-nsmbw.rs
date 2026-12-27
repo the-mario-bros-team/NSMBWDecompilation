@@ -14,7 +14,10 @@ use native_engine::{
     rasterizer::Framebuffer, replay::InputScript, EngineFrame, NativeEngine, SAMPLES_PER_TICK,
     SAMPLE_RATE,
 };
-use native_runtime::{Input, Vec3};
+use native_runtime::{
+    party_replay::{PartyReplay, ReplayDigests},
+    Input, Vec3,
+};
 use options::{Mode, Options};
 use std::{
     error::Error,
@@ -46,7 +49,14 @@ fn main() -> ExitCode {
         Mode::Benchmark => benchmark(&args),
         _ => headless(&args),
     };
-    match outcome {
+    match outcome.and_then(|summary| {
+        if let Some(path) = &args.summary_json {
+            let mut bytes = summary.as_bytes().to_vec();
+            bytes.push(b'\n');
+            write_new(path, &bytes)?;
+        }
+        Ok(summary)
+    }) {
         Ok(summary) => {
             println!("{summary}");
             ExitCode::SUCCESS
@@ -58,12 +68,81 @@ fn main() -> ExitCode {
     }
 }
 
+fn boot_run(
+    args: &Options,
+    players: u8,
+) -> Result<(NativeEngine, Option<campaign_soak::Soak>), Box<dyn Error>> {
+    let soak = (args.mode == Mode::Campaign).then(campaign_soak::Soak::default);
+    let engine = match &args.archive {
+        Some(options) => authored::boot(options, args.save_slot, players)?,
+        None if soak.is_some() => {
+            campaign_soak::Soak::boot(&demo::blank_save(), args.save_slot, players)?
+        }
+        None => demo::boot(args.save_slot, players, args.mode == Mode::Boss)?,
+    };
+    Ok((engine, soak))
+}
+
+fn advance(
+    engine: &mut NativeEngine,
+    soak: &mut Option<campaign_soak::Soak>,
+    inputs: &[Input],
+) -> Result<EngineFrame, Box<dyn Error>> {
+    match soak {
+        Some(soak) => soak.tick(engine, inputs),
+        None => Ok(engine.tick(None, inputs)?),
+    }
+}
+
+fn default_input(engine: &NativeEngine, soak: Option<&campaign_soak::Soak>, tick: usize) -> Input {
+    if let Some(soak) = soak {
+        return soak.default_input();
+    }
+    if let Some(arena) = engine.encounter() {
+        use native_runtime::encounter::ArenaPhase;
+        let move_to_exit = matches!(arena.phase(), ArenaPhase::Objective | ArenaPhase::Cleared);
+        return Input {
+            right: move_to_exit,
+            spin: !move_to_exit && tick.is_multiple_of(7),
+            ..Input::default()
+        };
+    }
+    demo::default_input(tick)
+}
+
+fn write_new(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let mut file = open_new(path)?;
+    file.write_all(bytes)?;
+    file.flush()
+}
+
 fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
-    let header = args
-        .wav
+    let playback = args
+        .play_replay
         .as_ref()
-        .map(|_| wav_header(args.ticks))
+        .map(|path| PartyReplay::from_bytes(&fs::read(path)?).map_err(io::Error::other))
         .transpose()?;
+    let (ticks, players) = if let Some(tape) = &playback {
+        let length = tape.ticks() as usize;
+        if length == 0
+            || args.ticks.is_some_and(|ticks| length != ticks)
+            || args
+                .players
+                .is_some_and(|players| players != tape.players())
+        {
+            return Err("replay tick count or party size does not match the run".into());
+        }
+        (length, tape.players())
+    } else {
+        (
+            args.ticks.ok_or("no ticks requested")?,
+            args.players.unwrap_or(1),
+        )
+    };
+    if (args.record_replay.is_some() || args.verify_determinism) && u32::try_from(ticks).is_err() {
+        return Err("replay tick count must fit in 32 bits".into());
+    }
+    let header = args.wav.as_ref().map(|_| wav_header(ticks)).transpose()?;
     let file_script = args
         .script_path
         .as_ref()
@@ -74,14 +153,20 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         })
         .transpose()?;
     let script = args.inputs.as_ref().or(file_script.as_ref());
-    let mut soak = (args.mode == Mode::Campaign).then(campaign_soak::Soak::default);
-    let mut engine = match &args.archive {
-        Some(options) => authored::boot(options, args.save_slot, args.players)?,
-        None if soak.is_some() => {
-            campaign_soak::Soak::boot(&demo::blank_save(), args.save_slot, args.players)?
-        }
-        None => demo::boot(args.save_slot, args.players, args.mode == Mode::Boss)?,
-    };
+    let (mut engine, mut soak) = boot_run(args, players)?;
+    let initial_state = engine.session().snapshot_digest();
+    let expected = playback.as_ref().and_then(PartyReplay::digests);
+    if expected.is_some_and(|digest| digest.initial_state != initial_state) {
+        return Err("replay initial state differs from the selected course or save".into());
+    }
+    let mut capture = (args.record_replay.is_some()
+        || (args.verify_determinism && playback.is_none()))
+    .then(|| PartyReplay::new(players))
+    .transpose()?;
+    let mut verification = args
+        .verify_determinism
+        .then(|| boot_run(args, players))
+        .transpose()?;
     let tick_start = engine.session().tick_count();
     let mut png = args.png.as_deref().map(open_new).transpose()?;
     let mut audio = args.wav.as_deref().map(open_new).transpose()?;
@@ -92,29 +177,40 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     let mut pcm_hash = 0xcbf29ce484222325_u64;
     let mut replay_hash = pcm_hash;
     let mut final_frame = None;
-    for tick in 0..args.ticks {
-        let frame = if let Some(soak) = &mut soak {
-            soak.tick(&mut engine, tick, script)?
-        } else {
-            let input = script.map_or_else(
-                || {
-                    if let Some(arena) = engine.encounter() {
-                        use native_runtime::encounter::ArenaPhase;
-                        let move_to_exit =
-                            matches!(arena.phase(), ArenaPhase::Objective | ArenaPhase::Cleared);
-                        Input {
-                            right: move_to_exit,
-                            spin: !move_to_exit && tick.is_multiple_of(7),
-                            ..Input::default()
-                        }
-                    } else {
-                        demo::default_input(tick)
-                    }
-                },
-                |script| script.input_at(tick),
-            );
-            engine.tick(None, &[input])?
+    for tick in 0..ticks {
+        let inputs = match &playback {
+            Some(tape) => tape.input_at(tick as u32).ok_or("replay ended early")?,
+            None => {
+                let mut inputs = [Input::default(); 4];
+                inputs[0] = script.map_or_else(
+                    || default_input(&engine, soak.as_ref(), tick),
+                    |script| script.input_at(tick),
+                );
+                inputs
+            }
         };
+        let count = usize::from(players);
+        if let Some(tape) = &mut capture {
+            tape.push(&inputs[..count])?;
+        }
+        let frame = advance(&mut engine, &mut soak, &inputs[..count])?;
+        if let Some((other, other_soak)) = &mut verification {
+            let tape = playback
+                .as_ref()
+                .or(capture.as_ref())
+                .ok_or("verification input is unavailable")?;
+            let inputs = tape
+                .input_at(tick as u32)
+                .ok_or("verification input ended early")?;
+            let comparison = advance(other, other_soak, &inputs[..count])?;
+            if comparison.tick != frame.tick
+                || comparison.screen != frame.screen
+                || comparison.digests() != frame.digests()
+                || other.session().snapshot() != engine.session().snapshot()
+            {
+                return Err(format!("determinism mismatch at tick {tick}").into());
+            }
+        }
         if !finite_frame(&engine, &frame) {
             return Err(format!("non-finite coordinates at scripted tick {tick}").into());
         }
@@ -141,6 +237,19 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
             output.write_all(&block)?;
         }
         final_frame = Some(frame);
+    }
+    let run_digests = ReplayDigests {
+        initial_state,
+        final_state: engine.session().snapshot_digest(),
+        frames: replay_hash,
+    };
+    if expected.is_some_and(|digest| digest != run_digests) {
+        return Err("replay state or frame digest mismatch".into());
+    }
+    if let Some(path) = &args.record_replay {
+        let mut tape = capture.ok_or("recorded input is unavailable")?;
+        tape.set_digests(run_digests);
+        write_new(path, &tape.to_bytes())?;
     }
     if let Some(output) = &mut audio {
         output.flush()?;
@@ -176,12 +285,13 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     let screen = frame.screen;
     let save_slot = engine.screen().save_slot + 1;
     let players = engine.screen().player_count;
+    let verified = args.verify_determinism;
     Ok(format!(
-        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"cleared_courses\":{clears},\"reloads\":{reloads},\"save_slot\":{save_slot},\"players\":{players},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"}}",
-        args.ticks,
-        args.ticks as u128 * SAMPLES_PER_TICK as u128,
+        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"determinism_verified\":{verified},\"cleared_courses\":{clears},\"reloads\":{reloads},\"save_slot\":{save_slot},\"players\":{players},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"}}",
+        ticks,
+        ticks as u128 * SAMPLES_PER_TICK as u128,
         pixels.pixel_digest(),
-        engine.session().snapshot_digest()
+        run_digests.final_state
     ))
 }
 
@@ -221,6 +331,7 @@ fn original_hud(frame: &mut EngineFrame, lives: u8) {
 }
 
 fn benchmark(args: &Options) -> Result<String, Box<dyn Error>> {
+    let ticks = args.ticks.ok_or("no benchmark ticks requested")?;
     let mut engine = demo::boot(None, 1, false)?;
     let mut pixels = Framebuffer::new(args.resolution);
     let frame = engine.tick(None, &[])?;
@@ -229,7 +340,7 @@ fn benchmark(args: &Options) -> Result<String, Box<dyn Error>> {
 
     let mut tick_time = Duration::ZERO;
     let mut raster_time = Duration::ZERO;
-    for step in 0..args.ticks {
+    for step in 0..ticks {
         let input = Input {
             right: (step / 24).is_multiple_of(2),
             left: !(step / 24).is_multiple_of(2),
@@ -256,15 +367,15 @@ fn benchmark(args: &Options) -> Result<String, Box<dyn Error>> {
     let mut samples = [[0; 2]; SAMPLES_PER_TICK];
     mixer.mix(&mut samples);
     let audio_start = Instant::now();
-    for _ in 0..args.ticks {
+    for _ in 0..ticks {
         mixer.mix(std::hint::black_box(&mut samples));
     }
     let audio_time = audio_start.elapsed();
-    let rate = |elapsed: Duration| args.ticks as f64 / elapsed.as_secs_f64().max(1e-9);
+    let rate = |elapsed: Duration| ticks as f64 / elapsed.as_secs_f64().max(1e-9);
     let (width, height) = pixels.dimensions();
     Ok(format!(
         "{{\"mode\":\"benchmark\",\"ticks\":{},\"width\":{width},\"height\":{height},\"ticks_per_sec\":{:.3},\"raster_fps\":{:.3},\"audio_frames_per_sec\":{:.3},\"raster_scratch_stable\":{scratch_stable},\"pixel_digest\":\"{:016x}\",\"audio_block_digest\":\"{:016x}\"}}",
-        args.ticks, rate(tick_time), rate(raster_time), rate(audio_time) * SAMPLES_PER_TICK as f64,
+        ticks, rate(tick_time), rate(raster_time), rate(audio_time) * SAMPLES_PER_TICK as f64,
         pixels.pixel_digest(), native_audio::mixer::pcm_digest(&samples)
     ))
 }

@@ -401,7 +401,7 @@ state_fields!(Yoshi {
     flutter_frames,
     velocity
 });
-state_enum!(CourseRole { 0 => Regular, 1 => Tower, 2 => Castle, 3 => Airship, 4 => StarRoad });
+state_enum!(CourseRole { 0 => Regular, 1 => Tower, 2 => Castle, 3 => Airship, 4 => StarRoad, 5 => Cannon, 6 => Ambush });
 state_fields!(CampaignCourse {
     id,
     role,

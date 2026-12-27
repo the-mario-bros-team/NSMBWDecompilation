@@ -1,4 +1,5 @@
 mod adaptive;
+mod atlas;
 mod bridge;
 mod course_play;
 mod rendering;

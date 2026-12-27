@@ -16,9 +16,9 @@ use native_runtime::{
     course_play::CourseFeatures,
     encounter::{ArenaEncounter, ArenaPhase},
     inventory::{StockItem, StockUse},
-    Aabb, AudioCue, Campaign, CollisionGrid, CourseId, CourseUnlockGraph, Environment, GameSession,
-    HudState, Input, Multiplayer, MultiplayerMode, ProfileId, RenderFrame, SessionPhase,
-    SnapshotError, Spotlight, StageRuntime, Vec3,
+    Aabb, AudioCue, Campaign, CollisionGrid, CourseId, CourseRole, CourseUnlockGraph, Environment,
+    GameSession, HudState, Input, Multiplayer, MultiplayerMode, ProfileId, RenderFrame,
+    SessionPhase, SnapshotError, Spotlight, StageRuntime, Vec3,
 };
 use native_ui::localized::{Language, LocalizedBmg};
 use native_ui::screens::{GameMode, MenuAction, Screen, ScreenFlow};
@@ -204,7 +204,10 @@ impl NativeEngine {
         id: CourseId,
         item: StockItem,
     ) -> Result<(), EngineError> {
-        if CourseId::new(id.world, id.course).is_none() || self.state.courses.contains_key(&id) {
+        if CourseId::new(id.world, id.course).is_none()
+            || self.state.courses.contains_key(&id)
+            || self.is_cannon(id)
+        {
             return Err(EngineError::Stage(
                 "gift house needs its own authored map node",
             ));
@@ -250,6 +253,12 @@ impl NativeEngine {
         self.state.opened_star_road
     }
 
+    fn is_cannon(&self, id: CourseId) -> bool {
+        self.session
+            .campaign_course(id)
+            .is_some_and(|course| course.role == CourseRole::Cannon)
+    }
+
     pub fn register_course(&mut self, id: CourseId, course: CourseSpec) -> Result<(), EngineError> {
         self.register_course_with_layer(id, course, 1)
     }
@@ -262,6 +271,9 @@ impl NativeEngine {
     ) -> Result<(), EngineError> {
         if CourseId::new(id.world, id.course).is_none() {
             return Err(EngineError::UnknownCourse(id));
+        }
+        if self.is_cannon(id) {
+            return Err(EngineError::Stage("cannons are map nodes"));
         }
         if self.state.gift_houses.contains_key(&id) {
             return Err(EngineError::Stage("course overlaps an authored gift house"));
@@ -421,6 +433,7 @@ impl NativeEngine {
                 }
                 if !self.state.courses.contains_key(&course)
                     && !self.state.gift_houses.contains_key(&course)
+                    && !self.is_cannon(course)
                 {
                     return Err(EngineError::UnknownCourse(course));
                 }
@@ -525,6 +538,18 @@ impl NativeEngine {
         match (from, action) {
             (Screen::WorldMap, MenuAction::Confirm) => {
                 if let Some(id) = self.state.selected {
+                    if self.is_cannon(id) {
+                        if !self.session.can_enter(id).map_err(EngineError::Stage)? {
+                            return Err(EngineError::LockedCourse(id));
+                        }
+                        let landing = self
+                            .session
+                            .activate_cannon(id)
+                            .map_err(EngineError::Stage)?;
+                        self.state.selected = Some(landing);
+                        self.session.audio.emit(AudioCue::AreaChange);
+                        return Ok(Some(self.save_bytes()));
+                    }
                     if let Some(&item) = self.state.gift_houses.get(&id) {
                         self.session
                             .claim_gift(id, item)
@@ -613,6 +638,7 @@ impl NativeEngine {
             .keys()
             .chain(self.state.gift_houses.keys())
             .copied()
+            .chain(self.session.campaign_cannons())
             .collect();
         courses.sort_unstable();
         self.state.last_gift = None;
@@ -636,6 +662,14 @@ impl NativeEngine {
             .ok_or(EngineError::UnknownCourse(id))?;
         if !self.session.can_enter(id).map_err(EngineError::Stage)? {
             return Err(EngineError::LockedCourse(id));
+        }
+        if self
+            .session
+            .campaign_course(id)
+            .is_some_and(|course| course.role == CourseRole::Ambush)
+            && !self.state.arenas.contains_key(&id)
+        {
+            return Err(EngineError::Stage("ambush needs an authored arena"));
         }
         let spec = &course.spec;
         let mode = match self.state.screen.mode {
