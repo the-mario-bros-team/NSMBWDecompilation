@@ -24931,7 +24931,7 @@ unsafe fn nx_8022b6e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::bt::sum_font_metrics_8022b6e0(gprs[3] as usize) as u32
+        nsmbw::runtime::bt::sum_font_metrics_8022b6e0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 

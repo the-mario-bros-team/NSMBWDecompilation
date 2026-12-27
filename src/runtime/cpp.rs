@@ -5596,6 +5596,8 @@ pub unsafe fn stdio_atexit() {
 ///   `+1` = sign mode (`1` plus, `2` space), `+3` = alternate form,
 ///   `+5` = conversion character (`d i o u x X`), `+8` = width, `+0xC` =
 ///   precision/left-padding count.
+/// - `radix`: the caller's live `r0`, the divisor for a conversion character
+///   outside `d i o u x X` when `value` is non-zero.
 ///
 /// # Returns
 /// Pointer to the first produced byte, or `0` when the result would exceed the
@@ -5612,7 +5614,7 @@ pub unsafe fn stdio_atexit() {
 /// # Confidence
 /// high - digit extraction, octal `#`, width padding and sign prefixes are
 /// explicit; only records with one of the five known conversions are valid.
-pub unsafe fn long2str_802dfa74(value: u32, end: usize, spec: usize) -> usize {
+pub unsafe fn long2str_802dfa74(value: u32, end: usize, spec: usize, radix: u32) -> usize {
     let print_format = PrintFormat::at(spec);
     let mut negative = false;
     platform::write_u8(end - 1, 0);
@@ -5645,12 +5647,15 @@ pub unsafe fn long2str_802dfa74(value: u32, end: usize, spec: usize) -> usize {
         base = 16;
     } else {
         // observed: any other letter branches straight to the `divwu` at
-        // 0x802DFB48 with `r0` untouched since entry (a zero value has just
-        // loaded `r0` from `spec + 0xC`). The two callers that can get here
-        // (0x802E0E38, 0x802E0F94) store that same `r0` to `spec + 0xC`
-        // right before the `bl`; 0x802E018C always passes 'd'. The base is
-        // therefore taken as `spec + 0xC`, as in `long2str_802e278c`.
-        base = crate::game::layouts::RecLong2str802dfa74Spec::at(spec as usize).unk_c();
+        // 0x802DFB48 with `r0` untouched since entry; only a zero value has
+        // reloaded `r0` from `spec + 0xC` (0x802DFA8C). The two callers that
+        // can get here (0x802E0E38, 0x802E0F94) store that same `r0` to
+        // `spec + 0xC` right before the `bl`; 0x802E018C always passes 'd'.
+        base = if value == 0 {
+            crate::game::layouts::RecLong2str802dfa74Spec::at(spec as usize).unk_c()
+        } else {
+            radix
+        };
     }
 
     let mut digits: u32 = 0;
@@ -17712,10 +17717,12 @@ pub unsafe fn double2hex_802dff64(buf: usize, spec: usize, value: f64) -> usize 
     let bits = value.to_bits();
     let biased = ((bits >> 52) & 0x7FF) as i32;
     let exponent = if biased == 0 { 0 } else { biased - 0x3FF };
+    // The record's conversion is 'd', so the `r0` radix is never read.
     let mut cursor = long2str_802dfa74(
         exponent as u32,
         buf,
         exponent_format.as_mut_ptr() as usize,
+        0,
     );
 
     // observed: `stbu r0,-1(r3)` writes 'p'/'P' one byte in front of the

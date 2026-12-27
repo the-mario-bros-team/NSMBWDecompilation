@@ -386,6 +386,20 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-26, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 5:** W6 R6's handoffs (`#e9685c75`),
+  each read in `main.dol`, on top of `3a019199`. `3db29b3e` is not merged here: a test merge conflicts in
+  `src/resource/bres.rs`, `src/runtime/bt.rs` and `src/runtime/os.rs`, so the integrator must resolve those. W6 also
+  rewrote the three `0x8022xxxx` text-writer signatures below. Fixed: `0x8022B6E0` and `0x8012FEF0` never write
+  `r4`, so both virtual calls now get the caller's `gprs[4]` (`0x8012FEF0` used to pass the receiver).
+  `0x8022DFB0`/`0x8022E1C0` are variadic: they now take `args`, and their adapters build the `r1+0x68` `va_list`
+  through `lane_p107_with_va_list` (same layout). `0x8022E5B0` (the `v` form) takes the caller's `r6`
+  `va_list`. A new `text_format_buffer_va` passes it to `0x802E15DC`; `0x8022EAF0`/`0x8022F010` still use the
+  zeroed dummy (out of scope). `0x802DFA74` takes the live `r0` (`gprs[0]`) as the radix for an unknown
+  conversion with a non-zero value; a zero value still uses `spec+0xC`, which the DOL reloads.
+  `0x80132A80` takes the caller's `f31` (`fprs[31][0]`) for variants outside `0..2`, instead of `1.0`.
+  Checked and unchanged: `0x802344E0`/`0x80234720` (no FP use; every callee and offset matches). **Not built
+  or gated:** checked only with `rustfmt --check` on the changed functions and `git diff --check`.
+
 - **2026-12-26, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 4:** checked against `main.dol`.
   `0x801BBBD0`: the adapter now passes `gprs[4]` (the interrupted `OSContext`, `mr r28,r4`), not the
   interrupt number in `r3`. `0x80250D40` now takes `r5`/`r6` and forwards `r3`-`r6` to `0x80254910`.

@@ -182202,7 +182202,7 @@ unsafe fn n_8012fef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::player::player::d_ac_py_reset_paddle_swim_effect(gprs[3] as usize);
+        nsmbw::player::player::d_ac_py_reset_paddle_swim_effect(gprs[3] as usize, gprs[4]);
         0
     })
 }
@@ -182508,7 +182508,7 @@ unsafe fn n_80132a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::player::player::d_ac_py_calc_vine_speed(gprs[3] as usize);
+        nsmbw::player::player::d_ac_py_calc_vine_speed(gprs[3] as usize, fprs[31][0]);
         0
     })
 }
@@ -218558,7 +218558,7 @@ unsafe fn n_8022dfb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_calc_format_string_width(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, fprs, 2, |args| nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_calc_format_string_width(gprs[3] as usize, gprs[4] as u32, args)) as f64);
         0
     })
 }
@@ -218571,7 +218571,7 @@ unsafe fn n_8022e1c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_calc_format_string_height(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, fprs, 2, |args| nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_calc_format_string_height(gprs[3] as usize, gprs[4] as u32, args)) as f64);
         0
     })
 }
@@ -218584,7 +218584,7 @@ unsafe fn n_8022e5b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_calc_v_string_rect(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
+        nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_calc_v_string_rect(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -222919,7 +222919,7 @@ unsafe fn n_802dfa74(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::cpp::long2str_802dfa74(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::runtime::cpp::long2str_802dfa74(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize, gprs[0]) as u32
     })
 }
 
