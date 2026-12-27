@@ -171,7 +171,7 @@ pub unsafe fn da_en_sakasa_togezo_execute_state_sakasa_walk(this: usize) {
         this as u32,
         surface.as_mut_ptr() as u32,
     ) as usize;
-    if probe == 0 || read_f32(crate::platform::rel(FLOAT_80B315B0)) <= surface[0].abs() {
+    if probe == 0 || !(surface[0].abs() < read_f32(crate::platform::rel(FLOAT_80B315B0))) {
         let grounded = call2(D_BC_CHECK_HEAD, act.bc().addr, 0);
         if grounded != 0 {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B3158C))));

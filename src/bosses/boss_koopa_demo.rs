@@ -2370,7 +2370,6 @@ pub unsafe fn write_cached_anim_values_8065c740(this: usize) {
     }
 
     let resource = abi_call1!(0x8016_4B70, 0u32) as usize;
-    let clamp = DaBossKoopaDemo::at(this).unk_9cc8();
 
     // observed: the first table holds pairs of (destination slot, format handle).
     let count = platform::read_i32(crate::platform::rel(0x807E_6EF8));
@@ -2378,26 +2377,29 @@ pub unsafe fn write_cached_anim_values_8065c740(this: usize) {
         let mut packed = crate::platform::GuestLocal::at_frame(8, [0xFFFF_FFFFu32; 1]);
         call_f32_u32x3(
             0x8016_AA70,
-            clamp,
+            DaBossKoopaDemo::at(this).unk_9cc8(),
             packed.as_mut_ptr() as u32,
             (this + DaBossKoopaDemo::OFFSET_UNK_9C54 + index * 4) as u32,
             (crate::platform::rel(0x807E_6EFC) + index * 8 + 4) as u32,
         );
         let slot = platform::read_u32(crate::platform::rel(0x807E_6EFC) + index * 8) as usize;
         let track = RecResultOf80164b70BossKoopaDemo::at(resource).unk_c() as usize;
-        // observed: `stwbrx` - identical bytes to a big-endian word store.
         platform::write_u32(track + slot * 12, packed[0]);
     }
 
-    // observed: 12-byte records at 0x807E6F40: (node u16, frame u16, lerp end f32).
+    // observed: 12-byte records at 0x807E6F40: (node u16, frame in low half of word, lerp end f32).
     let count = platform::read_i32(crate::platform::rel(0x807E_6F3C));
     for index in 0..count.max(0) as usize {
         let record = crate::platform::rel(0x807E_6F40) + index * 12;
         let nodes = object_method(resource + RecResultOf80164b70BossKoopaDemo::OFFSET_UNK_14, 8);
         let node = platform::read_u16(record) as usize;
-        let frame = platform::read_u16(record + 4) as usize;
         let node_pointer = platform::read_u32(nodes + node * 4) as usize;
-        let value = clamp_and_lerp_floats_8065c210(clamp, this + DaBossKoopaDemo::OFFSET_UNK_9C74 + index * 4, record + 8);
+        let value = clamp_and_lerp_floats_8065c210(
+            DaBossKoopaDemo::at(this).unk_9cc8(),
+            this + DaBossKoopaDemo::OFFSET_UNK_9C74 + index * 4,
+            record + 8,
+        );
+        let frame = (platform::read_u32(record + 4) & 0xFFFF) as usize;
         let values = Rec8065c740NodePointer::at(node_pointer).unk_44() as usize;
         platform::write_f32(values + frame * 4, value);
     }
