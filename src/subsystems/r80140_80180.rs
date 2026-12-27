@@ -1185,22 +1185,19 @@ pub unsafe fn name_suffix_matches_8015a2b0(this: usize, object: u32) -> u32 {
 /// medium - every offset and call is literal; the redundant `addic.` null
 /// tests are kept, and the sub-object roles are inferred.
 pub unsafe fn pausewindow_dt(this: usize, flag: i32) -> u32 {
+    let this = this as u32;
     if this != 0 {
         let sub_object = this.wrapping_add(0x208);
         if sub_object != 0 && sub_object.wrapping_add(24) != 0 {
-            platform::call2(
-                0x8015_F9F0,
-                sub_object.wrapping_add(24) as u32,
-                0,
-            );
+            platform::call2(0x8015_F9F0, sub_object.wrapping_add(24), 0);
         }
-        platform::call2(0x800C_89A0, (this + 0x70) as u32, 0xFFFF_FFFF);
-        platform::call2(0x8006_C490, this as u32, 0);
+        platform::call2(0x800C_89A0, this.wrapping_add(0x70), 0xFFFF_FFFF);
+        platform::call2(0x8006_C490, this, 0);
         if flag > 0 {
-            platform::call1(0x8016_2920, this as u32);
+            platform::call1(0x8016_2920, this);
         }
     }
-    this as u32
+    this
 }
 
 // ---------------------------------------------------------------------------
@@ -5498,21 +5495,24 @@ pub unsafe fn teardown_members_then_release_8014b130(this: u32, deleting: i32) -
         return this;
     }
     let base = this.wrapping_add(0x520);
-    for offset in [0x704u32, 0x5E0, 0x4BC, 0x398, 0x274] {
-        let member = base.wrapping_add(offset);
-        if member != 0 {
-            platform::call2(0x802D_7B20, member, 0);
+    if base != 0 {
+        for offset in [0x6F4u32, 0x5D0, 0x4AC, 0x388, 0x264] {
+            let parent = base.wrapping_add(offset);
+            let member = parent.wrapping_add(0x10);
+            if parent != 0 && member != 0 {
+                platform::call2(0x802D_7B20, member, 0);
+            }
         }
-    }
-    let tagged = base.wrapping_add(0x13C);
-    if tagged != 0 {
-        platform::write_u32(tagged as usize, 0x8032_9958);
-        platform::call1(0x8016_D4B0, tagged);
-        platform::call2(0x802D_7B20, tagged, 0);
-    }
-    let tail = base.wrapping_add(0x18);
-    if tail != 0 {
-        platform::call2(0x802D_7B20, tail, 0);
+        let tagged = base.wrapping_add(0x13C);
+        if base.wrapping_add(0x12C) != 0 && tagged != 0 {
+            platform::write_u32(tagged as usize, 0x8032_9958);
+            platform::call1(0x8016_D4B0, tagged);
+            platform::call2(0x802D_7B20, tagged, 0);
+        }
+        let tail = base.wrapping_add(0x18);
+        if base.wrapping_add(8) != 0 && tail != 0 {
+            platform::call2(0x802D_7B20, tail, 0);
+        }
     }
     platform::call2(0x8007_F810, this.wrapping_add(0x424), 0xFFFF_FFFF);
     platform::call2(0x8016_76A0, this.wrapping_add(0x3F8), 0xFFFF_FFFF);

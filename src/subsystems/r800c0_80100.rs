@@ -3614,10 +3614,10 @@ pub unsafe fn set_tag_text_or_append_value_800dece0(this: u32, arg4: u32, desc: 
     let desc_view = Obj800dece0::at(desc as usize);
     let obj800dece0 = Obj800dece0::at(this as usize);
     if desc_view.capacity() != 0 {
-        obj800dece0.set_tag_text(0x2020_2020);
         let source = desc_view.count();
+        obj800dece0.set_tag_text(0x2020_2020);
         let length = platform::call1(0x802D_C69C, source);
-        let count = if length > 4 { 4 } else { length };
+        let count = if (length as i32) > 4 { 4 } else { length };
         platform::call3(0x8000_4364, this.wrapping_add(0x10), source, count);
     } else {
         let target = obj800dece0.target();
@@ -3628,7 +3628,7 @@ pub unsafe fn set_tag_text_or_append_value_800dece0(this: u32, arg4: u32, desc: 
         let capacity = obj800dece0.capacity();
         if index < capacity {
             let base = obj800dece0.values();
-            platform::write_u32((base + (index << 2)) as usize, value);
+            platform::write_u32(base.wrapping_add(index << 2) as usize, value);
             obj800dece0.set_count(index + 1);
         }
     }
@@ -5053,14 +5053,19 @@ pub unsafe fn all_nodes_pass_800f9080() -> u32 {
     while i < 5 {
         let id = platform::read_u16((0x802F_33C0 + i * 2) as usize) as u32;
         let mut node = platform::call2(0x8016_2D50, id, 0);
+        if node == 0 {
+            i += 1;
+            continue;
+        }
         while node != 0 {
-            let slot = read_u32((FBase::at(node as usize).unk_60() + 0xF4) as usize);
+            let slot = read_u32(FBase::at(node as usize).unk_60().wrapping_add(0xF4) as usize);
             let result = platform::call1(slot as usize, node);
             let bit = flag & result;
             flag = (bit.wrapping_neg() | bit) >> 31;
+            let id = platform::read_u16((0x802F_33C0 + i * 2) as usize) as u32;
             node = platform::call2(0x8016_2D50, id, node);
         }
-        i += 1;
+        break;
     }
     flag
 }

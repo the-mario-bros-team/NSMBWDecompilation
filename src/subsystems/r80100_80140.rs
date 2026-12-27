@@ -771,7 +771,11 @@ pub unsafe fn execute_reset_fade_process_80108b30(this: u32) {
 pub unsafe fn d_goal_manager_dt(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::write_u32(0x8042_A2C4, 0);
-        platform::call2(0x8015_F9F0, this.wrapping_add(0x8C), 0);
+        let member = this.wrapping_add(0x74);
+        let child = member.wrapping_add(0x18);
+        if member != 0 && child != 0 {
+            platform::call2(0x8015_F9F0, child, 0);
+        }
         platform::call2(0x8006_C490, this, 0);
         if deleting > 0 {
             platform::call1(0x8016_2920, this);
@@ -3872,7 +3876,7 @@ pub unsafe fn update_reset_manage_requests_80108870(this: u32) {
     let base_view = DResetManage::at(base);
     let mut changed = 0u32;
 
-    if base_view.unk_24() as i32 != 0 {
+    if base_view.unk_24() != 0 || base_view.unk_20() != 0 {
         if base_view.unk_24() as i32 == 2 {
             base_view.set_unk_24(0);
             platform::call2(0x8010_8670, this, 4);
@@ -3882,7 +3886,7 @@ pub unsafe fn update_reset_manage_requests_80108870(this: u32) {
             platform::call1(0x8010_8470, this);
             changed = 1;
         }
-    } else if base_view.unk_20() == 0 {
+    } else {
         if base_view.ev_hbm_return_menu() != 0 {
             platform::call2(0x8010_8670, this, 2);
         } else if base_view.ev_hbm_reset() != 0 {

@@ -3218,16 +3218,25 @@ pub unsafe fn init_track_entries_80062850(this: usize) {
     let end = obj80062920.track_end() as usize;
     let initialize = crate::platform::guest_fn!(
         0x8007_FAD0,
-        fn(f32, f32, f32, f32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32)
+        fn(f32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32)
     );
-    while track < end {
-        let pair1 = GuestLocal::new([Obj80062850::at(source).unk_0(), Obj80062850::at(source).unk_4()]);
-        let pair2 = GuestLocal::new([Obj80062850::at(source).unk_8(), Obj80062850::at(source).unk_c()]);
+    loop {
+        let pair1 = GuestLocal::at_frame(
+            0x18,
+            [
+                Obj80062850::at(source).unk_0(),
+                Obj80062850::at(source).unk_4(),
+            ],
+        );
+        let pair2 = GuestLocal::at_frame(
+            0x10,
+            [
+                Obj80062850::at(source).unk_8(),
+                Obj80062850::at(source).unk_c(),
+            ],
+        );
         initialize(
-            pair1[0],
-            pair1[1],
             pair2[0],
-            pair2[1],
             track as u32,
             this as u32,
             pair1.as_ptr() as u32,
@@ -3241,8 +3250,11 @@ pub unsafe fn init_track_entries_80062850(this: usize) {
         );
         DBgCtr::at(track).set_flags(1);
         platform::call1(0x8007_F900, track as u32);
-        track += 0xE4;
-        source += 0x10;
+        track = (track as u32).wrapping_add(0xE4) as usize;
+        source = (source as u32).wrapping_add(0x10) as usize;
+        if track >= end {
+            break;
+        }
     }
 }
 
