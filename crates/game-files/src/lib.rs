@@ -42,6 +42,8 @@ pub mod recordings;
 pub mod rel;
 pub mod rel_names;
 pub mod replay;
+#[cfg(test)]
+mod retail;
 pub mod save;
 pub mod sound_index;
 pub mod staffroll;
