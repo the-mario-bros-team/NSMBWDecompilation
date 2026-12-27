@@ -3203,6 +3203,11 @@ impl System {
                 && match pc {
                     integer_sync::GKI_DISABLE
                     | integer_sync::GKI_ENABLE
+                    | integer_sync::GETBUF
+                    | integer_sync::GETPOOLBUF
+                    | integer_sync::ENQUEUE
+                    | integer_sync::DEQUEUE
+                    | integer_sync::CANCEL
                     | integer_sync::READ_MBOX
                     | integer_sync::GKI_SEND
                     | integer_sync::FREEBUF

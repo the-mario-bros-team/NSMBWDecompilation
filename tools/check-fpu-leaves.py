@@ -237,6 +237,11 @@ def rust_integer(path, depth=0, source=None):
     ):
         return False
     body = source.partition("{")[2]
+    # These are bindings, not calls. Keep checking the entire initializer.
+    if module == "runtime::dvd" and name.startswith("gx_"):
+        body = re.sub(r"\blet\s*\(\s*\w+\s*,\s*\w+\s*\)\s*=", "let pair =", body)
+    if path == "runtime::input::gki_update_timer_list":
+        body = body.replace("#[allow(unused_assignments)]", "")
     # Only accept a view method if its receiver is known, not just its name.
     views = dict(re.findall(r"let\s+(\w+)\s*=\s*(?:\w+::)*(\w+)::at\(", body))
     for m in re.finditer(r"\b(\w+)\s*\(", body):

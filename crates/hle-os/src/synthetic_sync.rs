@@ -1,8 +1,8 @@
 //! Compare the checked live paths with single-stepped E1 instructions.
 use super::*;
 use crate::integer_sync::{
-    AX_SERVICE, AX_SHORT, CODE, FREEBUF, GKI_DISABLE, GKI_ENABLE, GKI_SEND, LOCK, READ_MBOX,
-    RECEIVE, SEND, UNLOCK, WAKE_THREAD,
+    AX_SERVICE, AX_SHORT, CANCEL, CODE, DEQUEUE, ENQUEUE, FREEBUF, GETBUF, GETPOOLBUF, GKI_DISABLE,
+    GKI_ENABLE, GKI_SEND, LOCK, READ_MBOX, RECEIVE, SEND, UNLOCK, WAKE_THREAD,
 };
 use crate::threads::{FPU_OWNER, INSTALL_CONTEXT};
 
@@ -26,7 +26,7 @@ fn nested(fixture: &DiscFixture, name: &str) -> System {
     system.mem.write_u32(THREAD + 0x2d0, 12).unwrap();
     system.mem.write_u32(THREAD + 0x2d4, 12).unwrap();
     system.mem.ram_mut(DEPTH, 0x58).unwrap().fill(0);
-    system.mem.ram_mut(READY, 0x270).unwrap().fill(0);
+    system.mem.ram_mut(READY, GKI_SIZE).unwrap().fill(0);
     for &(pc, words) in CODE {
         for (i, &word) in words.iter().enumerate() {
             system.mem.write_u32(pc + i as u32 * 4, word).unwrap();
@@ -36,6 +36,8 @@ fn nested(fixture: &DiscFixture, name: &str) -> System {
         GKI_DISABLE,
         GKI_ENABLE,
         GKI_SEND,
+        CANCEL,
+        ENQUEUE,
         WAKE_THREAD,
         FREEBUF,
         LOCK,
@@ -45,7 +47,7 @@ fn nested(fixture: &DiscFixture, name: &str) -> System {
     ] {
         system.register_native_void(pc, unexpected_mask_adapter);
     }
-    for pc in [SEND, READ_MBOX] {
+    for pc in [SEND, READ_MBOX, GETBUF, GETPOOLBUF, DEQUEUE] {
         system.register_native(pc, unexpected_mask_adapter);
     }
     system.cpu.gpr.fill(0xdead_beef);
@@ -67,7 +69,7 @@ fn snapshot(mem: &Mem) -> Vec<u8> {
         mem.ram(STATE, 0x1600).unwrap(),
         mem.ram(DEPTH, 0x58).unwrap(),
         mem.ram(0x8000_00c0, 0x1c).unwrap(),
-        mem.ram(READY, 0x270).unwrap(),
+        mem.ram(READY, GKI_SIZE).unwrap(),
     ]
     .concat()
 }
@@ -118,7 +120,7 @@ fn compare_arg(system: &mut System, pc: u32, arg: u32, cycles: u64) {
         .copy_from_slice(&ram[0x1658..0x1674]);
     system
         .mem
-        .ram_mut(READY, 0x270)
+        .ram_mut(READY, GKI_SIZE)
         .unwrap()
         .copy_from_slice(&ram[0x1674..]);
     system.slices.borrow_mut().end = original.cycles;
@@ -139,6 +141,165 @@ const MBOX: u32 = 0x803c_dbc8;
 const READY: u32 = MBOX - 0x100;
 const POOL: u32 = 0x803c_dcc8;
 const BLOCK: u32 = STATE + 0x800;
+const POOL_MASK: u32 = 0x803c_dd98;
+const GKI_SIZE: usize = (POOL_MASK + 12 - READY) as usize;
+
+fn free_pool(s: &mut System, next: u32, peak: u16) {
+    s.mem.write_u32(POOL, BLOCK).unwrap();
+    s.mem
+        .write_u32(POOL + 4, if next == 0 { BLOCK } else { next })
+        .unwrap();
+    s.mem.write_u16(POOL + 8, 32).unwrap();
+    s.mem
+        .write_u16(POOL + 10, if next == 0 { 1 } else { 2 })
+        .unwrap();
+    s.mem.write_u16(POOL + 12, 0).unwrap();
+    s.mem.write_u16(POOL + 14, peak).unwrap();
+    s.mem.write_u32(BLOCK, next).unwrap();
+    s.mem.write_u32(BLOCK + 4, 0x02f0_00aa).unwrap();
+    s.mem.write_u32(BLOCK + 40, 0xddba_ddba).unwrap();
+    s.mem.write_u8(POOL_MASK + 2, 2).unwrap();
+    s.mem.write_u8(POOL_MASK + 11, 1).unwrap();
+}
+
+#[test]
+fn gki_allocations_match_ppc_for_pool_scans_peak_and_last_block() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "gki-alloc");
+    s.mem.write_u8(DEPTH, 19).unwrap();
+    for (pc, arg, base) in [(GETBUF, 32, 120), (GETPOOLBUF, 2, 87)] {
+        for next in [0, BLOCK + 0x80] {
+            for peak in [0, 1] {
+                free_pool(&mut s, next, peak);
+                let cost = base + 2 * u64::from(next == 0) + 2 * u64::from(peak == 0);
+                compare_arg(&mut s, pc, arg, cost);
+                assert_eq!(s.cpu.gpr[3], BLOCK + 8);
+                assert_eq!(s.mem.read_u32(BLOCK + 4), Ok(0x0202_0100));
+            }
+        }
+    }
+    // Size miss, restricted, full, then available. The first scan stops
+    // before checking the restriction mask.
+    free_pool(&mut s, 0, 0);
+    s.mem.write_u16(POOL_MASK, 1 << 1).unwrap();
+    s.mem.write_u16(POOL_MASK + 2, 0x0001).unwrap();
+    s.mem.write_u16(POOL_MASK + 4, 0x0302).unwrap();
+    s.mem.write_u8(POOL_MASK + 11, 4).unwrap();
+    s.mem.write_u16(POOL - 32 + 8, 8).unwrap();
+    s.mem.write_u16(POOL - 16 + 8, 16).unwrap();
+    s.mem.write_u16(POOL + 16 + 8, 24).unwrap();
+    s.mem.write_u16(POOL + 16 + 10, 1).unwrap();
+    s.mem.write_u16(POOL + 16 + 12, 1).unwrap();
+    compare_arg(&mut s, GETBUF, 16, 120 + 14 + 12 + 18 + 4);
+}
+
+#[test]
+fn gki_allocation_declines_exhaustion_bad_metadata_aliases_and_changed_code() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "gki-alloc-fallback");
+    free_pool(&mut s, 0, 0);
+    for (pc, arg) in [(GETBUF, 0), (GETBUF, 33), (GETPOOLBUF, 9)] {
+        s.cpu.gpr[3] = arg;
+        decline(&mut s, pc);
+    }
+    for (pc, arg) in [(GETBUF, 16), (GETPOOLBUF, 2)] {
+        s.cpu.gpr[3] = arg;
+        for (at, value) in [
+            (POOL, 0),
+            (POOL, SP - 16),
+            (POOL + 4, 0),
+            (POOL + 12, 1 << 16),
+            (BLOCK, BLOCK ^ 0x4000_0000),
+            (BLOCK + 4, 0x02f0_0100),
+            (BLOCK + 40, 0),
+            (pc + 4, 0x6000_0000),
+            (0x801f_8720, 0x3860_0001),
+        ] {
+            let saved = s.mem.read_u32(at).unwrap();
+            s.mem.write_u32(at, value).unwrap();
+            decline(&mut s, pc);
+            s.mem.write_u32(at, saved).unwrap();
+        }
+    }
+    s.cpu.gpr[3] = 16;
+    for (at, value) in [(POOL_MASK + 11, 10), (POOL_MASK + 2, 9), (POOL_MASK + 1, 4)] {
+        let saved = s.mem.ram(at, 1).unwrap()[0];
+        s.mem.write_u8(at, value).unwrap();
+        decline(&mut s, GETBUF);
+        s.mem.write_u8(at, saved).unwrap();
+    }
+}
+
+#[test]
+fn gki_queue_matches_ppc_for_empty_append_link_and_drain() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "gki-queue");
+    s.mem.write_u16(POOL + 8, 32).unwrap();
+    compare(&mut s, DEQUEUE, 59);
+    for (i, cycles) in [95, 97, 97].into_iter().enumerate() {
+        let block = BLOCK + i as u32 * 0x80;
+        s.mem.write_u32(block + 4, 0x0202_0100).unwrap();
+        s.mem.write_u32(block + 40, 0xddba_ddba).unwrap();
+        s.cpu.gpr[4] = block + 8;
+        compare(&mut s, ENQUEUE, cycles);
+    }
+    for i in 0..3 {
+        compare(&mut s, DEQUEUE, 72);
+        assert_eq!(s.cpu.gpr[3], BLOCK + 8 + i * 0x80);
+    }
+    compare(&mut s, DEQUEUE, 59);
+    assert_eq!(s.cpu.gpr[3], 0);
+}
+
+#[test]
+fn gki_queue_declines_malformed_links_bad_buffer_and_patched_helpers() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "gki-queue-fallback");
+    s.mem.write_u16(POOL + 8, 32).unwrap();
+    s.mem.write_u32(BLOCK + 4, 0x0202_0100).unwrap();
+    s.cpu.gpr[4] = BLOCK + 8;
+    decline(&mut s, ENQUEUE);
+    s.mem.write_u32(BLOCK + 40, 0xddba_ddba).unwrap();
+    for pc in [ENQUEUE, DEQUEUE] {
+        for bad in [QUEUE + 1, SP - 16, 0xcc00_0000] {
+            s.cpu.gpr[3] = bad;
+            decline(&mut s, pc);
+        }
+        s.cpu.gpr[3] = QUEUE;
+        for (at, bad) in [
+            (QUEUE, BLOCK + 8),
+            (QUEUE + 4, BLOCK + 8),
+            (QUEUE + 8, 0xffff_0000),
+            (pc, 0),
+            (GKI_DISABLE, 0),
+        ] {
+            let saved = s.mem.read_u32(at).unwrap();
+            s.mem.write_u32(at, bad).unwrap();
+            decline(&mut s, pc);
+            s.mem.write_u32(at, saved).unwrap();
+        }
+    }
+    s.mem.write_u32(QUEUE, BLOCK + 8).unwrap();
+    s.mem.write_u32(QUEUE + 4, BLOCK + 8).unwrap();
+    s.mem.write_u16(QUEUE + 8, 1).unwrap();
+    s.mem.write_u8(BLOCK + 6, 2).unwrap();
+    s.mem.write_u32(BLOCK, BLOCK).unwrap();
+    decline(&mut s, DEQUEUE);
+}
+
+#[test]
+fn cancel_alarm_matches_inactive_ppc_and_declines_active_or_patched() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "inactive-cancel");
+    compare(&mut s, CANCEL, 33);
+    s.slices.borrow_mut().end += SLICE;
+    s.cpu.gpr[3] = MUTEX;
+    s.mem.write_u32(MUTEX, THREAD).unwrap();
+    decline(&mut s, CANCEL);
+    s.mem.write_u32(MUTEX, 0).unwrap();
+    s.mem.write_u32(0x801a_b73c, 0).unwrap();
+    decline(&mut s, CANCEL);
+}
 
 #[test]
 fn empty_wake_matches_ppc_but_waiters_and_rescheduling_decline() {
