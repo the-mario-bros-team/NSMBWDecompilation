@@ -573,7 +573,7 @@ pub unsafe fn d_ice_mng_begin_melt_normal(this: usize) {
 /// medium - the branch table and every store are literal; `FUN_800b8620` is
 /// printed without arguments, so the record is restored as its receiver.
 pub unsafe fn d_ice_mng_initialize(this: usize) {
-    let state = platform::in_frame(0x800B_8620u32, || d_ice_mng_get_ice_act(this));
+    let state = platform::call1(0x800B_8620, this as u32);
     let mirror = read_u32(this + 0x20);
     write_u32(this + 0x10, state as u32);
     write_u32(this + 0x1c, mirror);
@@ -600,14 +600,14 @@ pub unsafe fn d_ice_mng_initialize(this: usize) {
     write_u32(this + 0x14, 1);
     let owner = read_u32(W94_G_SOUND_OWNER);
     let actor = read_u32(this + 0x64) as usize;
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 4]);
     platform::call2(
         0x8006_A4B0,
         matrix.as_mut_ptr() as u32,
         (actor + 0xac) as u32,
     );
     platform::call4(0x8019_8C30, owner, 0x26a, matrix.as_mut_ptr() as u32, 0);
-    d_ice_mng_set_time(this);
+    platform::call1(0x800B_88D0, this as u32);
 }
 
 // ---------------------------------------------------------------------------

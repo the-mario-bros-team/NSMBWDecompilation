@@ -215,8 +215,13 @@ pub unsafe fn da_en_door_rotation_move_8002ac90(this: usize, reference: usize) {
     let reference_obj = DoorReference::at(reference);
     // observed: `lha`/`sth` pair, so the angle stays a 16-bit quantity.
     let phase = reference_obj.unk_104().wrapping_add(0x4000);
+    let origin = crate::game::layouts::DBaseActor::at(reference);
+    let x = origin.pos().x();
+    let y = origin.pos().y();
     let bias = crate::game::layouts::DaEnDoor::at(this as usize).unk_5d8();
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((phase.wrapping_add(bias)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .angle()
+        .set_z((phase.wrapping_add(bias)) as i16);
 
     let argument = phase as f32 * platform::read_f32(F32_SDA2_7CB8_A);
     let cosine = call_f32_f32_a(FN_80237C40_A, argument);
@@ -224,10 +229,12 @@ pub unsafe fn da_en_door_rotation_move_8002ac90(this: usize, reference: usize) {
 
     let dx = crate::game::layouts::DaEnDoor::at(this as usize).unk_5c0();
     let dy = crate::game::layouts::DaEnDoor::at(this as usize).unk_5c4();
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x + (dx * cosine - dy * sine));
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(y + (dx * sine + dy * cosine));
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .pos()
+        .set_x(x + (dx * cosine - dy * sine));
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .pos()
+        .set_y(y + (dx * sine + dy * cosine));
 }
 
 /// Resolves the reference actor and orbits around it.
@@ -254,9 +261,12 @@ pub unsafe fn da_en_door_rotation_move_8002ac90(this: usize, reference: usize) {
 /// `mr r3,r30` / `mr r4,r31` / `bl 0x8002ac90` / `mr r3,r31` are literal, and
 /// the result register is returned unchanged on both arms.
 pub unsafe fn da_en_door_rotation_move_8002ad70(this: usize) -> usize {
-    let reference = platform::call1(FN_80162D00_A, crate::game::layouts::DaEnDoor::at(this as usize).unk_5bc()) as usize;
+    let reference = platform::call1(
+        FN_80162D00_A,
+        crate::game::layouts::DaEnDoor::at(this as usize).unk_5bc(),
+    ) as usize;
     if reference != 0 {
-        platform::in_frame(0x8002_AC90u32, || da_en_door_rotation_move_8002ac90(this, reference));
+        platform::call2(0x8002_AC90, this as u32, reference as u32);
     }
     reference
 }
@@ -302,17 +312,10 @@ pub unsafe fn da_en_door_rotation_move_8002ad70(this: usize) -> usize {
 /// `0x8002AC00` does; calling the void body would silently drop the result.
 pub unsafe fn da_en_door_set_parent_info_8002add0(this: usize, key: u32) -> usize {
     // observed: `bl 0x8002AC00`, which calls both lookups from its own frame.
-    let record = platform::in_frame(0x8002_AC00u32, || {
-        let found = platform::in_frame(0x8002_AB40u32, || da_en_door_search_parent_center_a(key));
-        if found == 0 {
-            platform::in_frame(0x8002_ABA0u32, || da_en_door_search_parent_center_b(key))
-        } else {
-            found
-        }
-    });
+    let record = platform::call1(0x8002_AC00, key) as usize;
     if record != 0 {
-        da_en_door_set_parent_info_8002ac40(this, record);
-        platform::in_frame(0x8002_AC90u32, || da_en_door_rotation_move_8002ac90(this, record));
+        platform::call2(0x8002_AC40, this as u32, record as u32);
+        platform::call2(0x8002_AC90, this as u32, record as u32);
         platform::call2(
             vtable_method(this, 0x60, 0xD4),
             p32(this),

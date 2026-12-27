@@ -489,19 +489,17 @@ pub unsafe fn s_f_state_virtual_id_da_bullet_destruct(this: usize, flag: i32) ->
 /// # Confidence
 /// high - byte-identical to [`s_f_state_virtual_id_da_boss_demo_super_id`].
 pub unsafe fn s_f_state_virtual_id_da_bullet_super_id(this: usize) -> usize {
-    let mut object = this;
-    let mut probes = 5;
-    while probes != 0 {
-        let child = BulletObject::at(object as usize).unk_30() as usize;
-        let test = vtable_method(object, 0x30, 0xC);
-        // observed: r3 = the child (`lwz r3,0x30(r3)`) at the `bctrl`.
-        if platform::call1(test, p32(child)) != 0 {
-            return object;
+    let mut current = this;
+    for _ in 0..5 {
+        let child = platform::read_u32(current + 0x30);
+        let vtable = platform::read_u32(child as usize);
+        let test = platform::read_u32(vtable.wrapping_add(0xc) as usize);
+        if platform::call1(test as usize, child) != 0 {
+            return current;
         }
-        object = child;
-        probes -= 1;
+        current = platform::read_u32(current + 0x30) as usize;
     }
-    platform::in_frame(0x8001_F4C0u32, || s_f_state_virtual_id_da_bullet_super_id(BulletObject::at(object as usize).unk_30() as usize))
+    platform::call1(0x8001_F4C0, current as u32) as usize
 }
 
 /// Second name/animation comparison.

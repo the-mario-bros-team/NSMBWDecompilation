@@ -818,19 +818,17 @@ pub unsafe fn s_f_state_virtual_id_da_en_bros_base_destruct(this: usize, mode: i
 /// high - byte-identical to the translated `0x8001D850`; the five unrolled
 /// probes and the tail recursion are literal.
 pub unsafe fn s_f_state_virtual_id_da_en_bros_base_super_id(this: usize) -> usize {
-    let mut object = this;
-    let mut probes = 5;
-    while probes != 0 {
-        let child = BroBaseObject::at(object as usize).unk_30() as usize;
-        let test = vtable_method(object, 0x30, 0xC);
-        // observed: r3 = the child (`lwz r3,0x30(r3)`) at the `bctrl`.
-        if platform::call1(test, p32(child)) != 0 {
-            return object;
+    let mut current = this;
+    for _ in 0..5 {
+        let child = platform::read_u32(current + 0x30);
+        let vtable = platform::read_u32(child as usize);
+        let test = platform::read_u32(vtable.wrapping_add(0xc) as usize);
+        if platform::call1(test as usize, child) != 0 {
+            return current;
         }
-        object = child;
-        probes -= 1;
+        current = platform::read_u32(current + 0x30) as usize;
     }
-    platform::in_frame(0x8002_69B0u32, || s_f_state_virtual_id_da_en_bros_base_super_id(BroBaseObject::at(object as usize).unk_30() as usize))
+    platform::call1(0x8002_69B0, current as u32) as usize
 }
 
 /// Compares the part of a name that follows the first `':'`.

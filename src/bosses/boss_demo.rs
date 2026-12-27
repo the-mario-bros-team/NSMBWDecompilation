@@ -96,24 +96,17 @@ pub unsafe fn s_f_state_virtual_id_da_boss_demo_destruct(this: usize, flag: i32)
 /// and the failure path returns `r31` (the fourth child) unless the fifth
 /// child is null, in which case it recurses with that child.
 pub unsafe fn s_f_state_virtual_id_da_boss_demo_super_id(this: usize) -> usize {
-    let mut parent = this;
-    for _ in 0..4 {
-        let child = RecSFStateVirtualIdDaBossDemoSuperIdParent::at(parent).unk_30() as usize;
-        let test = vtable_method(parent, 0x30, 0xC);
-        if platform::call1(test, p32(child)) != 0 {
-            return parent;
+    let mut current = this;
+    for _ in 0..5 {
+        let child = platform::read_u32(current + 0x30);
+        let vtable = platform::read_u32(child as usize);
+        let test = platform::read_u32(vtable.wrapping_add(0xc) as usize);
+        if platform::call1(test as usize, child) != 0 {
+            return current;
         }
-        parent = child;
+        current = platform::read_u32(current + 0x30) as usize;
     }
-    let child = RecSFStateVirtualIdDaBossDemoSuperIdParent::at(parent).unk_30() as usize;
-    let test = vtable_method(parent, 0x30, 0xC);
-    if platform::call1(test, p32(child)) != 0 {
-        return parent;
-    }
-    if child != 0 {
-        return parent;
-    }
-    platform::in_frame(0x8001_D850u32, || s_f_state_virtual_id_da_boss_demo_super_id(child))
+    platform::call1(0x8001_D850, current as u32) as usize
 }
 
 /// Compares a name against the object's own name after the first `':'`.
