@@ -10,6 +10,13 @@
 //!       apart, and saves <prefix>-host.png and <prefix>-diff.png (differences
 //!       eight times as bright)
 //!
+//!   ... --scan <file.arc> [--adjust <x scale>]
+//!       tries every layout of the archive, without text, with no clip and then with
+//!       each of its clips alone at each frame, against the field's quads (in order,
+//!       other quads skipped), and prints "EXACT" for a layout whose quads all match
+//!       and whose pixels are equal, else the best partial match. Clips that play
+//!       together are not tried.
+//!
 //! `--quads` picks the layout's quads out of the field: leave out its text and
 //! whatever else is on screen. The game keeps a clip's frame in its
 //! `AnimTransform` (offset 0x10), which the capture's RAM has. `--adjust` is the
@@ -153,14 +160,21 @@ fn game_field(path: &str, field: usize) -> Output {
     last
 }
 
-fn render(out: &Output) -> EfbSnapshot {
-    let mut r = vk_render::Renderer::headless(Options {
+fn renderer() -> vk_render::Renderer {
+    vk_render::Renderer::headless(Options {
         scale: 1.0,
         ..Options::default()
     })
-    .expect("a Vulkan device");
+    .expect("a Vulkan device")
+}
+
+fn render_on(r: &mut vk_render::Renderer, out: &Output) -> EfbSnapshot {
     r.render(out, &out.vertices, true, 0, 0, 0).unwrap();
     r.efb_snapshot().unwrap()
+}
+
+fn render(out: &Output) -> EfbSnapshot {
+    render_on(&mut renderer(), out)
 }
 
 fn save(path: &str, rgba: &[u8]) {
@@ -320,6 +334,146 @@ fn canvas(out: &Output, draw: Draw) -> Rect {
     }
 }
 
+/// Draws every layout of an archive at its first frame, without text, and looks
+/// in the game's quads for them in order, skipping quads that are not theirs
+/// (text, other layouts). A layout whose quads all show up with the same
+/// corners and pixels is the game's own drawing of it. (State words differ in
+/// ways that change no pixel, so only the pixels decide.)
+fn scan(game: &mut Output, arc: &str, adjust: f32) {
+    let data = u8_archive::unpack(std::fs::read(arc).expect("the archive"), 64 << 20).unwrap();
+    let archive = u8_archive::Archive::parse(&data).unwrap();
+    let seen = |out: &Output| -> Vec<Quad> {
+        let quads = draws(out).map(|draw| quad(out, draw));
+        quads.filter(|quad| quad.corners.len() > 2).collect()
+    };
+    let theirs = seen(game);
+    // The first quad that sits on a layout canvas (`canvas` asserts it).
+    std::panic::set_hook(Box::new(|_| {}));
+    let found = theirs.iter().map(|q| q.draw).find_map(|draw| {
+        let area = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| canvas(game, draw)));
+        area.ok().map(|area| (draw, area))
+    });
+    let _ = std::panic::take_hook();
+    let Some((first, area)) = found else {
+        println!("no quad of the field sits on a layout canvas");
+        return;
+    };
+    let depth = game.vertices[game.indices[first.first as usize] as usize].pos[2];
+    let mut gpu = renderer();
+    let clips: Vec<(String, PictureAnimation)> = archive
+        .files()
+        .filter(|(path, _, _)| path.ends_with(b".brlan"))
+        .filter_map(|(path, _, _)| {
+            let animation = PictureAnimation::from_u8(&archive, &path).ok()?;
+            Some((String::from_utf8_lossy(&path).into_owned(), animation))
+        })
+        .collect();
+    for (path, _, _) in archive.files() {
+        if !path.ends_with(b".brlyt") {
+            continue;
+        }
+        let name = String::from_utf8_lossy(&path).into_owned();
+        let root = name.split_once("/blyt/").map_or("", |(root, _)| root);
+        let mut port = GpuPort::default();
+        let Ok(mut layout) = port.load_rlyt_layout(&archive, &path, root.as_bytes(), first.raster)
+        else {
+            println!("{name}: does not load");
+            continue;
+        };
+        layout.omit_text();
+        layout.set_location_adjust([adjust, 1.0]);
+        // No clip, then each clip alone at each of its frames.
+        let mut tries: Vec<Option<(usize, u16)>> = vec![None];
+        for (i, (_, animation)) in clips.iter().enumerate() {
+            tries.extend((0..=animation.frame_count()).map(|frame| Some((i, frame))));
+        }
+        let mut best: Option<(usize, usize, String)> = None;
+        let mut result = None;
+        let mut least: Option<usize> = None;
+        for attempt in tries {
+            let playing: Vec<_> = attempt
+                .map(|(i, frame)| GroupClip {
+                    clip: AnimationFrame {
+                        animation: &clips[i].1,
+                        frame: f32::from(frame),
+                    },
+                    group: None,
+                })
+                .into_iter()
+                .collect();
+            let label = attempt.map_or("no clip".to_string(), |(i, frame)| {
+                format!("{}@{frame}", clips[i].0)
+            });
+            if port
+                .submit_animated_rlyt_clips(&layout, &playing, area, first.scissor, depth)
+                .is_err()
+            {
+                continue;
+            }
+            let mut host = port.take_output();
+            split(&mut host);
+            let ours = seen(&host);
+            let same = |g: &Quad, h: &Quad| {
+                let (wg, wh) = (
+                    &game.shadings[g.draw.shading as usize].0,
+                    &host.shadings[h.draw.shading as usize].0,
+                );
+                let texgens = (wg[sh::GENMODE] & 15).min(wh[sh::GENMODE] & 15) as usize;
+                distance(g, h, texgens)
+                    .is_some_and(|[pos, tex, color]| pos < 0.05 && tex < 0.002 && color < 1.0)
+            };
+            let mut at = 0;
+            let mut found = Vec::new();
+            for h in &ours {
+                let Some(hit) = theirs[at..].iter().position(|g| same(g, h)) else {
+                    break;
+                };
+                found.push(theirs[at + hit].draw);
+                at += hit + 1;
+            }
+            if least.is_none() && best.as_ref().is_none_or(|b| found.len() > b.0) {
+                best = Some((found.len(), ours.len(), label.clone()));
+            }
+            if ours.is_empty() || found.len() != ours.len() {
+                continue;
+            }
+            let all = std::mem::replace(
+                &mut game.cmds,
+                found.iter().map(|d| Cmd::Draw(*d)).collect(),
+            );
+            let picture = render_on(&mut gpu, game).color;
+            game.cmds = all;
+            let mine = render_on(&mut gpu, &host).color;
+            let apart = picture
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(mine.as_chunks::<4>().0)
+                .filter(|(p, q)| p[..3] != q[..3])
+                .count();
+            if apart == 0 {
+                result = Some(format!("{} quads, {label}", ours.len()));
+                break;
+            }
+            if least.is_none_or(|least| apart < least) {
+                least = Some(apart);
+                best = Some((
+                    found.len(),
+                    ours.len(),
+                    format!("{label}, {apart} pixels differ"),
+                ));
+            }
+        }
+        match (result, best) {
+            (Some(r), _) => println!("{name}: EXACT {r}"),
+            (None, Some((n, of, label))) if n > 0 => {
+                println!("{name}: best {n} of {of} quads ({label})");
+            }
+            _ => {}
+        }
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let all = |name: &'static str| {
@@ -347,6 +501,11 @@ fn main() {
     let picture = render(&game).color;
     if let Some(out) = get("--out") {
         save(&format!("{out}-game.png"), &picture);
+    }
+    if let Some(arc) = get("--scan") {
+        let adjust = get("--adjust").map_or(608.0 / 832.0, |v| v.parse().unwrap());
+        scan(&mut game, arc, adjust);
+        return;
     }
     let Some(arc) = get("--arc") else {
         for (i, draw) in wanted.iter().zip(draws(&game)) {
