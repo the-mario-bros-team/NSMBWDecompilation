@@ -731,12 +731,12 @@ pub unsafe fn wpad_init_801df7f0() {
     platform::write_u8(SDA_WPAD_4BCC, 0xFF);
     platform::write_u32(SDA_KPAD_INITIALISED, 0);
 
-    platform::call1(WPAD_ARG_HOOK, platform::read_u32(SDA_WPAD_5E90));
+    let mut result = platform::call1(WPAD_ARG_HOOK, platform::read_u32(SDA_WPAD_5E90));
 
     for off in [0x4BF8usize, 0x4BF4, 0x4BF0, 0x4BEC] {
         let callback = platform::read_u32(SDA_BASE - off);
         if callback != 0 {
-            platform::call0(callback as usize);
+            result = platform::call1(callback as usize, result);
         }
     }
 
@@ -19208,12 +19208,12 @@ pub unsafe fn wud_init() -> u32 {
     platform::write_u32(WUD_HID_CONNECT_CALLBACK, 0);
     platform::write_u32(WUD_HID_RECV_CALLBACK, 0);
     platform::write_u8(BT_OPEN_STATE_3130, 1);
-    platform::call0(BT_DEVICE_DB_START);
+    let result = call0_ret(BT_DEVICE_DB_START);
 
     if platform::read_u32(SDA_WUD_4B38) != 0 {
         let callback = platform::read_u32(SDA_BTA_INIT_CB);
         if callback != 0 {
-            platform::call0(callback as usize);
+            platform::call1(callback as usize, result);
         }
     }
 
@@ -19323,7 +19323,7 @@ pub unsafe fn wud_vendor_specific_event_stack_callback(_context: u32, event: usi
                     && platform::read_u8(BT_OPEN_STATE_312F) == 4
                     && platform::read_u8(BT_OPEN_STATE_3130) == 6;
                 crate::platform::call1(0x801B_1180, token);
-                if !ready {
+                if ready {
                     let token = disable_interrupts();
                     platform::write_u8(BT_OPEN_STATE_312D, 1);
                     platform::call1(OS_ALARM_INIT, WUD_ALARM_OBJECT as u32);
@@ -23178,6 +23178,7 @@ pub unsafe fn btu_task_msg_handler() {
         platform::write_u8(SDA_HID_SHUTDOWN_BYTE, 1);
         platform::call0(0x801F_8730);
 
+        let tick = platform::read_u32(SDA_HID_4AF0);
         let mut timeout = platform::read_u32(SDA_HID_4AEC).wrapping_add(500) < tick;
         let mut arm_shutdown = timeout;
         if timeout {
@@ -23202,7 +23203,7 @@ pub unsafe fn btu_task_msg_handler() {
                 } else if kind == 0x1900 {
                     platform::call1(0x8021_5788, message as u32);
                 } else if kind == 0x1200 {
-                    platform::call1(0x801F_7240, message as u32);
+                    platform::call1(0x8020_72F4, message as u32);
                 } else if kind == 0x1000 {
                     platform::call1(0x8020_A6C0, message as u32);
                     platform::call1(0x801F_7240, message as u32);
@@ -23223,6 +23224,7 @@ pub unsafe fn btu_task_msg_handler() {
                         {
                             platform::call1(handler as usize, message as u32);
                             handled = true;
+                            break;
                         }
                     }
                     if !handled {
@@ -23269,7 +23271,7 @@ pub unsafe fn btu_task_msg_handler() {
                     }
                     if event == 0x16 {
                         let methods = TimerNode801f8240::at(node).unk_10();
-                        let entry = platform::read_u32(methods as usize);
+                        let entry = methods;
                         platform::call1(entry as usize, node as u32);
                         continue;
                     }
@@ -23281,7 +23283,11 @@ pub unsafe fn btu_task_msg_handler() {
                         platform::call1(0x8021_675C, node as u32);
                         continue;
                     }
-                    if (0x0B..=0x15).contains(&event) {
+                    if event == 9 {
+                        platform::call1(0x8020_1514, node as u32);
+                        continue;
+                    }
+                    if (0x0B..=0x0C).contains(&event) {
                         platform::call1(0x8021_E918, node as u32);
                         continue;
                     }
@@ -23296,6 +23302,7 @@ pub unsafe fn btu_task_msg_handler() {
                                 == node as u32
                         {
                             platform::call1(handler as usize, node as u32);
+                            break;
                         }
                     }
                 }
@@ -23307,12 +23314,12 @@ pub unsafe fn btu_task_msg_handler() {
                     break;
                 }
                 drained = false;
-                platform::in_frame(0x801F_A730, || bta_sys_event(message));
+                platform::call1(0x801F_A730, message as u32);
             }
 
             if arm_shutdown {
                 arm_shutdown = false;
-                bta_sys_timer_update();
+                platform::call0(0x801F_A81C);
             }
         }
 
@@ -29996,8 +30003,7 @@ pub unsafe fn open_hid_transport_801f8da0(context: usize) -> u32 {
 pub unsafe fn stop_hid_receive_801f8e10() -> u32 {
     platform::write_u8(HID_RX_GATE_A228, 0);
     platform::call0(0x801F_9A50);
-    platform::call0(0x801F_9B00);
-    0
+    call0_ret(0x801F_9B00)
 }
 
 // ---------------------------------------------------------------------------
