@@ -32878,8 +32878,8 @@ const W270_RLYT_CORNER_TEMPLATES: usize = 0x8034_F9B8;
 /// `r2 - 0x4024 = 0x8042F05C`: `1.0` used as the third scale factor.
 const W270_F32_ONE: usize = 0x8042_F05C;
 
-/// `r2 - 0x4020 = 0x8042F060`: `0.5`.
-const W270_F32_HALF: usize = 0x8042_F060;
+/// `r2 - 0x4018 = 0x8042F068`: `1/255`, the alpha byte's scale.
+const W270_F32_ALPHA_SCALE: usize = 0x8042_F068;
 
 /// `r2 - 0x3FD8 = 0x8042F0A8`: `2^52`, the integer-to-float conversion bias.
 const W270_F64_2P52: usize = 0x8042_F0A8;
@@ -33074,15 +33074,19 @@ pub unsafe fn destroy_window_record_802af980(window: usize, delete_flag: i32) ->
 ///
 /// The body runs only when the window's `+0xBB` bit 0 is set or the caller's
 /// `+0x50` bit `0x10` is set. It starts from the pair at `+0x44/+0x48`;
-/// when the caller's `0x08` flag and the window's `0x04` flag are both set the
-/// pair becomes `{caller[0x48] * caller[0x44], caller[0x48]^2}`. It then builds
+/// when the caller's `0x20` flag and the window's `0x04` flag are both set the
+/// pair is multiplied by the caller's `+0x44/+0x48`. It then builds
 /// a scale matrix, composes `Rz * Ry * Rx * S`,
-/// concatenates the translation at `+0x2C/+0x30/+0x34`, and writes the result
-/// either into `caller+0x04`, into the sub-object at `+0x0C + 0x84`, or over the
-/// cached matrix at `+0x84` when the caller's `0x40` flag asks for the copy.
+/// adds the translation at `+0x2C/+0x30/+0x34` into the local matrix `+0x54`,
+/// and writes the global matrix `+0x84`: the parent's `+0x84` times the local
+/// one, or without a parent the caller's `+0x04` matrix times it, or a plain
+/// copy of it when the caller's `0x80` flag is set.
 ///
-/// The tail scales `+0xB9` from `+0xB8` and the caller's `+0x4C` factor, walks
-/// the `+0x14` child list calling virtual `+0x10`, and restores `+0x4C`.
+/// The tail writes `+0xB9`: the alpha `+0xB8`, times the caller's `+0x4C` factor
+/// when the caller's `0x40` flag is set and there is a parent. When the window's
+/// `0x02` flag is set and its alpha is not 255, the children (virtual `+0x10`
+/// over the `+0x14` list) see the caller with flag `0x40` set and `+0x4C`
+/// multiplied by alpha / 255; both are restored afterwards.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x802ABA60`.
@@ -33113,13 +33117,13 @@ pub unsafe fn destroy_window_record_802af980(window: usize, delete_flag: i32) ->
 pub unsafe fn recompute_pane_matrices_802aba60(window: usize, caller: usize) {
     let flags = Nw4rLytPane::at(window).flags();
     let caller_flags = Nw4rLytDrawInfo::at(caller).unk_50();
-    if (flags & 0x01) == 0 && (caller_flags & 0x08) == 0 {
+    if (flags & 0x01) == 0 && (caller_flags & 0x10) == 0 {
         return;
     }
 
     let mut scale_x = Nw4rLytPane::at(window).scale_x();
     let mut scale_y = Nw4rLytPane::at(window).scale_y();
-    if (caller_flags & 0x10) != 0 && (flags & 0x04) != 0 {
+    if (caller_flags & 0x20) != 0 && (flags & 0x04) != 0 {
         // observed 0x802ABAC0..0x802ABADC: the pair becomes
         // {(window+0x44)*(caller+0x44), (window+0x48)*(caller+0x48)}.
         scale_x = Nw4rLytPane::at(window).scale_x() * f32::from_bits(Nw4rLytDrawInfo::at(caller).unk_44());
@@ -33168,7 +33172,7 @@ pub unsafe fn recompute_pane_matrices_802aba60(window: usize, caller: usize) {
             window + Nw4rLytPane::OFFSET_UNK_54,
             window + Nw4rLytPane::OFFSET_UNK_84,
         );
-    } else if (caller_flags & 0x40) != 0 {
+    } else if (caller_flags & 0x80) != 0 {
         // observed 0x802ABBB0..0x802ABC10: copy twelve words +0x54..+0x80 to
         // +0x84..+0xB0.
         let mut word = 0;
@@ -33181,7 +33185,7 @@ pub unsafe fn recompute_pane_matrices_802aba60(window: usize, caller: usize) {
         w270_concat(caller + Nw4rLytDrawInfo::OFFSET_UNK_4, window + Nw4rLytPane::OFFSET_UNK_54, window + Nw4rLytPane::OFFSET_UNK_84);
     }
 
-    if (caller_flags & 0x20) != 0 && sub_object != 0 {
+    if (caller_flags & 0x40) != 0 && sub_object != 0 {
         // observed 0x802ABC3C..0x802ABC70: the +0xB8 byte is built through the
         // 2^52 double pair, scaled by caller+0x4C and truncated into +0xB9.
         let hundred = Nw4rLytPane::at(window).alpha() as f32;
@@ -33193,25 +33197,25 @@ pub unsafe fn recompute_pane_matrices_802aba60(window: usize, caller: usize) {
         Nw4rLytPane::at(window).set_unk_b9(Nw4rLytPane::at(window).alpha());
     }
 
-    let flag_bit = (caller_flags >> 5) & 1;
+    let flag_bit = (caller_flags >> 6) & 1;
     let mut apply_alpha = false;
-    if (flags & 0x02) == 0 && Nw4rLytPane::at(window).alpha() != 0xFF {
+    if (flags & 0x02) != 0 && Nw4rLytPane::at(window).alpha() != 0xFF {
         apply_alpha = true;
     }
 
     let saved_alpha = f32::from_bits(Nw4rLytDrawInfo::at(caller).unk_4c());
     if apply_alpha {
         // observed 0x802ABCB8..0x802ABCF0: raise the 0x40 flag and rewrite
-        // +0x4C through the same 2^52 bias pair and the 0.5 constant.
+        // +0x4C through the same 2^52 bias pair and the 1/255 constant.
         let byte_flags = Nw4rLytDrawInfo::at(caller).unk_50();
         Nw4rLytDrawInfo::at(caller).set_unk_50(byte_flags | 0x40);
-        let half = platform::read_f32(W270_F32_HALF);
+        let alpha_scale = platform::read_f32(W270_F32_ALPHA_SCALE);
         let bias = w270_read_f64(W270_F64_2P52);
         let converted =
             ((bias + Nw4rLytPane::at(window).alpha() as f64) - bias) as f32;
-        // observed 0x802ABCE8: `saved_alpha * byte` then `0.5 * that`.
+        // observed 0x802ABCE8: `saved_alpha * byte` then `1/255 * that`.
         let scaled = saved_alpha * converted;
-        Nw4rLytDrawInfo::at(caller).set_unk_4c((half * scaled).to_bits());
+        Nw4rLytDrawInfo::at(caller).set_unk_4c((alpha_scale * scaled).to_bits());
     }
 
     let sentinel = window + Nw4rLytPane::OFFSET_CHILD_LIST;

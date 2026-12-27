@@ -375,6 +375,11 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-26, Claude (mothy), pane matrices in `src/render/gx_band.rs`:** `0x802ABA60` corrected after the P1
+  listing (branch `team/textpane`). All five tests of the draw info's flag byte `+0x50` were one bit too low (now
+  `0x10`, `0x20`, `0x80`, `0x40`, and `>> 6` for the saved bit); the children's alpha is passed on when the pane's
+  flag `0x02` is set, not clear, and is scaled by 1/255, not 0.5. Checked by listing and `check --lib` only, not
+  run; the body has no `native-hooks` entry.
 - **2026-12-26, Claude (mothy), text drawing in `src/render/gx_band.rs`:** the errors the `gx::host_rlyt` text entry
   below names are fixed after the P1 listing (branch `team/textpane`). `0x802AE430` now sets the cursor start and each
   line's alignment (flags `+0x101` bits 5..6, else text position `% 3`) and loops while the signed count is above
