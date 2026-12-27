@@ -24151,7 +24151,8 @@ unsafe fn wud_alloc_device_record() -> usize {
     if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
         let mut index = 0usize;
         while index < 10 {
-            if crate::game::layouts::WudDeviceFreeFlagRecord::at(WUD_DEVICE_FREE_FLAG).entry(index)
+            if crate::game::layouts::WudDeviceFreeFlagRecord::at(WUD_DEVICE_FREE_FLAG)
+                .entry_u8(index)
                 == 0
             {
                 platform::call2(0x801F_6A70, WUD_DEVICE_PARAMS as u32 + 0x2cc, index as u32);
