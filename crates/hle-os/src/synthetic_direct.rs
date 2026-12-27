@@ -79,7 +79,7 @@ fn delayed_rel_frame_stops_at_control_flow() {
     system.mem.write_u32(BODY + 20, 0x6000_0000).unwrap();
     system.mem.write_u32(BODY + 24, 0x6000_0000).unwrap();
     system.mem.write_u32(BODY + 28, 0x9421_fff0).unwrap();
-    assert_eq!(original_frame(&system.mem, BODY), Some(16));
+    assert_eq!(original_frame(&system.mem, BODY, 0x8040_0000), Some(16));
     for stop in [
         0x4800_0005, // bl
         0x4082_0008, // bne
@@ -91,12 +91,12 @@ fn delayed_rel_frame_stops_at_control_flow() {
         0x7c00_0008, // tw
     ] {
         system.mem.write_u32(BODY + 20, stop).unwrap();
-        assert_eq!(original_frame(&system.mem, BODY), Some(0));
+        assert_eq!(original_frame(&system.mem, BODY, 0x8040_0000), Some(0));
     }
     system.mem.write_u32(BODY + 20, 0x6000_0000).unwrap();
     system.mem.write_u32(BODY + 28, 0x6000_0000).unwrap();
     system.mem.write_u32(BODY + 32, 0x9421_ffe0).unwrap();
-    assert_eq!(original_frame(&system.mem, BODY), Some(0));
+    assert_eq!(original_frame(&system.mem, BODY, 0x8040_0000), Some(0));
 }
 
 /// What `OSDisableInterrupts` as a Rust body needs: its `mtmsr` must last.
@@ -468,7 +468,7 @@ fn original_frame_reads_aligned_stwux_prologues() {
     for (i, w) in [0x7c2c_0b78, 0x3960_0000, 0x216b_c020, 0x7c21_596e].into_iter().enumerate() {
         system.mem.write_u32(BODY + 4 * i as u32, w).unwrap();
     }
-    assert_eq!(original_frame(&system.mem, BODY), Some(0x3fe0));
+    assert_eq!(original_frame(&system.mem, BODY, 0x8040_0000), Some(0x3fe0));
 }
 
 mod tb_replay {
@@ -554,5 +554,66 @@ mod tb_replay {
     fn an_unmatched_read_is_inconclusive_not_validated() {
         let (report, _) = run(reads_twice, true);
         assert_eq!(report, vec![(ORIG, 0, 0, 1)]);
+    }
+}
+
+mod replace_lockstep {
+    use super::*;
+
+    fn call_sqrt(system: &mut System, body: NativeBody) {
+        let at = system.addrs.sqrt;
+        system.set_native_lockstep(true, 1);
+        system.register_native_float(at, body);
+        system.cpu.msr |= guest_cpu::MSR_FP;
+        system.cpu.pc = at;
+        system.cpu.gpr[1] = 0x8170_0000;
+        system.cpu.fpr[1][0] = 4.0;
+        system.cpu.lr = PARK;
+        system.run_slice(5, |_, _, _| true).unwrap();
+        assert_eq!(system.cpu.fpr[1][0], 2.0);
+    }
+
+    unsafe fn good(_: &mut (dyn GuestRuntime + 'static), _: &[u32; 32], f: &[[f64; 2]; 32]) -> u32 {
+        set_native_f1(f[1][0].sqrt());
+        0
+    }
+
+    unsafe fn bad(_: &mut (dyn GuestRuntime + 'static), _: &[u32; 32], f: &[[f64; 2]; 32]) -> u32 {
+        set_native_f1(f[1][0].sqrt() + 1.0);
+        0
+    }
+
+    #[test]
+    fn replaced_sqrt_validates_and_never_leaks() {
+        let fixture = DiscFixture::new();
+        let mut system = fixture.boot("replace-sqrt-good");
+        call_sqrt(&mut system, good);
+        assert!(system.native_pending.is_none());
+        assert_eq!(system.native_report(), (1, 0));
+        assert_eq!(system.native_inconclusive(), 0);
+    }
+
+    #[test]
+    fn replaced_sqrt_with_mutated_body_still_fails() {
+        let fixture = DiscFixture::new();
+        let mut system = fixture.boot("replace-sqrt-bad");
+        call_sqrt(&mut system, bad);
+        assert!(system.native_pending.is_none());
+        assert_eq!(system.native_report(), (0, 1));
+    }
+
+    #[test]
+    fn replaced_update_buffer_closes_inconclusive() {
+        let fixture = DiscFixture::new();
+        let mut system = fixture.boot("replace-reverb");
+        let at = system.addrs.update_buffer;
+        system.set_native_lockstep(true, 1);
+        system.register_native(at, |_, g, _| g[3]);
+        system.cpu.pc = at;
+        system.cpu.gpr[1] = 0x8170_0000;
+        system.cpu.lr = PARK;
+        assert!(!system.before(at));
+        assert!(system.native_pending.is_none());
+        assert_eq!(system.native_inconclusive(), 1);
     }
 }

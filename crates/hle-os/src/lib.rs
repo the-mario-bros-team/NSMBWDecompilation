@@ -829,13 +829,15 @@ enum Why {
     ParentResume,
     SliceEndDrop,
     ExtendDrop,
+    HleReplace,
 }
 
-const WHY_NAMES: [&str; 20] = [
+const WHY_NAMES: [&str; 21] = [
     "ram_body_poll", "dsp_mailbox", "shadow_load", "exception_or_irq", "ios_reply", "thread_switch",
     "mftb_unreplayed", "mftb_inexact", "body_none", "replay_slices_cap", "replay_pages_cap",
     "extra_dirty_pages", "replay_mmio", "replay_cpu_diff", "cross_slice_mmio", "nested_depth_cap",
     "nested_other", "parent_resume", "slice_end_drop", "extend_drop",
+    "hle_replace",
 ];
 
 /// Parents a nested check may keep suspended at once.
@@ -885,12 +887,12 @@ const SHADOW_STACK_TOP: u32 = 0x9340_FFE0;
 
 /// Some REL prologues load constants before allocating their frame. Never
 /// borrow a stack adjustment from beyond the first control transfer.
-fn original_frame(mem: &Mem, addr: u32) -> Option<u32> {
+fn original_frame(mem: &Mem, addr: u32, entry_r1: u32) -> Option<u32> {
     let mut words = [0u32; 8];
     for (i, w) in words.iter_mut().enumerate() {
         *w = ram_alarm_cancel::word(mem, addr.checked_add(i as u32 * 4)?)?;
     }
-    Some(prologue::frame_size(words))
+    Some(prologue::frame_size_with_sp(words, entry_r1))
 }
 
 /// Begin-of-call copy of the DSP mailbox and the Hollywood IPC registers
@@ -1452,7 +1454,7 @@ impl GuestRuntime for ShadowRuntime {
     /// own callees would see it.
     fn enter_frame(&mut self, addr: u32) -> u32 {
         let saved = self.stack_top;
-        if let Some(size) = original_frame(&self.mem, addr) {
+        if let Some(size) = original_frame(&self.mem, addr, self.stack_top) {
             self.stack_top = self.stack_top.wrapping_sub(size);
         }
         saved
@@ -1768,7 +1770,7 @@ pub struct System {
     /// up as differences that aren't the body's.
     native_inconclusive: u64,
     /// Inconclusive reasons, kept only when `NSMBW_RUST_LOCKSTEP_STATS` is set.
-    lockstep_why: Option<Box<[u64; 20]>>,
+    lockstep_why: Option<Box<[u64; 21]>>,
     pub cpu: Cpu,
     pub mem: Mem,
     pub hw: Rc<RefCell<Hw>>,
@@ -2033,7 +2035,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, lockstep_why: std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").filter(|v| v != "0").map(|_| Box::new([0; 20])), cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, lockstep_why: std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").filter(|v| v != "0").map(|_| Box::new([0; 21])), cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -3845,7 +3847,7 @@ impl System {
         }
         // The body's guest calls run where the original's callees did: below
         // its frame on the same (copied) stack.
-        shadow.stack_top = original_frame(&shadow.mem, pending.addr)
+        shadow.stack_top = original_frame(&shadow.mem, pending.addr, pending.sp)
             .map_or(SHADOW_STACK_TOP, |size| pending.sp.wrapping_sub(size));
         if MMIO_READ_DELEGATE.contains(&pending.addr) {
             *shadow.mmio_hw.borrow_mut() = Some(self.hw.clone());
@@ -5040,7 +5042,22 @@ impl System {
         if pc == a.strcmp && !self.native_lockstep && self.native_body(pc).is_some() {
             return false;
         }
-        if replace(&mut self.cpu, &mut self.mem, a, pc, self.aux_effects) || pc == a.strcmp {
+        if replace(&mut self.cpu, &mut self.mem, a, pc, self.aux_effects) {
+            // `replace` already jumped to `lr`, so the interpreter never calls
+            // `before(return_to)`: a check opened by `run_native(pc)` above
+            // would leak into the caller. strcmp/sqrt are bit-exact shortcuts
+            // and validate here; anything else (host-f32 reverb, return-at-once
+            // loops) closes inconclusive.
+            if self.native_pending.as_ref().is_some_and(|p| p.addr == pc) {
+                if pc == a.strcmp || pc == a.sqrt {
+                    self.finish_with_parent();
+                } else {
+                    self.discard_lockstep(Why::HleReplace);
+                }
+            }
+            return false;
+        }
+        if pc == a.strcmp {
             return false;
         }
         if self.display.watching() {
@@ -5729,7 +5746,7 @@ impl GuestRuntime for System {
     /// guest calls run below it, the accounted mode's on [`CALL_STACK_TOP`].
     fn enter_frame(&mut self, addr: u32) -> u32 {
         let saved = self.native_frame.2;
-        let size = original_frame(&self.mem, addr).unwrap_or(0);
+        let size = original_frame(&self.mem, addr, self.native_frame.1).unwrap_or(0);
         self.native_frame.2 = saved.wrapping_add(size);
         saved
     }
@@ -5743,7 +5760,7 @@ impl GuestRuntime for System {
         if sp == 0 {
             return 0;
         }
-        let size = original_frame(&self.mem, addr).unwrap_or(0);
+        let size = original_frame(&self.mem, addr, sp).unwrap_or(0);
         sp.wrapping_sub(size).wrapping_sub(lowered)
     }
 

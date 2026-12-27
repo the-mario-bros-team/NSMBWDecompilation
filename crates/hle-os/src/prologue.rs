@@ -15,7 +15,19 @@ fn rotate_mask(mb: u32, me: u32) -> u32 {
 /// Stops at the first control transfer, as the stack-adjusting `stwu` search
 /// always has.
 pub fn frame_size(words: impl IntoIterator<Item = u32>) -> u32 {
+    frame_size_from(words, None)
+}
+
+/// [`frame_size`] when `r1` at entry is known, so an aligning `stwux` whose
+/// size is computed from `r1` (`rlwinm`/`andi.`/`and`/`andc`/`subf`...) folds
+/// to its exact value. Anything else run-time dependent still returns 0.
+pub fn frame_size_with_sp(words: impl IntoIterator<Item = u32>, entry_r1: u32) -> u32 {
+    frame_size_from(words, Some(entry_r1))
+}
+
+fn frame_size_from(words: impl IntoIterator<Item = u32>, entry_r1: Option<u32>) -> u32 {
     let mut gpr: [Option<u32>; 32] = [None; 32];
+    gpr[1] = entry_r1;
     for w in words.into_iter().take(8) {
         if w & 0xffff_8000 == 0x9421_8000 {
             return u32::from((w as i16).unsigned_abs());
@@ -33,6 +45,8 @@ pub fn frame_size(words: impl IntoIterator<Item = u32>) -> u32 {
                 gpr[rd] = if ra == 0 { Some(hi) } else { r_a.map(|a| a.wrapping_add(hi)) };
             }
             8 => gpr[rd] = r_a.map(|a| imm.wrapping_sub(a)),
+            28 => gpr[ra] = r_d.map(|s| s & (w & 0xffff)),
+            29 => gpr[ra] = r_d.map(|s| s & (w << 16)),
             24 => gpr[ra] = r_d.map(|s| s | (w & 0xffff)),
             25 => gpr[ra] = r_d.map(|s| s | (w << 16)),
             21 => {
@@ -50,6 +64,8 @@ pub fn frame_size(words: impl IntoIterator<Item = u32>) -> u32 {
                 266 => gpr[rd] = r_a.zip(r_b).map(|(a, b)| a.wrapping_add(b)),
                 40 => gpr[rd] = r_a.zip(r_b).map(|(a, b)| b.wrapping_sub(a)),
                 104 => gpr[rd] = r_a.map(u32::wrapping_neg),
+                28 => gpr[ra] = r_d.zip(r_b).map(|(s, b)| s & b),
+                60 => gpr[ra] = r_d.zip(r_b).map(|(s, b)| s & !b),
                 444 => gpr[ra] = r_d.zip(r_b).map(|(s, b)| s | b),
                 // Stores write memory only; everything else may write rd or ra.
                 151 | 215 | 407 | 663 | 727 | 150 | 662 | 918 => {}
@@ -72,7 +88,7 @@ pub fn frame_size(words: impl IntoIterator<Item = u32>) -> u32 {
 
 #[cfg(test)]
 mod tests {
-    use super::frame_size;
+    use super::{frame_size, frame_size_with_sp};
 
     const STWU_N32: u32 = 0x9421_ffe0; // stwu r1,-32(r1)
     const STWUX_R12: u32 = 0x7c21_616e; // stwux r1,r1,r12
@@ -119,5 +135,17 @@ mod tests {
     fn stores_keep_the_scratch_value() {
         // li r12,-64 ; stw r12,8(r3) ; stwux
         assert_eq!(frame_size([0x3980_ffc0, 0x9183_0008, STWUX_R12]), 0x40);
+    }
+
+    #[test]
+    fn stwux_size_from_entry_r1() {
+        // rlwinm r11,r1,0,28,31 (r1&15) ; subfic r11,r11,-0x40 ; stwux r1,r1,r11
+        let words = [0x542b_073e, 0x216b_ffc0, STWUX_R11];
+        assert_eq!(frame_size(words), 0);
+        assert_eq!(frame_size_with_sp(words, 0x8040_0000), 0x40);
+        assert_eq!(frame_size_with_sp(words, 0x8040_0008), 0x48);
+        assert_eq!(frame_size_with_sp(words, 0x8040_000f), 0x4f);
+        // a size from an argument stays unknown even with r1 known
+        assert_eq!(frame_size_with_sp([0x7d83_00d0, STWUX_R12], 0x8040_0008), 0);
     }
 }
