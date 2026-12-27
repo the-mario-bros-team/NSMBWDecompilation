@@ -2721,6 +2721,8 @@ unsafe fn lane_p107_format_measure(
     args: u32,
 ) -> f32 {
     let mut scratch = GuestLocal::new([0u8; 0x100]);
+    let rect = GuestLocal::at_frame(0x78, [read_f32(0x802F_5F28); 4]);
+    let rect_ptr = rect.as_mut_ptr() as u32;
     let stored = read_u32(buffer_slot);
     let buffer = if stored != 0 {
         stored
@@ -2730,12 +2732,10 @@ unsafe fn lane_p107_format_measure(
     let size = read_u32(size_slot);
     let length = platform::call4(formatter, buffer, size, format, args) as i32;
 
-    let mut state = GuestLocal::new([0u8; 0x60]);
+    let state = GuestLocal::at_frame_unwritten(0x88, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
     lane_p107_copy_text_state(state_ptr, writer as usize);
 
-    let mut rect = GuestLocal::new([0.0f32; 4]);
-    let rect_ptr = rect.as_mut_ptr() as u32;
     platform::guest_fn!(measure, fn(u32, u32, u32, i32))(
         state_ptr as u32,
         rect_ptr,
@@ -2768,7 +2768,7 @@ unsafe fn lane_p107_format_into_rect(
     let size = read_u32(size_slot);
     let length = platform::call4(formatter, buffer, size, format, args) as i32;
 
-    let mut state = GuestLocal::new([0u8; 0x60]);
+    let state = GuestLocal::at_frame_unwritten(0x78, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
     lane_p107_copy_text_state(state_ptr, writer as usize);
     platform::guest_fn!(measure, fn(u32, u32, u32, i32))(

@@ -10337,12 +10337,12 @@ pub unsafe fn nw4r_db_error_handler(mode: i32, screen: usize, arg3: u32, arg4: u
         }
     }
 
-    let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
-    record[0] = mode as u32 & 0xFFFF;
-    record[1] = screen as u32;
-    record[2] = arg3;
-    record[3] = arg4;
+    let record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 4]);
     let record_ptr = record.as_mut_ptr() as usize;
+    platform::write_u16(record_ptr, mode as u16);
+    platform::write_u32(record_ptr + 4, screen as u32);
+    platform::write_u32(record_ptr + 8, arg3);
+    platform::write_u32(record_ptr + 12, arg4);
     platform::call3(MUTEX_SWAP, CONSOLE_QUEUE as u32, record_ptr as u32, 1);
 
     if call0_word(THREADS_RUNNING) == 0 {
@@ -10352,7 +10352,7 @@ pub unsafe fn nw4r_db_error_handler(mode: i32, screen: usize, arg3: u32, arg4: u
         platform::call1(OS_FLAG_SET, flags | 2);
         platform::call1(CONSOLE_FRAME_LOOP, record_ptr as u32);
     }
-    while call0_word(FRAME_POLL) > 0 {}
+    while (call0_word(FRAME_POLL) as i32) > 0 {}
     platform::call0(CONSOLE_BUFFER_END);
     platform::call0(FRAME_RELEASE);
 }

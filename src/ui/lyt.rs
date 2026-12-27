@@ -7438,7 +7438,9 @@ pub unsafe fn tag_processor_base_process(_unused: u32, mode: i32, record: usize)
             let position = char_writer_get_cursor_x(object);
             let current = context.unk_8();
             let step = ((steps as f32) as f64 * advance) as f32;
-            let quotient = ((position - current as f64) as f32 / step) as i32 as u32;
+            let ratio = (position - current as f64) as f32 / step;
+            // fctiwz yields INT_MIN on NaN. The xoris conversion is signed.
+            let quotient = if ratio.is_nan() { i32::MIN } else { ratio as i32 };
             let whole_steps = quotient.wrapping_add(1);
             let value = (current as f64 + ((step * (whole_steps as f32)) as f64)) as f32;
             char_writer_set_cursor_x(value as f64, object);
@@ -7504,7 +7506,9 @@ pub unsafe fn tag_processor_base_process_8018b630(_unused: u32, mode: i32, recor
             let position = char_writer_get_cursor_x(object);
             let current = context.unk_8();
             let step = ((steps as f32) as f64 * advance) as f32;
-            let quotient = ((position - current as f64) as f32 / step) as i32 as u32;
+            let ratio = (position - current as f64) as f32 / step;
+            // fctiwz yields INT_MIN on NaN. The xoris conversion is signed.
+            let quotient = if ratio.is_nan() { i32::MIN } else { ratio as i32 };
             let whole_steps = quotient.wrapping_add(1);
             let value = (current as f64 + ((step * (whole_steps as f32)) as f64)) as f32;
             char_writer_set_cursor_x(value as f64, object);
@@ -7665,7 +7669,9 @@ pub unsafe fn tag_processor_base_process_tab(_unused: u32, record: usize) {
         let position = char_writer_get_cursor_x(object);
         let current = context.unk_8();
         let step = ((steps as f32) as f64 * advance) as f32;
-        let quotient = ((position - current as f64) as f32 / step) as i32 as u32;
+        let ratio = (position - current as f64) as f32 / step;
+        // fctiwz yields INT_MIN on NaN. The xoris conversion is signed.
+        let quotient = if ratio.is_nan() { i32::MIN } else { ratio as i32 };
         let whole_steps = quotient.wrapping_add(1);
         let value = (current as f64 + ((step * (whole_steps as f32)) as f64)) as f32;
         char_writer_set_cursor_x(value as f64, object);
@@ -7709,7 +7715,9 @@ pub unsafe fn tag_processor_base_process_tab_8018ba40(_unused: u32, record: usiz
         let position = char_writer_get_cursor_x(object);
         let current = context.unk_8();
         let step = ((steps as f32) as f64 * advance) as f32;
-        let quotient = ((position - current as f64) as f32 / step) as i32 as u32;
+        let ratio = (position - current as f64) as f32 / step;
+        // fctiwz yields INT_MIN on NaN. The xoris conversion is signed.
+        let quotient = if ratio.is_nan() { i32::MIN } else { ratio as i32 };
         let whole_steps = quotient.wrapping_add(1);
         let value = (current as f64 + ((step * (whole_steps as f32)) as f64)) as f32;
         char_writer_set_cursor_x(value as f64, object);
