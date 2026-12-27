@@ -1658,7 +1658,12 @@ pub unsafe fn mouse_spawn_chain_members_80acb4b0(this: usize, count: u32) {
             0,
         );
         if obj != 0 {
-            platform::in_frame(rel(0x80AC_B130u32), || mouse_relink_chain_slot_80acb130(obj as usize, head, other));
+            crate::platform::call3(
+                crate::platform::rel(0x80AC_B130usize),
+                obj as u32,
+                head as u32,
+                other as u32,
+            );
             head = DaEnMouse::at(obj as usize).chain_head();
         }
         i += 1;

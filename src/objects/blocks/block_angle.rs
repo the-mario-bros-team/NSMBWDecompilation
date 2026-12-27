@@ -75,17 +75,17 @@ pub unsafe fn execute_state_search_id_80a1edf0(this: usize) {
 /// `0xC000`, `0x8000`) and the early return are literal.
 pub unsafe fn execute_state_wait_80a1ee80(this: usize) {
     if DaEnBlockAngle::at(this).target_id() == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || run_block_angle_frame_80a1e2a0(this));
+        crate::platform::call1(crate::platform::rel(0x80A1_E2A0usize), this as u32);
     } else if DaEnBlockAngle::at(this).found_kind() == 1 {
         let captured = DaEnBlockAngle::at(this).tracked_angle();
         if DaEnBlockAngle::at(this).target_angle() != captured {
             return;
         }
         if captured == 0 || captured == 0x4000 || captured == 0xC000 || captured == 0x8000 {
-            crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || run_block_angle_frame_80a1e2a0(this));
+            crate::platform::call1(crate::platform::rel(0x80A1_E2A0usize), this as u32);
         }
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || run_block_angle_frame_80a1e2a0(this));
+        crate::platform::call1(crate::platform::rel(0x80A1_E2A0usize), this as u32);
     }
     call1(W133_FN_80021780, this as u32);
 }

@@ -609,7 +609,7 @@ pub unsafe fn da_en_fire_snake_execute_state_vanish(actor: usize) {
 /// high - the call and the constant store are literal.
 pub unsafe fn da_en_fire_snake_initialize_state_vanish_ed(actor: usize) {
     let en = DEn::at(actor);
-    platform::in_frame(crate::platform::rel(0x80A5_8800u32), || fire_snake_delete_with_ice_hit_effects_80a58800(actor));
+    crate::platform::call1(crate::platform::rel(0x80A5_8800usize), actor as u32);
     en.set_timer_0(0x1E);
 }
 
@@ -2631,8 +2631,10 @@ pub unsafe fn fire_snake_dispatch_unk79c_vslot8_80a57d30(actor: usize, arg: usiz
 /// medium - both calls are literal; the export drops the argument on the
 /// first one, which is restored from `r3`.
 pub unsafe fn da_en_fire_snake_final_update(actor: usize) {
-    platform::in_frame(crate::platform::rel(0x80A5_7FA0u32), || fire_snake_rebuild_body_matrix_and_elements_80a57fa0(actor));
-    platform::in_frame(crate::platform::rel(0x80A5_80B0u32), || fire_snake_emit_spark01_and_element_sparks_80a580b0(actor));
+    crate::platform::call1(crate::platform::rel(0x80A5_7FA0usize), actor as u32);
+    platform::in_frame(crate::platform::rel(0x80A5_80B0u32), || {
+        fire_snake_emit_spark01_and_element_sparks_80a580b0(actor)
+    });
 }
 
 /// Builds the actor matrix and rebuilds the four element matrices.
@@ -3124,9 +3126,9 @@ pub unsafe fn fire_snake_set_cc_offset_and_size_from_scale_80a58610(actor: usize
 pub unsafe fn fire_snake_delete_with_ice_hit_effects_80a58800(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    platform::in_frame(crate::platform::rel(0x80A5_8870u32), || fire_snake_emit_ice_hit_effects_80a58870(actor));
+    crate::platform::call1(crate::platform::rel(0x80A5_8870usize), actor as u32);
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut position = crate::platform::GuestLocal::new([0u32; 4]);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,

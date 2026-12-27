@@ -216,11 +216,12 @@ pub unsafe fn sync_light_to_pose_806909e0(actor: usize) {
     DaHandLight::at(actor).set_unk_5bc(0.0);
     DaHandLight::at(actor).set_unk_5c0(163.0);
     DaHandLight::at(actor).set_unk_5c4(0x28);
-    crate::platform::in_frame(crate::platform::rel(0x8069_05C0u32), || set_light_transform_806905c0(
-        actor + 0x4DC,
-        actor + DBaseActor::OFFSET_POS,
-        DBaseActor::at(actor).angle().z(),
-    ));
+    crate::platform::call3(
+        crate::platform::rel(0x8069_05C0usize),
+        (actor + 0x4DC) as u32,
+        (actor + DBaseActor::OFFSET_POS) as u32,
+        DBaseActor::at(actor).angle().z() as u32,
+    );
 }
 
 // ---------------------------------------------------------------------------

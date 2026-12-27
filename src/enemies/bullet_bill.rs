@@ -274,35 +274,56 @@ pub unsafe fn da_en_killer_execute_state_search_move(this: usize) {
     let killer = DaEnKiller::at(this);
     let countdown = crate::game::layouts::DaEnKiller::at(this as usize).lane_countdown() as i16;
     if countdown != 0 {
-        crate::game::layouts::DaEnKiller::at(this as usize).set_lane_countdown((countdown - 1) as u16);
+        crate::game::layouts::DaEnKiller::at(this as usize)
+            .set_lane_countdown((countdown - 1) as u16);
     }
 
     let mut armed = 0u32;
     if crate::game::layouts::DaEnKiller::at(this as usize).spin_request() != 0 {
         armed = 1;
         if crate::game::layouts::DaEnKiller::at(this as usize).spin_previous() == 0 {
-            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || bullet_bill_arm_spin_mode_80aa8c30(this, 1));
+            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || {
+                bullet_bill_arm_spin_mode_80aa8c30(this, 1)
+            });
         }
     }
 
     if (crate::game::layouts::DaEnKiller::at(this as usize).lane_countdown() as i16) == 0 {
         if call2(crate::platform::rel(W107_FN_80AA93F0), this as u32, armed) != 0 {
-            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || bullet_bill_arm_spin_mode_80aa8c30(this, 2));
+            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || {
+                bullet_bill_arm_spin_mode_80aa8c30(this, 2)
+            });
         }
-        platform::in_frame(crate::platform::rel(0x80AA_92E0u32), || bullet_bill_advance_pending_turn_80aa92e0(this));
+        crate::platform::call1(crate::platform::rel(0x80AA_92E0usize), this as u32);
     } else {
         if (crate::game::layouts::DaEnKiller::at(this as usize).lane_countdown() as i16) == 1 {
-            let level = w90_u32_to_f32(crate::game::layouts::DaEnKiller::at(this as usize).loop_count());
-            crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(crate::platform::rel(W107_F32_HEIGHT_LOW)) - read_f32(crate::platform::rel(W107_F32_LEVEL_STEP)) * level);
+            let level =
+                w90_u32_to_f32(crate::game::layouts::DaEnKiller::at(this as usize).loop_count());
+            crate::game::layouts::DBaseActor::at(this as usize)
+                .pos()
+                .set_z(
+                    read_f32(crate::platform::rel(W107_F32_HEIGHT_LOW))
+                        - read_f32(crate::platform::rel(W107_F32_LEVEL_STEP)) * level,
+                );
         }
-        let speed = crate::game::layouts::AgTblW107SideSpeeds::at(crate::platform::rel(W107_SIDE_SPEEDS)).item_0_f32(crate::game::layouts::DActor::at(this as usize).facing() as usize);
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
-        crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(speed);
+        let speed =
+            crate::game::layouts::AgTblW107SideSpeeds::at(crate::platform::rel(W107_SIDE_SPEEDS))
+                .item_0_f32(crate::game::layouts::DActor::at(this as usize).facing() as usize);
+        crate::game::layouts::DBaseActor::at(this as usize)
+            .speed()
+            .set_x(speed);
+        crate::game::layouts::DBaseActor::at(this as usize)
+            .speed_target()
+            .set_x(speed);
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
     }
 
-    platform::in_frame(crate::platform::rel(0x80AA_8B00u32), || bullet_bill_step_spin_mode_80aa8b00(this));
-    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || bullet_bill_probe_sides_and_spawn_smoke_80aa95e0(this));
+    platform::in_frame(crate::platform::rel(0x80AA_8B00u32), || {
+        bullet_bill_step_spin_mode_80aa8b00(this)
+    });
+    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || {
+        bullet_bill_probe_sides_and_spawn_smoke_80aa95e0(this)
+    });
     platform::in_frame(crate::platform::rel(0x80AA_9720u32), || noop_80aa9720(this));
     invoke_slot(killer.killer_anim_addr() as usize, 0x14);
     invoke_slot(killer.model_record_addr() as usize, 0x1C);

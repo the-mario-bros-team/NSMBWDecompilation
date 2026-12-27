@@ -102,10 +102,20 @@ pub unsafe fn class_init_80a22110() -> usize {
 /// and `0x80A22B20` is not translated (its export ends in `halt_baddata`).
 pub unsafe fn update_staff_roll_frame_80a223f0(this: usize) -> u32 {
     if DaEnBlockStaffRoll::at(this).holder_a_latch() != 0 {
-        call3(EN58_FN_8016A0F0, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, 0xB, 1);
+        call3(
+            EN58_FN_8016A0F0,
+            (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32,
+            0xB,
+            1,
+        );
     }
     if DaEnBlockStaffRoll::at(this).holder_b_latch() != 0 {
-        call3(EN58_FN_8016A0F0, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32, 0xB, 1);
+        call3(
+            EN58_FN_8016A0F0,
+            (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32,
+            0xB,
+            1,
+        );
     }
 
     // Both objects are embedded: `addi r3,r31,0x394` / `0x76C`, vtable at
@@ -119,12 +129,13 @@ pub unsafe fn update_staff_roll_frame_80a223f0(this: usize) -> u32 {
     call1(animation_step, animation as u32);
 
     let player = call1(FN_80162590, this as u32) as usize;
-    let height = DaEnBlockStaffRoll::at(this).height_accumulator() + DaEnBlockStaffRollPlayer::at(player).unk_3f8();
+    let height = DaEnBlockStaffRoll::at(this).height_accumulator()
+        + DaEnBlockStaffRollPlayer::at(player).unk_3f8();
     DaEnBlockStaffRoll::at(this).set_height_accumulator(height);
     ActUnk80a223f0::at(this).set_unk_b0(height + DaEnBlockStaffRoll::at(this).base_height());
 
     call1(FN_8007FDA0, (this + 0x534) as u32);
-    platform::in_frame(crate::platform::rel(0x80A2_25A0u32), || rebuild_staff_roll_matrix_80a225a0(this));
+    crate::platform::call1(crate::platform::rel(0x80A2_25A0usize), this as u32);
     call1(EN58_FN_800217B0, this as u32);
     call1(crate::platform::rel(EN58_FN_80A22B20), this as u32);
     1

@@ -743,8 +743,8 @@ pub unsafe fn scale_lift_scales_line_806d9870(this: usize, slot: u32) {
 /// # Confidence
 /// high - the two calls and both slot constants are literal.
 pub unsafe fn scale_lift_scales_lines_0_and_1_806d9990(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x806D_9870u32), || scale_lift_scales_line_806d9870(this, 0));
-    crate::platform::in_frame(crate::platform::rel(0x806D_9870u32), || scale_lift_scales_line_806d9870(this, 1));
+    crate::platform::call2(crate::platform::rel(0x806D_9870usize), this as u32, 0);
+    crate::platform::call2(crate::platform::rel(0x806D_9870usize), this as u32, 1);
 }
 
 /// Places the lift's two mid-level parts from its position and heading.

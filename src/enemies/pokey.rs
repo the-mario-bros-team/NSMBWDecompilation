@@ -157,11 +157,7 @@ pub unsafe fn da_en_sanbo_execute_state_move(actor: usize) {
         body.pos().set_x(body.prev_pos().x());
     } else {
         body.speed().set_y(ro_f32(F_0_2));
-        let mut position = GuestLocal::new([
-            body.pos().x(),
-            body.pos().y(),
-            body.pos().z(),
-        ]);
+        let mut position = GuestLocal::new([body.pos().x(), body.pos().y(), body.pos().z()]);
         let holder = sanbo.smoke_emitter_addr() as usize;
         call6(
             vmethod(holder, 0, 0xA0),
@@ -183,14 +179,16 @@ pub unsafe fn da_en_sanbo_execute_state_move(actor: usize) {
             }
             sanbo.set_damage_latch(1);
             // observed: the export prints the live r3 as an argument.
-            platform::in_frame(rel(0x80AF_B940u32), || pokey_reset_child_timers_80afb940(actor));
+            platform::in_frame(rel(0x80AF_B940u32), || {
+                pokey_reset_child_timers_80afb940(actor)
+            });
             act.set_unk_36d(3);
         }
     } else {
         act.set_unk_36d(3);
     }
 
-    platform::in_frame(rel(0x80AF_BAE0u32), || pokey_update_sand_emitter_80afbae0(actor));
+    crate::platform::call1(crate::platform::rel(0x80AF_BAE0usize), actor as u32);
 
     if !turned && call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
         let side = act.facing() ^ 1;
@@ -233,9 +231,12 @@ pub unsafe fn da_en_sanbo_execute_state_damage(actor: usize) {
         body.speed().set_y(ro_f32(F_0_2));
     }
 
-    platform::in_frame(rel(0x80AF_BAE0u32), || pokey_update_sand_emitter_80afbae0(actor));
+    crate::platform::call1(crate::platform::rel(0x80AF_BAE0usize), actor as u32);
 
-    if platform::in_frame(rel(0x80AF_B7F0u32), || pokey_are_all_live_children_jump_fin_80afb7f0(actor)) != 0 {
+    if platform::in_frame(rel(0x80AF_B7F0u32), || {
+        pokey_are_all_live_children_jump_fin_80afb7f0(actor)
+    }) != 0
+    {
         call2(
             vmethod(actor + DActor::OFFSET_VPTR, 0, 0xD4),
             actor as u32,
@@ -243,9 +244,7 @@ pub unsafe fn da_en_sanbo_execute_state_damage(actor: usize) {
         );
         let mut node = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
         while node != 0 {
-            if FBase::at(node).profile_name() == 0x93
-                && DaEnSanboEl::at(node).alive() != 0
-            {
+            if FBase::at(node).profile_name() == 0x93 && DaEnSanboEl::at(node).alive() != 0 {
                 call2(
                     vmethod(node, 0x60, 0xD4),
                     node as u32,

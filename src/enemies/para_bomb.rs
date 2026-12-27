@@ -373,7 +373,7 @@ pub unsafe fn da_en_para_bomhei_c_class_init_80adc0f0() -> usize {
 /// this module.
 pub unsafe fn para_bomb_update_model_and_deployed_chute_matrix_80adc440(this: usize) {
     let para = DaEnParaBomhei::at(this);
-    platform::in_frame(rel(0x80A2_6770u32), || bomhei_update_carry_pos_and_model_matrix_80a26770(this));
+    crate::platform::call1(crate::platform::rel(0x80A2_6770usize), this as u32);
     if para.deployed() == 0 {
         return;
     }
@@ -382,7 +382,9 @@ pub unsafe fn para_bomb_update_model_and_deployed_chute_matrix_80adc440(this: us
     // the three angle halves `r1+0x10`, `+0xC` and `+0x8`.
     let position = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
     let position_ptr = position.as_mut_ptr() as usize;
-    platform::in_frame(rel(0x80AD_C570u32), || para_bomb_copy_root_parachute_pos_80adc570(position_ptr, this));
+    platform::in_frame(rel(0x80AD_C570u32), || {
+        para_bomb_copy_root_parachute_pos_80adc570(position_ptr, this)
+    });
 
     let matrix = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x30]);
     call4_f64x3(
@@ -397,19 +399,19 @@ pub unsafe fn para_bomb_update_model_and_deployed_chute_matrix_80adc440(this: us
     call2(
         M_MTX_ZROT_M,
         matrix.as_mut_ptr() as u32,
-        ((roll.as_ptr() as *const u16)) as u32,
+        (roll.as_ptr() as *const u16) as u32,
     );
     let pitch = crate::platform::GuestLocal::at_frame(0xC, para.yaw_copy());
     call2(
         M_MTX_YROT_M,
         matrix.as_mut_ptr() as u32,
-        ((pitch.as_ptr() as *const u16)) as u32,
+        (pitch.as_ptr() as *const u16) as u32,
     );
     let yaw = crate::platform::GuestLocal::at_frame(0x8, para.unk_7e6());
     call2(
         M_MTX_XROT_M,
         matrix.as_mut_ptr() as u32,
-        ((yaw.as_ptr() as *const u16)) as u32,
+        (yaw.as_ptr() as *const u16) as u32,
     );
 
     call2(
@@ -417,7 +419,11 @@ pub unsafe fn para_bomb_update_model_and_deployed_chute_matrix_80adc440(this: us
         para.chute_model_addr(),
         matrix.as_mut_ptr() as u32,
     );
-    call2(SCN_LEAF_SET_SCALE, para.chute_model_addr(), (this + 0x818) as u32);
+    call2(
+        SCN_LEAF_SET_SCALE,
+        para.chute_model_addr(),
+        (this + 0x818) as u32,
+    );
     call2(SCN_LEAF_CALC, para.chute_model_addr(), 0);
 }
 
@@ -481,7 +487,11 @@ pub unsafe fn para_bomb_copy_root_parachute_pos_80adc570(out: usize, actor: usiz
     // observed: `addi r3,r1,8`: the 0x34-byte scratch is the original's slot.
     let scratch = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u8; 52]);
     let scratch_ptr = scratch.as_mut_ptr() as usize;
-    platform::in_frame(rel(0x80AD_C500u32), || para_bomb_copy_root_parachute_mtx_80adc500(scratch_ptr, actor));
+    crate::platform::call2(
+        crate::platform::rel(0x80AD_C500usize),
+        scratch_ptr as u32,
+        actor as u32,
+    );
     call2(M_MTX_MULT_VEC_ZERO, scratch.as_mut_ptr() as u32, out as u32);
 }
 

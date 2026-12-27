@@ -1354,8 +1354,10 @@ pub unsafe fn gabon_spawn_landing_smoke_80a5e2c0(scale: f64, actor: usize, point
 /// high - both calls are explicit; the export drops the receiver operand of
 /// [`gabon_rebuild_body_transform_80a5d770`], which is still in `r3`.
 pub unsafe fn da_en_gabon_final_update(actor: usize) {
-    platform::in_frame(rel(0x80A5_D770u32), || gabon_rebuild_body_transform_80a5d770(actor));
-    platform::in_frame(rel(0x80A5_D8D0u32), || gabon_copy_smoke_points_from_nodes_80a5d8d0(actor));
+    crate::platform::call1(crate::platform::rel(0x80A5_D770usize), actor as u32);
+    platform::in_frame(rel(0x80A5_D8D0u32), || {
+        gabon_copy_smoke_points_from_nodes_80a5d8d0(actor)
+    });
 }
 
 /// Returns a constant word used as the tenth word of the DieFumi state descriptor.

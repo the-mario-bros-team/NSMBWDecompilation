@@ -386,14 +386,24 @@ pub unsafe fn launch_armed_players_80b26280(actor: usize) {
             let bounce = mode < 2 && (DaEnWhiteBlock::at(actor).bounce_ability_mask() & bit) != 0;
 
             if bounce {
-                crate::platform::in_frame(crate::platform::rel(0x80B2_5FE0u32), || bounce_white_player_80b25fe0(actor, player, mode as u32, index as u32));
+                crate::platform::in_frame(crate::platform::rel(0x80B2_5FE0u32), || {
+                    bounce_white_player_80b25fe0(actor, player, mode as u32, index as u32)
+                });
                 DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
             } else if (DaEnWhiteBlock::at(actor).mounted_mask() & bit) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x80B2_6030u32), || launch_white_player_80b26030(actor, player, mode as u32));
+                crate::platform::in_frame(crate::platform::rel(0x80B2_6030u32), || {
+                    launch_white_player_80b26030(actor, player, mode as u32)
+                });
                 DaEnWhiteBlockSlot::at(slot as usize).set_unk_744(kind);
                 DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(1);
             } else {
-                crate::platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || launch_mounted_player_80b25f40(actor, player, mode as u32, index as u32));
+                crate::platform::call4(
+                    crate::platform::rel(0x80B2_5F40usize),
+                    actor as u32,
+                    player as u32,
+                    mode as u32,
+                    index as u32,
+                );
                 DaEnWhiteBlockSlot::at(slot as usize).set_unk_748(2);
             }
         }
@@ -1246,7 +1256,12 @@ pub unsafe fn arm_jump_player_80b25a20(actor: usize, player: usize, mode: u32) {
 pub unsafe fn arm_jump_on_child_80b25ca0(actor: usize, child: usize) {
     let id = DActor::at(child).kind();
     if id == 1 || id == 2 {
-        platform::in_frame(crate::platform::rel(0x80B2_5A20u32), || arm_jump_player_80b25a20(actor, child, 1));
+        crate::platform::call3(
+            crate::platform::rel(0x80B2_5A20usize),
+            actor as u32,
+            child as u32,
+            1,
+        );
     }
     call2(W110_FN_80020910, actor as u32, child as u32);
 }

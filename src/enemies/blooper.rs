@@ -219,9 +219,11 @@ pub unsafe fn da_en_gesso_initialize_state_swim_wait(actor: usize) {
 /// high - every threshold, branch and store is explicit.
 pub unsafe fn da_en_gesso_execute_state_swim_wait(actor: usize) {
     let gesso = DaEnGesso::at(actor);
-    platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || gesso_seed_countdown_on_bgm_accent_80a61b60(actor));
+    crate::platform::call1(crate::platform::rel(0x80A6_1B60usize), actor as u32);
     gesso_step_countdown_and_angle_80a61b20(actor);
-    let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
+    let holder = platform::read_u32(
+        crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize,
+    ) as usize;
     let holder_holder_obj = AgHolder::at(holder as usize);
     call1(
         holder_holder_obj.unk_1c() as usize,
@@ -230,22 +232,43 @@ pub unsafe fn da_en_gesso_execute_state_swim_wait(actor: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     gesso_damp_y_speed_toward_target_80a61e60(actor);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80A6_1D90u32), || gesso_set_angles_from_height_diff_80a61d90(actor));
+    platform::in_frame(crate::platform::rel(0x80A6_1D90u32), || {
+        gesso_set_angles_from_height_diff_80a61d90(actor)
+    });
 
     if call1(FANM_IS_STOP, gesso.anim_holder_addr()) != 0
-        && crate::game::layouts::DBaseActor::at(actor as usize).speed().y().abs() < read_f32(crate::platform::rel(DAT_80B2D2C4))
-        && crate::game::layouts::DBaseActor::at(actor as usize).speed().x().abs() < read_f32(crate::platform::rel(DAT_80B2D2C0))
+        && crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .y()
+            .abs()
+            < read_f32(crate::platform::rel(DAT_80B2D2C4))
+        && crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .x()
+            .abs()
+            < read_f32(crate::platform::rel(DAT_80B2D2C0))
     {
         let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
-        let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch.as_mut_ptr() as u32) as usize;
+        let other = call2(
+            D_ACTOR_SEARCH_NEAR_PLAYER,
+            actor as u32,
+            scratch.as_mut_ptr() as u32,
+        ) as usize;
         let other_body = DBaseActor::at(other as usize);
         let zero = read_f32(crate::platform::rel(DAT_80B2D3D8));
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(zero);
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(zero);
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(zero);
+        crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .set_x(zero);
+        crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .set_y(zero);
+        crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .set_z(zero);
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let target = if other != 0
-            && other_body.pos().y() >= read_f32(crate::platform::rel(DAT_80B2D438)) + DBaseActor::at(actor).pos().y()
+            && other_body.pos().y()
+                >= read_f32(crate::platform::rel(DAT_80B2D438)) + DBaseActor::at(actor).pos().y()
         {
             crate::platform::rel(DESC_80B71F10)
         } else {

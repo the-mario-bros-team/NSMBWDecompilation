@@ -180,7 +180,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     if !jelly.has_target()
         && jelly.eye_mode() == 1
-        && platform::in_frame(rel(0x80A8_DD80u32), || jellybeam_step_eyes_toward_center_80a8dd80(actor)) != 0
+        && crate::platform::call1(crate::platform::rel(0x80A8_DD80usize), actor as u32) != 0
     {
         platform::in_frame(rel(0x80A8_DE20u32), || jellybeam_reset_eyes_80a8de20(actor));
     }
@@ -200,7 +200,9 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
         let total = jelly.light().blend_value() + step;
         jelly.light().set_blend_value(total);
         if total < ro_f32(ZERO) {
-            platform::in_frame(rel(0x80A8_C1C0u32), || jellybeam_reset_light_anim_frames_to_zero_80a8c1c0(jelly.light().addr as usize));
+            platform::in_frame(rel(0x80A8_C1C0u32), || {
+                jellybeam_reset_light_anim_frames_to_zero_80a8c1c0(jelly.light().addr as usize)
+            });
             DActor::at(actor).set_action_state(2);
         }
     } else if state == 2 {
@@ -213,40 +215,36 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
         jelly.set_brake_speed(half);
         if ro_f32(ZERO) != gap {
             let diff = half - rate;
-            jelly.set_brake_accel((ro_f32(TWO) * rate * diff + diff * diff)
-                    / (ro_f32(TWO) * gap));
+            jelly.set_brake_accel((ro_f32(TWO) * rate * diff + diff * diff) / (ro_f32(TWO) * gap));
         }
     } else if state == 3 {
         if jelly.brake_speed().abs() < speed.y().abs() {
             speed.set_y(speed.y() + jelly.brake_accel());
-            if call1(FANM_IS_STOP, jelly.body_anim_addr()) != 0
-                && !jelly.stroke_clip_bound()
-            {
+            if call1(FANM_IS_STOP, jelly.body_anim_addr()) != 0 && !jelly.stroke_clip_bound() {
                 play_body_clip(
-        jelly.res_file_addr(),
-        jelly.model_addr(),
-        jelly.body_anim_addr(),
-        CLIP_SWIM_UP,
-        0,
-        ANIM_BLEND_FRAMES,
-    );
+                    jelly.res_file_addr(),
+                    jelly.model_addr(),
+                    jelly.body_anim_addr(),
+                    CLIP_SWIM_UP,
+                    0,
+                    ANIM_BLEND_FRAMES,
+                );
                 jelly.set_stroke_clip_bound(true);
             }
         } else {
             // observed: the clip frame is compared to `+0x5AC - 1.0`; the
             // export round-trips the subtraction through `float`.
             let frame = call1_ret_f32(BANM_GET_FRAME, jelly.body_anim_addr()) as f64;
-            let expected =
-                ((jelly.body_anim_end() as f64) - ro_f32(ONE) as f64) as f32;
+            let expected = ((jelly.body_anim_end() as f64) - ro_f32(ONE) as f64) as f32;
             if frame == expected as f64 {
                 play_body_clip(
-        jelly.res_file_addr(),
-        jelly.model_addr(),
-        jelly.body_anim_addr(),
-        CLIP_SWIM_UP_END,
-        1,
-        ANIM_BLEND_FRAMES,
-    );
+                    jelly.res_file_addr(),
+                    jelly.model_addr(),
+                    jelly.body_anim_addr(),
+                    CLIP_SWIM_UP_END,
+                    1,
+                    ANIM_BLEND_FRAMES,
+                );
                 jelly.set_stroke_clip_bound(false);
                 DActor::at(actor).set_action_state(4);
             }
@@ -336,7 +334,9 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     if !jelly.chasing() {
         if DActor::at(actor).action_state() == 1 {
-            let target = platform::in_frame(rel(0x80A8_DB70u32), || jellybeam_search_player_below_80a8db70(actor));
+            let target = platform::in_frame(rel(0x80A8_DB70u32), || {
+                jellybeam_search_player_below_80a8db70(actor)
+            });
             jelly.set_has_target(target != 0);
             if target != 0 {
                 jelly.set_chasing(true);
@@ -346,7 +346,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
             }
         }
     } else {
-        platform::in_frame(rel(0x80A8_D970u32), || jellybeam_update_has_target_and_eye_80a8d970(actor));
+        crate::platform::call1(crate::platform::rel(0x80A8_D970usize), actor as u32);
     }
 
     call1(D_EN_POS_MOVE, actor as u32);
@@ -354,18 +354,15 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
     let state = DActor::at(actor).action_state();
     if state == 1 {
         jellybeam_step_light_blend_toward_target_80a8c310(jelly.light().addr as usize);
-        if pos.y()
-            <= jelly.home_pos().y()
-                - ro_f32(HALF) * jelly.dive_depth()
-        {
+        if pos.y() <= jelly.home_pos().y() - ro_f32(HALF) * jelly.dive_depth() {
             play_body_clip(
-        jelly.res_file_addr(),
-        jelly.model_addr(),
-        jelly.body_anim_addr(),
-        CLIP_SWIM_DOWN_START,
-        1,
-        ANIM_BLEND_FRAMES,
-    );
+                jelly.res_file_addr(),
+                jelly.model_addr(),
+                jelly.body_anim_addr(),
+                CLIP_SWIM_DOWN_START,
+                1,
+                ANIM_BLEND_FRAMES,
+            );
             DActor::at(actor).set_action_state(2);
         }
         let draw = jelly.unk_8c4() - ro_f32(F0_45);
@@ -382,8 +379,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
         let gap = (jelly.home_pos().y() - jelly.dive_depth()) - pos.y();
         if ro_f32(ZERO) != gap {
             let diff = half - rate;
-            jelly.set_brake_accel((ro_f32(TWO) * rate * diff + diff * diff)
-                    / (ro_f32(TWO) * gap));
+            jelly.set_brake_accel((ro_f32(TWO) * rate * diff + diff * diff) / (ro_f32(TWO) * gap));
         }
         let frame = call2_ret_f32(ANM_TEX_SRT_GET_FRAME_MAX, jelly.light().mask_anim_addr(), 0);
         jellybeam_set_light_blend_params_80a8c3b0(
@@ -396,17 +392,15 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
     } else if state == 3 {
         if jelly.brake_speed().abs() < speed.y().abs() {
             speed.set_y(speed.y() + jelly.brake_accel());
-            if call1(FANM_IS_STOP, jelly.body_anim_addr()) != 0
-                && !jelly.stroke_clip_bound()
-            {
+            if call1(FANM_IS_STOP, jelly.body_anim_addr()) != 0 && !jelly.stroke_clip_bound() {
                 play_body_clip(
-        jelly.res_file_addr(),
-        jelly.model_addr(),
-        jelly.body_anim_addr(),
-        CLIP_SWIM_DOWN,
-        0,
-        ANIM_BLEND_FRAMES,
-    );
+                    jelly.res_file_addr(),
+                    jelly.model_addr(),
+                    jelly.body_anim_addr(),
+                    CLIP_SWIM_DOWN,
+                    0,
+                    ANIM_BLEND_FRAMES,
+                );
                 jelly.set_stroke_clip_bound(true);
                 DActor::at(actor).cc().set_unk_20(ro_f32(FOUR));
                 DActor::at(actor).cc().set_unk_24(ro_f32(F17));
@@ -505,7 +499,7 @@ pub unsafe fn da_en_jelly_fish_initialize_state_wait(actor: usize) {
 pub unsafe fn da_en_jelly_fish_execute_state_wait(actor: usize) {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
-    platform::in_frame(rel(0x80A8_D970u32), || jellybeam_update_has_target_and_eye_80a8d970(actor));
+    crate::platform::call1(crate::platform::rel(0x80A8_D970usize), actor as u32);
 
     if !jelly.bob_up() {
         let next = pos.y() - ro_f32(F0_08);
@@ -969,15 +963,21 @@ pub unsafe fn jellybeam_aim_eyes_at_target_if_mode_1_80a8def0(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     if jelly.eye_mode() == 1 && jelly.has_target() {
         let mut first = GuestLocal::new([0u32; 3]);
-        platform::in_frame(rel(0x80A8_DD20u32), || jellybeam_copy_target_pos_80a8dd20(first.as_mut_ptr() as usize, actor));
+        crate::platform::call2(
+            crate::platform::rel(0x80A8_DD20usize),
+            first.as_mut_ptr() as u32,
+            actor as u32,
+        );
         let mut second = GuestLocal::new([0u32; 3]);
-        platform::in_frame(rel(0x80A8_DD20u32), || jellybeam_copy_target_pos_80a8dd20(second.as_mut_ptr() as usize, actor));
+        crate::platform::call2(
+            crate::platform::rel(0x80A8_DD20usize),
+            second.as_mut_ptr() as u32,
+            actor as u32,
+        );
 
-        let yaw_delta = ((ro_f32(F0_15)
-            * (f32::from_bits(first[0]) - pos.x()))
-            / ro_f32(F48)) as f64;
-        let pitch_delta = (((ro_f32(F0_2) as f64
-            * (f32::from_bits(second[1]) - pos.y()) as f64)
+        let yaw_delta =
+            ((ro_f32(F0_15) * (f32::from_bits(first[0]) - pos.x())) / ro_f32(F48)) as f64;
+        let pitch_delta = (((ro_f32(F0_2) as f64 * (f32::from_bits(second[1]) - pos.y()) as f64)
             as f32)
             / ro_f32(F100)) as f64;
 
@@ -998,10 +998,8 @@ pub unsafe fn jellybeam_aim_eyes_at_target_if_mode_1_80a8def0(actor: usize) {
         }
 
         let mut out_yaw = yaw;
-        if (pitch <= ro_f32(NEG_0_1) as f64
-            && ro_f32(NEG_0_2) as f64 <= pitch)
-            || (ro_f32(F0_1) as f64 <= pitch
-                && pitch <= ro_f32(F0_2) as f64)
+        if (pitch <= ro_f32(NEG_0_1) as f64 && ro_f32(NEG_0_2) as f64 <= pitch)
+            || (ro_f32(F0_1) as f64 <= pitch && pitch <= ro_f32(F0_2) as f64)
         {
             out_yaw = ro_f32(NEG_0_06) as f64;
             if out_yaw < yaw {
@@ -1024,11 +1022,13 @@ pub unsafe fn jellybeam_aim_eyes_at_target_if_mode_1_80a8def0(actor: usize) {
             ro_f32(EYE_PITCH_STEP) as f64,
             (actor + DaEnJellyFish::OFFSET_EYE_PITCH) as u32,
         );
-        platform::in_frame(rel(0x80A8_E0A0u32), || jellybeam_write_eye_angles_to_material_80a8e0a0(
-            jelly.eye_yaw() as f64,
-            jelly.eye_pitch() as f64,
-            actor,
-        ));
+        platform::in_frame(rel(0x80A8_E0A0u32), || {
+            jellybeam_write_eye_angles_to_material_80a8e0a0(
+                jelly.eye_yaw() as f64,
+                jelly.eye_pitch() as f64,
+                actor,
+            )
+        });
     }
 }
 

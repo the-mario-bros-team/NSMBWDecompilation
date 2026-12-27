@@ -506,9 +506,9 @@ pub unsafe fn da_obj_iggy_wanwan_execute_state_grow(owner: usize) {
     vmethod0(owner + DaObjIggyWanwan::OFFSET_TEX_SRT_ANIM, 0x14);
     abi_call1!(0x8006_CDE0, owner);
     abi_call1!(0x8009_55F0, owner);
-    platform::in_frame(crate::platform::rel(0x8070_C600u32), || start_witchcraft_effect_8070c600(owner));
+    crate::platform::call1(crate::platform::rel(0x8070_C600usize), owner as u32);
 
-    let mut radius = crate::platform::GuestLocal::new( [DBaseActor::at(owner as usize).scale().x()]);
+    let mut radius = crate::platform::GuestLocal::new([DBaseActor::at(owner as usize).scale().x()]);
     let scaled = call_f32x2_u32(
         0x8015_F470,
         platform::read_f32(crate::platform::rel(0x807C_CA18)),
@@ -525,19 +525,34 @@ pub unsafe fn da_obj_iggy_wanwan_execute_state_grow(owner: usize) {
     platform::write_f32(crate::platform::rel(0x8080_5664), spread);
     platform::write_f32(crate::platform::rel(0x8080_5668), spread);
 
-    abi_call3!(0x8008_C3E0, owner + DActor::OFFSET_CC, owner, crate::platform::rel(0x8080_565Cu32));
+    abi_call3!(
+        0x8008_C3E0,
+        owner + DActor::OFFSET_CC,
+        owner,
+        crate::platform::rel(0x8080_565Cu32)
+    );
     abi_call3!(
         0x8015_F4F0,
         owner + DBaseActor::OFFSET_ANGLE + 0x4,
-        platform::read_u16(crate::platform::rel(0x807C_C910) + DaObjIggyWanwan::at(owner as usize).toggle() as usize * 2)
-            as i16 as i32 as u32,
+        platform::read_u16(
+            crate::platform::rel(0x807C_C910)
+                + DaObjIggyWanwan::at(owner as usize).toggle() as usize * 2
+        ) as i16 as i32 as u32,
         0x200
     );
-    if DBaseActor::at(owner as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_C900))
-        && platform::in_frame(crate::platform::rel(0x8070_C340u32), || emit_landing_effect_8070c340(owner))
+    if DBaseActor::at(owner as usize).speed().y()
+        < platform::read_f32(crate::platform::rel(0x807C_C900))
+        && platform::in_frame(crate::platform::rel(0x8070_C340u32), || {
+            emit_landing_effect_8070c340(owner)
+        })
     {
-        DaObjIggyWanwan::at(owner as usize).set_toggle(DaObjIggyWanwan::at(owner as usize).toggle() ^ 1);
-        DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C9E4))));
+        DaObjIggyWanwan::at(owner as usize)
+            .set_toggle(DaObjIggyWanwan::at(owner as usize).toggle() ^ 1);
+        DBaseActor::at(owner as usize)
+            .speed()
+            .set_y(f32::from_bits(platform::read_u32(crate::platform::rel(
+                0x807C_C9E4,
+            ))));
     }
 
     // observed 0x8070E250..268: `neg`/`or`/`rlwinm 1,31,31` is the MWCC
@@ -546,7 +561,7 @@ pub unsafe fn da_obj_iggy_wanwan_execute_state_grow(owner: usize) {
         actor_method1(owner, 0xD4, crate::platform::rel(0x8082_F5B0));
     } else {
         abi_call2!(0x8016_A1A0, owner + DaObjIggyWanwan::OFFSET_MODEL, 0);
-        let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
+        let mut matrix = crate::platform::GuestLocal::new([0u32; 13]);
         abi_call3!(
             0x8016_8180,
             owner + DaObjIggyWanwan::OFFSET_MODEL,

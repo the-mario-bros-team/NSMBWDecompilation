@@ -1917,12 +1917,14 @@ pub unsafe fn execute_state_egg_create_up(actor: usize) {
         call1(FN_800955F0, actor as u32);
     }
     call1(crate::platform::rel(0x80A8_5C30), actor as u32);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || run_item_appear_phase_80a85f10(actor));
+    crate::platform::call1(crate::platform::rel(0x80A8_5F10usize), actor as u32);
 
     if DaEnItem::at(actor).item_type() == 0xB {
         if DaEnItem::at(actor).unk_dd6() == 0 {
             call1(crate::platform::rel(0x80A8_5650), actor as u32);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || run_item_pop_phases_80a86750(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || {
+                run_item_pop_phases_80a86750(actor)
+            });
         }
     } else {
         let flags = call1(EN_BG_CHECK, actor as u32);
@@ -1930,21 +1932,31 @@ pub unsafe fn execute_state_egg_create_up(actor: usize) {
 
         if flags & 1 != 0 {
             DaEnItem::at(actor).set_unk_df4(1);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || spawn_item_landing_smoke_80a86070(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || {
+                spawn_item_landing_smoke_80a86070(actor)
+            });
             select_wait_clip_80a865e0(actor);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || reset_item_motion_80a85e10(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || {
+                reset_item_motion_80a85e10(actor)
+            });
         }
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || {
+            update_item_water_motion_80a86470(actor)
+        });
 
         if call1(HASAMARE_BG_CHECK, actor as u32) == 0 {
             DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
             if DaEnItem::at(actor).unk_dd6() == 0
                 && call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0
             {
-                crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || destroy_item_on_probe_80a85ad0(actor));
+                crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || {
+                    destroy_item_on_probe_80a85ad0(actor)
+                });
             }
         } else {
-            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || spawn_item_burst_80a85a20(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || {
+                spawn_item_burst_80a85a20(actor)
+            });
         }
     }
 }

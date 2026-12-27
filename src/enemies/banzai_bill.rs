@@ -1041,13 +1041,11 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
     let side = platform::read_u8(crate::platform::rel(TABLE_80B2F988) + variant);
     act.set_facing(side);
 
-    let bias = f64::from_bits(
-        (0x4330_0000u64 << 32) | (((param >> 8) & 0xF) as u32 + 1) as u64,
-    );
+    let bias = f64::from_bits((0x4330_0000u64 << 32) | (((param >> 8) & 0xF) as u32 + 1) as u64);
     let half_length = (bias - read_f64(crate::platform::rel(F64_80B2F9B0))) as f32;
     king.set_launch_speed(read_f32(crate::platform::rel(F32_80B2F98C)) * half_length);
 
-    platform::in_frame(crate::platform::rel(0x80AA_F050u32), || king_killer_bind_brres_model_and_clip_80aaf050(this));
+    crate::platform::call1(crate::platform::rel(0x80AA_F050usize), this as u32);
 
     let one = read_f32(crate::platform::rel(F32_80B2F990_F990));
     body.scale().set_x(one);
@@ -1095,7 +1093,9 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
     king.set_unk_704(king.unk_8e4());
     king.set_unk_708(king.unk_8e8());
 
-    platform::in_frame(crate::platform::rel(0x80AA_EB30u32), || king_killer_rebuild_pose_and_attachments_80aaeb30(this));
+    platform::in_frame(crate::platform::rel(0x80AA_EB30u32), || {
+        king_killer_rebuild_pose_and_attachments_80aaeb30(this)
+    });
 
     let radius = read_f32(crate::platform::rel(F32_80B2F998_F998));
     let step = read_f32(crate::platform::rel(F32_80B2F9A0));
@@ -1112,8 +1112,14 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
                 this as u32,
             );
             let record = this + crate::game::layouts::DaEnKingKiller::OFFSET_UNK_171C + index * 0xC;
-            platform::write_u32(record + FBase::OFFSET_PARAMS, w145_q12(king.ring_origin_x() + x));
-            platform::write_u32(record + FBase::OFFSET_PROFILE_NAME, w145_q12(king.ring_origin_y() + y));
+            platform::write_u32(
+                record + FBase::OFFSET_PARAMS,
+                w145_q12(king.ring_origin_x() + x),
+            );
+            platform::write_u32(
+                record + FBase::OFFSET_PROFILE_NAME,
+                w145_q12(king.ring_origin_y() + y),
+            );
             platform::write_u32(record, 0x9180_4100);
             call5(
                 D_BC_SET,
@@ -1141,7 +1147,10 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
                 record + FBase::OFFSET_PARAMS,
                 w145_q12((king.ring_origin_x() + y) - read_f32(crate::platform::rel(F32_80B2F9A4))),
             );
-            platform::write_u32(record + FBase::OFFSET_PROFILE_NAME, w145_q12(king.ring_origin_y() - x));
+            platform::write_u32(
+                record + FBase::OFFSET_PROFILE_NAME,
+                w145_q12(king.ring_origin_y() - x),
+            );
             platform::write_u32(record, 0x9180_4100);
             call5(
                 D_BC_SET,
@@ -1158,7 +1167,9 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
         let tail = read_f32(crate::platform::rel(F32_80B2F998_F998)) + king.ring_origin_x();
         king.set_unk_17d0(0x9180_4100);
         king.set_unk_17d8(w145_q12(king.ring_origin_y()));
-        king.set_unk_17d4(w145_q12(tail - read_f32(crate::platform::rel(F32_80B2F9A8))));
+        king.set_unk_17d4(w145_q12(
+            tail - read_f32(crate::platform::rel(F32_80B2F9A8)),
+        ));
         call5(
             D_BC_SET,
             act.bc().addr,
@@ -1182,7 +1193,10 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
                 record + FBase::OFFSET_PARAMS,
                 w145_q12(read_f32(crate::platform::rel(F32_80B2F9A8)) + (king.ring_origin_x() + y)),
             );
-            platform::write_u32(record + FBase::OFFSET_PROFILE_NAME, w145_q12(king.ring_origin_y() + x));
+            platform::write_u32(
+                record + FBase::OFFSET_PROFILE_NAME,
+                w145_q12(king.ring_origin_y() + x),
+            );
             platform::write_u32(record, 0x9180_4100);
             call5(
                 D_BC_SET,
@@ -1199,11 +1213,11 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
         king.set_unk_17d0(0x9180_4100);
         king.set_unk_17d8(w145_q12(king.ring_origin_y()));
         king.set_unk_17d4(w145_q12(
-                read_f32(crate::platform::rel(F32_80B2F9A8))
-                    + read_f32(crate::platform::rel(F32_80B2F9A0))
-                    + read_f32(crate::platform::rel(F32_80B2F998_F998))
-                    + king.ring_origin_x(),
-            ));
+            read_f32(crate::platform::rel(F32_80B2F9A8))
+                + read_f32(crate::platform::rel(F32_80B2F9A0))
+                + read_f32(crate::platform::rel(F32_80B2F998_F998))
+                + king.ring_origin_x(),
+        ));
         call5(
             D_BC_SET,
             act.bc().addr,
@@ -1214,8 +1228,10 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
         );
     }
 
-    act.visible_size().set_x(read_f32(crate::platform::rel(F32_80B2F9AC)));
-    act.visible_size().set_y(read_f32(crate::platform::rel(F32_80B2F9AC)));
+    act.visible_size()
+        .set_x(read_f32(crate::platform::rel(F32_80B2F9AC)));
+    act.visible_size()
+        .set_y(read_f32(crate::platform::rel(F32_80B2F9AC)));
     let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(CLIP_80B74F50));
     1
 }

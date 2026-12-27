@@ -53,18 +53,22 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air(this: usize) {
         (this + DaCastleLemmyBall::OFFSET_STEP_START) as u32,
     );
     abi_call1!(actor_method(this, 0x304), this);
-    platform::in_frame(crate::platform::rel(0x806B_53F0u32), || set_bc_sensor_records_806b53f0(this));
+    crate::platform::call1(crate::platform::rel(0x806B_53F0usize), this as u32);
 
     if clamp == 0 {
-        let mut resource = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut resource = crate::platform::GuestLocal::new([0u32; 2]);
         resource[0] = abi_call1!(0x8016_8400, this + DaCastleLemmyBall::OFFSET_MODEL);
-        let entry = abi_call2!(0x8023_B200, resource.as_mut_ptr() as usize, crate::platform::rel(0x807E_9EE0u32));
+        let entry = abi_call2!(
+            0x8023_B200,
+            resource.as_mut_ptr() as usize,
+            crate::platform::rel(0x807E_9EE0u32)
+        );
         let value = if entry != 0 {
             RecResultOf8023b200CastleLemmyBall::at(entry as usize).unk_c()
         } else {
             0
         };
-        let mut frame = crate::platform::GuestLocal::new( [0u32; 14]); // 0x38-byte animation sample
+        let mut frame = crate::platform::GuestLocal::new([0u32; 14]); // 0x38-byte animation sample
         abi_call3!(
             0x8016_8180,
             this + DaCastleLemmyBall::OFFSET_MODEL,
@@ -82,7 +86,11 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air(this: usize) {
     }
 
     if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
-        DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_90BC))));
+        DBaseActor::at(this as usize)
+            .speed()
+            .set_y(f32::from_bits(platform::read_u32(crate::platform::rel(
+                0x807C_90BC,
+            ))));
     }
 }
 
@@ -192,7 +200,7 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air_on_damage(this: usize)
             (this + DaCastleLemmyBall::OFFSET_STEP_START) as u32,
         );
         abi_call1!(actor_method(this, 0x304), this);
-        platform::in_frame(crate::platform::rel(0x806B_53F0u32), || set_bc_sensor_records_806b53f0(this));
+        crate::platform::call1(crate::platform::rel(0x806B_53F0usize), this as u32);
 
         // observed: the CONCAT44(0x43300000, byte) sequence only widens the
         // `+0x89D` byte to a float before the multiply.
@@ -204,15 +212,19 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air_on_damage(this: usize)
         }
         DaCastleLemmyBall::at(this).set_unk_89d(grown as i32 as u8);
 
-        let mut resource = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut resource = crate::platform::GuestLocal::new([0u32; 2]);
         resource[0] = abi_call1!(0x8016_8400, this + DaCastleLemmyBall::OFFSET_MODEL);
-        let entry = abi_call2!(0x8023_B200, resource.as_mut_ptr() as usize, crate::platform::rel(0x807E_9EE0u32));
+        let entry = abi_call2!(
+            0x8023_B200,
+            resource.as_mut_ptr() as usize,
+            crate::platform::rel(0x807E_9EE0u32)
+        );
         let value = if entry != 0 {
             RecResultOf8023b200CastleLemmyBall::at(entry as usize).unk_c()
         } else {
             0
         };
-        let mut frame = crate::platform::GuestLocal::new( [0u32; 12]);
+        let mut frame = crate::platform::GuestLocal::new([0u32; 12]);
         abi_call3!(
             0x8016_8180,
             this + DaCastleLemmyBall::OFFSET_MODEL,
@@ -242,7 +254,11 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air_on_damage(this: usize)
     }
 
     if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
-        DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_90BC))));
+        DBaseActor::at(this as usize)
+            .speed()
+            .set_y(f32::from_bits(platform::read_u32(crate::platform::rel(
+                0x807C_90BC,
+            ))));
     }
 }
 

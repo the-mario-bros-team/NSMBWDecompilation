@@ -180,37 +180,65 @@ pub unsafe fn da_en_met_execute_state_walk(this: usize) {
     call2(
         D_BC_CHECK_HEAD,
         act.bc().addr,
-        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
+        crate::game::layouts::DActor::at(this as usize)
+            .bc()
+            .unk_88(),
     );
     call1(D_EN_EN_BG_CHECK_WALL, this as u32);
 
     let contact = call1(D_BC_IS_FOOT, act.bc().addr);
     if contact == 0 {
         if previous != 0 && !en.in_water() {
-            if crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= read_f32(crate::platform::rel(FLOAT_80B303F4)) {
-                let raised = crate::game::layouts::DEn::at(this as usize).unk_44c().x() + crate::game::layouts::DActor::at(this as usize).unk_310().x();
-                crate::game::layouts::DEn::at(this as usize).unk_44c().set_x(raised);
+            if crate::game::layouts::DBaseActor::at(this as usize)
+                .speed()
+                .y()
+                <= read_f32(crate::platform::rel(FLOAT_80B303F4))
+            {
+                let raised = crate::game::layouts::DEn::at(this as usize).unk_44c().x()
+                    + crate::game::layouts::DActor::at(this as usize)
+                        .unk_310()
+                        .x();
+                crate::game::layouts::DEn::at(this as usize)
+                    .unk_44c()
+                    .set_x(raised);
             }
         }
     } else if call1(D_AUDIO_IS_BGM_ACCENT_SIGN, 1) == 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(FLOAT_80B303F4)));
+        crate::game::layouts::DBaseActor::at(this as usize)
+            .speed()
+            .set_y(read_f32(crate::platform::rel(FLOAT_80B303F4)));
     } else {
         let probe = call4_f64x2(
             D_BC_CHECK_WATER,
-            crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64,
-            (read_f32(crate::platform::rel(FLOAT_80B303FC)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y()) as f64,
+            crate::game::layouts::DBaseActor::at(this as usize)
+                .pos()
+                .x() as f64,
+            (read_f32(crate::platform::rel(FLOAT_80B303FC))
+                + crate::game::layouts::DBaseActor::at(this as usize)
+                    .pos()
+                    .y()) as f64,
             crate::game::layouts::DActor::at(this as usize).layer() as u32,
             0,
         );
         if !en.in_water() || probe == 0 {
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(FLOAT_80B30434)));
+            crate::game::layouts::DBaseActor::at(this as usize)
+                .speed()
+                .set_y(read_f32(crate::platform::rel(FLOAT_80B30434)));
         } else {
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(FLOAT_80B303F8)));
+            crate::game::layouts::DBaseActor::at(this as usize)
+                .speed()
+                .set_y(read_f32(crate::platform::rel(FLOAT_80B303F8)));
         }
     }
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 || platform::in_frame(crate::platform::rel(0x80AC_5220u32), || buzzy_beetle_water_check_ahead_is_3_80ac5220(this)) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize)
+        .bc()
+        .unk_88()
+        & (0x15u32 << side))
+        != 0
+        || crate::platform::call1(crate::platform::rel(0x80AC_5220usize), this as u32) != 0
+    {
         switch_state(this, crate::platform::rel(STATE_TURN));
     }
 }

@@ -719,21 +719,34 @@ pub unsafe fn glpole_record_player_grab_and_award_score_80a67f40(actor: usize, t
 /// vtable slot's sub-slot role is inferred from the mask arithmetic.
 pub unsafe fn glpole_capture_player_slot_80a68170(actor: usize, target: usize, player: u32) {
     let goal = DaEnGlpole::at(actor);
-    let mut point = crate::platform::GuestLocal::at_frame(8, [
-        read_f32(crate::platform::rel(F32_80B2D5B8)) + goal.unk_a84(),
-        read_f32(crate::platform::rel(F32_80B2D5B8)) + (read_f32(crate::platform::rel(F32_80B2D684))
-            + crate::game::layouts::DBaseActor::at(actor).pos().y()),
-        read_f32(crate::platform::rel(F32_80B2D5CC)),
-    ]);
+    let mut point = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            read_f32(crate::platform::rel(F32_80B2D5B8)) + goal.unk_a84(),
+            read_f32(crate::platform::rel(F32_80B2D5B8))
+                + (read_f32(crate::platform::rel(F32_80B2D684))
+                    + crate::game::layouts::DBaseActor::at(actor).pos().y()),
+            read_f32(crate::platform::rel(F32_80B2D5CC)),
+        ],
+    );
     let found = call4_f64(
         vmethod(target, VPTR, 0x130),
-        (read_f32(crate::platform::rel(F32_80B2D5DC)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(F32_80B2D5B8)))
-            as f64,
+        (read_f32(crate::platform::rel(F32_80B2D5DC))
+            + crate::game::layouts::DBaseActor::at(actor as usize)
+                .pos()
+                .x()
+            - read_f32(crate::platform::rel(F32_80B2D5B8))) as f64,
         target as u32,
         point.as_mut_ptr() as u32,
         goal.frame_count_b() & 0xFF,
     );
-    let bucket = platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || glpole_record_player_grab_and_award_score_80a67f40(actor, target, player, 0xFFFF));
+    let bucket = crate::platform::call4(
+        crate::platform::rel(0x80A6_7F40usize),
+        actor as u32,
+        target as u32,
+        player as u32,
+        0xFFFF,
+    );
     if found != 0xFFFF_FFFF {
         // slw uses six count bits before the byte store.
         let bit = |index: u32| 1u8.checked_shl(index & 63).unwrap_or(0);
@@ -742,7 +755,13 @@ pub unsafe fn glpole_capture_player_slot_80a68170(actor: usize, target: usize, p
             goal.set_recorded_mask(bits);
         }
         let sub_target = call1(DA_PY_MNG_GET_CTRL_PLAYER, found) as usize;
-        platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || glpole_record_player_grab_and_award_score_80a67f40(actor, sub_target, found & 0xFF, bucket & 0xFFFF));
+        crate::platform::call4(
+            crate::platform::rel(0x80A6_7F40usize),
+            actor as u32,
+            sub_target as u32,
+            (found & 0xFF) as u32,
+            (bucket & 0xFFFF) as u32,
+        );
         let bits = goal.attached_mask() | bit(found);
         goal.set_attached_mask(bits);
     }
@@ -977,14 +996,17 @@ pub unsafe fn glpole_capture_players_then_change_state_80a684f0(actor: usize) {
         let mut bit = 1u8;
         let mut index = 0u32;
         loop {
-            if goal.attached_mask() & bit == 0
-                && goal.eligible_mask() & bit != 0
-            {
+            if goal.attached_mask() & bit == 0 && goal.eligible_mask() & bit != 0 {
                 let player = call1(DA_PY_MNG_GET_CTRL_PLAYER, index) as usize;
                 if call1(DA_PL_BASE_IS_DEMO, player as u32) == 0 {
                     goal.set_attach_flag(1);
-                    platform::in_frame(crate::platform::rel(0x80A6_8170u32), || glpole_capture_player_slot_80a68170(actor, player, index & 0xFF));
-                    if platform::in_frame(crate::platform::rel(0x80A6_8460u32), || glpole_test_vslot_e0_on_actor_or_yoshi_rider_80a68460(actor, player)) == 0 {
+                    platform::in_frame(crate::platform::rel(0x80A6_8170u32), || {
+                        glpole_capture_player_slot_80a68170(actor, player, index & 0xFF)
+                    });
+                    if platform::in_frame(crate::platform::rel(0x80A6_8460u32), || {
+                        glpole_test_vslot_e0_on_actor_or_yoshi_rider_80a68460(actor, player)
+                    }) == 0
+                    {
                         crate::game::layouts::DActor::at(actor as usize).set_exec_stop_mask(0);
                         goal.set_attached_mask(goal.attached_mask() | bit);
                         goal.set_timer(0x5A);
@@ -1025,8 +1047,10 @@ pub unsafe fn glpole_capture_players_then_change_state_80a684f0(actor: usize) {
                 platform::read_u32(DATA_80429C94) as usize + 0x10,
                 platform::read_u32(platform::read_u32(DATA_80429C94) as usize + 0x10) | 4,
             );
-            platform::in_frame(crate::platform::rel(0x80A6_7B40u32), || glpole_clear_group2_actors_and_award_score_80a67b40(actor));
-            platform::in_frame(crate::platform::rel(0x80A6_83D0u32), || glpole_set_flag_if_attached_player_passes_check_80a683d0(actor));
+            crate::platform::call1(crate::platform::rel(0x80A6_7B40usize), actor as u32);
+            platform::in_frame(crate::platform::rel(0x80A6_83D0u32), || {
+                glpole_set_flag_if_attached_player_passes_check_80a683d0(actor)
+            });
             call2(
                 vmethod(actor, VPTR, 0xD4),
                 actor as u32,
@@ -1038,18 +1062,20 @@ pub unsafe fn glpole_capture_players_then_change_state_80a684f0(actor: usize) {
 
     // Timed path.
     if goal.attached_mask() == 0 {
-        goal.set_timer(crate::rel_fill::fctiwz(read_f32(crate::platform::rel(F32_80B493A0))) as u16);
+        goal.set_timer(
+            crate::rel_fill::fctiwz(read_f32(crate::platform::rel(F32_80B493A0))) as u16,
+        );
     }
     let mut bit = 1u8;
     let mut index = 0u32;
     loop {
-        if goal.attached_mask() & bit == 0
-            && goal.eligible_mask() & bit != 0
-        {
+        if goal.attached_mask() & bit == 0 && goal.eligible_mask() & bit != 0 {
             let player = call1(DA_PY_MNG_GET_CTRL_PLAYER, index) as usize;
             if call1(DA_PL_BASE_IS_DEMO, player as u32) == 0 {
                 goal.set_attach_flag(1);
-                platform::in_frame(crate::platform::rel(0x80A6_8170u32), || glpole_capture_player_slot_80a68170(actor, player, index & 0xFF));
+                platform::in_frame(crate::platform::rel(0x80A6_8170u32), || {
+                    glpole_capture_player_slot_80a68170(actor, player, index & 0xFF)
+                });
                 if call1(vmethod(player, VPTR, 0xE0), player as u32) == 0 {
                     crate::game::layouts::DActor::at(actor as usize).set_exec_stop_mask(0);
                     goal.set_attached_mask(goal.attached_mask() | bit);
@@ -1071,13 +1097,15 @@ pub unsafe fn glpole_capture_players_then_change_state_80a684f0(actor: usize) {
         goal.set_timer(timer.wrapping_sub(1));
     }
     if goal.timer() == 0 {
-        let scan = platform::in_frame(crate::platform::rel(0x80A6_82A0u32), || glpole_has_unclaimed_player_in_band_80a682a0(actor));
+        let scan = platform::in_frame(crate::platform::rel(0x80A6_82A0u32), || {
+            glpole_has_unclaimed_player_in_band_80a682a0(actor)
+        });
         if scan == 0 || goal.all_attached() != 0 {
             platform::write_u32(
                 platform::read_u32(DATA_80429C94) as usize + 0x10,
                 platform::read_u32(platform::read_u32(DATA_80429C94) as usize + 0x10) | 4,
             );
-            platform::in_frame(crate::platform::rel(0x80A6_7B40u32), || glpole_clear_group2_actors_and_award_score_80a67b40(actor));
+            crate::platform::call1(crate::platform::rel(0x80A6_7B40usize), actor as u32);
             call2(
                 vmethod(actor, VPTR, 0xD4),
                 actor as u32,
@@ -1085,7 +1113,9 @@ pub unsafe fn glpole_capture_players_then_change_state_80a684f0(actor: usize) {
             );
         } else {
             goal.set_all_attached(1);
-            goal.set_timer(crate::rel_fill::fctiwz(read_f32(crate::platform::rel(F32_80B493A4))) as u16);
+            goal.set_timer(
+                crate::rel_fill::fctiwz(read_f32(crate::platform::rel(F32_80B493A4))) as u16,
+            );
         }
     }
 }

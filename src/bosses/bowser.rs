@@ -1330,14 +1330,18 @@ pub unsafe fn da_en_boss_koopa_execute_state_fall(actor: usize) {
 /// counter loop by eight (the Rust loop is store-for-store equivalent), and
 /// the missing `0x8006CED0` argument is not used here.
 pub unsafe fn dispatch_boss_phase_80c21fe0(actor: usize) -> u32 {
-    vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
+    vcall1(
+        actor + DActorMultiState::OFFSET_STATE_MGR,
+        0x10,
+        (actor + DActorMultiState::OFFSET_STATE_MGR) as u32,
+    );
 
     let entry_count = platform::read_i32(crate::platform::rel(0x80C6_147C));
     if DaEnBossKoopa::at(actor).phase() == 0 {
         let mut index = 0i32;
         let mut offset = 0usize;
         while index < entry_count {
-            let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+            let mut position = crate::platform::GuestLocal::new([0f32; 3]);
             platform::call4(
                 0x800E_7880,
                 position.as_mut_ptr() as u32,
@@ -1356,11 +1360,23 @@ pub unsafe fn dispatch_boss_phase_80c21fe0(actor: usize) -> u32 {
     }
 
     if DaEnBossKoopa::at(actor).phase() == 1 {
-        vcall1(actor + DaEnBossKoopa::OFFSET_UNK_6D4, 0x14, (actor + DaEnBossKoopa::OFFSET_UNK_6D4) as u32);
-        vcall1(actor + DaEnBossKoopa::OFFSET_UNK_67C, 0x14, (actor + DaEnBossKoopa::OFFSET_UNK_67C) as u32);
-        platform::in_frame(crate::platform::rel(0x80C2_2CA0u32), || run_spawn_trail_manager_80c22ca0(actor));
+        vcall1(
+            actor + DaEnBossKoopa::OFFSET_UNK_6D4,
+            0x14,
+            (actor + DaEnBossKoopa::OFFSET_UNK_6D4) as u32,
+        );
+        vcall1(
+            actor + DaEnBossKoopa::OFFSET_UNK_67C,
+            0x14,
+            (actor + DaEnBossKoopa::OFFSET_UNK_67C) as u32,
+        );
+        platform::in_frame(crate::platform::rel(0x80C2_2CA0u32), || {
+            run_spawn_trail_manager_80c22ca0(actor)
+        });
 
-        let target = platform::in_frame(crate::platform::rel(0x80C2_3CD0u32), || select_player_max_x_offset_80c23cd0(actor)) as usize;
+        let target = platform::in_frame(crate::platform::rel(0x80C2_3CD0u32), || {
+            select_player_max_x_offset_80c23cd0(actor)
+        }) as usize;
         if target != 0 {
             let slot = DaEnBossKoopa::at(actor).slot_index() as usize * 4;
             let mut limit = platform::read_f32(actor + slot + 0x758);
@@ -1382,16 +1398,23 @@ pub unsafe fn dispatch_boss_phase_80c21fe0(actor: usize) -> u32 {
                 }
             } else {
                 let current = DaEnBossKoopa::at(actor).approach_distance();
-                DaEnBossKoopa::at(actor).set_approach_distance(if current < limit { limit } else { current });
+                DaEnBossKoopa::at(actor).set_approach_distance(if current < limit {
+                    limit
+                } else {
+                    current
+                });
             }
         }
     }
 
     vcall1(actor + DaEnBossKoopa::OFFSET_VPTR, 0x390, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80C2_3680u32), || compute_aim_angle_80c23680(actor));
-    platform::in_frame(crate::platform::rel(0x80C2_39C0u32), || step_secondary_aim_heading_80c239c0(actor));
+    crate::platform::call1(crate::platform::rel(0x80C2_3680usize), actor as u32);
+    platform::in_frame(crate::platform::rel(0x80C2_39C0u32), || {
+        step_secondary_aim_heading_80c239c0(actor)
+    });
 
-    DaEnBossKoopa::at(actor).set_frame_timer(((DaEnBossKoopa::at(actor).frame_timer() as u32) + 1) as i32);
+    DaEnBossKoopa::at(actor)
+        .set_frame_timer(((DaEnBossKoopa::at(actor).frame_timer() as u32) + 1) as i32);
 
     // observed: the export unrolls this by eight and then runs the remainder;
     // the ascending word writes are identical.
