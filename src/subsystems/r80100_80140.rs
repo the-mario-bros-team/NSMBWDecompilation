@@ -5149,7 +5149,13 @@ pub unsafe fn build_path_samples_801062b0(this: u32) {
             let max_steps_f = (max_steps as f64) as f32;
             let row_base1 = obj801062b0.unk_0().wrapping_add(row_off);
             platform::write_u32(row_base1 as usize, 0);
-            let steps = platform::fmuls(max_steps_f as f64, ratio as f64) as i32;
+            let scaled = platform::fmuls(max_steps_f as f64, ratio as f64);
+            // fctiwz gives NaN the integer-indefinite value, skipping the sample loop.
+            let steps = if scaled.is_nan() {
+                i32::MIN
+            } else {
+                scaled as i32
+            };
             if steps >= 0 {
                 let mut k: i32 = 0;
                 while k <= steps {
@@ -5161,9 +5167,7 @@ pub unsafe fn build_path_samples_801062b0(this: u32) {
                         out_addr, this, row_ptr, t,
                     );
                     let pts_arr = platform::read_u32(
-                        obj801062b0.unk_0()
-                            .wrapping_add(row_off)
-                            .wrapping_add(0x10) as usize,
+                        obj801062b0.unk_0().wrapping_add(row_off).wrapping_add(0x10) as usize,
                     );
                     let dst = pts_arr.wrapping_add((k as u32).wrapping_mul(12));
                     platform::write_f32(dst as usize, platform::read_f32(out_addr as usize));
@@ -5178,26 +5182,18 @@ pub unsafe fn build_path_samples_801062b0(this: u32) {
 
                     if k > 0 {
                         let pts_arr2 = platform::read_u32(
-                            obj801062b0.unk_0()
-                                .wrapping_add(row_off)
-                                .wrapping_add(0x10) as usize,
+                            obj801062b0.unk_0().wrapping_add(row_off).wrapping_add(0x10) as usize,
                         );
                         let prev = pts_arr2.wrapping_add(((k - 1) as u32).wrapping_mul(12));
                         let prev_view = Obj801062b0Prev::at(prev as usize);
                         let cur = pts_arr2.wrapping_add((k as u32).wrapping_mul(12));
                         let cur_view = Obj801062b0Cur::at(cur as usize);
-                        let sdx = platform::fsubs(
-                            cur_view.unk_0() as f64,
-                            prev_view.unk_0() as f64,
-                        );
-                        let sdy = platform::fsubs(
-                            cur_view.unk_4() as f64,
-                            prev_view.unk_4() as f64,
-                        );
-                        let sdz = platform::fsubs(
-                            cur_view.unk_8() as f64,
-                            prev_view.unk_8() as f64,
-                        );
+                        let sdx =
+                            platform::fsubs(cur_view.unk_0() as f64, prev_view.unk_0() as f64);
+                        let sdy =
+                            platform::fsubs(cur_view.unk_4() as f64, prev_view.unk_4() as f64);
+                        let sdz =
+                            platform::fsubs(cur_view.unk_8() as f64, prev_view.unk_8() as f64);
                         let seg_diff = platform::GuestLocal::at_frame(0x08, [sdx, sdy, sdz]);
                         let seg_len = platform::guest_fn!(0x801C_14C0usize, fn(u32) -> f32)(
                             seg_diff.as_mut_ptr() as u32,
@@ -5221,15 +5217,13 @@ pub unsafe fn build_path_samples_801062b0(this: u32) {
                     let row_base3 = obj801062b0.unk_0().wrapping_add(row_off);
                     let cnt = platform::read_u32(row_base3 as usize);
                     platform::write_u32(row_base3 as usize, cnt.wrapping_add(1));
-                    k += 1;
+                    k = k.wrapping_add(1);
                 }
             }
 
             let total = obj801062b0.unk_14();
             let row_len = platform::read_f32(
-                obj801062b0.unk_0()
-                    .wrapping_add(row_off)
-                    .wrapping_add(0x0C) as usize,
+                obj801062b0.unk_0().wrapping_add(row_off).wrapping_add(0x0C) as usize,
             );
             obj801062b0.set_unk_14(platform::fadds(total as f64, row_len as f64));
             seg += 1;

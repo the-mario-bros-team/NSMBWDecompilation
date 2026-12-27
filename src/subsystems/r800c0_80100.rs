@@ -7254,22 +7254,24 @@ pub unsafe fn adjust_yoshi_anm_node_translate_800ff230(this: u32, mode: u32, out
     let base_view = Obj800ff230::at(base);
     let node = platform::call2(0x8023_B300, model, mode);
     let node_view = Obj800ff230Node::at(node as usize);
-    let mut transform = platform::GuestLocal::at_frame_unwritten(0x14, [0.0f32; 3]);
-    let mut second = platform::GuestLocal::at_frame_unwritten(0x08, [0.0f32; 3]);
+    let transform = platform::GuestLocal::at_frame_unwritten(0x14, [0.0f32; 3]);
+    let second = platform::GuestLocal::at_frame_unwritten(0x08, [0.0f32; 3]);
 
     let holder = base_view.holder() as usize;
     if Obj800ff230Holder::at(holder).unk_160() & 0x0010_0000 == 0 && mode != 0 {
+        // Bind the unwritten slot before storing the node coordinates.
+        let ptr = transform.as_mut_ptr() as usize;
         if mode == 1 {
-            platform::call2(0x8024_18B0, out, transform.as_ptr() as u32);
-            let middle = transform[1];
+            platform::call2(0x8024_18B0, out, ptr as u32);
+            let middle = platform::read_f32(ptr + 4);
             let scale = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6004);
-            transform[1] = middle * scale;
+            platform::write_f32(ptr + 4, platform::fmuls(middle as f64, scale as f64));
         } else {
-            transform[0] = node_view.unk_38();
-            transform[1] = node_view.unk_3c();
-            transform[2] = node_view.unk_40();
+            platform::write_f32(ptr, node_view.unk_38());
+            platform::write_f32(ptr + 4, node_view.unk_3c());
+            platform::write_f32(ptr + 8, node_view.unk_40());
         }
-        platform::call2(0x8024_1BE0, out, transform.as_ptr() as u32);
+        platform::call2(0x8024_1BE0, out, ptr as u32);
     }
 
     let holder = base_view.holder() as usize;
