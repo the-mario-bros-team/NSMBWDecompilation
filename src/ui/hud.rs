@@ -12306,27 +12306,34 @@ pub unsafe fn init_en_bros_actor_80023cc0(this: usize) -> u32 {
 
     en.set_unk_510(2);
 
-    platform::call1(vtable_method(this, 0x60, 0x318), p32(this));
-    platform::call1(vtable_method(this, 0x60, 0x314), p32(this));
-    platform::call1(vtable_method(this, 0x60, 0x310), p32(this));
+    // observed: from `+0x318` on only r3 is set before each `bctrl` (r4 only
+    // for `+0xD4`), so each call sees the r4 the previous one left.
+    let vcall = |slot: usize, r4: Option<u32>| {
+        let target = vtable_method(this, 0x60, slot);
+        match r4 {
+            Some(r4) => platform::call_registers(target, &[p32(this), r4], &[]),
+            None => platform::call_registers(target, &[p32(this)], &[]),
+        }
+        .expect("bros virtual call")
+        .r4
+    };
+    let mut r4 = vcall(0x318, None);
+    r4 = vcall(0x314, Some(r4));
+    r4 = vcall(0x310, Some(r4));
 
     bros_actor.set_unk_6fc(sixteen);
     bros_actor.set_unk_700(sixteen);
-    platform::call1(vtable_method(this, 0x60, 0x2D0), p32(this));
+    r4 = vcall(0x2D0, Some(r4));
 
     bros_actor.set_unk_708(body.pos().x());
     bros_actor.set_unk_70c(body.pos().y());
     bros_actor.set_unk_710(body.pos().z());
 
-    platform::call1(vtable_method(this, 0x60, 0x2F4), p32(this));
+    let _ = vcall(0x2F4, Some(r4));
     bros_actor.set_unk_6e0(((bros_actor.unk_6e0() as i32) >> 1) as u32);
 
-    platform::call2(
-        vtable_method(this, 0x60, 0xD4),
-        p32(this),
-        p32(C261_DESC_80352BF4),
-    );
-    platform::call1(vtable_method(this, 0x60, 0x31C), p32(this));
+    r4 = vcall(0xD4, Some(p32(C261_DESC_80352BF4)));
+    let _ = vcall(0x31C, Some(r4));
     1
 }
 
@@ -35159,11 +35166,18 @@ pub unsafe fn create_big_pile_actor_8001f900(this: usize) -> u32 {
     scene_view.set_unk_6c4(p32(this + 0x148));
     scene_view.set_unk_6c8(p32(this + 0x608));
 
-    platform::call1(0x8001_FF90, p32(this));
-    platform::call1(0x8002_0020, p32(this));
-    platform::call1(vtable_method(this, 0x60, 0x284), p32(this));
-    platform::call1(vtable_method(this, 0x60, 0x294), p32(this));
-    platform::call1(vtable_method(this, 0x60, 0x28C), p32(this));
+    // observed: only `mr r3,r31` precedes each of these five calls, so every
+    // call after the first sees the r4 the previous one left.
+    let mut r4 = platform::call_registers(0x8001_FF90, &[p32(this)], &[])
+        .expect("0x8001FF90 call")
+        .r4;
+    r4 = platform::call_registers(0x8002_0020, &[p32(this), r4], &[]).expect("0x80020020 call").r4;
+    for slot in [0x284usize, 0x294, 0x28C] {
+        r4 = platform::call_registers(vtable_method(this, 0x60, slot), &[p32(this), r4], &[])
+            .expect("scene virtual call")
+            .r4;
+    }
+    let _ = r4;
 
     scene_view.set_unk_1e7(3);
     scene_view.set_unk_6a7(3);

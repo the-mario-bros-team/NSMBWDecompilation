@@ -30983,7 +30983,8 @@ pub unsafe fn compare_value_to_table_entry_800968e0(this: usize, value: u32) -> 
 /// high - both constants, the add and the tail branch are literal.
 pub unsafe fn forward_shared_stub_80096710(_this: usize, other: usize) {
     let value = read_f32(F32_8042_C1F8_C243) + read_f32(F32_8042_A310_C243);
-    c243_shared_tail(other, value);
+    // `b 0x800967A0`: the shared tail runs in its own 0x10 frame.
+    platform::in_frame(0x8009_67A0, || c243_shared_tail(other, value));
 }
 
 // ---------------------------------------------------------------------------
@@ -31068,7 +31069,8 @@ pub unsafe fn forward_scaled_stub_80096720(this: usize, other: usize) {
         value += read_f32(F32_8042_C200_C243) * vertical;
     }
 
-    c243_shared_tail(other, value);
+    // `b 0x800967A0`: the shared tail runs in its own 0x10 frame.
+    platform::in_frame(0x8009_67A0, || c243_shared_tail(other, value));
 }
 
 // ---------------------------------------------------------------------------
@@ -31108,7 +31110,8 @@ pub unsafe fn forward_scaled_stub_80096720(this: usize, other: usize) {
 /// high - the body duplicates slot 145 exactly.
 pub unsafe fn forward_shared_stub_80096760(_this: usize, other: usize) {
     let value = read_f32(F32_8042_C1F8_C243) + read_f32(F32_8042_A310_C243);
-    c243_shared_tail(other, value);
+    // `b 0x800967A0`: the shared tail runs in its own 0x10 frame.
+    platform::in_frame(0x8009_67A0, || c243_shared_tail(other, value));
 }
 
 // ---------------------------------------------------------------------------

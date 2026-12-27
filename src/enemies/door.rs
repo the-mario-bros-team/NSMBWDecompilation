@@ -355,15 +355,22 @@ pub unsafe fn da_en_door_set_parent_info_8002add0(this: usize, key: u32) -> usiz
 /// (`b 0x8016A8E0`), not the detach body directly.
 pub unsafe fn da_en_door_allocate(this: usize) {
     let door = DaEnDoor::at(this);
-    platform::call5(
+    let created = platform::call_registers(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
-        p32(door.unk_524_addr() as usize),
-        0xFFFF_FFFF,
-        platform::read_u32(DAT_80377C48 as usize),
-        0,
-        0x20,
-    );
-    platform::call1(vtable_method(this, 0x60, 0x288), p32(this));
+        &[
+            p32(door.unk_524_addr() as usize),
+            0xFFFF_FFFF,
+            platform::read_u32(DAT_80377C48 as usize),
+            0,
+            0x20,
+        ],
+        &[],
+    )
+    .expect("0x800690C0 call");
+    // observed: only `mr r3,r31` precedes the `bctrl`, so r4 is what
+    // `0x800690C0` left there.
+    platform::call_registers(vtable_method(this, 0x60, 0x288), &[p32(this), created.r4], &[])
+        .expect("+0x288 call");
     platform::call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, p32(door.unk_524_addr() as usize));
 }
 

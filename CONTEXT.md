@@ -392,6 +392,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 25:**
+  - **World 1-1 replay `0x80096710`** (and its siblings `0x80096720`, `0x80096760`): each ends in `b 0x800967A0`, whose
+    `0x10` frame the Rust skipped; `c243_shared_tail` now runs in `in_frame(0x800967A0, ...)` (the `0x10` stack delta).
+  - **Leftover r4 class** (`diff-test`: "call N to X: r4 is <stub r4>, Rust passes <entry r4>"): where the listing sets
+    only r3 before a call, the callee sees the r4 the previous call left. Fixed by forwarding the previous
+    `call_registers(..).r4`: `0x8001F800`, `0x8001F900`, `0x80023CC0`, `0x8002AFD0`, `0x801526D0` (all pass locally).
+    `0x8014C410` and `0x80130C10` are the same class with longer chains (not done).
+  - Still open from the v29 list (~21): see the round 25 report.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 24:** v29 backlog. Passing in a local debug
   `diff-test --only` (14):
   - REL (all 6): `0x806E3970` (clear loop compares/counts on 32-bit addresses), `0x806F1E10`/`0x806F1EA0`

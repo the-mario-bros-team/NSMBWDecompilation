@@ -28160,9 +28160,13 @@ pub unsafe fn da_yoshi_set_virus_star(this: usize, arg: u32) {
 /// # Confidence
 /// high - the resolver, the slot offset and the null test are literal.
 pub unsafe fn da_yoshi_clear_star_count(this: usize) {
-    let target = platform::call1(FUN_8014E9B0, this as u32) as usize;
+    let found = platform::call_registers(FUN_8014E9B0, &[this as u32], &[]).expect("0x8014E9B0 call");
+    let target = found.r3 as usize;
     if target != 0 {
-        vcall60_0(target, 0x3E4);
+        // observed: only r3 is set before the `bctrl`; r4 is what `0x8014E9B0` left.
+        let vtable = RecVcall600Object::at(target).unk_60();
+        let entry = platform::read_u32(vtable.wrapping_add(0x3E4) as usize) as usize;
+        platform::call_registers(entry, &[target as u32, found.r4], &[]).expect("+0x3E4 call");
     }
 }
 
