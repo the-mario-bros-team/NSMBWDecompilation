@@ -3432,7 +3432,8 @@ pub unsafe fn wpad_control_blc(channel: u32, value: u32, callback: u32) -> i32 {
 ///
 /// # Side effects
 /// Clears the ring at `+0x5EC`, increments `r13-0x4BB0[channel]`, queues three
-/// extension commands, and may call the `+0x8A0` callback.
+/// extension commands, and may call the `+0x8A0` callback with
+/// `(channel, status)`.
 ///
 /// # Safety
 /// The channel block, extension ring and callback must be valid.
@@ -3507,7 +3508,9 @@ pub unsafe fn wpad_abort_init_extension(channel: u32, result: i32) {
     WPADControlBlock::at(control).set_unk_991(0);
     let callback = WPADControlBlock::at(control).extension_callback();
     if callback != 0 {
-        platform::call1(callback as usize, channel);
+        // observed: `mr r3,r27` / `bctrl` with `r4` still the status byte
+        // stored at `+0x8C1` (`0x801E557C`).
+        platform::call2(callback as usize, channel, status as u32);
     }
 }
 

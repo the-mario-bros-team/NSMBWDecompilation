@@ -386,6 +386,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-26, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 4:** checked against `main.dol`.
+  `0x801BBBD0`: the adapter now passes `gprs[4]` (the interrupted `OSContext`, `mr r28,r4`), not the
+  interrupt number in `r3`. `0x80250D40` now takes `r5`/`r6` and forwards `r3`-`r6` to `0x80254910`.
+  `0x801D1230` and `0x801E5460` use no FP registers at all. `0x801E5460` did have an integer bug: the `+0x8A0`
+  extension callback is now called with `(channel, status)` (`r4` is still the `0xFD`/`0xFC` status byte), not
+  `channel` alone. The six variadic formatted-text hooks (`0x8018BDE0`, `0x8018BFE0`, `0x8018C1E0`,
+  `0x8018E7A0`, `0x8018E9A0`, `0x8018EBA0`) passed a vararg register (`gprs[5]`, or `gprs[6]` for the
+  rect forms) as the `va_list*`. They now go through the new `lane_p107_with_va_list`
+  (`src/subsystems/r80180_801c0.rs`), which rebuilds the original save area (`r3..r10`, `f1..f8`) at
+  frame `+0x08` and the `va_list` `{fixed << 24, entry sp + 8, frame+8}` at `+0x68` via `GuestLocal::at_frame`.
+  `fixed` is 2 for width/height and 3 for rect. **Not built or gated:** checked only with `rustfmt --check`
+  on the changed functions and `git diff --check`. DenPC needs `cargo check` and the gate.
+
 - **2026-12-26, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 3:** checked the 14 handed-off
   addresses from thread `#b432bdf9` against `main.dol`. Fixed seven. `0x80183A80` now forwards the full `r5`
   (`u32`) to slot `+0x38` and truncates only for `stb +0xCD`. The adapters of `0x8015D0F0` and `0x8015D750` now
