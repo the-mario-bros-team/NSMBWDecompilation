@@ -13102,7 +13102,7 @@ pub unsafe fn kill_pakkun_on_contact_hit_8002d980(this: usize, other: usize, eve
         );
     }
 
-    crate::platform::in_frame(0x8002_DB10, || da_en_dpakkun_base_kill(this, actor));
+    platform::call2(0x8002_DB10, p32(this), p32(actor));
     1
 }
 
@@ -13207,7 +13207,7 @@ pub unsafe fn kill_pakkun_on_contact_8002d5e0(this: usize, _other: usize, event:
         0,
     );
 
-    crate::platform::in_frame(0x8002_DB10, || da_en_dpakkun_base_kill(this, actor));
+    platform::call2(0x8002_DB10, p32(this), p32(actor));
     1
 }
 
@@ -17022,7 +17022,7 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
             platform::write_u16((this as isize + 0x504 + index as isize * 2) as usize, 16);
         }
 
-        crate::platform::in_frame(0x8003_96A0, || da_en_shell_set_kick_slide(this, other, sub));
+        platform::call3(0x8003_96A0, p32(this), p32(other), p32(sub));
         let slot = vtable_method(this, 0x60, 0xD4);
         platform::call2(slot, p32(this), p32(DAT_80353A64));
         return;
@@ -17037,9 +17037,7 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
             if a262_owner_names(this, DAT_803539E4_E) {
                 a262_contact_burst(this, sub);
                 a262_owner_publish(this, sub);
-                crate::platform::in_frame(0x8003_96A0, || {
-                    da_en_shell_set_kick_slide(this, other, sub)
-                });
+                platform::call3(0x8003_96A0, p32(this), p32(other), p32(sub));
                 let slot = vtable_method(this, 0x60, 0xD4);
                 platform::call2(slot, p32(this), p32(DAT_80353A64));
                 return;
@@ -17059,8 +17057,7 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
                 return;
             }
 
-            if crate::platform::in_frame(0x8003_97B0, || hash_62_a3_f107_942_ac5_c2(this, sub)) == 0
-            {
+            if platform::call2(0x8003_97B0, p32(this), p32(sub)) == 0 {
                 platform::call3(FN_80095C20_D, p32(this), p32(other), p32(contact));
                 return;
             }
@@ -17069,7 +17066,7 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
                 return;
             }
 
-            crate::platform::in_frame(0x8003_96A0, || da_en_shell_set_kick_slide(this, other, sub));
+            platform::call3(0x8003_96A0, p32(this), p32(other), p32(sub));
             if !en.in_water() {
                 return;
             }
@@ -17088,9 +17085,7 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
             body.speed().set_y(read_f32(F32_SDA2_8530_A262));
 
             if a262_owner_names(this, DAT_80352DB4) {
-                crate::platform::in_frame(0x8003_A490, || {
-                    da_en_shell_set_death_info_carry_bg_in(this, sub)
-                });
+                platform::call2(0x8003_A490, p32(this), p32(sub));
                 return;
             }
 
@@ -17180,9 +17175,7 @@ pub unsafe fn dispatch_held_contact_event_80039010(this: usize, other: usize, co
             body.speed().set_y(read_f32(F32_SDA2_8530_A262));
 
             if a262_owner_names(this, DAT_80352DB4) {
-                crate::platform::in_frame(0x8003_A490, || {
-                    da_en_shell_set_death_info_carry_bg_in(this, sub)
-                });
+                platform::call2(0x8003_A490, p32(this), p32(sub));
                 return;
             }
 
@@ -17213,9 +17206,7 @@ pub unsafe fn dispatch_held_contact_event_80039010(this: usize, other: usize, co
                     count as u32,
                     class as u32,
                 );
-                crate::platform::in_frame(0x8003_96A0, || {
-                    da_en_shell_set_kick_slide(this, other, sub)
-                });
+                platform::call3(0x8003_96A0, p32(this), p32(other), p32(sub));
                 let slot = vtable_method(this, 0x60, 0xD4);
                 platform::call2(slot, p32(this), p32(DAT_80353A64));
                 return;
@@ -17235,8 +17226,7 @@ pub unsafe fn dispatch_held_contact_event_80039010(this: usize, other: usize, co
                 return;
             }
 
-            if crate::platform::in_frame(0x8003_97B0, || hash_62_a3_f107_942_ac5_c2(this, sub)) == 0
-            {
+            if platform::call2(0x8003_97B0, p32(this), p32(sub)) == 0 {
                 platform::call3(FN_80095C80_A262, p32(this), p32(other), p32(contact));
                 return;
             }
@@ -17245,7 +17235,7 @@ pub unsafe fn dispatch_held_contact_event_80039010(this: usize, other: usize, co
                 return;
             }
 
-            crate::platform::in_frame(0x8003_96A0, || da_en_shell_set_kick_slide(this, other, sub));
+            platform::call3(0x8003_96A0, p32(this), p32(other), p32(sub));
         }
         _ => {}
     }

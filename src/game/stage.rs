@@ -16875,8 +16875,8 @@ pub unsafe fn object_set_position_and_heading(this: usize, source: usize, headin
     s_lift_actor_s.set_pos_z(z);
     s_lift_actor_s.set_heading(heading);
     if guard != read_f32(W106_F_6868) {
-        center_pos_set(this);
-        crate::platform::in_frame(0x800C_0440, || repeat_set(this));
+        platform::call1(0x800C_0540, this as u32);
+        platform::call1(0x800C_0440, this as u32);
     }
 }
 
@@ -26172,7 +26172,7 @@ pub unsafe fn actor_defeat_step(this: usize) -> u32 {
         stage_fields.set_unk_74c(second.wrapping_sub(1));
     }
     if stage_fields.unk_794() != 0 {
-        d_en_jr_clown_base_stop_spin_forcely(this);
+        platform::call1(0x800A_5440, this as u32);
     }
     stage_fields.set_unk_d28(0);
     1
@@ -27982,26 +27982,24 @@ pub unsafe fn actor_die_four_state_stepper(this: usize) {
                 .wrapping_add((base_actor.angle().y() as u16) as i16 as i32);
             crate::game::layouts::RecActorDieFourStateStepperThis::at(this as usize)
                 .set_angle(angle as u16);
-            crate::platform::in_frame(0x8009_55F0, || d_en_pos_move(this));
+            platform::call1(0x8009_55F0, this as u32);
 
             let actor_word = f_base.id();
             let manager = read_u32(W69_G_EVENT_MANAGER);
-            let mut point = crate::platform::GuestLocal::new([0u32; 2]);
-            crate::platform::in_frame(0x8006_A4B0, || {
-                crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(
-                    point.as_mut_ptr() as usize,
-                    this + DBaseActor::OFFSET_POS,
-                )
-            });
-            crate::platform::in_frame(0x8019_8660, || {
-                crate::audio::ax::snd_objct_cmn_emy_hold_sound(
-                    manager,
-                    0x5AC,
-                    actor_word,
-                    point.as_ptr() as u32,
-                    0,
-                )
-            });
+            let mut point = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
+            platform::call2(
+                0x8006_A4B0,
+                point.as_mut_ptr() as u32,
+                (this + DBaseActor::OFFSET_POS) as u32,
+            );
+            platform::call5(
+                0x8019_8660,
+                manager,
+                0x5AC,
+                actor_word,
+                point.as_ptr() as u32,
+                0,
+            );
 
             // observed 0x800A5D28..0x800A5D40: `lwz 0xD18` + `xoris 0x8000` + the
             // 2^52+2^31 bias, i.e. a signed int -> float conversion.
@@ -28033,26 +28031,24 @@ pub unsafe fn actor_die_four_state_stepper(this: usize) {
                 .wrapping_add((base_actor.angle().y() as u16) as i16 as i32);
             crate::game::layouts::RecActorDieFourStateStepperThis::at(this as usize)
                 .set_angle(angle as u16);
-            crate::platform::in_frame(0x8009_55F0, || d_en_pos_move(this));
+            platform::call1(0x8009_55F0, this as u32);
 
             let actor_word = f_base.id();
             let manager = read_u32(W69_G_EVENT_MANAGER);
-            let mut point = crate::platform::GuestLocal::new([0u32; 2]);
-            crate::platform::in_frame(0x8006_A4B0, || {
-                crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(
-                    point.as_mut_ptr() as usize,
-                    this + DBaseActor::OFFSET_POS,
-                )
-            });
-            crate::platform::in_frame(0x8019_8660, || {
-                crate::audio::ax::snd_objct_cmn_emy_hold_sound(
-                    manager,
-                    0x5AC,
-                    actor_word,
-                    point.as_ptr() as u32,
-                    0,
-                )
-            });
+            let mut point = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
+            platform::call2(
+                0x8006_A4B0,
+                point.as_mut_ptr() as u32,
+                (this + DBaseActor::OFFSET_POS) as u32,
+            );
+            platform::call5(
+                0x8019_8660,
+                manager,
+                0x5AC,
+                actor_word,
+                point.as_ptr() as u32,
+                0,
+            );
 
             let scale = read_f32(W255B_F_0_6);
             let bounce = stage_fields.unk_d14() as i16 as f32 * scale;

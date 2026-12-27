@@ -22652,11 +22652,15 @@ pub unsafe fn ice_lift_init_80042700(this: usize) -> u32 {
     platform::call2(0x8004_2650, this as u32, animation as u32);
 
     let half = read_f32(A292_F32_HALF_8042B784);
-    crate::game::stage::d_bg_ctr_set_rect(
-        (half * -height) as f64,
-        width as f64,
-        (half * height) as f64,
-        read_f32(0x8042_B780) as f64,
+    let set_rect = platform::guest_fn!(
+        0x8007_FA40usize,
+        fn(f32, f32, f32, f32, u32, u32, u32, u32, u32, u32, u32, u32)
+    );
+    set_rect(
+        half * -height,
+        width,
+        half * height,
+        read_f32(0x8042_B780),
         (this + 0x3FC) as u32,
         this as u32,
         0x8004_2480,
@@ -22670,7 +22674,7 @@ pub unsafe fn ice_lift_init_80042700(this: usize) -> u32 {
     crate::game::layouts::PlUnk80042700::at(this as usize).set_unk_44c(0x8004_25F0u32 as i32);
     crate::game::layouts::PlUnk80042700::at(this as usize).set_unk_450(f32::from_bits(0x8004_2610));
     PlUnk80042700::at(this).set_unk_4cc(PlUnk80042700::at(this).unk_4cc() | 0x0040_0004);
-    crate::game::stage::d_bg_ctr_entry(this + 0x3FC);
+    platform::call1(0x8007_F900, (this + 0x3FC) as u32);
     PlUnk80042700::at(this).set_unk_4e0(ActUnk8001d1d0Record::at(record).unk_c());
     let vtable = platform::read_u32(this + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
     let hook = platform::guest_fn!(platform::read_u32(vtable + 0xE0), fn(u32, f32, f32));
@@ -22776,25 +22780,17 @@ pub unsafe fn update_model_matrix_800428c0(this: usize) -> u32 {
     // sraw uses six count bits and fills with the sign for counts >= 32.
     let shift = (PlUnk80042700::at(this).unk_4e0() & 63).min(31);
     let y = DBaseActor::at(this).angle().y() as i16 as i32;
-    let mut flag = platform::GuestLocal::at_frame(0x10, (y >> shift) as u16);
-    crate::resource::registry::m_mtx_yrot_m(
-        (this + 0x7C) as u32,
-        (flag.as_mut_ptr() as *mut u16) as usize,
-    );
+    let matrix = (this + 0x7C) as u32;
+    let flag = platform::GuestLocal::at_frame(0x10, (y >> shift) as u16);
+    platform::call2(0x8016_EDD0, matrix, flag.as_ptr() as u32);
 
-    let mut angle =
-        crate::platform::GuestLocal::new((DBaseActor::at(this as usize).angle().x() as u16));
-    crate::ui::lyt::m_mtx_xrot_m(this + 0x7C, (angle.as_mut_ptr() as *mut u16) as usize);
+    let angle = platform::GuestLocal::at_frame(0xC, DBaseActor::at(this).angle().x() as u16);
+    platform::call2(0x8016_ECB0, matrix, angle.as_ptr() as u32);
+    let last = platform::GuestLocal::at_frame(8, DBaseActor::at(this).angle().z() as u16);
+    platform::call2(0x8016_EEF0, matrix, last.as_ptr() as u32);
 
-    let mut last =
-        crate::platform::GuestLocal::new((DBaseActor::at(this as usize).angle().z() as u16));
-    crate::resource::registry::m_mtx_zrot_m(
-        (this + 0x7C) as u32,
-        (last.as_mut_ptr() as *mut u16) as usize,
-    );
-
-    crate::resource::registry::m3d_scn_leaf_set_local_mtx(this + 0x3F0, (this + 0x7C) as u32);
-    crate::resource::registry::m3d_scn_leaf_set_scale_8016a150(this + 0x3F0, this + 0xDC);
+    platform::call2(0x8016_A170, (this + 0x3F0) as u32, matrix);
+    platform::call2(0x8016_A150, (this + 0x3F0) as u32, (this + 0xDC) as u32);
     a292_call_entry(this + 0x3F0, 0x14);
     1
 }
