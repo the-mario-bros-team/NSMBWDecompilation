@@ -37600,8 +37600,10 @@ pub unsafe fn egg_gx_utility_get_tex_mtx_id(index: i32) -> u8 {
 pub unsafe fn egg_i_scn_proc_create_scn_proc(this: usize, count: u32, owner: usize) {
     EGGIScnProc::at(this).set_unk_4(count as u16);
 
-    let slots = nwa_802b9250((count & 0xFFFF) * 0x0C) as usize;
-    EGGIScnProc::at(this).set_unk_0(slots as u32);
+    let allocated = nwa_802b9250((count & 0xFFFF) * 0x0C) as usize;
+    EGGIScnProc::at(this).set_unk_0(allocated as u32);
+    // 0x802C7F6C..0x802C7FC4: the array address (+0) is loaded again for every use.
+    let slots = || EGGIScnProc::at(this).unk_0() as usize;
 
     let mut descriptor = crate::platform::GuestLocal::new( [0u8; 80]);
     platform::call1(FN_801C04D0, descriptor.as_mut_ptr() as u32);
@@ -37626,10 +37628,10 @@ pub unsafe fn egg_i_scn_proc_create_scn_proc(this: usize, count: u32, owner: usi
             0,
             0,
         );
-        platform::write_u32(slots + offset + 0x04, object);
+        platform::write_u32(slots() + offset + 0x04, object);
 
-        let object = platform::read_u32(slots + offset + 0x04) as usize;
-        ArcUnk802c7ef0ObjectArr::at(object).set_unk_f0((slots + offset) as u32);
+        let object = platform::read_u32(slots() + offset + 0x04) as usize;
+        ArcUnk802c7ef0ObjectArr::at(object).set_unk_f0((slots() + offset) as u32);
         platform::call3(
             FN_80257570_C,
             object as u32,
@@ -37637,9 +37639,9 @@ pub unsafe fn egg_i_scn_proc_create_scn_proc(this: usize, count: u32, owner: usi
             descriptor.as_mut_ptr() as u32,
         );
 
-        platform::write_u16(slots + offset + 0x08, index as u16);
-        platform::write_u32(slots + offset, this as u32);
-        platform::write_u8(slots + offset + 0x0A, 3);
+        platform::write_u16(slots() + offset + 0x08, index as u16);
+        platform::write_u32(slots() + offset, this as u32);
+        platform::write_u8(slots() + offset + 0x0A, 3);
         platform::call4(
             FN_802C8000_C,
             this as u32,
@@ -44169,11 +44171,12 @@ unsafe fn call_u32x8_221e(
 /// high - both strides, the count offset and the callee's three arguments are
 /// literal.
 pub unsafe fn egg_light_manager_copy_to_g3_d_view(entries: usize, owner: usize, transform: usize) {
-    let count = EGGLightManagerEntries::at(entries).unk_4() as i32;
-    let table = EGGLightManagerEntries::at(entries).unk_8() as usize;
-    let cells = EGGLightManagerOwner::at(owner).unk_287c() as usize;
     let mut index = 0i32;
-    while index < count {
+    // Count and both array addresses are loaded again on every pass
+    // (0x802C8BE0, 0x802C8BE8, 0x802C8C04).
+    while index < EGGLightManagerEntries::at(entries).unk_4() as i32 {
+        let table = EGGLightManagerEntries::at(entries).unk_8() as usize;
+        let cells = EGGLightManagerOwner::at(owner).unk_287c() as usize;
         platform::in_frame(0x802C_A290, || egg_light_object_copy_to_g3_d_view(
             table + index as usize * 0xA4,
             cells + index as usize * 0x44,
@@ -54671,7 +54674,8 @@ pub unsafe fn egg_arc_player_open_nand_archive_thunk(this: usize, argument: u32,
 pub unsafe fn setup_memory_archive_or_reuse_handle_802d4a90(this: usize, argument: u32, archive: u32) -> u32 {
     let handle = ArcUnk802d01b0::at(this).unk_5bc();
     if crate::audio::seq::nw4r_snd_sound_archive_player_is_available(handle as usize) != 0 {
-        return handle;
+        // 0x802D4AC8 loads the handle again.
+        return ArcUnk802d01b0::at(this).unk_5bc();
     }
 
     let result = crate::runtime::cpp::egg_arc_player_setup_memory_archive(this.wrapping_add(0xF8), argument, archive);

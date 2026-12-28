@@ -205,6 +205,8 @@ pub unsafe fn da_kazan_mgr_execute_state_make(actor: usize) {
     let next = kazan.unk_3d8() + 1;
     kazan.set_unk_3d8(next);
     if next < 10 {
+        // 0x806B0B50 loads the row again after the spawn.
+        let row = kazan.unk_3d4();
         kazan.set_unk_3dc((platform::read_u32((rel(0x807C_A69Cusize) as isize + row as isize * 0x78 + next as isize * 0xC) as usize)) as i32);
     } else {
         set_actor_state(actor, rel(0x8082_BF48));
@@ -364,6 +366,8 @@ pub unsafe fn da_kazan_mgr_execute_state_usual_make(actor: usize) {
         let index = ((sign.wrapping_mul(0x10)
             | ((sum.wrapping_mul(0x1000_0000).wrapping_add(sign) as u32) >> 0x1C) as i32)
             - sign) as isize;
+        // 0x806B0D58 loads the row again after the spawn.
+        let row = kazan.unk_3d4();
         let next_record = (rel(0x807C_A800usize) as isize + row as isize * 0xC0 + index * 0xC) as usize;
         kazan.set_unk_3dc((KazanSpawnEntry::at(next_record).delay()) as i32);
     } else {
