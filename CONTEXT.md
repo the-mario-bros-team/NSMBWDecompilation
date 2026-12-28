@@ -392,6 +392,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` seventh batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The third 109 of the "nested call" rows (`0x806D3B60`..`0x80A74DA0`, REL bodies): 88 artifacts, 21 errors,
+  all load-order or width, none that changes behaviour unless a callee writes the value; a second reader
+  confirmed every hunk (0 wrong).
+  - Reads moved to where the listing has them: `0x806EA110`, `0x806FBA90`, `0x80718CF0`, `0x80784A30`,
+    `0x8078E9A0`, `0x807BBE20` (also a low-byte test at `0x807BBE68`), `0x80A19BD0`, `0x80A63EE0`.
+  - Sound object (and owner id) loaded before `0x8006A4B0`: `0x806D6680`, `0x806EC190`, `0x806EC8B0`,
+    `0x80716590`, `0x80748D50`, `0x80A69670`, `0x80A697A0`, `0x80A69A00`, `0x80A6AB30`, `0x80A6AC60`, `0x80A6AEC0`.
+  - `0x80A49230`, `0x80A49490`: the result of `0x80096240` is compared as a whole word (`0x80A49298`,
+    `0x80A494D0`); the callee returns 0 or 1.
+  - Seen, not changed (same kind, in sibling functions): `0x80719528` (`+0x694` again after `0x800D8960`),
+    `0x80719548`, `0x80715F54`, `0x80A47C2C`, `0x80A486DC`, `0x80A48794`, `0x806EC9E0`, `0x806FBA10` (sound object
+    before the conversion).
 - **2026-12-27, Claude (mothy), `mothy/staging` sixth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The second 109 of the "nested call" rows (`0x801359C0`..`0x806D2390`): 79 artifacts, 29 errors, 1 adapter
   item; a second reader confirmed every hunk (0 wrong).
