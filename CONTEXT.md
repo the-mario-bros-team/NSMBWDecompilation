@@ -392,6 +392,20 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` eighth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The last 109 of the "nested call" rows (`0x80A74E20`..`0x80C32680`): 91 artifacts, 18 errors, none that
+  changes behaviour unless a callee writes the value; a second reader confirmed every hunk (0 wrong).
+  With this, all 1,001 "pass" rows of the v27 `diff-test` report that had suspect states are read:
+  242 errors written, about 37 that can change behaviour, the rest load-order, width and NaN-arm slips.
+  - Reads moved to where the listing has them: `0x80AA0C20` (state word `+0x844` after each call; side
+    result as a whole word; NaN arm at `0x80AA0D10`), `0x80AC9870`, `0x80AC9AA0` (second effect record filled
+    before the first effect call), `0x80AFCED0`, `0x80B02040`, `0x80B193A0`, `0x80B1DED0`, `0x80C32680`.
+  - Sound object before `0x8006A4B0`: `0x80A80A60`, `0x80AC9540`, `0x80AC9C20`, `0x80AC9D60`, `0x80AC9FF0`,
+    `0x80B1E480`. NaN arms: `0x80A8D970` (`0x80A8DA20`), `0x80A94D10` (`0x80A94DA8`). `0x80AE2B50`: `slw` by the
+    facing byte gives 0 for counts 32..63. `0x80B0D9A0`: low-byte test at `0x80B0DA04`.
+  - Seen, not changed: in `0x80AA0C20` the variant `+0x872` is loaded at `0x80AA0D50`, before `0x8006A4B0`
+    (Rust reads it after); the sound object order in `0x80A80B10`, `0x80A803F0`, `0x80B1ED40`, `0x80B1EEB0`,
+    `0x80B1D440`.
 - **2026-12-27, Claude (mothy), `mothy/staging` seventh batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The third 109 of the "nested call" rows (`0x806D3B60`..`0x80A74DA0`, REL bodies): 88 artifacts, 21 errors,
   all load-order or width, none that changes behaviour unless a callee writes the value; a second reader
