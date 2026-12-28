@@ -22030,7 +22030,7 @@ pub unsafe fn os_stop_play_record() {
     if state == 4 {
         call1(0x801a_b640, 0x8038_f480);
         call1(0x801b_1180, mask);
-        let now = get_time();
+        let now = read_time_base();
         write_u32(PLAY_RECORD_TICK_HIGH, (now >> 32) as u32);
         write_u32(PLAY_RECORD_TICK_LOW, now as u32);
         let mut sum = 0u32;
@@ -22050,10 +22050,10 @@ pub unsafe fn os_stop_play_record() {
     if read_u32(sda(PLAY_RECORD_ACTIVE_SDA)) == 0 {
 // observed: the export prints `FUN_801b1180()` without the saved mask.
         call1(0x801b_1180, mask);
-        let start = get_time();
+        let start = read_time_base();
         let limit = (read_u32(W98_BUS_CLOCK) / 4000 * 500) as u64;
         while read_u32(sda(PLAY_RECORD_ACK_SDA)) == 0 {
-            let now = get_time();
+            let now = read_time_base();
             // observed 0x801B73A0..0x801B73CC: only an elapsed time above the
             // limit ends the wait (signed 64-bit compare).
             if now.wrapping_sub(start) as i64 > limit as i64 {
