@@ -16157,12 +16157,8 @@ unsafe fn settings_descriptor(record: usize, descriptor: &mut crate::platform::G
 unsafe fn settings_read_fixed(out: usize, id: u32, width: u8) -> bool {
     let mut descriptor = crate::platform::GuestLocal::new( [0u8; 0x20]);
     let token = disable_interrupts();
-    // observed 0x801DC6D0 `cmpl r27,r0` + 0x801DC6D4 `bc 12,2,0x801DC75C`: a null
-    // destination skips the lookup and returns the r31 = 0 tail.
-    if out == 0 {
-        restore_interrupts(token);
-        return false;
-    }
+    // observed 0x801DC8D4..0x801DC8DC, 0x801DC9B4..0x801DC9BC, 0x801DCA94..0x801DCAA8:
+    // no null test of the destination (that one belongs to 0x801DC6A0).
     let record = settings_record(id);
     let mut copied = false;
     if record != 0 && settings_descriptor(record, &mut descriptor) {
@@ -22352,10 +22348,11 @@ pub unsafe fn nand_check(request: u32, request2: u32, out: usize) -> u32 {
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    let mut dir_size = crate::platform::GuestLocal::<i32>::new( 0i32);
-    let mut dir_blocks = crate::platform::GuestLocal::<i32>::new( 0i32);
-    let mut meta_size = crate::platform::GuestLocal::<i32>::new( 0i32);
-    let mut meta_blocks = crate::platform::GuestLocal::<i32>::new( 0i32);
+    // observed 0x801DB14C, 0x801DB168..0x801DB174: all four start at -1.
+    let mut dir_size = crate::platform::GuestLocal::<i32>::new( -1i32);
+    let mut dir_blocks = crate::platform::GuestLocal::<i32>::new( -1i32);
+    let mut meta_size = crate::platform::GuestLocal::<i32>::new( -1i32);
+    let mut meta_blocks = crate::platform::GuestLocal::<i32>::new( -1i32);
     let home = nand_get_home_dir_801daf90();
     let mut result = platform::call3(
         ISFS_STAT_PATH,

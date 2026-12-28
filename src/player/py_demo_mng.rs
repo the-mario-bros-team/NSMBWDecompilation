@@ -1828,7 +1828,8 @@ pub unsafe fn da_py_demo_mng_execute_goal_castle(this: usize) {
                 let second = DaPyDemoMng::at(this).unk_14();
                 platform::write_u32(W98_SIGN_8042A1FC, (second.wrapping_neg() | second) >> 31);
 
-                let high = platform::read_u32(W98_BONUS_HIGH_80315B9C);
+                // observed 0x8005C554: `lbz r30,0xc(r4)`, a byte like the next one.
+                let high = u32::from(platform::read_u8(W98_BONUS_HIGH_80315B9C));
                 let low = u32::from(platform::read_u8(W98_BONUS_LOW_80315B9D));
                 let mut awarded = false;
                 if mode == 1 && high < 10 && low < 0x2A {
@@ -2363,11 +2364,12 @@ pub unsafe fn da_py_demo_mng_execute_goal_demo_pole(manager: usize) {
                 break;
             }
             let other = da_py_mng_get_ctrl_player(order[at] as usize);
-            if DBaseActor::at(other as usize).pos().y() < height {
-                at += 1;
-                continue;
+            // observed 0x8005BA24..0x8005BA2C: `fcmpo`, `cror 2,0,2`, `bc 4,2`: only
+            // `height <= other` takes this place, a NaN goes on to the next one.
+            if height <= DBaseActor::at(other as usize).pos().y() {
+                break;
             }
-            break;
+            at += 1;
         }
         if at < 4 {
             let mut k = 3usize;
