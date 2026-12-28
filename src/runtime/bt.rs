@@ -18441,7 +18441,9 @@ pub unsafe fn rfcomm_connect_ind(bdaddr: u32, lcid: u32, _unused: u32, flag: u8)
     param[0] = flag;
 
     let block = platform::call2(RFCOMM_MUX_TIMER, bdaddr, 0) as usize;
-    let slot = RF_LCID_TABLE + lcid.wrapping_sub(RF_LCID_BASE) as usize * 4;
+    // observed 0x8021A264..0x8021A278: the table address wraps at 32 bits.
+    let slot = (RF_LCID_TABLE as u32)
+        .wrapping_add(lcid.wrapping_sub(RF_LCID_BASE).wrapping_mul(4)) as usize;
     platform::write_u32(slot, block as u32);
 
     if block == 0 {

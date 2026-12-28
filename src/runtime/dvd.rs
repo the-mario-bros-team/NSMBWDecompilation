@@ -1722,19 +1722,14 @@ unsafe fn dvd_low_context_error(index: u32) -> ! {
 ///
 /// # Confidence
 /// high - stores, magic and index wrap are transcribed exactly.
-unsafe fn dvd_low_claim_context(index: u32, callback: u32, report_index: bool) {
+unsafe fn dvd_low_claim_context(index: u32, callback: u32) {
     let record = DVD_LOW_CONTEXT + index as usize * DVD_LOW_CONTEXT_STRIDE;
     // observed 0x801D2F74: `lbz r7,8(r8)` / `neg` / `or` / `rlwinm 1,31,31` /
     // `cmpli 1` / `bc 4,2` - the MWCC `!= 0` test on the whole byte.
     if DVDLowContext801d1060::at(record as usize).unk_8() != 0 {
-        if report_index {
-            dvd_low_context_error(index);
-        } else {
-            // observed: most builders report the message without the index.
-            platform::call1(DVD_LOW_REPORT, MSG_DVD_CONTEXT_ERROR);
-            platform::call1(DVD_LOW_REPORT, MSG_DVD_CONTEXT_SPIN);
-            loop {}
-        }
+        // observed: every builder has the index in r4 for the first report
+        // (`mr r4,r10` at 0x801D2320, or loaded there at 0x801D3754).
+        dvd_low_context_error(index);
     }
     if DVDLowContext801d1060::at(record as usize).unk_c() != DVD_LOW_CONTEXT_MAGIC {
         platform::call1(DVD_LOW_REPORT, MSG_DVD_CONTEXT_OVERWRITE);
@@ -2489,7 +2484,7 @@ pub unsafe fn dvd_low_read_fst_801d2f20(
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
     // observed: `0x801d2f20` passes the context index with the error message.
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
     platform::write_u32(SDA_DVD_LAST_READ_SIZE, len);
 
     let mut command = platform::read_u32(SDA_DVD_COMMAND_INDEX).wrapping_add(1);
@@ -2565,8 +2560,8 @@ pub unsafe fn dvd_low_clear_cover_interrupt_801d3700(callback: u32) -> bool {
 
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    // observed: `0x801d3700` reports the message without the index argument.
-    dvd_low_claim_context(context, callback, false);
+
+    dvd_low_claim_context(context, callback);
 
     let record = DVD_LOW_CONTEXT + context as usize * DVD_LOW_CONTEXT_STRIDE;
     let result = dvd_call8(
@@ -3482,8 +3477,7 @@ pub unsafe fn dvd_low_unencrypted_read_801d2130(
 ) -> bool {
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    // observed: this builder reports the context index with the error.
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
     platform::write_u32(SDA_DVD_LAST_READ_SIZE, len);
 
     let (_, slot) = dvd_low_next_command_slot();
@@ -3537,7 +3531,7 @@ pub unsafe fn dvd_low_unencrypted_read_801d2130(
 pub unsafe fn dvd_low_stop_motor_801d22d0(a: u32, b: u32, callback: u32) -> bool {
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, false);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0xE3);
@@ -3589,7 +3583,7 @@ pub unsafe fn dvd_low_stop_motor_801d22d0(a: u32, b: u32, callback: u32) -> bool
 pub unsafe fn dvd_low_inquiry_801d2470(buffer: u32, callback: u32) -> bool {
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, false);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0x12);
@@ -3638,7 +3632,7 @@ pub unsafe fn dvd_low_inquiry_801d2470(buffer: u32, callback: u32) -> bool {
 pub unsafe fn dvd_low_request_error_801d25e0(callback: u32) -> bool {
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, false);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0xE0);
@@ -3688,7 +3682,7 @@ pub unsafe fn dvd_low_request_error_801d25e0(callback: u32) -> bool {
 pub unsafe fn dvd_low_reset_801d2760(callback: u32) -> bool {
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, false);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0x8A);
@@ -3739,7 +3733,7 @@ pub unsafe fn dvd_low_reset_801d2760(callback: u32) -> bool {
 pub unsafe fn dvd_low_seek_801d30d0(offset: u32, callback: u32) -> bool {
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, false);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0xAB);
@@ -5399,7 +5393,7 @@ pub unsafe fn dvd_low_init_801d1230() -> u32 {
 pub unsafe fn dvd_low_read_disk_id_801d14a0(buffer: u32, callback: u32) -> bool {
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     if buffer == 0 {
         platform::call1(DVD_LOW_REPORT, MSG_DVD_READ_ID_WARN);
@@ -5479,7 +5473,7 @@ pub unsafe fn dvd_low_open_partition_801d1630(
 
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0x8B);
@@ -5585,7 +5579,7 @@ pub unsafe fn dvd_low_open_partition_tmd_801d18a0(
 
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0x94);
@@ -5648,7 +5642,7 @@ pub unsafe fn dvd_low_audio_config_801d28e0(
 ) -> bool {
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0xE4);
@@ -5707,7 +5701,7 @@ pub unsafe fn dvd_low_report_key_801d2a80(
 ) -> bool {
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0xA4);
@@ -5762,7 +5756,7 @@ pub unsafe fn dvd_low_set_max_rotation_801d2d90(
 ) -> bool {
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0xDD);
@@ -6892,7 +6886,7 @@ pub unsafe fn dvd_low_get_no_disc_buffer_sizes_801d1b10(
 
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0x92);
@@ -7012,7 +7006,7 @@ pub unsafe fn dvd_low_get_no_disc_open_partition_params_801d1d20(
 
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0x90);
@@ -7085,7 +7079,7 @@ pub unsafe fn dvd_low_close_partition_801d1fc0(callback: u32) -> bool {
 
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let record = DVD_LOW_CONTEXT + context as usize * DVD_LOW_CONTEXT_STRIDE;
     let result = dvd_call8(
@@ -7133,7 +7127,7 @@ pub unsafe fn dvd_low_close_partition_801d1fc0(callback: u32) -> bool {
 pub unsafe fn dvd_low_read_disk_bca_801d2c20(buffer: u32, callback: u32) -> bool {
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let (_, slot) = dvd_low_next_command_slot();
     platform::write_u8(slot, 0xDA);
@@ -7212,7 +7206,7 @@ pub unsafe fn dvd_low_prepare_cover_regs_801d3280(callback: u32) -> bool {
 
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let record = DVD_LOW_CONTEXT + context as usize * DVD_LOW_CONTEXT_STRIDE;
     let result = dvd_call8(
@@ -7263,7 +7257,7 @@ pub unsafe fn dvd_low_prepare_status_regs_801d33f0(callback: u32) -> bool {
 
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let record = DVD_LOW_CONTEXT + context as usize * DVD_LOW_CONTEXT_STRIDE;
     let result = dvd_call8(
@@ -7314,7 +7308,7 @@ pub unsafe fn dvd_low_prepare_control_regs_801d3560(callback: u32) -> bool {
 
     let context = platform::read_u32(SDA_DVD_CONTEXT_INDEX);
     platform::write_u8(SDA_DVD_CONTEXT_BUSY, 1);
-    dvd_low_claim_context(context, callback, true);
+    dvd_low_claim_context(context, callback);
 
     let record = DVD_LOW_CONTEXT + context as usize * DVD_LOW_CONTEXT_STRIDE;
     let result = dvd_call8(
@@ -8163,7 +8157,9 @@ pub unsafe fn dvd_get_cover_status() -> i32 {
     let saved = ((platform::read_u32(SDA_DVD_4CF8) as u64) << 32)
         | crate::game::layouts::SdaDvd4cf8Record::at(SDA_DVD_4CF8).unk_4() as u64;
     let period = (platform::read_u32(LOW_MEM_BUS_CLOCK) / 4000).wrapping_mul(100) as u64;
-    if now.wrapping_sub(saved) < period {
+    // observed 0x801CF52C..0x801CF54C: both high words are XORed with 0x80000000
+    // before `subfe`: a signed 64-bit compare.
+    if (now.wrapping_sub(saved) as i64) < period as i64 {
         0
     } else {
         2 - (cover & 1) as i32

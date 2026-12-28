@@ -12153,7 +12153,8 @@ pub unsafe fn bta_init() -> u32 {
         BTA_HID_ALARM_HANDLER,
     );
     platform::call1(GKI_YIELD, 0);
-    while platform::in_frame(0x801F_CF30, || bta_dm_is_device_up()) == 0 {
+    // observed 0x801F9ECC: `clrlwi. r0,r3,24` tests the low byte only.
+    while platform::in_frame(0x801F_CF30, || bta_dm_is_device_up()) & 0xFF == 0 {
         platform::call1(GKI_DELAY_MS, 2000);
     }
     0
