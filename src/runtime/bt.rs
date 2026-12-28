@@ -49611,7 +49611,7 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                         LOG_3,
                         0x0009_0000,
                         S_RFC_PORT_ERROR_STATE,
-                        // observed 0x8021BF5C: the state is read again after the close.
+                        // observed 0x8021BF74: the state is read again after the close.
                         bte_port.rf_dlc_event_state() as u32,
                         event,
                     );

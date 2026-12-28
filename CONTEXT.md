@@ -392,6 +392,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` second batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The rest of the "pass with suspects" bodies of `diff-test` that had an argument or call-count difference
+  (312 in the v27 report; all read now: 73 real errors, 225 artifacts of the test, 12 adapter items). Each
+  fix was written from the revision 1 listing and then checked by a second reader, hunk by hunk
+  (0 wrong, 0 unproven); nothing was compiled, so the first build may still find a slip.
+  - Can change behaviour: `0x8005C410` (castle goal demo: the world is one byte at `0x80315B9C`, read as
+    a word before, so the first-clear branch `0x8005C56C..0x8005C630` was almost never taken; needs a live
+    test: finish a castle for the first time), `0x80219070` (own channel to `0x8021CDA0`), `0x801F0020`
+    and `0x801F09A0` (the power-mode byte, not its address), `0x801F36F0` (`!= 0`), `0x80257F80` (bit for
+    index 0), `0x802D66B0` and `0x802D6740` (the callback's two arguments), `0x802EC0E4`/`0x802EC0EC` (the
+    tail call's result; their adapters are still `Kind::Void`), `0x8060C400` (archive name `0x807D386C`),
+    `0x806E0DC0` (the actor search continues from the previous actor), `0x806F64B0` (`"wait"` and
+    `"wait_2"` were swapped), `0x807A1FC0`, `0x80A03B10`, `0x80ADD570` (name and path of `0x800DF180`).
+  - NaN input only: `0x8005B8A0`, `0x8008D460`, `0x800A2870`. Rounding order: `0x80254EC0`, `0x80255BC0`,
+    `0x802654F0`.
+  - Harmless or debug-log text: the Bluetooth bodies in `src/runtime/bt.rs` (log masks, missing print
+    values, the signed channel-id check and 32-bit index of the RFCOMM lookup), `0x80233EF0`, `0x80263F50`,
+    `0x800DF440`, `0x80117C10`, `0x80173880`, `0x801742E0`, `0x801DCA70` (with `0x801DC8B0`, `0x801DC990`),
+    `0x801DB140`, `0x801F4620`, `0x80207674`, `0x80250E70`, `0x806A4110`, `0x80ACC8F0`, `0x80B00FC0`,
+    `0x807675A0`, `0x80A564A0`.
+  - Seen by the readers and NOT changed: `0x8021A23C`, `0x8021AAD8` and `0x80174300` compute a slot address
+    in 64 bits where the original wraps at 32; `0x801F44C0` runs a second compare the original skips;
+    `0x80213C14` and `0x80213FDC` read a callback after `0x80217DE4` that the original loads at entry.
 - **2026-12-27, Claude (mothy), branch `mothy/staging`, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   This PC could not build the `nsmbw` crate tonight (it needs about 8 GB, its user was working), so nothing
   here was compiled, diff-tested or gated: TRI-BEAST offered to do that. A second reader checked every
