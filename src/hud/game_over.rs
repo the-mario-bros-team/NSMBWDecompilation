@@ -269,6 +269,9 @@ pub unsafe fn game_over_finalize_state_exit_anime_end_wait() {
         palette[i as usize] = abi_call2!(0x800C_E320, image, i) as u8;
     }
 
+    // observed 0x8061B8FC: read before the body is copied.
+    let saved_cc0 = platform::read_u32(0x8042_9CC0);
+
     // 10 rows x 42 columns of the ink body at +0x7C4.
     let mut body = [0u8; 10 * 42];
     for row in 0..10usize {
@@ -287,11 +290,12 @@ pub unsafe fn game_over_finalize_state_exit_anime_end_wait() {
         platform::read_u32(0x8035_4E68),
         platform::read_u32(0x8035_4E6C),
     ];
+    // `rlwinm r0,rN,2,0,29` / `lwzx`: the index and the sum stay in 32 bits.
+    let entry = |table: u32, id: u32| table.wrapping_add(id << 2) as usize;
     let mut ptrs = [0u32; 4];
     for k in 0..4usize {
-        ptrs[k] = platform::read_u32(0x8035_4E90 + ids[k] as usize * 4);
+        ptrs[k] = platform::read_u32(entry(0x8035_4E90, ids[k]));
     }
-    let saved_cc0 = platform::read_u32(0x8042_9CC0);
 
     // unknown: 0x800B2FB0 clears the stage family; its leftover r3 is dead.
     platform::call0(0x800B_2FB0);
@@ -301,11 +305,13 @@ pub unsafe fn game_over_finalize_state_exit_anime_end_wait() {
     }
 
     for k in 0..4usize {
-        let off = ids[k] as usize * 4;
-        platform::write_u32(0x8035_4E90 + off, ptrs[k]);
-        platform::write_u32(0x8035_4EA0 + off, 0);
-        platform::write_u32(0x8035_4E70 + off, 0);
-        platform::write_u32(0x8035_4E80 + off, 0);
+        platform::write_u32(entry(0x8035_4E90, ids[k]), ptrs[k]);
+        platform::write_u32(entry(0x8035_4EA0, ids[k]), 0);
+        platform::write_u32(entry(0x8035_4E70, ids[k]), 0);
+        platform::write_u32(entry(0x8035_4E80, ids[k]), 0);
+        // observed 0x8061BA3C..0x8061BA48: the four ids are written back too
+        // (the three calls above reset them).
+        platform::write_u32(0x8035_4E60 + k * 4, ids[k]);
     }
     platform::write_u32(0x8042_9CC0, saved_cc0);
 

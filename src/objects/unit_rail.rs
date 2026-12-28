@@ -219,19 +219,20 @@ pub unsafe fn write_rail_model_nodes_80745490(actor: usize, slot: u32, value: us
         let entry = abi_call2!(0x8023_B860, list.as_ptr() as u32, index) as usize;
         let link = DaUnitRailEntry::at(entry).unk_3c();
         let base = if link == 0 {
-            0
+            0u32
         } else {
-            entry + link as usize
+            // `add r3,r3,r0`: the sum stays in 32 bits.
+            (entry as u32).wrapping_add(link)
         };
-        let mut node = crate::platform::GuestLocal::new( base + 0x20);
+        let mut node = crate::platform::GuestLocal::new( base.wrapping_add(0x20));
         let mut argument = crate::platform::GuestLocal::new( [ActUnk80745270Value::at(value).unk_0()]);
         abi_call3!(
             0x8023_D3C0,
-            (node.as_mut_ptr() as *mut usize) as u32,
+            node.as_mut_ptr() as u32,
             slot,
             argument.as_ptr() as u32
         );
-        abi_call2!(0x8023_CA80, (node.as_mut_ptr() as *mut usize) as u32, 0);
+        abi_call2!(0x8023_CA80, node.as_mut_ptr() as u32, 0);
         index += 1;
     }
 }

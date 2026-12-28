@@ -28,7 +28,8 @@ pub(crate) const VPTR: usize = 0x60;
 #[inline]
 pub(crate) unsafe fn vmethod(object: usize, vptr_offset: usize, slot: usize) -> usize {
     let vtable = platform::read_u32(object + vptr_offset) as usize;
-    platform::read_u32(vtable + slot) as usize
+    // `lwz r12,slot(r12)`: the address stays in 32 bits, like the original's.
+    platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize
 }
 
 /// Runs the current state's execute function (`executeState`).

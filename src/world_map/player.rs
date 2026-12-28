@@ -475,6 +475,10 @@ pub unsafe fn da_wm_player_player_entry_init(this: usize) {
 pub unsafe fn da_wm_player_player_entry_update(actor: usize) {
     let player = DaWmPlayer::at(actor);
     let board = platform::read_u32(0x8042_9F7C) as usize;
+    // `rlwinm r0,rN,2,0,29` / `lwzx`, `stwx`: the index and the sum stay in 32 bits.
+    let saved_state = |character: u32| {
+        (crate::platform::rel(TBL_80832EB8) as u32).wrapping_add(character << 2) as usize
+    };
     let previous_mode = call0_ret(0x800F_C9C0);
 
     let mut slot = 0usize;
@@ -494,7 +498,7 @@ pub unsafe fn da_wm_player_player_entry_update(actor: usize) {
         let character = platform::read_u32(TBL_80354E64 + (slot - 1) * 4);
         if WmWordCell::at(board + DInfo::OFFSET_UNK_384 + slot * 4).value() == 3 {
             platform::write_u32(TBL_80354E50 + slot * 4, 1);
-            if platform::read_u32(crate::platform::rel(TBL_80832EB8) + character as usize * 4) == 3 {
+            if platform::read_u32(saved_state(character)) == 3 {
                 abi_call4!(crate::platform::rel(0x8079_57B0), actor, character, 1, 0);
             } else {
                 abi_call4!(crate::platform::rel(0x8079_57B0), actor, character, 1, 1);
@@ -515,12 +519,12 @@ pub unsafe fn da_wm_player_player_entry_update(actor: usize) {
         }
     }
 
-    let slot0 = platform::read_u32(0x8035_4E64) as usize;
-    let slot1 = platform::read_u32(0x8035_4E68) as usize;
-    let slot2 = platform::read_u32(0x8035_4E6C) as usize;
-    platform::write_u32(crate::platform::rel(TBL_80832EB8) + slot0 * 4, RecDaWmPlayerPlayerEntryUpdateBoard::at(board).unk_388());
-    platform::write_u32(crate::platform::rel(TBL_80832EB8) + slot1 * 4, RecDaWmPlayerPlayerEntryUpdateBoard::at(board).unk_38c());
-    platform::write_u32(crate::platform::rel(TBL_80832EB8) + slot2 * 4, RecDaWmPlayerPlayerEntryUpdateBoard::at(board).unk_390());
+    let slot0 = platform::read_u32(0x8035_4E64);
+    let slot1 = platform::read_u32(0x8035_4E68);
+    platform::write_u32(saved_state(slot0), RecDaWmPlayerPlayerEntryUpdateBoard::at(board).unk_388());
+    let slot2 = platform::read_u32(0x8035_4E6C);
+    platform::write_u32(saved_state(slot1), RecDaWmPlayerPlayerEntryUpdateBoard::at(board).unk_38c());
+    platform::write_u32(saved_state(slot2), RecDaWmPlayerPlayerEntryUpdateBoard::at(board).unk_390());
 
     let mut child = player.unk_184() as usize;
     for _ in 0..3 {

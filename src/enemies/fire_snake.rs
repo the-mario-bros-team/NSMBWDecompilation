@@ -2778,11 +2778,11 @@ pub unsafe fn fire_snake_emit_spark01_and_element_sparks_80a580b0(actor: usize) 
     colour[2] = platform::read_u32(crate::platform::rel(ONE_F32));
 
     let queried = call1(
-        platform::read_u32(platform::read_u32(multi.state_mgr_addr() as usize) as usize + 0x28) as usize,
+        vmethod(multi.state_mgr_addr() as usize, 0, 0x28),
         multi.state_mgr_addr(),
     ) as usize;
     let flag = call2(
-        platform::read_u32(platform::read_u32(queried) as usize + 0x14) as usize,
+        vmethod(queried, 0, 0x14),
         queried as u32,
         crate::platform::rel(STATE_ID_LARGEWAIT) as u32,
     );

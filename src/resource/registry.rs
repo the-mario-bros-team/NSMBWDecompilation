@@ -6176,7 +6176,7 @@ pub unsafe fn f_manager_search_base_by_prof_name(profile_name: u32, previous: u3
     let start = if previous == 0 {
         0
     } else {
-        previous + FBASE_MANAGER as u32
+        previous.wrapping_add(FBASE_MANAGER as u32)
     };
     let found = platform::in_frame(0x8016_3090, || {
         f_tr_mg_ba_search_node_by_prof_name(CONNECT_TREE, profile_name, start)
@@ -6184,7 +6184,8 @@ pub unsafe fn f_manager_search_base_by_prof_name(profile_name: u32, previous: u3
     if found == 0 {
         0
     } else {
-        platform::read_u32(found as usize + CONNECT_OWNER)
+        // `lwz r3,0x10(r3)`: the address stays in 32 bits.
+        platform::read_u32(found.wrapping_add(CONNECT_OWNER as u32) as usize)
     }
 }
 
