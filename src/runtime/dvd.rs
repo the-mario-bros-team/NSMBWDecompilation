@@ -8564,6 +8564,7 @@ pub unsafe fn dvd_error_log_cb_sync_801cfd20() {
 pub unsafe fn dvd_error_log_cb_write_801cfd80(written: u32) {
     let slot = platform::read_u32(SDA_DVD_ERROR_SLOT);
     if written == slot.wrapping_add(1).wrapping_mul(0x80) {
+        // observed 0x801CFDDC: `stw` of `(slot + 1) % 7`.
         if slot == 0 {
             DVDBootInfo801cad30::at(DVD_BOOT_INFO as usize).set_unk_18(1);
         }
@@ -8640,7 +8641,10 @@ pub unsafe fn dvd_error_log_cb_seek_801cfe80(written: u32) {
         return;
     }
 
-    if offset == 0xFFFF_FFFF {
+    // observed 0x801CFECC: the slot is loaded again after the seek.
+    let slot = platform::read_u32(SDA_DVD_ERROR_SLOT);
+    if slot.wrapping_add(1).wrapping_mul(0x80) == 0xFFFF_FFFF {
+        // observed 0x801CFF14: `stw` of `(slot + 1) % 7`.
         if slot == 0 {
             DVDBootInfo801cad30::at(DVD_BOOT_INFO as usize).set_unk_18(1);
         }
@@ -29600,8 +29604,9 @@ pub unsafe fn delete_item_by_id(id: u32) {
         moved as u32,
     );
 
+    // observed 0x801DC38C: the count is loaded again here.
     let mut index = 0u32;
-    let mut remaining = count;
+    let mut remaining = platform::read_u32(SETTINGS_DIR_COUNT);
     while remaining != 0 {
         let at = (SETTINGS_DIR_BASE as isize + bias as isize - index as isize * 2) as usize;
         let value = platform::read_u16(at) as u32;
@@ -30475,6 +30480,7 @@ pub unsafe fn nand_simple_safe_open(
         if destination != 0 {
             return nand_convert_error_code(destination);
         }
+        NANDFile801d9320::at(context).set_unk_89(4);
 
         if mode == 2 {
             let fd = platform::call2(ISFS_MODE_OP_SYNC, (context + 0x48) as u32, 2) as i32;
@@ -30505,8 +30511,9 @@ pub unsafe fn nand_simple_safe_open(
         if status != 0 {
             return nand_convert_error_code(status as u32);
         }
-        let closed = platform::call3(ISFS_SET_MODE, destination_fd as u32, 0, 0) as i32;
-        // observed 0x801D9CB8/0x801D9CBC: a non-zero set-mode returns the mapped
+        // observed 0x801D9CB0: `bl 0x80227800` (seek back to the start).
+        let closed = platform::call3(0x8022_7800, destination_fd as u32, 0, 0) as i32;
+        // observed 0x801D9CB8/0x801D9CBC: a non-zero seek returns the mapped
         // error; only `== 0` stores the `+0x8A` state.
         if closed != 0 {
             return nand_convert_error_code(closed as u32);
@@ -32101,12 +32108,12 @@ pub unsafe fn nand_on_shutdown(arg0: u32, arg1: u32) -> u32 {
         (done.as_mut_ptr() as *mut u32) as u32,
     );
 
-    // observed: 0x801DA9FC-0x801DAA14. `rlwinm r0,r0,30,2,30` is
-    // `(bus >> 2) & 0x3FFF_FFFF`, `mulhwu` takes the high word of the product
-    // and `rlwinm r6,r0,26,6,30` keeps bits 6..30 of the rotated high word.
+    // observed: 0x801DA9FC-0x801DAA14. `rlwinm r0,r0,30,2,31` is `bus >> 2`,
+    // `mulhwu` takes the high word of the product and `rlwinm r6,r0,26,6,31`
+    // shifts it right by 6: ticks per millisecond.
     let bus_quarter = (platform::read_u32(LOW_MEM_BUS_CLOCK) >> 2) & 0x3FFF_FFFF;
     let high = ((bus_quarter as u64 * TICK_DIVIDE_MAGIC) >> 32) as u32;
-    let period = high.rotate_left(26) & 0x3FFF_FFC0;
+    let period = high >> 6;
 
     loop {
         let now = platform::call_u64(OS_GET_TICK_64);
@@ -32118,9 +32125,9 @@ pub unsafe fn nand_on_shutdown(arg0: u32, arg1: u32) -> u32 {
             0,
             period,
         );
-        // observed 0x801DAA24..34: the 64-bit `500 - quotient` test exits when
-        // the difference is zero or positive, i.e. quotient <= 500.
-        if quotient <= 500 {
+        // observed 0x801DAA1C..0x801DAA34: the signed 64-bit test goes on while
+        // `quotient < 500`.
+        if quotient as i64 >= 500 {
             break;
         }
         if *done != 0 {

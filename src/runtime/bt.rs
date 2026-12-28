@@ -5132,9 +5132,6 @@ pub unsafe fn btm_read_remote_features_complete(report: usize) {
 /// A slot that is already attempting a role change returns `2` and logs the
 /// "Role change request declined..." diagnostic above trace level `4`.
 ///
-/// `// inferred:` the three result values flow back through the restore helper's
-/// argument rather than the C return value, which is why Ghidra shows `void`.
-///
 /// # Original
 /// - Ghidra: `FUN_8020074C`, `0x8020074C`, 540 bytes
 /// - Evidence: `work/ghidra/main-gb/export/8020074c_FUN_8020074c.c`
@@ -5148,7 +5145,7 @@ pub unsafe fn btm_read_remote_features_complete(report: usize) {
 /// - `param_3`: completion argument stored at [`G_ROLE_RESULT`].
 ///
 /// # Returns
-/// Nothing; the status is carried in `r3` at the restore helper.
+/// The status code above, in `r3` (0x80200780..0x80200948).
 ///
 /// # Side effects
 /// - writes one slot's `+0x11B`,
@@ -5161,10 +5158,10 @@ pub unsafe fn btm_read_remote_features_complete(report: usize) {
 /// callback/attempt paths assume the slot table is initialised.
 ///
 /// # Confidence
-/// medium - all branches and stores are explicit; the result codes and the
-/// restore-helper convention are inferred from the callee.
+/// medium - all branches, stores and result codes are explicit; the names are
+/// inferred.
 #[allow(unused_assignments)]
-pub unsafe fn btm_switch_role(_param_1: u32, _param_2: u32, param_3: u32) {
+pub unsafe fn btm_switch_role(_param_1: u32, _param_2: u32, param_3: u32) -> u32 {
     let bd_addr = _param_1 as usize;
     let tag = _param_2;
 
@@ -5202,7 +5199,7 @@ pub unsafe fn btm_switch_role(_param_1: u32, _param_2: u32, param_3: u32) {
             result = 7;
         } else if BteBtmAclConn::at(slot).callback_byte() as u32 == tag {
             result = 0;
-        } else if platform::call1(BTM_ROLE_QUERY, bd_addr as u32) == 1 {
+        } else if platform::call1(BTM_ROLE_QUERY, bd_addr as u32) as u8 == 1 {
             result = 3;
         } else if BteBtmAclConn::at(slot).role_state() == 0 {
             // observed: `FUN_800046b4(&DAT_803d219c, 0, 8);`
@@ -5217,10 +5214,9 @@ pub unsafe fn btm_switch_role(_param_1: u32, _param_2: u32, param_3: u32) {
 
             if status & 0xFF == 0 {
                 let mut accepted = true;
-                // observed: `addi r0,r3,254; rlwinm r0,r0,0,24,31; cmpli cr0,0,r0,1;
-                // bc 12,1` at 8020087C-80200888 - the record path is taken only
-                // when `(qos[0] - 2) & 0xff == 0`, i.e. `qos[0] == 2`.
-                if qos[0] != 2 {
+                // observed 0x8020087C..0x80200888: `(qos[0] - 2) & 0xFF > 1`
+                // takes the record path, so modes 2 and 3 leave their mode first.
+                if qos[0].wrapping_sub(2) <= 1 {
                     // observed: `local_1c = 0; cVar4 = FUN_80205cec(0x80,
                     // puVar5 + 4, auStack_24); if (cVar4 != '\x01') uVar2 = 6;`
                     let mut out = crate::platform::GuestLocal::new( [0u8; 9]);
@@ -5253,7 +5249,8 @@ pub unsafe fn btm_switch_role(_param_1: u32, _param_2: u32, param_3: u32) {
                         HCI_CMD_0413,
                         BteBtmAclConn::at(slot).id() as u32,
                         0,
-                    ) == 0
+                    ) as u8
+                        == 0
                     {
                         accepted = false;
                         result = 3;
@@ -5280,6 +5277,7 @@ pub unsafe fn btm_switch_role(_param_1: u32, _param_2: u32, param_3: u32) {
         }
     }
 
+    result
 }
 
 // ===========================================================================
@@ -40018,7 +40016,8 @@ pub unsafe fn btm_cancel_inquiry() -> u32 {
         platform::write_u32(BTM_INQ_CALLBACK_3228, 0);
 
         if platform::read_u8(BTM_INQ_FILTER_DONE) == 0 {
-            if call0_ret(HCI_CANCEL_INQUIRY_8020CCD4) == 0 {
+            // observed 0x802047F4: only the low byte is tested.
+            if call0_ret(HCI_CANCEL_INQUIRY_8020CCD4) as u8 == 0 {
                 result = 3;
             }
         } else {

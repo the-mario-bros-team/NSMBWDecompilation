@@ -93279,8 +93279,8 @@ impl DVDBootInfo801cad30 {
     #[inline] pub unsafe fn unk_5(&self) -> u8 { platform::read_u8(ea(self.addr, Self::OFFSET_UNK_5)) }
     #[inline] pub unsafe fn set_unk_5(&self, v: u8) { platform::write_u8(ea(self.addr, Self::OFFSET_UNK_5), v) }
     pub const OFFSET_UNK_18: usize = 0x18;
-    #[inline] pub unsafe fn unk_18(&self) -> u8 { platform::read_u8(ea(self.addr, Self::OFFSET_UNK_18)) }
-    #[inline] pub unsafe fn set_unk_18(&self, v: u8) { platform::write_u8(ea(self.addr, Self::OFFSET_UNK_18), v) }
+    #[inline] pub unsafe fn unk_18(&self) -> u32 { platform::read_u32(ea(self.addr, Self::OFFSET_UNK_18)) }
+    #[inline] pub unsafe fn set_unk_18(&self, v: u32) { platform::write_u32(ea(self.addr, Self::OFFSET_UNK_18), v) }
 }
 
 /// `DVDCaseTableRoot`

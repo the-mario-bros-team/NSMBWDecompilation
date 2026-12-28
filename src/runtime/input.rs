@@ -3115,13 +3115,14 @@ pub unsafe fn wpad_send_stream_data(channel: u32, buffer: usize, len: u32) -> i3
 
     let mut block = kpad_cmd_block(0x18);
     block[4] = (len.wrapping_shl(3) & 0xFF) as u8;
+    // observed 0x801E3718: the length half-word is stored before the copy.
+    block[0x1A] = 0;
+    block[0x1B] = 0x15;
     for i in 0..len as usize {
         if 5 + i < 0x30 {
             block[5 + i] = crate::game::layouts::RecWpadSendStreamDataBuffer::at(buffer as usize).unk_0(i);
         }
     }
-    block[0x1A] = 0;
-    block[0x1B] = 0x15;
 
     if !kpad_ring_push(control, &block) {
         return -2;
@@ -3661,34 +3662,37 @@ pub unsafe fn wpad_get_ext_config(channel: u32, result: u32) {
                 }
             }
 
-            platform::call4(
-                OS_REPORT,
-                MSG_G0,
-                WPADControlBlock::at(control).unk_88e() as i32 as u32,
-                WPADControlBlock::at(control).unk_890() as i32 as u32,
-                WPADControlBlock::at(control).unk_892() as i32 as u32,
-            );
-            platform::call4(
-                OS_REPORT,
-                MSG_G1,
-                WPADControlBlock::at(control).unk_894() as i32 as u32,
-                WPADControlBlock::at(control).unk_896() as i32 as u32,
-                WPADControlBlock::at(control).unk_898() as i32 as u32,
-            );
-            platform::call4(
-                OS_REPORT,
-                MSG_FS_X,
-                WPADControlBlock::at(control).unk_882() as i32 as u32,
-                WPADControlBlock::at(control).unk_886() as i32 as u32,
-                WPADControlBlock::at(control).unk_884() as i32 as u32,
-            );
-            platform::call4(
-                OS_REPORT,
-                MSG_FS_Y,
-                WPADControlBlock::at(control).unk_888() as i32 as u32,
-                WPADControlBlock::at(control).unk_88c() as i32 as u32,
-                WPADControlBlock::at(control).unk_88a() as i32 as u32,
-            );
+            // observed 0x801E6334: the checksum error skips the four reports.
+            if checksum_index >= 0 {
+                platform::call4(
+                    OS_REPORT,
+                    MSG_G0,
+                    WPADControlBlock::at(control).unk_88e() as i32 as u32,
+                    WPADControlBlock::at(control).unk_890() as i32 as u32,
+                    WPADControlBlock::at(control).unk_892() as i32 as u32,
+                );
+                platform::call4(
+                    OS_REPORT,
+                    MSG_G1,
+                    WPADControlBlock::at(control).unk_894() as i32 as u32,
+                    WPADControlBlock::at(control).unk_896() as i32 as u32,
+                    WPADControlBlock::at(control).unk_898() as i32 as u32,
+                );
+                platform::call4(
+                    OS_REPORT,
+                    MSG_FS_X,
+                    WPADControlBlock::at(control).unk_882() as i32 as u32,
+                    WPADControlBlock::at(control).unk_886() as i32 as u32,
+                    WPADControlBlock::at(control).unk_884() as i32 as u32,
+                );
+                platform::call4(
+                    OS_REPORT,
+                    MSG_FS_Y,
+                    WPADControlBlock::at(control).unk_888() as i32 as u32,
+                    WPADControlBlock::at(control).unk_88c() as i32 as u32,
+                    WPADControlBlock::at(control).unk_88a() as i32 as u32,
+                );
+            }
         } else if extension == 2 {
             // unknown: a missing checksum leaves `checksum_index` at -1 and the
             // original then reads one byte before the calibration buffer.
@@ -3780,7 +3784,10 @@ pub unsafe fn wpad_get_ext_config(channel: u32, result: u32) {
         }
     }
 
-    if !(extension == 3 && WPADControlBlock::at(control).unk_980() == 1) {
+    // observed 0x801E6590: the extension byte is loaded again.
+    if !(WPADControlBlock::at(control).unk_8c1() == 3
+        && WPADControlBlock::at(control).unk_980() == 1)
+    {
         let callback = WPADControlBlock::at(control).unk_89c();
         if callback != 0 && callback == WPADControlBlock::at(control).extension_callback() {
             platform::call1(callback as usize, channel);
@@ -3904,6 +3911,9 @@ pub unsafe fn wpad_get_ext_type(channel: u32, result: i32) {
     if extension == 2 && mode.wrapping_sub(1) > 2 {
         extension = 0xFC;
     }
+    // observed 0x801E669C..0x801E67FC: every arm stores the type in the
+    // per-channel byte `wpad_get_ext_config` reads back.
+    platform::write_u8(SDA_WPAD_4BA4 + channel as usize, extension);
 
     platform::call2(OS_REPORT, MSG_TYPE, extension as u32);
     platform::call2(OS_REPORT, MSG_MODE, mode as u32);
@@ -4587,23 +4597,28 @@ pub unsafe fn parse_cl_data(channel: u32, out_slot: usize, kind: u32, data: usiz
         }
     }
 
+    // observed 0x801E7F48: each stick difference goes through `extsh`.
     let dx = KpadStatus801e6d10::at(out).unk_2c() as i32
         - WPADControlBlock::at(control).unk_882() as i32;
+    let dx = dx as i16 as i32;
     KpadStatus801e6d10::at(out).set_unk_2c((clamp_i32(dx, -0x200, 0x1FF) as i16 as u16) as i16);
 
     let dy = KpadStatus801e6d10::at(out).unk_2e() as i32
         - WPADControlBlock::at(control).unk_888() as i32;
+    let dy = dy as i16 as i32;
     KpadStatus801e6d10::at(out).set_unk_2e((clamp_i32(dy, -0x200, 0x1FF) as i16 as u16) as i16);
 
     if WPADControlBlock::at(control).unk_8c1() == 2 {
         let dx2 = crate::game::layouts::KpadStatus801e6d10::at(out as usize).unk_30_u16() as i16
             as i32
             - WPADControlBlock::at(control).unk_88e() as i32;
+        let dx2 = dx2 as i16 as i32;
         crate::game::layouts::KpadStatus801e6d10::at(out as usize)
             .set_unk_30_u16(clamp_i32(dx2, -0x200, 0x1FF) as i16 as u16);
 
         let dy2 = KpadStatus801e6d10::at(out).unk_32() as i32
             - WPADControlBlock::at(control).unk_894() as i32;
+        let dy2 = dy2 as i16 as i32;
         KpadStatus801e6d10::at(out)
             .set_unk_32((clamp_i32(dy2, -0x200, 0x1FF) as i16 as u16) as i16);
 
@@ -5989,10 +6004,12 @@ pub unsafe fn bta_hh_handsk_act(control: usize, event: usize) {
             }
         }
         4 | 6 | 8 => {
+            // observed 0x801FE90C..0x801FE964: the ten bytes start at `r1+0x18`;
+            // the status is byte 0 and the handle byte 1.
             let mut payload = crate::platform::GuestLocal::new( [0u8; 10]);
-            payload[9] = BTAHHDeviceCB::at(control).unk_16();
+            payload[1] = BTAHHDeviceCB::at(control).unk_16();
             let value = platform::read_i32(event + 8);
-            payload[8] = if value < 0 {
+            payload[0] = if value < 0 {
                 5
             } else if value < 5 {
                 value as u8
@@ -22651,7 +22668,8 @@ pub unsafe fn uusb_read_bulk_data_cb(length: i32, buffer: usize) {
                     + 4;
                 platform::call3(MEMCPY, pool as u32, buffer as u32, total);
                 let parser = platform::call1(HID_PARSER_OPEN, pool as u32) as usize;
-                if parser != 0 && call0_ret(HID_PARSER_READY) != 0 {
+                // observed 0x801F91E4: only the low byte is tested.
+                if parser != 0 && call0_ret(HID_PARSER_READY) as u8 != 0 {
                     platform::call6(
                         IOS_COMPLETE_BUFFER,
                         parser as u32,
@@ -23827,7 +23845,8 @@ pub unsafe fn bta_dm_pm_cback(mode: u32, handle: u32, value: u32, bd_addr: u32) 
 pub unsafe fn bta_dm_pm_set_mode(bd_addr: u32, flag: u32) {
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 16]);
     let mut best_quality = 0u8;
-    let mut best_delay: i16 = 0;
+    // observed 0x801FD9C4: `lhz`, so the delay is not sign-extended.
+    let mut best_delay: u16 = 0;
     let mut link_mask = 0u8;
     let mut aggregate = 0u8;
     let mut any_quality = 0u8;
@@ -23880,7 +23899,7 @@ pub unsafe fn bta_dm_pm_set_mode(bd_addr: u32, flag: u32) {
                         aggregate |= primary;
                         if best_quality < primary {
                             best_delay =
-                                platform::read_u16(record + quality_index + 4) as i16;
+                                platform::read_u16(record + quality_index + 4);
                             best_quality = primary;
                         }
                     } else {
@@ -23889,7 +23908,7 @@ pub unsafe fn bta_dm_pm_set_mode(bd_addr: u32, flag: u32) {
                             aggregate |= secondary;
                             if best_quality < secondary {
                                 best_delay =
-                                    platform::read_u16(record + quality_index + 8) as i16;
+                                    platform::read_u16(record + quality_index + 8);
                                 best_quality = secondary;
                             }
                         }
@@ -29628,7 +29647,7 @@ const SDA_HID_TRACE_LINE_5D78: usize = SDA_BASE - 0x5D78;
 ///
 /// # Side effects
 /// Reads from the pipe, rewrites the slot's buffer, count, type, saved byte and
-/// state, prints the two `"HCIS: ..."` diagnostics through [`log_msg_0`], and
+/// state, prints the two `"HCIS: ..."` diagnostics through `0x801F9D10`, and
 /// either posts a finished packet with [`gki_send_msg`] or frees it with
 /// [`gki_freebuf`].
 ///
@@ -29694,7 +29713,8 @@ pub unsafe fn hcisu_h2_receive_msg(index: u32, control: usize) -> u32 {
                 HciRxControl801f8820::at(fields).set_unk_14(packet_type);
 
                 if platform::read_u32(buffer_slot) == 0 {
-                    log_msg_0();
+                    // observed 0x801F8968: "HCIS: Unable to allocate buffer...".
+                    platform::call2(BTA_TRACE_0, 0x7_0000, 0x8034_7540);
                     HciRxControl801f8820::at(fields).set_unk_1a(2);
                 } else {
                     let buffer = platform::read_u32(buffer_slot) as usize;
@@ -29751,7 +29771,8 @@ pub unsafe fn hcisu_h2_receive_msg(index: u32, control: usize) -> u32 {
                         platform::in_frame(0x801F_7240, || gki_freebuf(platform::read_u32(buffer_slot) as usize));
                         platform::write_u32(buffer_slot, 0);
                         HciRxControl801f8820::at(fields).set_unk_1a(4);
-                        log_msg_0();
+                        // observed 0x801F8A44: "HCIS: Invalid length...".
+                        platform::call2(BTA_TRACE_0, 0x7_0000, 0x8034_757C);
                     } else if length == 0 {
                         HciRxControl801f8820::at(fields).set_unk_1a(0);
                         deliver = true;
@@ -29787,8 +29808,9 @@ pub unsafe fn hcisu_h2_receive_msg(index: u32, control: usize) -> u32 {
                     index.wrapping_add(1) & 0xFF,
                     (buffer + GkiBuffer801ddd20::at(buffer as usize).unk_2() as usize + 8) as u32,
                     remaining as u32,
-                ) as i16;
-                processed = processed.wrapping_add(received as i32 as u32);
+                );
+                // observed 0x801F8B14: the whole word is added.
+                processed = processed.wrapping_add(received);
                 GkiBuffer801ddd20::at(buffer as usize).set_unk_2((GkiBuffer801ddd20::at(buffer as usize).unk_2()).wrapping_add(received as u16));
 
                 let left = platform::read_u16(count_slot).wrapping_sub(received as u16);

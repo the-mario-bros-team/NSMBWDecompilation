@@ -17595,9 +17595,11 @@ pub unsafe fn os_init_play_time() {
     write_u32(sda(OS_PLAY_TIME_ALARM_HOOK_SDA), 0);
     write_u32(sda(OS_PLAY_TIME_EXPIRED_FLAG_SDA), 1);
     if call0_ret(0x801d_6230) == 0 {
-        let mut record = crate::platform::GuestLocal::new( [0u8; 0x100]);
-        let mut kind = crate::platform::GuestLocal::new( [0u32; 1]);
-        let mut seconds = crate::platform::GuestLocal::new( [0u32; 8]);
+        // observed 0x801B84C0..0x801B84CC: the frame is rounded to 32 bytes, so
+        // the record at r1+0x40 passes the alignment check of 0x801D64A0.
+        let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x40, [0u8; 0xd8]);
+        let mut kind = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 1]);
+        let mut seconds = crate::platform::GuestLocal::at_frame_unwritten(0x24, [0u32; 1]);
         let mut status = call2(0x801d_64a0, 0, record.as_mut_ptr() as u32) as i32;
         if status != -0x3f9 && status == 0 {
             status = call3(0x801b_82f0, record.as_mut_ptr() as u32, kind.as_mut_ptr() as u32, seconds.as_mut_ptr() as u32,
@@ -22052,7 +22054,9 @@ pub unsafe fn os_stop_play_record() {
         let limit = (read_u32(W98_BUS_CLOCK) / 4000 * 500) as u64;
         while read_u32(sda(PLAY_RECORD_ACK_SDA)) == 0 {
             let now = get_time();
-            if now.wrapping_sub(start) >= limit {
+            // observed 0x801B73A0..0x801B73CC: only an elapsed time above the
+            // limit ends the wait (signed 64-bit compare).
+            if now.wrapping_sub(start) as i64 > limit as i64 {
                 write_u32(sda(PLAY_RECORD_STATE_SDA), 8);
                 return;
             }
@@ -22313,13 +22317,15 @@ pub unsafe fn os_play_time_fade_last_aid_callback() {
 /// `// inferred:` from the `record + 4`/`record + 8` key it receives.
 pub unsafe fn os_get_play_time(record: usize, kind_out: usize, seconds_out: usize) -> u32 {
     let mut source = record;
-    let mut copy = crate::platform::GuestLocal::new( [0u8; 0xd8]);
+    // observed 0x801B82F0..0x801B82FC: the frame is rounded to 32 bytes, so the
+    // buffers 0x801D6780 checks for alignment sit on 32-byte boundaries.
+    let mut copy = crate::platform::GuestLocal::at_frame_unwritten(0x80, [0u8; 0xd8]);
     if record & 0x1f != 0 {
         call3(0x8000_4364, copy.as_mut_ptr() as u32, record as u32, 0xd8);
         source = copy.as_mut_ptr() as usize;
     }
-    let mut status = crate::platform::GuestLocal::new( [0i32; 1]);
-    let mut aux = crate::platform::GuestLocal::new( [0u32; 16]);
+    let mut status = crate::platform::GuestLocal::at_frame(0x20, [0i32; 1]);
+    let mut aux = crate::platform::GuestLocal::at_frame_unwritten(0x40, [0u32; 16]);
     let mut result = call4(0x801d_6780, OsPlayTimeRecord::at(source as usize).unk_4(), OsPlayTimeRecord::at(source as usize).unk_8(), 0, status.as_mut_ptr() as u32,
         ) as i32;
     if result == 0 && status[0] != 0 {
@@ -22659,9 +22665,13 @@ pub unsafe fn exi_sync(channel: u32) -> u32 {
                 if length != 0 {
                     let buffer = read_u32(exi_control(channel, EXI_PENDING_BUF)) as usize;
                     let word = read_u32(exi_reg(channel, EXI_DATA));
+                    // observed 0x801B9030..0x801B90FC: the loop runs to the full
+                    // length; `srw` by 32..63 gives 0.
                     let mut index = 0u32;
-                    while (index as i32) < length && index < 4 {
-                        crate::game::layouts::RecExiSyncBuffer::at(buffer as usize).set_unk_0(index as usize, (word >> ((3 - index) * 8)) as u8);
+                    while (index as i32) < length {
+                        let shift = 3u32.wrapping_sub(index).wrapping_mul(8) & 63;
+                        crate::game::layouts::RecExiSyncBuffer::at(buffer as usize)
+                            .set_unk_0(index as usize, word.checked_shr(shift).unwrap_or(0) as u8);
                         index += 1;
                     }
                 }
@@ -22669,9 +22679,12 @@ pub unsafe fn exi_sync(channel: u32) -> u32 {
             write_u32(flags, read_u32(flags) & !3);
         }
         let probe = call0_ret(0x801a_b1b0);
-        let reply = read_u32(exi_reg(channel, EXI_DATA));
-        let short_reply = reply == 0x0101_0000 || reply == 0x0507_0000 || reply == 0x0422_0001;
-        if probe != 0xff || (call0_ret(0x801a_9ee0) & 0xf000_0000) == 0x2000_0000 || read_u32(exi_control(channel, EXI_PENDING_LEN)) != 4 || read_u32(exi_reg(channel, EXI_CSR)) & 0x70 != 0 || !short_reply
+        // observed 0x801B914C..0x801B9178: the data register is read last.
+        let short_reply = || {
+            let reply = read_u32(exi_reg(channel, EXI_DATA));
+            reply == 0x0101_0000 || reply == 0x0507_0000 || reply == 0x0422_0001
+        };
+        if probe != 0xff || (call0_ret(0x801a_9ee0) & 0xf000_0000) == 0x2000_0000 || read_u32(exi_control(channel, EXI_PENDING_LEN)) != 4 || read_u32(exi_reg(channel, EXI_CSR)) & 0x70 != 0 || !short_reply()
 // observed: `lhz 0x30E6(0x80000000)` then `cmplwi 0x8200` (a halfword).
         || read_u16(OS_DATA_800030E6) == 0x8200 {
             result = 1;
