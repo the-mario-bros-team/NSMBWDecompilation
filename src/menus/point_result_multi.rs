@@ -985,12 +985,15 @@ pub unsafe fn point_result_multi_initialize_state_sub_title_on_stage_anime_end_c
         let mut slot = 3i32;
         loop {
             let index = platform::read_i32(entry) as usize * 4;
+            let active = abi_call1!(0x800B_4710, slot as u32);
+            // observed: the pane pointer is loaded from the layout's table
+            // after the call (0x8063CB10, 0x8063CB34, 0x8063CB70, 0x8063CB90).
             let pane = if platform::read_u32(0x8042_9F80) & 0x40 == 0 {
-                point_result_multi.unk_248() as usize + index + 0x24C
+                platform::read_u32(point_result_multi.unk_248() as usize + index + 0x24C)
             } else {
-                point_result_multi.unk_244() as usize + index + 0x6EC
+                platform::read_u32(point_result_multi.unk_244() as usize + index + 0x6EC)
             };
-            if abi_call1!(0x800B_4710, slot as u32) == 0 {
+            if active == 0 {
                 LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
             } else {
                 LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);

@@ -580,14 +580,18 @@ pub unsafe fn manta_mgr2_collect_matching_specs_806f2710(this: usize) {
             let z = base + 80.0f32 * (slot & 3) as f32;
 
             let mut probe = GuestLocal::new([x, y, z]);
+            // observed: `+0x349` is loaded before the call (0x806F2878), the
+            // record index and the three floats after it (0x806F288C).
+            let own_side = act.unk_349() as u32;
             let side = abi_call2!(0x8008_E770, stage, probe.as_mut_ptr() as usize);
-            if (side & 0xFF) == act.unk_349() as u32 {
+            if (side & 0xFF) == own_side {
+                let slot = mgr2.unk_3d8() as u32;
                 let record = mgr2.unk_3dc_addr() as usize + slot as usize * 0x10;
-                MantaRecord::at(record).set_x(x);
-                MantaRecord::at(record).set_y(y);
-                MantaRecord::at(record).set_z(z);
+                MantaRecord::at(record).set_x(probe[0]);
+                MantaRecord::at(record).set_y(probe[1]);
+                MantaRecord::at(record).set_z(probe[2]);
                 MantaRecord::at(record).set_word(crate::game::layouts::AgStageSpawnEntry::at(spec).params());
-                mgr2.set_unk_3d8((slot + 1) as i32);
+                mgr2.set_unk_3d8(slot.wrapping_add(1) as i32);
             }
         }
         spec += 0x10;

@@ -989,7 +989,10 @@ pub unsafe fn apply_column_transform(this: usize) {
 /// `// inferred:` from their use as pad and player status words.
 pub unsafe fn check_item_select(owner: usize) -> u32 {
     let mode = DStockItem::at(owner).selected_column() as usize;
-    DStockItem::at(owner).set_query_kind(crate::game::layouts::Rel807C838CRecord::at(crate::platform::rel(0x807C_838C)).entry(mode));
+    // observed: every query below takes this value (`r27`), not the word read
+    // back from `+0x328`.
+    let kind = crate::game::layouts::Rel807C838CRecord::at(crate::platform::rel(0x807C_838C)).entry(mode);
+    DStockItem::at(owner).set_query_kind(kind);
     let mut result = 0u32;
     if mode == 6 {
         let mut first_player_won = false;
@@ -1021,8 +1024,9 @@ pub unsafe fn check_item_select(owner: usize) -> u32 {
             let seat = platform::read_i32(0x8035_4E60 + slot * 4) as usize;
             status[0] = (platform::read_u32(0x8035_4E80 + seat * 4) & 1) as u8;
             let element = platform::read_i32(0x8035_4E70 + seat * 4);
-            let mapped = abi_call3!(0x800F_C850, DStockItem::at(owner).query_kind(), element, status.as_mut_ptr());
-            if mapped != element as u32 && platform::read_u8(owner + slot + 0x8D8) != 0 {
+            let mapped = abi_call3!(0x800F_C850, kind, element, status.as_mut_ptr());
+            // observed: the index is loaded again after the call (0x80643178).
+            if mapped != platform::read_u32(0x8035_4E70 + seat * 4) && platform::read_u8(owner + slot + 0x8D8) != 0 {
                 match DStockItem::at(owner).query_kind() {
                     0 | 1 | 3 => abi_call3!(
                         0x8019_5380,
@@ -1613,6 +1617,9 @@ pub unsafe fn calc2_d_player_item_update(this: usize) {
                 if !wrote_any {
                     platform::call0(0x8010_1110);
                 }
+                // observed: the id is loaded again after the call (0x80642A94),
+                // the object after each virtual call (0x80642AD8, 0x80642B20).
+                let id = crate::game::layouts::PlayerIdRecord::at(PLAYER_ID).entry(player) as usize;
                 crate::game::layouts::PlayerClaimedRecord::at(PLAYER_CLAIMED).set_entry(id, 1);
                 let obj = crate::game::layouts::DStockItem::at(this).arr_2e4(id) as usize;
                 let vec = crate::platform::GuestLocal::new( [
@@ -1622,9 +1629,12 @@ pub unsafe fn calc2_d_player_item_update(this: usize) {
                 ]);
                 let sub = ptr_at(ptr_at(obj + 0x128) + 4);
                 vmethod1(sub, 0x40, obj as u32);
+                let obj = crate::game::layouts::DStockItem::at(this).arr_2e4(id) as usize;
+                let sub = ptr_at(ptr_at(obj + 0x128) + 4);
                 // observed: `r4` is not reloaded before this call, so slot
                 // `+0x48` takes no argument.
                 vmethod0(sub, 0x48);
+                let obj = crate::game::layouts::DStockItem::at(this).arr_2e4(id) as usize;
                 crate::game::layouts::DStockItem::at(this).set_arr_890(player, id as u32);
                 wrote_any = true;
                 abi_call4!(
@@ -1662,6 +1672,8 @@ pub unsafe fn calc2_d_player_item_update(this: usize) {
                         crate::platform::rel(0x807C_8358) + DStockItem::at(this).selected_column() as u32 as usize * 4
                     )
                 );
+                // observed: loaded again after the call (0x80642BD0).
+                let obj = platform::read_u32(this + offset + 0x2E4) as usize;
                 let vec = crate::platform::GuestLocal::new( [
                     DStockItemObj::at(obj).unk_ac(),
                     DStockItemObj::at(obj).unk_b0(),
@@ -1691,6 +1703,8 @@ pub unsafe fn calc2_d_player_item_update(this: usize) {
         let counter = crate::game::layouts::DStockItem::at(this).arr_8b4_i32(mode) - 1;
         crate::game::layouts::DStockItem::at(this).set_arr_8b4_i32(mode, counter);
         abi_call3!(crate::platform::rel(0x8064_2CC0), this, counter as u32, mode as u32);
+        // observed: the mode is loaded again after the call (0x80642C78).
+        let mode = DStockItem::at(this).selected_column() as u32 as usize;
         if crate::game::layouts::DStockItem::at(this).arr_8b4_i32(mode) == 0 {
             let latch = crate::game::layouts::DStockItem::at(this).arr_2f4(mode) as usize;
             DStockItemLatch::at(latch).set_unk_204(1);
