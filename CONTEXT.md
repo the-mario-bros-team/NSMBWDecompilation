@@ -392,6 +392,27 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` tenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  Second half of the `untested` rows (89 bodies, `0x80274CE0`..`0x80C4F3A0`): 67 match, 15 errors written,
+  6 host replacements by design, 1 adapter item. A second reader confirmed every hunk (0 wrong) and
+  re-read 9 of the "match" bodies in full: no wrong call, compare, store or width in any; a "match"
+  here means the same behaviour, not that every reload or stack copy is identical.
+  With this, all 179 `untested` rows of the v27 report are read: 48 errors written.
+  - Can change behaviour: `0x8029F900` (the second, mirrored effect quad is chosen by byte source`+0x149`,
+    `0x802A0588`, not `+0xAD`; NaN arms), `0x8061B890` (game over: the four ids are written back to
+    `0x80354E60`..`0x80354E6C`, `0x8061BA3C`..`0x8061BA48`), `0x80761510` (with a null argument the frame is
+    60.0, `0x807615C4`).
+  - Only if a callee changes a value: `0x802CB930`, `0x80642540`, `0x8075C6F0`, `0x807665A0`, `0x80C1D550`.
+    Harmless: `0x80274CE0`, `0x8027BAF0`, `0x80281E70`, `0x80745490`, `0x80795620`, `0x80A580B0`, `0x80C4F3A0`.
+  - SHARED CODE: `vmethod0/1/2` (`src/game/bases.rs`) and `vmethod` (`src/enemies/common_ag.rs`) now add
+    vtable and slot with 32-bit wrap; `0x80162D50` wraps both sums. Same result for every sum that fits
+    in 32 bits; the old code panicked on the others. Signatures unchanged. Build before relying on it.
+  - For the `native-hooks` owner: `n_802e9300` passes `gprs[3]`; the hardware id arrives in r5
+    (`0x802E9370 mr r3,r5`; `boot/entry.rs` calls it with `(0, 0, hardware_id)`): `init_metro_trk(gprs[5] as u32)`.
+    The address is in `GATED` and not in `EXCLUDED`.
+  - Seen, not changed: `0x80C1D550` loads `0x80C57BFC` once before the loop (`0x80C1D5C8`); sibling
+    `0x80C1D430` reads `+0xAC` again after the size call (`0x80C1D4D8`); `0x807901E0` loads the table word
+    again at `0x8079023C`; `0x8029F900` reloads the scene vtable at `0x8029FDC8` / `0x8029FE14`.
 - **2026-12-27, Claude (mothy), `mothy/staging` ninth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   First half of the rows `diff-test` reports as `untested` (90 `main.dol` bodies, `0x80004050`..`0x80269AF0`:
   more than 600 calls, past 100000 instructions, faults in the empty test world, time base). No test can
