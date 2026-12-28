@@ -37143,7 +37143,12 @@ pub unsafe fn nw4r_g3d_calc_vtx(slot: usize, tree: usize, meshes: usize, mesh_ta
     while index < count {
         if nw4r_g3d_anm_obj_shp_test_existence(tree, index) != 0 {
             let area = record_area.as_mut_ptr() as usize;
-            let mut clear = area + 0x28;
+            // 0x8025FE98..0x8025FEA4: the second to fourth word, then the first
+            // three words of every blend entry (from +0x18, 16 bytes apart).
+            write_u32(area + 8, 0);
+            write_u32(area + 0xC, 0);
+            write_u32(area + 0x10, 0);
+            let mut clear = area + 0x18;
             while clear < area + 0x218 {
                 write_u32(clear, 0);
                 write_u32(clear + 4, 0);
@@ -37168,7 +37173,7 @@ pub unsafe fn nw4r_g3d_calc_vtx(slot: usize, tree: usize, meshes: usize, mesh_ta
                     }
                     let entries = NW4RCalcVtx::at(record).unk_4();
                     let mut entry = 0u32;
-                    while entry < entries {
+                    while (entry as i32) < (entries as i32) {
                         let weight = crate::game::layouts::NW4RCalcVtx::at(record).arr_24(entry as usize);
                         if blend != weight {
                             let object = crate::game::layouts::NW4RCalcVtx::at(record).arr_18(entry as usize) as usize;
@@ -37197,7 +37202,7 @@ pub unsafe fn nw4r_g3d_calc_vtx(slot: usize, tree: usize, meshes: usize, mesh_ta
                     }
                     let entries = NW4RCalcVtx::at(record).unk_4();
                     let mut entry = 0u32;
-                    while entry < entries {
+                    while (entry as i32) < (entries as i32) {
                         let weight = crate::game::layouts::NW4RCalcVtx::at(record).arr_24(entry as usize);
                         if blend != weight {
                             let object = crate::game::layouts::NW4RCalcVtx::at(record).arr_1c(entry as usize) as usize;
@@ -37226,7 +37231,7 @@ pub unsafe fn nw4r_g3d_calc_vtx(slot: usize, tree: usize, meshes: usize, mesh_ta
                     }
                     let entries = NW4RCalcVtx::at(record).unk_4();
                     let mut entry = 0u32;
-                    while entry < entries {
+                    while (entry as i32) < (entries as i32) {
                         let weight = crate::game::layouts::NW4RCalcVtx::at(record).arr_24(entry as usize);
                         if blend != weight {
                             let object = crate::game::layouts::NW4RCalcVtx::at(record).arr_20(entry as usize) as usize;

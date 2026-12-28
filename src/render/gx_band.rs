@@ -15389,10 +15389,15 @@ pub unsafe fn nw4r_ef_resource_relocate_command(header: usize) -> u32 {
                 slot += 1;
             }
 
-            let base = payload + Nw4rEfResEmitterData::OFFSET_UNK_8 + Nw4rEfResEmitterData::at(payload).unk_8() as usize;
-            let sub_count = RecNw4rEfResourceRelocateCommandBase::at(base).unk_4() as usize;
             let mut i = 0usize;
-            while i < sub_count {
+            loop {
+                // 0x802955C4..0x802955E4: the list and its count are found
+                // again on every pass.
+                let payload = found as usize + RecNw4rEfResourceRelocateCommandFound::at(found as usize).unk_4() as usize;
+                let base = payload + Nw4rEfResEmitterData::OFFSET_UNK_8 + Nw4rEfResEmitterData::at(payload).unk_8() as usize;
+                if i >= RecNw4rEfResourceRelocateCommandBase::at(base).unk_4() as usize {
+                    break;
+                }
                 let record = RecNw4rEfResourceRelocateCommandBase::at(base).unk_8(i) as usize;
                 if platform::read_u8(record).wrapping_add(0x55) < 2 {
                     match RecNw4rEfResourceRelocateCommandRecord::at(record).unk_2() {

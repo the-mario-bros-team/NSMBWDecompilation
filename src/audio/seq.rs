@@ -8247,7 +8247,7 @@ pub unsafe fn nw4r_snd_sound_archive_loader_load_group(
     Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
 
     let mut info = crate::platform::GuestLocal::new( [0u32; 6]);
-    if platform::call3(FN_80275800, handle as u32, id, info.as_mut_ptr() as u32) == 0 {
+    if platform::call3(FN_80275800, Nw4rSndDetailSoundArchiveLoader::at(this).unk_18(), id, info.as_mut_ptr() as u32) == 0 {
         destroy_archive_stream(stream);
         platform::call1(MUTEX_UNLOCK, mutex);
         return 0;
@@ -8259,7 +8259,7 @@ pub unsafe fn nw4r_snd_sound_archive_loader_load_group(
         }
     } else {
         let second =
-            platform::call4(FN_80275BA0, handle as u32, id, (this + Nw4rSndDetailSoundArchiveLoader::OFFSET_UNK_1C) as u32, 0x200) as usize;
+            platform::call4(FN_80275BA0, Nw4rSndDetailSoundArchiveLoader::at(this).unk_18(), id, (this + Nw4rSndDetailSoundArchiveLoader::OFFSET_UNK_1C) as u32, 0x200) as usize;
         if second == 0 {
             destroy_archive_stream(stream);
             platform::call1(MUTEX_UNLOCK, mutex);
@@ -13283,7 +13283,8 @@ pub unsafe fn nw4r_snd_strm_file_loader_read_adpc_block_data(
     }
 
     let mut index = 0usize;
-    while index < count as usize {
+    // 0x8027C6C8 `ble`: a count that is negative as i32 copies nothing.
+    while (index as i32) < (count as i32) {
         RecNw4rSndStrmFileLoaderReadAdpcBlockDataFirst::at(first).set_unk_0(index, buffer[index * 2]);
         RecNw4rSndStrmFileLoaderReadAdpcBlockDataSecond::at(second).set_unk_0(index, buffer[index * 2 + 1]);
         index += 1;

@@ -9234,6 +9234,7 @@ pub unsafe fn draw_material_nodes_802a2940(this: u32, arg4: u32, arg5: u32) {
 
     let mask = (node_record_view.flags() & 0x0800) as u32;
     let first_callback = vcall1(this, 0x10, mask);
+    let mask = (node_record_view.flags() & 0x0800) as u32;
     let next_callback = vcall1(this, 0x14, mask);
     let mut node = platform::call1(first_callback as usize, arg5);
     let mut last = 0u32;
@@ -9251,7 +9252,8 @@ pub unsafe fn draw_material_nodes_802a2940(this: u32, arg4: u32, arg5: u32) {
         let f1 = platform::fmuls(f1 as f64, source_view.scale_x() as f64);
         write_f32(frame_ptr as usize + 0x08, f1);
 
-        if f1 >= epsilon {
+        // 0x802A2C40: `blt` skips, so a NaN goes on.
+        if !(f1 < epsilon) {
             let clamped = if f1 < limit { f1 } else { limit };
             let quantised = platform::fmuls(6.0, clamped as f64) as i32 as u32;
             let byte = quantised & 0xFF;
