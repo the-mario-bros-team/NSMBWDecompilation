@@ -84,6 +84,7 @@ pub unsafe fn run_seven_state_actions_80c331c0(actor: usize) {
     let floor = platform::read_f32(crate::platform::rel(0x80C5_81D8));
     let step = platform::read_f32(crate::platform::rel(0x80C5_81FC));
 
+    // observed: every arm loads the state word again after its calls and stores it plus one.
     match DActor::at(actor).action_state() as i32 {
         1 => {
             // unknown: the export passes a hoisted double to 0x8006CDE0 here.
@@ -115,7 +116,7 @@ pub unsafe fn run_seven_state_actions_80c331c0(actor: usize) {
                     anim as u32,
                 );
                 DActor::at(actor).set_facing(0);
-                DActor::at(actor).set_action_state(2);
+                DActor::at(actor).set_action_state(DActor::at(actor).action_state().wrapping_add(1)); // 2
             }
         }
         2 => {
@@ -149,7 +150,7 @@ pub unsafe fn run_seven_state_actions_80c331c0(actor: usize) {
                     platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
                     anim as u32,
                 );
-                DActor::at(actor).set_action_state(3);
+                DActor::at(actor).set_action_state(DActor::at(actor).action_state().wrapping_add(1)); // 3
             }
         }
         3 => {
@@ -179,7 +180,8 @@ pub unsafe fn run_seven_state_actions_80c331c0(actor: usize) {
                 let mut elapsed = floor;
                 let mut velocity = initial;
                 let mut y = DBaseActor::at(actor).pos().y();
-                while DaEnBossKoopaJrC::at(actor).unk_c88() <= y || floor <= velocity {
+                // observed: both tests go on unless the value is less (0x80C33440, 0x80C33458), also for a NaN.
+                while !(y < DaEnBossKoopaJrC::at(actor).unk_c88()) || !(velocity < floor) {
                     elapsed += step;
                     velocity += DBaseActor::at(actor).gravity();
                     y += velocity;
@@ -189,7 +191,7 @@ pub unsafe fn run_seven_state_actions_80c331c0(actor: usize) {
 
                 platform::call1(0x8009_C810, a);
                 vcall3(actor + DEnBoss::OFFSET_SOUND, 0x24, a + 0x544, 0x4E6, 0);
-                DActor::at(actor).set_action_state(4);
+                DActor::at(actor).set_action_state(DActor::at(actor).action_state().wrapping_add(1)); // 4
             }
         }
         4 => {
@@ -228,7 +230,7 @@ pub unsafe fn run_seven_state_actions_80c331c0(actor: usize) {
 
                 let holder = vcall1(actor + DaEnBossKoopaJrC::OFFSET_VPTR, 0x3F0, a);
                 vcall2((holder as usize) + 0x60, 0xD4, holder, 0x8035_7E1C);
-                DActor::at(actor).set_action_state(5);
+                DActor::at(actor).set_action_state(DActor::at(actor).action_state().wrapping_add(1)); // 5
             }
         }
         5 => {
@@ -256,7 +258,7 @@ pub unsafe fn run_seven_state_actions_80c331c0(actor: usize) {
                 );
                 DActor::at(actor).set_facing(1);
                 DBaseActor::at(actor).angle().set_y(platform::read_u16(0x8042_C1A6) as i16);
-                DActor::at(actor).set_action_state(6);
+                DActor::at(actor).set_action_state(DActor::at(actor).action_state().wrapping_add(1)); // 6
             }
         }
         6 => {
@@ -280,7 +282,7 @@ pub unsafe fn run_seven_state_actions_80c331c0(actor: usize) {
                     platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
                     anim as u32,
                 );
-                DActor::at(actor).set_action_state(7);
+                DActor::at(actor).set_action_state(DActor::at(actor).action_state().wrapping_add(1)); // 7
                 vcall2(actor + DaEnBossKoopaJrC::OFFSET_VPTR, 0xD4, a, crate::platform::rel(0x80C6_F6EC));
             }
         }

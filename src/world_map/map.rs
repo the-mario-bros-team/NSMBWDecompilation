@@ -1126,9 +1126,12 @@ pub unsafe fn pick_random_valid_point_80772bd0(scene: usize, flag: u32, excluded
         let group = csv_addr(map, map.cur_index() as u32 as usize);
         let pick = abi_call1!(D_GAME_COM_RND_INT, DCsvData::at(group).unk_c());
 
+        // observed: 0x80772C14 and 0x80772C44 load the index again.
+        let group = csv_addr(map, map.cur_index() as u32 as usize);
         let picked = abi_call2!(D_CSV_DATA_GET_POINT_NAME, group, pick);
         let mut keep = platform::call1(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, picked) != 1;
 
+        let group = csv_addr(map, map.cur_index() as u32 as usize);
         let record = abi_call2!(D_CSV_DATA_GET_POINT_NAME, group, pick);
         let value = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, record);
         let kind = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, value);

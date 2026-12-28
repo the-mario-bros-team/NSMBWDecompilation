@@ -1604,17 +1604,22 @@ pub unsafe fn resolve_panel_match_806fcff0(manager: usize, player: usize) -> u32
             let owner = DaMiniGameWireMeshMgrObjSlot::at(slot).unk_80() as usize;
             let kind = DaMiniGameWireMeshMgrObjSlot::at(slot).unk_78();
             let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+            // observed: the sound object is loaded before the position call.
+            let sound = platform::read_u32(0x8042_9D60);
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, (owner + 0xAC) as u32);
 
             if kind == 7 || kind == 8 {
                 abi_call4!(
                     0x8019_8C30,
-                    platform::read_u32(0x8042_9D60),
+                    sound,
                     0x5ED,
                     sample.as_ptr() as u32,
                     0
                 );
-                crate::platform::in_frame(crate::platform::rel(0x806F_BF90u32), || spawn_panel_miss_effect_806fbf90(owner, kind as u32));
+                crate::platform::in_frame(crate::platform::rel(0x806F_BF90u32), || spawn_panel_miss_effect_806fbf90(
+                    DaMiniGameWireMeshMgrObjSlot::at(slot).unk_80() as usize, // observed: loaded again (0x806FD25C)
+                    DaMiniGameWireMeshMgrObjSlot::at(slot).unk_78() as u32,
+                ));
 
                 let misses7 = DaMiniGameWireMeshMgrObj::at(manager).unk_1e0();
                 let misses8 = DaMiniGameWireMeshMgrObj::at(manager).unk_1e4();
@@ -1626,7 +1631,7 @@ pub unsafe fn resolve_panel_match_806fcff0(manager: usize, player: usize) -> u32
             } else {
                 abi_call4!(
                     0x8019_8C30,
-                    platform::read_u32(0x8042_9D60),
+                    sound,
                     0x5EB,
                     sample.as_ptr() as u32,
                     0
@@ -1651,12 +1656,14 @@ pub unsafe fn resolve_panel_match_806fcff0(manager: usize, player: usize) -> u32
     let candidate_kind = DBaseActor::at(candidate as usize).actor_link_owner() as i32;
     let owner = DaMiniGameWireMeshMgrObjSlot::at(slot).unk_80() as usize;
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+    // observed: the sound object is loaded before the position call.
+    let sound = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, (owner + 0xAC) as u32);
 
     if kind == 7 && candidate_kind == 7 {
         abi_call4!(
             0x8019_8C30,
-            platform::read_u32(0x8042_9D60),
+            sound,
             0x5EE,
             sample.as_ptr() as u32,
             0
@@ -1665,7 +1672,7 @@ pub unsafe fn resolve_panel_match_806fcff0(manager: usize, player: usize) -> u32
     } else if kind == 8 && candidate_kind == 8 {
         abi_call4!(
             0x8019_8C30,
-            platform::read_u32(0x8042_9D60),
+            sound,
             0x5EF,
             sample.as_ptr() as u32,
             0
@@ -1674,12 +1681,12 @@ pub unsafe fn resolve_panel_match_806fcff0(manager: usize, player: usize) -> u32
     } else {
         abi_call4!(
             0x8019_8C30,
-            platform::read_u32(0x8042_9D60),
+            sound,
             0x5EC,
             sample.as_ptr() as u32,
             0
         );
-        count_panel_match_806fd310(manager, kind as u32);
+        count_panel_match_806fd310(manager, DaMiniGameWireMeshMgrObjSlot::at(slot).unk_78() as u32);
     }
 
     if 0x12 - DaMiniGameWireMeshMgrObj::at(manager).unk_70() as i32 <= DaMiniGameWireMeshMgrObj::at(manager).unk_1dc() as i32 {
