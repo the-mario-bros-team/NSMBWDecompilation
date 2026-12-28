@@ -392,6 +392,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` fourteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  90 bodies that pass `diff-test` with 50 to 75% of their branch outcomes seen (8 or more never seen) and are
+  in `docs/rust-plan/phase2-unvalidated-link.txt` (`0x80050540`..`0x80C331C0`, 66 `main.dol`, 24 REL): 60
+  match, 30 errors written. A second reader checked all 30 (logic matches everywhere), found one line that
+  would not compile (fixed) and four slips next to the changes (fixed), and re-read 6 "match" bodies arm by
+  arm (6 confirmed).
+  - Can change behaviour: `0x801B0170` (glyph `0x54` pixels from `r2-0x4F70`), `0x801B3870` (three 32-byte
+    flag records, not 8), `0x801E4A40` (send lengths 7, 1, 1, 1), `0x801F0B10` (state `0x10` arms for kinds
+    3, 4, 5; state `0x19` stores once; signed byte compare), `0x801F2650` (address compared with sixteen zero
+    bytes; call to `0x801DD500`), `0x8020A6C0` (events `0xEF` / `0xFF` pass the length byte in r4; event
+    `0x07` length is `(len - 7) & 0xFFFF`), `0x802AD1F0` (count at record `+0x12`; `Nw4rLytAnimShareInfo::
+    OFFSET_COUNT` changed, one user; local record is 40 bytes), `0x802E3208` (length check from the buffer
+    start; halfword compare; record and scratch are one local as on the original's stack).
+  - Reloads: `0x80050540`, `0x8006BBA0` / `0x8006BDB0` (shared helper), `0x8017CCA0`, `0x801CC3E0`, `0x801E8A30`,
+    `0x80200310`, `0x80207D90`, `0x80225A80` (target `0x802260B0`), `0x80234F40`, `0x8064A820`, `0x806FCFF0`,
+    `0x80772BD0`, `0x807BFFA0`, `0x80A721F0`, `0x80C331C0` (state reloaded and stored plus one; the jump loop
+    goes on for a NaN). Harmless: `0x8018DA40` and its wide twin `0x80190420` (NaN keeps the width),
+    `0x801A60C0`, `0x801A8F30`, `0x801A9780`, `0x801B0AF0`, `0x801BAB00` (`wave98_si_timeout` divides by the
+    `0x431BDE83` reciprocal; also used by `0x801BB680`).
+  - No signature changed. Look first if the build fails: `src/engine/main_loop.rs` (`0x802E3208`),
+    `src/runtime/bt.rs`, `src/game/layouts.rs` (`OFFSET_COUNT` and its test assertion).
+  - Seen, not changed: `0x802AD1F0` passes the kept pane to `0x802B60B0` where the listing loads it from
+    link `+8` again (`0x802AD440`); `os_return_to_menu` reads byte `+6` after `0x801CF4B0`, the original
+    before (`0x801B38A8`); `wpad_control_blc` leaves out an inner interrupt off/on pair; in `0x802E3208` a
+    text longer than 555 characters panics where the original writes on below its record.
 - **2026-12-27, Claude (mothy), `mothy/staging` thirteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The 48 REL bodies and 1 `main.dol` body that pass `diff-test` with fewer than half of their branch outcomes
   seen and are in `docs/rust-plan/phase2-unvalidated-link.txt` (`0x8062DF50`..`0x80C50C30`): 37 match, 12
