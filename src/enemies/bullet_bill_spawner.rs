@@ -103,10 +103,11 @@ pub unsafe fn da_waki_killer_execute_state_move(actor: usize) {
                     + camera_global.unk_40()));
 
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+        let sound = platform::read_u32(0x8042_9D60); // 80748E2C, before the conversion
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DaWakiKiller::OFFSET_CUE_HEIGHT);
         abi_call4!(
             0x8019_8C30,
-            platform::read_u32(0x8042_9D60),
+            sound,
             0x1BD,
             position.as_mut_ptr() as u32,
             0

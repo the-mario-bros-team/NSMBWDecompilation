@@ -802,6 +802,7 @@ pub unsafe fn step_seven_phase_event_8078e9a0(this: usize) {
         }
         // observed: 0x8079BC10 has no Rust body yet; its only argument is the
         // word at +0x1CC.
+        let selector = director.unk_1cc(); // 8078EA40, read again after the sound call
         crate::platform::in_frame(crate::platform::rel(0x8079_BC10u32), || face_players_and_play_voice_8079bc10(selector));
         director.set_unk_1c8(2);
     } else if phase == 2 {
