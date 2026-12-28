@@ -360,10 +360,12 @@ pub unsafe fn spawn_pillar_hit_effect_80715ed0(actor: usize) {
 /// `+0x674` record fields are `// unknown:`.
 pub unsafe fn arm_pillar_dent_80715f20(actor: usize, mode: i32) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+    // 0x80715F54: the sound object is loaded before the conversion.
+    let sound = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
-        platform::read_u32(0x8042_9D60),
+        sound,
         0x573,
         sample.as_ptr() as u32,
         0

@@ -1150,6 +1150,8 @@ pub unsafe fn emit_line_train_burst_806ec930(this: usize) {
             scale.as_mut_ptr() as u32
         );
         let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+        // 0x806EC9E0: the sound object is loaded before the conversion.
+        let sound_object = platform::read_u32(0x8042_9D60);
         abi_call2!(
             0x8006_A4B0,
             sample.as_mut_ptr() as u32,
@@ -1157,7 +1159,7 @@ pub unsafe fn emit_line_train_burst_806ec930(this: usize) {
         );
         abi_call4!(
             0x8019_8C30,
-            platform::read_u32(0x8042_9D60),
+            sound_object,
             0x284,
             sample.as_ptr() as u32,
             0
