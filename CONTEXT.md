@@ -392,6 +392,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` eleventh batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  First half of a new lane: `main.dol` bodies that pass `diff-test` with fewer than half of their branch
+  outcomes seen and that are in the Phase 2 unvalidated list (91 bodies, `0x80060DB0`..`0x80204750`).
+  61 match, 30 errors written. A second reader confirmed every hunk, found one more error in a changed
+  body (fixed: `0x801B7280` reads the raw time base `0x801B5F80`, not `OSGetTime`), and re-read 6 of the
+  "match" bodies in full (6 confirmed).
+  - Can change behaviour: `0x8006B330`, `0x8006B6C0` (shared helper tests the complement of the
+    `0x80196660` answer, `0x8006B57C`; fade word read as an integer), `0x8017AF70` (mode 1 starts with
+    `(5, 0x14)`), `0x801B7280` (signed 64-bit `>` timeout; raw time base), `0x801B82F0`, `0x801B84C0` (slots at
+    the original's 32-byte aligned stack offsets, or `0x801D6780` / `0x801D64A0` refuse them), `0x801DA990`
+    (shutdown wait while the quotient is below 500), `0x801E65F0` (extension kind byte stored),
+    `0x801FE844` (status and handle at bytes 0 and 1), `0x8020074C` (link modes 0 to 2; returns the status),
+    `0x801CFD80` (word store), `0x801D9950` (store of 4 at `+0x89`; calls `0x80227800`).
+  - Reloads: `0x80100390`, `0x80172840`, `0x80179E60`, `0x801DC280`. Harmless: seven `fctiwz` casts in
+    `src/audio/ax.rs` (NaN gives `0x80000000`), `0x801B8F50`, `0x801CFE80`, `0x801E3680`, `0x801E60B0`,
+    `0x801E7BE0`, `0x801F8820`, `0x801F9120`, `0x801FD83C`, `0x80204750`.
+  - Changed signatures: `btm_switch_role` returns `u32`; `DVDBootInfo801cad30::unk_18` is `u32`.
+  - For the `native-hooks` owner: `n_8020074c` should return
+    `nsmbw::runtime::bt::btm_switch_role(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32)` with `Kind::Word`.
+  - Watch: `os_relaunch_title` (`0x801B8760`) calls `os_get_play_time` as a plain Rust call, so the fixed
+    slots land in the caller's frame (also 32-byte aligned, so it works); a call by address
+    (`call3(0x801B_82F0, ...)`) would be cleaner. Do not wrap it in `in_frame`.
 - **2026-12-27, Claude (mothy), `mothy/staging` tenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   Second half of the `untested` rows (89 bodies, `0x80274CE0`..`0x80C4F3A0`): 67 match, 15 errors written,
   6 host replacements by design, 1 adapter item. A second reader confirmed every hunk (0 wrong) and
