@@ -767,7 +767,8 @@ pub unsafe fn nw4r_snd_seq_file_reader_ctor(out: usize, header: u32) {
         return;
     }
     let version = Nw4rSndSeqFileHeader::at(header as usize).unk_6() as u32;
-    if version < RSEQ_MIN_VERSION {
+    // 0x80270D48..0x80270D6C: at least 0x100 and at most 0x100, so exactly 0x100.
+    if version != RSEQ_MIN_VERSION {
         return;
     }
 
@@ -13082,7 +13083,8 @@ pub unsafe fn nw4r_snd_strm_file_loader_load_file_header(handle: usize, out: usi
     if header[0] != RSTM_MAGIC {
         return 0;
     }
-    if (RecNw4rSndStrmFileLoaderLoadFileHeaderBase::at(base).unk_6() as u32) < RSTM_MIN_VERSION {
+    // 0x8027C2A4..0x8027C2C8: at least 0x100 and at most 0x100, so exactly 0x100.
+    if (RecNw4rSndStrmFileLoaderLoadFileHeaderBase::at(base).unk_6() as u32) != RSTM_MIN_VERSION {
         return 0;
     }
     if limit < header[6] {
@@ -13096,7 +13098,7 @@ pub unsafe fn nw4r_snd_strm_file_loader_load_file_header(handle: usize, out: usi
     }
 
     if Nw4rSndStrmFileHeader::at(out).unk_0() == RSTM_MAGIC
-        && (Nw4rSndStrmFileHeader::at(out).version() as u32) >= RSTM_MIN_VERSION
+        && (Nw4rSndStrmFileHeader::at(out).version() as u32) == RSTM_MIN_VERSION
     {
         Nw4rSndDetailStrmFileLoader::at(handle).set_file_header(out as u32);
         let section = out.wrapping_add(Nw4rSndStrmFileHeader::at(out).head_block_offset() as usize);
