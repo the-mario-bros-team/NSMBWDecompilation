@@ -392,6 +392,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` sixteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  70 more unvalidated bodies with 50 to 75% of their branch outcomes seen (3 to 5 never seen;
+  `0x80017BB0`..`0x80C23DB0`, 41 `main.dol`, 29 REL): 55 match, 15 errors written. A second reader found one
+  of the 15 fixes wrong (corrected, below), confirmed the rest, and re-read 19 "match" bodies arm by arm
+  (19 confirmed).
+  - **Shared helper changed:** `cvt_fp2unsigned` (`src/runtime/cpp.rs`, `0x802DCC4C`) gives `0xFFFFFFFF` for
+    a NaN (`bge` at `0x802DCC78`), it gave 0. The reader worked out the original for every input class
+    (negative and -inf 0; up to below 2^32 truncated; 2^32 and above, +inf and NaN all ones) and matched
+    every Rust caller to a `bl 0x802DCC4C` in its own listing (about 50 callers). If `diff-test` shows new
+    FAILs on audio or model-animation bodies with NaN inputs, look here first.
+  - Can change behaviour: `0x801BE350` (three of the six VI dimming timeouts were `0x10000` too large:
+    45000, 36000, 54000 from `lis 1` plus a negative `addi`), `0x8021254C` (the owner callback gets the
+    record index divided by 52 twice, so 0 for every valid index; `0x802125EC`..`0x80212614`), `0x80193FF0`
+    (stores the unsigned conversion of the result, `0x801941A8`; was `as i32`).
+  - Reloads: `0x800DE970`, `0x800FB7F0` (kept in r30, was reloaded), `0x8017DA20`, `0x80635D00`, `0x80A20900`,
+    `0x80A52780`, `0x80ACF600`, `0x80AEA710` (link `+0x30` after each virtual call). Harmless: `0x801A4540`,
+    `0x801A76F0`, `0x801A34F0` (a NaN delay goes on), `0x801B0860` (shift, not rotate), `0x801FC958`,
+    `0x80B05C50` (32-bit wrap of the `lbzx` address).
+  - Seen, not changed: `0x801A5E90` and `0x801A67A0` use the unsigned conversion where the listing has plain
+    `fctiwz` (inputs are range-checked first); `0x8028DC70` / `0x8028DFC0` use `as u32` instead of the
+    helper (differs only for a NaN); other bodies built from the owner-chain template may keep the link
+    `+0x30` across the virtual call like the three fixed here.
 - **2026-12-27, Claude (mothy), `mothy/staging` fifteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The next 90 unvalidated bodies with 50 to 75% of their branch outcomes seen (5 to 8 never seen;
   `0x80032930`..`0x80C12C00`, 61 `main.dol`, 29 REL): 77 match, 13 errors written. A second reader confirmed
