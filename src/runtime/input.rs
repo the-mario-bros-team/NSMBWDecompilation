@@ -6375,10 +6375,11 @@ pub unsafe fn bta_hh_write_dev_act(control: usize, event: usize) {
 
     if failed != 0 {
         if bta_trace_level() != 0 {
-            platform::call2(
+            platform::call3(
                 BTA_TRACE_1,
                 0x500,
                 0x8034_7AE0, // "HID_HostWriteDev Error %d"
+                failed as u32,
             );
         }
         payload[0] = 6;
@@ -6414,10 +6415,11 @@ pub unsafe fn bta_hh_write_dev_act(control: usize, event: usize) {
         }
     }
     if !report_done && bta_trace_level() > 4 {
-        platform::call2(
+        platform::call3(
             BTA_TRACE_1,
             0x504,
             0x8034_7AFC, // "bta_hh_write_dev_act: cmd_type..."
+            command as u32,
         );
     }
 

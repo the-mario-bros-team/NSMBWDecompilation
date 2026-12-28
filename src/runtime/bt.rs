@@ -4749,7 +4749,7 @@ pub unsafe fn btm_set_link_policy(bd_addr: u32, mask: usize) -> u32 {
             value &= 0xFFFE;
             platform::write_u16(mask, value);
             if platform::read_u8(G_BTM_LOG_LEVEL) > 2 {
-                platform::call2(LOG_2, 0xD0002, 0x8034_82FC);
+                platform::call3(LOG_2, 0xD0002, 0x8034_82FC, value as u32);
             }
         }
 
@@ -15011,7 +15011,8 @@ pub unsafe fn process_service_search_attr_rsp(ccb: u32, pdu: u32) {
             crate::platform::call2(0x8022_2364, ccb as u32, 5);
         }
     } else if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
-        platform::call2(LOG_1, 0x000A_0001, S_SDP_WRONG_TYPE);
+        // 0x80221108: the element type is still in `r5` for the format.
+        platform::call3(LOG_2, 0x000A_0001, S_SDP_WRONG_TYPE, BteSdpCcb::at(this).ccb_rx_buffer() as u32);
     }
 }
 
@@ -15061,7 +15062,8 @@ pub unsafe fn save_attr_seq(ccb: u32, pdu: u32, end: u32) -> usize {
 
         if limit < value + *value_len as usize {
             if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
-                platform::call2(LOG_2, 0x000A_0001, S_SDP_BAD_LENGTH);
+                // 0x80221228: the decoded length is in `r5` for the `%d`.
+                platform::call3(LOG_2, 0x000A_0001, S_SDP_BAD_LENGTH, *value_len);
             }
         } else {
             let database = BteSdpCcb::at(this).ccb_db() as usize;
@@ -15109,7 +15111,8 @@ pub unsafe fn save_attr_seq(ccb: u32, pdu: u32, end: u32) -> usize {
                     let next = platform::call6(
                         SDP_DB_INSERT,
                         (cursor + 2) as u32,
-                        database as u32,
+                        // 0x8022132C: the database pointer is read again per entry.
+                        BteSdpCcb::at(this).ccb_db(),
                         record as u32,
                         attribute_id,
                         0,
@@ -17921,6 +17924,7 @@ const RFCOMM_PACKET_SUBMIT: usize = 0x8021_CDCC;
 const S_RFCOMM_SENDING_DATA_REQ: u32 = 0x8034_BA9C;
 const S_RFCOMM_MTU_BAD: u32 = 0x8034_BB10;
 const S_RFCOMM_MTU_SELECTED: u32 = 0x8034_BB30;
+const S_RFCOMM_MTU_SELECTED_PDU: u32 = 0x8034_BB68;
 const S_RFCOMM_MTU_APP: u32 = 0x8034_BBA0;
 const S_RFCOMM_MTU_CREDIT: u32 = 0x8034_BBC8;
 
@@ -17981,14 +17985,14 @@ pub unsafe fn port_rfc_send_tx_data(port: usize) -> u32 {
             }
 
             if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
-                platform::call2(LOG_1, 0x0090_0003, S_RFCOMM_SENDING_DATA_REQ);
+                platform::call2(LOG_1, 0x0009_0003, S_RFCOMM_SENDING_DATA_REQ);
             }
 
             let queued = bte_port.rf_port_queued();
             bte_port.set_rf_port_queued(queued.wrapping_sub(BteBtHdr::at(packet as usize).unk_2() as u32));
             platform::call3(
                 RFCOMM_PACKET_SUBMIT,
-                dlc as u32,
+                bte_port.rf_port_dlc(),
                 bte_port.rf_port_lcid() as u32,
                 packet,
             );
@@ -18049,7 +18053,7 @@ pub unsafe fn port_select_mtu(port: usize) {
 
         if payload == 0 {
             if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 1 {
-                platform::call2(LOG_1, 0x0090_0001, S_RFCOMM_MTU_BAD);
+                platform::call2(LOG_1, 0x0009_0001, S_RFCOMM_MTU_BAD);
             }
             bte_port.set_rf_port_packet_size(0x7F);
         } else if payload < 0x6A0 {
@@ -18059,7 +18063,7 @@ pub unsafe fn port_select_mtu(port: usize) {
             if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 4 {
                 platform::call3(
                     LOG_2,
-                    0x0090_0004,
+                    0x0009_0004,
                     S_RFCOMM_MTU_SELECTED,
                     frame & 0xFFFF,
                 );
@@ -18067,11 +18071,17 @@ pub unsafe fn port_select_mtu(port: usize) {
         } else {
             bte_port.set_rf_port_packet_size(0x695);
             if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 4 {
-                platform::call3(LOG_2, 0x0090_0004, S_RFCOMM_MTU_SELECTED, 0x695);
+                platform::call3(LOG_2, 0x0009_0004, S_RFCOMM_MTU_SELECTED_PDU, 0x695);
             }
         }
     } else if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 4 {
-        platform::call2(LOG_2, 0x0090_0004, S_RFCOMM_MTU_APP);
+        // 0x80219C08: the size tested against zero is still in `r5` for the `%d`.
+        platform::call3(
+            LOG_2,
+            0x0009_0004,
+            S_RFCOMM_MTU_APP,
+            bte_port.rf_port_packet_size() as u32,
+        );
     }
 
     let frame = bte_port.rf_port_packet_size() as u32;
@@ -18084,7 +18094,7 @@ pub unsafe fn port_select_mtu(port: usize) {
     if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 4 {
         platform::call5(
             LOG_5,
-            0x0090_0004,
+            0x0009_0004,
             S_RFCOMM_MTU_CREDIT,
             credit(8000),
             credit(5000),
@@ -18316,21 +18326,28 @@ const S_RFCOMM_CONGESTION: u32 = 0x8034_BD6C;
 /// 0x%x` above trace level `1` and `rfc_find_lcid_mcb: LCID 0x%x` for an
 /// out-of-range LCID at any non-zero trace level.
 ///
-/// The original compares `(int)(lcid - 0x40) < 10`, so an LCID below `0x40`
-/// would fall through into the table. This translation treats that case as the
-/// invalid range instead of reading below the table; RFCOMM LCIDs start at
-/// `0x40`, so the difference is not reachable from the shipped callers.
+/// The compare is signed (`0x8021A2D8 cmpwi`, `0x8021A2F4 blt`), so an LCID
+/// below `0x40` reads the words in front of the table, as the original does.
+/// The cached id is compared with the whole LCID register (`0x8021A344 cmplw`).
 ///
 /// # Safety
 /// Fixed global table; the stored block pointers must be `0` or valid.
 unsafe fn rfc_find_lcid_mcb(lcid: u32) -> usize {
-    if lcid.wrapping_sub(RF_LCID_BASE) < RF_LCID_SLOTS {
-        let slot = RF_LCID_TABLE + lcid.wrapping_sub(RF_LCID_BASE) as usize * 4;
+    let index = lcid.wrapping_sub(RF_LCID_BASE);
+    if (index as i32) < RF_LCID_SLOTS as i32 {
+        let slot = (RF_LCID_TABLE as u32).wrapping_add(index << 2) as usize;
         let block = platform::read_u32(slot) as usize;
 
-        if block != 0 && BteRfcMcb::at(block).rf_dlc_event_state() != lcid as u16 {
+        if block != 0 && BteRfcMcb::at(block).rf_dlc_event_state() as u32 != lcid {
             if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 1 {
-                platform::call3(LOG_3, 0x0090_0001, S_RFC_LCID_REUSED, lcid);
+                platform::call4(
+                    LOG_3,
+                    0x0009_0001,
+                    S_RFC_LCID_REUSED,
+                    lcid,
+                    // 0x8021A340: `r6` holds the block's cached id.
+                    BteRfcMcb::at(block).rf_dlc_event_state() as u32,
+                );
             }
             return 0;
         }
@@ -18338,7 +18355,7 @@ unsafe fn rfc_find_lcid_mcb(lcid: u32) -> usize {
     }
 
     if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
-        platform::call3(LOG_2, 0x0090_0000, S_RFC_LCID_INVALID, lcid);
+        platform::call3(LOG_2, 0x0009_0000, S_RFC_LCID_INVALID, lcid);
     }
     0
 }
@@ -18470,7 +18487,7 @@ pub unsafe fn rfcomm_connect_cnf(lcid: u32, value: u16) {
     let block = rfc_find_lcid_mcb(lcid);
     if block == 0 {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
-            platform::call3(LOG_2, 0x0090_0000, S_RFCOMM_CONNECT_CNF, lcid);
+            platform::call3(LOG_2, 0x0009_0000, S_RFCOMM_CONNECT_CNF, lcid);
         }
     } else {
         BteRfcMcb::at(block).set_rf_dlc_event_state(lcid as u16);
@@ -18509,7 +18526,7 @@ pub unsafe fn rfcomm_config_ind(lcid: u32, data: u32) {
     let block = rfc_find_lcid_mcb(lcid);
     if block == 0 {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
-            platform::call3(LOG_2, 0x0090_0000, S_RFCOMM_CONFIG_IND, lcid);
+            platform::call3(LOG_2, 0x0009_0000, S_RFCOMM_CONFIG_IND, lcid);
         }
     } else {
         platform::call3(RFCOMM_COMMAND_8021AAF4, block as u32, 0x0C, data);
@@ -18542,7 +18559,7 @@ pub unsafe fn rfcomm_config_cnf(lcid: u32, data: u32) {
     let block = rfc_find_lcid_mcb(lcid);
     if block == 0 {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
-            platform::call3(LOG_2, 0x0090_0000, S_RFCOMM_CONFIG_CNF, lcid);
+            platform::call3(LOG_2, 0x0009_0000, S_RFCOMM_CONFIG_CNF, lcid);
         }
     } else {
         platform::call3(RFCOMM_COMMAND_8021AAF4, block as u32, 0x0B, data);
@@ -18585,7 +18602,7 @@ pub unsafe fn rfcomm_disconnect_ind(lcid: u32, flag: u32) {
 
     if block == 0 {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 1 {
-            platform::call3(LOG_2, 0x0090_0001, S_RFCOMM_DISCONNECT_IND, lcid);
+            platform::call3(LOG_2, 0x0009_0001, S_RFCOMM_DISCONNECT_IND, lcid);
         }
     } else {
         platform::call3(RFCOMM_COMMAND_8021AAF4, block as u32, 0x0E, 0);
@@ -18619,11 +18636,11 @@ pub unsafe fn rfcomm_congestion_status_ind(lcid: u32, value: u32) {
 
     if block == 0 {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
-            platform::call3(LOG_2, 0x0090_0000, S_RFCOMM_CONGESTION_DROPPED, lcid);
+            platform::call3(LOG_2, 0x0009_0000, S_RFCOMM_CONGESTION_DROPPED, lcid);
         }
     } else {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
-            platform::call3(LOG_2, 0x0090_0003, S_RFCOMM_CONGESTION, lcid);
+            platform::call3(LOG_2, 0x0009_0003, S_RFCOMM_CONGESTION, lcid);
         }
         platform::in_frame(0x8021_C7AC, || rfc_process_l2cap_congestion(block, value));
     }
@@ -21112,11 +21129,13 @@ pub unsafe fn btm_read_rssi_complete(event: u32) {
         block[2] = rssi;
 
         if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
-            platform::call3(
+            // 0x80201B34: the RSSI is signed; `r6` still holds the status byte.
+            platform::call4(
                 LOG_3,
                 0x000D_0003,
                 MSG_RSSI_COMPLETE as u32,
-                rssi as u32,
+                rssi as i8 as u32,
+                status as u32,
             );
         }
 
@@ -21192,7 +21211,14 @@ pub unsafe fn btm_read_link_quality_complete(event: u32) {
         block[2] = crate::game::layouts::RecBtmReadLinkQualityCompleteEvent::at(event as usize).unk_3();
 
         if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
-            platform::call2(LOG_3, 0x000D_0003, MSG_LINK_QUALITY_COMPLETE as u32);
+            // 0x80201C2C / 0x80201C08: quality in `r5`, status byte in `r6`.
+            platform::call4(
+                LOG_3,
+                0x000D_0003,
+                MSG_LINK_QUALITY_COMPLETE as u32,
+                block[2] as u32,
+                status as u32,
+            );
         }
 
         let handle = crate::game::layouts::RecBtmReadLinkQualityCompleteEvent::at(event as usize).unk_1() as u16
@@ -22156,11 +22182,12 @@ pub unsafe fn btu_hcif_command_status_evt(packet: u32) {
                 | (BteHciCmd::at(entry).unk_9() as u32) << 8;
             if queued_opcode != opcode {
                 payload = 0;
-                platform::call3(
+                platform::call4(
                     LOG_3,
                     0x0007_0001,
                     MSG_HCI_EVENT_MISMATCH as u32,
                     opcode,
+                    queued_opcode,
                 );
             }
         }
@@ -29840,7 +29867,7 @@ pub unsafe fn hidh_l2cif_data_ind(cid: u32, packet: u32) {
 
     if record == 0 {
         if platform::read_u8(BTM_POOL_FLAG) > 1 {
-            platform::call2(LOG_1, 0x001E_0001, S_HID_DATA_UNKNOWN);
+            platform::call3(LOG_2, 0x001E_0001, S_HID_DATA_UNKNOWN, cid);
         }
         platform::call1(HEAP_FREE, packet);
         return;
@@ -36053,9 +36080,10 @@ pub unsafe fn port_port_neg_cnf(chan: usize, index: u32, _descriptor: usize, res
         }
     } else {
         BtePort::at(port).set_rf_port_close_reason(0x0E);
+        // 0x80219104: the channel is this function's own argument, not `+0x6C`.
         platform::call3(
             RFCOMM_DLC_RELEASE_8021CDA0,
-            BtePort::at(port).rf_port_dlc(),
+            chan as u32,
             BtePort::at(port).rf_port_lcid() as u32,
             0,
         );
@@ -40526,7 +40554,13 @@ pub unsafe fn btm_event_filter_complete(status: usize) {
         event[0] = 0;
     } else {
         if platform::read_u8(G_BTM_LOG_LEVEL) > 1 {
-            platform::call2(LOG_2, 0x000D_0001, MSG_FILTER_FAILED);
+            // 0x80205398: the status byte is in `r5`.
+            platform::call3(
+                LOG_2,
+                0x000D_0001,
+                MSG_FILTER_FAILED,
+                platform::read_u8(status) as u32,
+            );
         }
         event[0] = 0x0A;
         failed = true;
@@ -42994,7 +43028,7 @@ pub unsafe fn l2c_rcv_acl_data(packet: usize) {
 
     if (cid >> 12) & 3 != 2 {
         if platform::read_u8(L2CAP_CONTEXT) > 1 {
-            platform::call2(LOG_2, 0x0008_0001, S_L2CAP_EXPECTED_START);
+            platform::call3(LOG_2, 0x0008_0001, S_L2CAP_EXPECTED_START, (cid >> 12) & 3);
         }
         platform::call1(HEAP_FREE, packet as u32);
         return;
@@ -43009,7 +43043,7 @@ pub unsafe fn l2c_rcv_acl_data(packet: usize) {
         if bte_bt_hdr.unk_6() == 0
             && length == 1
             && (control == 0x0A || control == 0x02)
-            && platform::call1(BTM_SCO_QUERY_802092FC, low_cid) == 0
+            && platform::call1(BTM_SCO_QUERY_802092FC, low_cid) as u8 == 0
         {
             if platform::read_u8(L2CAP_CONTEXT) > 1 {
                 platform::call7(
@@ -43069,7 +43103,14 @@ pub unsafe fn l2c_rcv_acl_data(packet: usize) {
 
     if payload_len != header_len - 4 {
         if platform::read_u8(L2CAP_CONTEXT) > 1 {
-            platform::call3(LOG_3, 0x0008_0001, S_L2CAP_BAD_LENGTH, payload_len);
+            // 0x80215BF4: `r6` holds the length the HCI header announced.
+            platform::call4(
+                LOG_3,
+                0x0008_0001,
+                S_L2CAP_BAD_LENGTH,
+                payload_len,
+                header_len - 4,
+            );
         }
         platform::call1(HEAP_FREE, packet as u32);
         return;
@@ -49161,27 +49202,11 @@ const RFCOMM_INC_CREDIT_8021EB00: usize = 0x8021_EB00;
 /// and are used only where the export uses them; the credit restore passes `r3`
 /// alone because the export does not recover that call's second argument.
 pub unsafe fn rfcomm_buf_data_ind(lcid: u32, packet: usize) {
-    let mut mcb = 0usize;
-
-    // observed: `(int)(uVar1 - 0x40) < 10` - a *signed* range test, so an LCID
-    // below 0x40 falls into the invalid branch. Reproduced literally instead of
-    // reusing `rfc_find_lcid_mcb`, which uses the unsigned form.
-    if (lcid.wrapping_sub(RF_LCID_BASE) as i32) < RF_LCID_SLOTS as i32 {
-        let slot = RF_LCID_TABLE + lcid.wrapping_sub(RF_LCID_BASE) as usize * 4;
-        mcb = platform::read_u32(slot) as usize;
-        if mcb != 0 && BteRfcMcb::at(mcb).rf_dlc_event_state() != lcid as u16 {
-            if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 1 {
-                platform::call3(LOG_3, 0x0090_0001, S_RFC_LCID_REUSED, lcid);
-            }
-            mcb = 0;
-        }
-    } else if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
-        platform::call3(LOG_2, 0x0090_0000, S_RFC_LCID_INVALID, lcid);
-    }
+    let mcb = rfc_find_lcid_mcb(lcid);
 
     if mcb == 0 {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 1 {
-            platform::call3(LOG_2, 0x0090_0001, S_RFC_BUF_DATA_IND, lcid);
+            platform::call3(LOG_2, 0x0009_0001, S_RFC_BUF_DATA_IND, lcid);
         }
         platform::call1(HEAP_FREE, packet as u32);
         return;
@@ -49649,11 +49674,12 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
             }
             9 | 0x0B => {
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
-                    platform::call3(
+                    platform::call4(
                         LOG_3,
                         0x0009_0000,
                         S_RFC_PORT_ERROR_STATE,
                         state as u32,
+                        event,
                     );
                 }
             }
@@ -52510,7 +52536,15 @@ pub unsafe fn process_l2cap_cmd(conn: usize, data: usize, length: u32) {
         let next = (cur as u32).wrapping_add(cmd_len).wrapping_add(4) as usize;
         if end < next {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
-                platform::call4(LOG_5, 0x0008_0001, S_L2CAP_CMD_LEN_BAD, length, cmd_len);
+                // 0x80215D50: the command code is still in `r7` for the third `%d`.
+                platform::call5(
+                    LOG_5,
+                    0x0008_0001,
+                    S_L2CAP_CMD_LEN_BAD,
+                    length,
+                    cmd_len,
+                    platform::read_u8(cur) as u32,
+                );
             }
             return;
         }

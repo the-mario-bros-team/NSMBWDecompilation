@@ -2665,7 +2665,7 @@ pub unsafe fn dispatch_port_event_8021bad8(port: usize, event: u32, packet: u32)
         }
         0x0E => {
             if trace() >= 1 {
-                platform::call5(0x801F_9D10, 0x0009_0001, STRINGS + 0xFC, packet, 0x8021_BBA8, STRINGS);
+                platform::call5(0x801F_9D10, 0x0009_0000, STRINGS + 0xFC, packet, 0x8021_BBA8, STRINGS);
             }
             platform::call1(0x801F_7240, packet);
         }
@@ -2750,7 +2750,7 @@ pub unsafe fn dispatch_port_event_8021bc94(port: usize, event: u32, packet: u32)
         }
         0x0E => {
             if trace >= 1 {
-                platform::call2(0x801F_9D10, 0x0009_0001, 0x8034_C1E8);
+                platform::call2(0x801F_9D10, 0x0009_0000, 0x8034_C1E8);
             }
             platform::call1(0x801F_7240, packet);
         }
