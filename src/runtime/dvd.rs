@@ -25939,7 +25939,7 @@ pub unsafe fn nand_get_status(
 ///
 /// # Side effects
 /// On success stores `result` in the descriptor slot, sets its state bytes
-/// `+0x89 = 2`/`+0x8A = 1` and calls `completion(0)`. On failure calls
+/// `+0x89 = 2`/`+0x8A = 1` and calls `completion(0, context)`. On failure calls
 /// `completion(mapped, context)` with the result mapped by [`nand_convert_error_code`].
 ///
 /// # Safety
@@ -25948,7 +25948,7 @@ pub unsafe fn nand_get_status(
 ///
 /// # Confidence
 /// high - the sign test, the two stores and the two indirect calls are literal;
-/// the success branch really passes one word while the error branch passes two.
+/// the success branch leaves `context` in `r4` (0x801D9818), so both branches pass two words.
 pub unsafe fn nand_open_callback(result: i32, context: usize) {
     let callback = NANDRequestBlock801d86e0::at(context).unk_4() as usize;
     if result < 0 {

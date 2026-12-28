@@ -12295,7 +12295,7 @@ pub unsafe fn da_pl_base_set_cancel_crouch(this: usize) -> u32 {
 ///
 /// # Safety
 /// Both vtable slots must be live and must accept `this` in `r3`; the probe
-/// must use the `(in x, out surface, byte, byte)` shape shown here.
+/// must use the `(in point of three floats, out surface, byte, byte)` shape shown here.
 ///
 /// # Confidence
 /// medium - the branch tree, both record offsets and both comparisons are

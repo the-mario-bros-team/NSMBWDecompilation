@@ -18047,7 +18047,7 @@ pub unsafe fn wud_shutdown(record: usize) {
 ///   `"bta_hh_cback: HID event = %s"` at `0x80347C08`.
 ///
 /// # Arguments
-/// * `handle` - HID handle, low byte matched against the device blocks.
+/// * `handle` - HID handle; the whole word is compared with each device block's byte (0x801FF438).
 /// * `event` - `HID_HDEV_EVT_*` id (`0`..`8`).
 /// * `word0` - stored at message `+8`.
 /// * `word1` - stored at message `+12`; also the word passed to

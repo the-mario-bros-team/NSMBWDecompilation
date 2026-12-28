@@ -14389,10 +14389,9 @@ pub(crate) const A232_FN_80162920: usize = 0x8016_2920;
 
 /// `r2 - 0x5660` = `0x8042DA20`: `32.0f`, stored in `+0x318` and `+0x31C`.
 pub(crate) const A232_SDA2_5660_32: usize = SDA2_BASE - 0x5660;
-/// `r2 - 0x565C` = `0x8042DA24`: `31.0f`, the `+0x324` limit.
+/// `r2 - 0x565C` = `0x8042DA24`: `31.0f`, stored in `+0x1030` (and halved into `+0xD4`).
 pub(crate) const A232_SDA2_565C_31: usize = SDA2_BASE - 0x565C;
-/// `r2 - 0x5654` = `0x8042DA2C`: `-4.0f`, the initial `+0x1030` and `+0x118`
-/// value.
+/// `r2 - 0x5654` = `0x8042DA2C`: `-4.0f`, the initial `+0x118` value.
 pub(crate) const A232_SDA2_5654_NEG4: usize = SDA2_BASE - 0x5654;
 /// `r2 - 0x5650` = `0x8042DA30`: `-0.15f`, the initial `+0x114` value.
 pub(crate) const A232_SDA2_5650_NEG0_15: usize = SDA2_BASE - 0x5650;
