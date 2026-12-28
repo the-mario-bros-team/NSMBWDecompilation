@@ -140,7 +140,6 @@ pub unsafe fn load_bg_units(manager: usize) {
         write_u32(G_ARC_FILE_OBJECT, ARC_FILE_OBJECT as u32);
         write_u8(G_ARC_FILE_FLAG, 1);
     }
-    let arc_file = read_u32(G_ARC_FILE_OBJECT);
     // 104 bytes: `undefined1 auStack_68[104]` in the evidence.
     let mut path = crate::platform::GuestLocal::new( [0u8;
  104]);
@@ -157,7 +156,8 @@ pub unsafe fn load_bg_units(manager: usize) {
             let handle = platform::call3(
                 ARC_LOAD_PATH,
                 archive as u32,
-                arc_file,
+                // observed 0x80081538/0x80081560/0x80081588: loaded again.
+                read_u32(G_ARC_FILE_OBJECT),
                 path.as_mut_ptr() as u32,
             );
             crate::game::layouts::RecLoadBgUnitsBase::at(base as usize).set_unk_0(slot, handle);

@@ -2965,7 +2965,8 @@ pub unsafe fn hash_44_f47_ace_25_cfe4_f9(
         // to the closing record at 0xFB18.
         let last = end.wrapping_sub(8);
         let mut point = start + D3dRtexKinokoKuki::OFFSET_UNK_C38;
-        if total >= flat_threshold {
+        // observed 0x8000FA48/0x8000FA50: `fcmpo` / `bge`, which a NaN takes too.
+        if !(total < flat_threshold) {
             write_f32(dst, read_f32(point));
             crate::game::layouts::RecHash44F47Ace25Cfe4F9Dst::at(dst as usize).set_unk_4( RecHash44F47Ace25Cfe4F9Point::at(point).unk_4());
             crate::game::layouts::RecHash44F47Ace25Cfe4F9Dst::at(dst as usize).set_unk_8( call_f64_to_i32(
@@ -3505,9 +3506,10 @@ pub unsafe fn d3d_tex_quad_snow_c_draw_tex_quad(this: usize) {
     platform::call2(FN_801C9940, model_ptr as u32, 0);
     platform::call1(FN_801C9A60, 0);
 
-    let mode = D3dTexQuadSnow::at(this).unk_1272();
     let mut record = this + D3dTexQuadSnow::OFFSET_UNK_780;
     for index in 0..200u32 {
+        // observed 0x800080E0: the mode byte is loaded again on every pass.
+        let mode = D3dTexQuadSnow::at(this).unk_1272();
         // observed 0x800080DC..0x8000811C: the 2^52 conversion idiom yields
         // `index & 7`; `r17` is the record pointer.
         let step = (index & 7) as f32;
@@ -3562,12 +3564,16 @@ pub unsafe fn d3d_tex_quad_snow_c_draw_tex_quad(this: usize) {
         let mut sin3 = read_f32(F32_NEG_HALF_B09C);
         let mut cos3 = read_f32(F32_NEG_HALF_B09C);
 
-        if index <= 10 {
-            // observed 0x8000823C..0x8000831C: four phases, sine first.
+        // observed 0x80008218/0x80008238: `cmpwi r16,10` / `ble 0x80008320`,
+        // so the first eleven records keep the unrotated corners.
+        if index > 10 {
+            // observed 0x8000823C..0x8000831C: four phases, sine first. The
+            // angle is a signed halfword (`lha`, `psq_l` through GQR3).
             let angle = D3dTexQuadSnow::at(this).unk_1270();
-            let quarter = angle.wrapping_add(0x4000);
-            let half = angle.wrapping_add(0x8000);
-            let three_quarters = angle.wrapping_add(0xC000);
+            let quarter = angle.wrapping_add(0x4000) as i16;
+            let half = angle.wrapping_add(0x8000) as i16;
+            let three_quarters = angle.wrapping_add(0xC000) as i16;
+            let angle = angle as i16;
             sin0 = call_f32(FN_80237BD0, angle as f32 * phase_scale);
             cos0 = call_f32(FN_80237C40, angle as f32 * phase_scale);
             sin1 = call_f32(FN_80237BD0, quarter as f32 * phase_scale);

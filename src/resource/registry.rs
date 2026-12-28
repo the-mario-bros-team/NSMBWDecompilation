@@ -10289,7 +10289,8 @@ pub unsafe fn m2d_anm_res_v2_remove(this: usize) -> u32 {
 /// medium - the loop and four arguments are literal; the slot role is
 /// inferred.
 pub unsafe fn m2d_anm_res_v2_set_anm_enable(key: u32, list: usize, value: u32) {
-    let head = list + 0x10;
+    // observed 0x80164094: the head address wraps at 32 bits.
+    let head = (list as u32).wrapping_add(0x10) as usize;
     let mut node = platform::read_u32(head) as usize;
     while node != head {
         let object = AnmLinkNode::at(node).object();
@@ -10333,7 +10334,8 @@ pub unsafe fn m2d_anm_res_v2_set_anm_enable(key: u32, list: usize, value: u32) {
 /// medium - the loop and key lookup are literal; the value semantics come from
 /// the callee.
 pub unsafe fn m2d_anm_res_v2_update_frame(value: f64, key: u32, list: usize) {
-    let head = list + 0x10;
+    // observed 0x8016413C: the head address wraps at 32 bits.
+    let head = (list as u32).wrapping_add(0x10) as usize;
     let mut node = platform::read_u32(head) as usize;
     while node != head {
         let object = AnmLinkNode::at(node).object();
