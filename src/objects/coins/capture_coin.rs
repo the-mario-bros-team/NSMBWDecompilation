@@ -130,6 +130,8 @@ pub unsafe fn stage_block_coin_models_load(this: usize, arg2: u32) {
         DCaptureCoinCTriple::at(triple as usize).unk_0(),
         DCaptureCoinCTriple::at(triple as usize).unk_4(),
     );
+    // observed: 0x8008AFD0 reads the index again.
+    let triple = COIN_RESOURCE_TRIPLES + DCaptureCoin::at(this).unk_24() as usize * 0xc;
     let mut model = crate::platform::GuestLocal::new( [0u32;
  1]);
     model[0] = platform::call2(
