@@ -3859,8 +3859,6 @@ pub unsafe fn gamescene_hud_select_player_pane(hud: usize) {
     while player < 3 {
         let pane_slot = hud + player as usize * 8;
         let state_slot = hud + player as usize * 4;
-        let pane_a = read_word(pane_slot, 0x494) as usize;
-        let pane_b = read_word(pane_slot, 0x498) as usize;
         let collected = platform::call4(
             FN_800CE210,
             course,
@@ -3868,6 +3866,9 @@ pub unsafe fn gamescene_hud_select_player_pane(hud: usize) {
             grid_y as u32,
             player,
         ) as u8;
+        // 0x80159BA4, 0x80159BEC, 0x80159C34: the panes are loaded after the call.
+        let pane_a = read_word(pane_slot, 0x494) as usize;
+        let pane_b = read_word(pane_slot, 0x498) as usize;
 
         if collected == 0 || read_global_word(G_SCENE_MODE_80315B98) != 0 {
             if read_global_word(TABLE_803741B0 + player as usize * 4) == 4 {

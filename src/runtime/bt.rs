@@ -14760,7 +14760,8 @@ pub unsafe fn process_service_attr_rsp(ccb: u32, pdu: u32) {
             (buffer + BteBtHdr::OFFSET_UNK_6) as u32,
             fragment,
         );
-        let total = accumulated + fragment;
+        // 0x80220CA8 reads the length again after the copy.
+        let total = BteSdpCcb::at(this).ccb_rx_len() as u32 + fragment;
         BteSdpCcb::at(this).set_ccb_rx_len(total as u16);
 
         continuation = buffer + BteBtHdr::OFFSET_UNK_6 + fragment as usize;
@@ -14832,7 +14833,8 @@ pub unsafe fn process_service_attr_rsp(ccb: u32, pdu: u32) {
         if has_continuation {
             let count = platform::read_u8(continuation) as u32;
             platform::call3(MEMCPY, cursor as u32, continuation as u32, count + 1);
-            cursor += count as usize;
+            // 0x80220E64 reads the length byte again after the copy.
+            cursor += platform::read_u8(continuation) as usize;
         } else {
             platform::write_u8(cursor, 0);
         }
@@ -22193,7 +22195,7 @@ pub unsafe fn btu_hcif_command_status_evt(packet: u32) {
             }
         }
 
-        if platform::call1(QUEUE_IS_EMPTY, HCI_QUEUE_OUT as u32) == 0 {
+        if platform::call1(QUEUE_IS_EMPTY, HCI_QUEUE_OUT as u32) & 0xFF == 0 {
             platform::call3(TIMER_ARM, HCI_RETRY_TIMER as u32, 0x3C, 8);
         } else {
             platform::call1(TIMER_CANCEL, HCI_RETRY_TIMER as u32);
@@ -22311,7 +22313,7 @@ pub unsafe fn btu_hcif_hdl_command_status(opcode: u32, status: u32, payload: u32
             let handle = crate::game::layouts::RecBtuHcifHdlCommandStatusPayload::at(payload as usize).unk_1() as u32
                 | (crate::game::layouts::RecBtuHcifHdlCommandStatusPayload::at(payload as usize).unk_2() as u32) << 8;
 
-            if platform::call1(EVENT_802075A4, handle) != 0 {
+            if platform::call1(EVENT_802075A4, handle) & 0xFF != 0 {
                 platform::call6(EVENT_802074A0, status, handle, 0, 0, 0, 0);
                 return;
             }
@@ -37310,7 +37312,7 @@ pub unsafe fn sdp_set_local_di_record(record: usize, out_handle: usize) -> i32 {
         handle,
         1,
         service_class.as_mut_ptr() as u32,
-    ) == 0
+    ) & 0xFF == 0
     {
         status = 7;
     }
@@ -37597,6 +37599,9 @@ pub unsafe fn sdp_add_attribute(
     if duplicate {
         platform::call2(SDP_DELETE_ATTRIBUTE_80220524, handle, attr_id);
     }
+
+    // 0x8021FFC8 reads the count again: deleting the old attribute lowers it.
+    let attrs = BteSdpRecord::at(record).record_attr_count() as u32;
 
     if attrs == 0x19 {
         return 0;

@@ -56,10 +56,12 @@ pub unsafe fn da_kokoopa_ball_initialize_state_move(actor: usize) {
     abi_call1!(0x8007_F900, actor + DaKokoopaBall::OFFSET_BG_COLLISION);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+    // 0x806B5DB0: the sound object is loaded before the conversion.
+    let sound = platform::read_u32(0x8042_9D5C);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_7F00,
-        platform::read_u32(0x8042_9D5C),
+        sound,
         0x536,
         sample.as_mut_ptr() as u32,
         0

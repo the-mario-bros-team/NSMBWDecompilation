@@ -28624,6 +28624,8 @@ pub unsafe fn nw4r_lyt_detail_anim_pane_tree_bind(record: usize, collector: usiz
         let window = ArcUnk802b60b0RecordArr::at(record).arr_14_x2(index as usize);
         if window != 0xFFFF {
             let handle = virtual1arg_105(target, 0x6C, index as u32);
+            // 0x802B61F4 reads the halfword again after the call.
+            let window = ArcUnk802b60b0RecordArr::at(record).arr_14_x2(index as usize);
             if cursor == 0 {
                 cursor = scan_slot_105(child, 0);
             }

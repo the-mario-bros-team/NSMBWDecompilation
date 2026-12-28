@@ -2153,11 +2153,15 @@ pub unsafe fn find_knockable_rider_away_from_players_80699b60(this: usize) -> u3
 pub unsafe fn any_list299_actor_hits_box_80699c00(this: usize) -> u32 {
     let mut actor = abi_call2!(0x8016_2D50, 299, 0) as usize;
     while actor != 0 {
+        // 0x80699C2C: the position is read before the call.
+        let x = DBaseActor::at(actor).pos().x();
+        let y = DBaseActor::at(actor).pos().y();
+        let z = DBaseActor::at(actor).pos().z();
         let radius = actor_method0_f32(actor, 0x314);
         let point = crate::platform::GuestLocal::new( [
-            DBaseActor::at(actor).pos().x(),
-            DBaseActor::at(actor).pos().y() - radius,
-            DBaseActor::at(actor).pos().z(),
+            x,
+            y - radius,
+            z,
         ]);
         if abi_call3!(crate::platform::rel(0x8069_9CC0), this, point.as_ptr() as usize, actor + DBaseActor::OFFSET_SPEED) != 0 {
             return 1;

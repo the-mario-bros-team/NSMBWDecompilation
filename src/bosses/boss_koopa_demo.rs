@@ -2217,6 +2217,8 @@ pub unsafe fn collect_objects_in_radius_8065c9a0(
         let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
         // unknown: 0x8006A3F0 converts the two floats into the engine's 2-D
         // position record.
+        // 0x8065CAB4: the sound object is loaded before the conversion.
+        let sound = platform::read_u32(0x8042_9D60);
         abi_call2!(
             0x8006_A3F0,
             point.as_mut_ptr() as u32,
@@ -2224,7 +2226,7 @@ pub unsafe fn collect_objects_in_radius_8065c9a0(
         );
         abi_call4!(
             0x8019_8C30,
-            platform::read_u32(0x8042_9D60),
+            sound,
             0x5CE,
             point.as_mut_ptr() as u32,
             0,

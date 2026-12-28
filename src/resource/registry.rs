@@ -16559,7 +16559,8 @@ pub unsafe fn m3d_anm_tex_srt_create(
         if ok == 0 {
             let handle = banm.heap_buffer() as usize;
             m_heap_destroy_frm_heap(handle);
-            platform::call2(W93_FN_802B8F70, handle as u32, 0);
+            // 0x801675E4 reads the heap again.
+            platform::call2(W93_FN_802B8F70, banm.heap_buffer() as u32, 0);
             return 0;
         }
         if index == 0 {
