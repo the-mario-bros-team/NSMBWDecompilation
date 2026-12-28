@@ -5480,7 +5480,8 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_node_dt(object: usize) -> usize {
         write_u32(object, 0x8034_e2b8);
 // unknown: 0x8034E2FC holds a code pointer with no recovered name.
         let teardown = read_u32(NW4R_G3D_ANM_MATCLR_NODE_DTOR_PTR) as usize;
-        call0(teardown);
+        // 802433E0: r3 still holds the object.
+        call1(teardown, object as u32);
         if object != 0 {
             call2(0x8024_9a70, object as u32, 0);
         }

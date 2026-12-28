@@ -650,12 +650,12 @@ pub unsafe fn da_enemy_ice_create_mdl(object: usize) {
 ///
 /// # Confidence
 /// medium - the arithmetic and stores are literal; the `0x80168180` output is
-/// modelled as a 0x20-byte scratch record because the export names two words
-/// (`local_2C`, `local_1C`) of it separately.
+/// a 3x4 matrix (0x30 bytes), of which the X and Y translations are used.
 pub unsafe fn da_enemy_ice_calc_effect_pos(object: usize) {
-    let index = platform::read_u32(object + 4) as usize & 0xF;
     let mut key = crate::platform::GuestLocal::new( [0u32; 4]);
     key[0] = platform::call1(W94_FUN_80168400, (object + 0x3F0) as u32);
+    // 8011512C loads the kind after the call.
+    let index = platform::read_u32(object + 4) as usize & 0xF;
     let handle = platform::call2(
         W94_FUN_8023B200,
         key.as_ptr() as u32,
@@ -666,7 +666,8 @@ pub unsafe fn da_enemy_ice_calc_effect_pos(object: usize) {
     } else {
         platform::read_u32(handle + 0xC)
     };
-    let mut record = crate::platform::GuestLocal::new( [0u8; 0x20]);
+    // `r1+0x18`: a 3x4 matrix, 0x30 bytes (0x801C0500 stores all of it).
+    let mut record = crate::platform::GuestLocal::new( [0u8; 0x30]);
     platform::call3(
         W94_FUN_80168180,
         (object + 0x3F0) as u32,

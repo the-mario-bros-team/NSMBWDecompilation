@@ -6865,8 +6865,10 @@ pub unsafe fn run_child_and_report_80272a90(this: u32) -> u32 {
         obj80272a90.unk_14(),
     );
     let value = platform::call1(0x8027_0D90, parsed.as_ptr() as u32);
+    // 80272B54, 80272B64 load both words after the two calls.
+    let callback = obj80272a90.callback();
     if callback != 0 {
-        return platform::call3(callback as usize, 1, value, context);
+        return platform::call3(callback as usize, 1, value, obj80272a90.context());
     }
     value
 }

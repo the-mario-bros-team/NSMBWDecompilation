@@ -2587,18 +2587,20 @@ pub unsafe fn check_cursor_name_has_anim_80775660(this: usize) -> u32 {
 /// default words are literal.
 pub unsafe fn write_cursor_node_position_80775540(out: usize, this: usize) {
     let map = DaWmMap::at(this);
-    let slot = cur_model(map);
-    let id = cursor_name(map);
-    let matched = abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_COLOR_ANIM, slot, id) != 0
-        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM, slot, id) != 0
-        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_TEX_SRT_ANIM, slot, id) != 0;
+    // 80775588, 807755B4 and 807755E0 load the map index and the cursor again
+    // before each call.
+    let slot = || cur_model(map);
+    let id = || cursor_name(map);
+    let matched = abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_COLOR_ANIM, slot(), id()) != 0
+        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM, slot(), id()) != 0
+        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_TEX_SRT_ANIM, slot(), id()) != 0;
     if !matched {
         platform::write_u32(out + 4, GlobDefaultVec::at(DEFAULT_VEC).unk_4());
         platform::write_u32(out, platform::read_u32(DEFAULT_VEC));
         platform::write_u32(out + 8, GlobDefaultVec::at(DEFAULT_VEC).unk_8());
     } else {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call3!(D_WM_MAP_MODEL_GET_NODE_POS, slot, id, position.as_mut_ptr() as u32);
+        abi_call3!(D_WM_MAP_MODEL_GET_NODE_POS, slot(), id(), position.as_mut_ptr() as u32);
         platform::write_u32(out, position[0]);
         platform::write_u32(out + 4, position[1]);
         platform::write_u32(out + 8, position[2]);

@@ -45189,7 +45189,8 @@ pub unsafe fn nw4r_ut_tag_processor_base_char_process(_unused: u32, kind: i32, c
                 let offset = crate::game::layouts::RecNw4rUtTagProcessorBaseCharProcessContext::at(context as usize).unk_8();
                 let current = SdkTextWriterBase::at(object).unk_2c();
                 let steps = (current - offset) / unit;
-                let next = (steps as i32 as u32).wrapping_add(1) as f32;
+                // `fctiwz`, `addi 1`, then a signed conversion (below zero too).
+                let next = (crate::rel_fill::fctiwz(steps) as i32).wrapping_add(1) as f32;
                 SdkTextWriterBase::at(object).set_unk_2c(offset + unit * next);
             }
             1
@@ -45251,7 +45252,8 @@ pub unsafe fn nw4r_ut_tag_processor_base_wchar_t_process(_unused: u32, kind: i32
                 let offset = crate::game::layouts::RecNw4rUtTagProcessorBaseWcharTProcessContext::at(context as usize).unk_8();
                 let current = SdkTextWriterBase::at(object).unk_2c();
                 let steps = (current - offset) / unit;
-                let next = (steps as i32 as u32).wrapping_add(1) as f32;
+                // `fctiwz`, `addi 1`, then a signed conversion (below zero too).
+                let next = (crate::rel_fill::fctiwz(steps) as i32).wrapping_add(1) as f32;
                 SdkTextWriterBase::at(object).set_unk_2c(offset + unit * next);
             }
             1
@@ -45450,7 +45452,8 @@ pub unsafe fn nw4r_ut_tag_processor_base_wchar_t_calc_rect(_unused: u32, out: us
             let offset = crate::game::layouts::RecNw4rUtTagProcessorBaseWcharTCalcRectContext::at(context as usize).unk_8();
             let current = SdkTextWriterBase::at(object).unk_2c();
             let steps = (current - offset) / unit;
-            let next = (steps as i32 as u32).wrapping_add(1) as f32;
+            // 80229AD0..80229AE0: a signed conversion, below zero as well.
+            let next = (crate::rel_fill::fctiwz(steps) as i32).wrapping_add(1) as f32;
             SdkTextWriterBase::at(object).set_unk_2c(offset + unit * next);
         }
 

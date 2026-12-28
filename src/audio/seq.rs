@@ -19237,7 +19237,8 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_volume_and_priority(
 
     platform::write_f32(out_level, level);
     let faded = (1.0 - level) * counter as f32;
-    platform::write_i32(out_count, -(faded as i32));
+    // `fctiwz` then `neg`: a NaN gives 0x80000000.
+    platform::write_i32(out_count, (crate::rel_fill::fctiwz(faded) as i32).wrapping_neg());
 }
 
 // ===========================================================================

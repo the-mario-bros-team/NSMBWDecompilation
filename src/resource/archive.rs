@@ -6990,6 +6990,8 @@ pub unsafe fn egg_configuration_data_init_memory(root: usize) {
     }
 
     let parent = EGGConfigurationDataRoot::at(root).unk_34();
+    // 802BA9B0 loads the MEM1 heap from the root again.
+    let mem1_heap = EGGConfigurationDataRoot::at(root).unk_18();
     let system_heap = platform::in_frame(0x802B_9430, || egg_exp_heap_create_802b9430(parent, mem1_heap as usize, 0));
     EGGConfigurationDataRoot::at(root).set_unk_24(system_heap);
     EGGConfigurationDataSystemHeap::at(system_heap as usize).set_unk_34(STR_EGGROOT_SYSTEM as u32);

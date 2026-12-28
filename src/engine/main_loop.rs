@@ -3931,12 +3931,13 @@ pub unsafe fn trkappend_buffer_ui8(buf: usize, src: usize, count: u32) -> i32 {
 /// literal.
 pub unsafe fn trkappend_buffer_ui32(buf: usize, words: usize, count: u32) -> i32 {
     let buf_view = TRKBuffer::at(buf);
-    let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let mut status = 0_i32;
     let mut i = 0_u32;
     // observed 0x802EAE08: the loop stops at the first non-zero status, and the
     // count compare is `cmpw` (signed).
     while status == 0 && (i as i32) < (count as i32) {
+        // 802EAD68 loads the byte order again for every word.
+        let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
         let value = platform::read_u32(words.wrapping_add(i as usize * 4));
         let bytes = crate::platform::GuestLocal::new( if big_endian {
             value.to_be_bytes()

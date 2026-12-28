@@ -379,7 +379,8 @@ pub unsafe fn spawn_team_child_actors_80742470(this: usize, mode: u32) {
         let flags = ((DActor::at(this).facing() as u32 & 1) << 31)
             | 0x4000_0000
             | ((slot as u32) << 4)
-            | ((word & 0xFFF) << 12);
+            // 807424F0 `rlwinm r3,r3,12,0,19`: a plain shift by 12.
+            | (word << 12);
         let variant = ((mask & (1u32 << slot)) & 0xFF) as i32;
 
         let position_ptr = position.as_mut_ptr() as usize;
