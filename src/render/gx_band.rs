@@ -8505,11 +8505,10 @@ pub unsafe fn nw4r_snd_voice_stop_finished(object: usize) {
 
 /// Decodes a `0x52575344` (`"RWSD"`) material/header record.
 ///
-/// The magic is checked first. The raw version test accepts only
-/// `version > 0x103`; Ghidra renders that test as the bogus signed-mask
-/// expression `((~version | 0x103) - ((0x103 - version) >> 1)) >> 31`, which
-/// would also admit `0x100..0x103`. The Rust follows the raw branch
-/// (`0x80284240`), not the C. On success the output receives three words: the
+/// The magic is checked first. The version must be `0x100..=0x103`: the
+/// `bge` at `0x80284240` rejects anything below `0x100`, and
+/// `0x8028424C..0x80284260` (`subfic`, `orc`, `srwi 1`, `subf`, `srwi 31`) is
+/// the unsigned `version <= 0x103`. On success the output receives three words: the
 /// header, the base plus the `+0x10` self-relative offset, and the base plus
 /// the `+0x18` self-relative offset.
 ///
@@ -8542,7 +8541,8 @@ pub unsafe fn nw4r_snd_wsd_file_reader_ctor(out: usize, header: usize) {
     let mut accepted = 0u32;
     if Nw4rSndDetailWsdFileFileHeader::at(header).unk_0() == 0x5257_5344 {
         let version = Nw4rSndDetailWsdFileFileHeader::at(header).version() as u32;
-        if version > 0x103 {
+        // observed 0x8028423C..0x80284260: 0x100 <= version <= 0x103.
+        if version >= 0x100 && version <= 0x103 {
             accepted = 1;
         }
     }

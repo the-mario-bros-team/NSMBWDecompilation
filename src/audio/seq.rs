@@ -5794,7 +5794,8 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_init(dst: usize, src: usize) {
         return;
     }
     let version = crate::game::layouts::RecNw4rSndSoundArchiveFileReaderInitSrc::at(src as usize).unk_6() as u32;
-    if version < 0x100 {
+    // observed 0x80275D94..0x80275DB8: 0x100 <= version <= 0x104.
+    if version < 0x100 || version > 0x104 {
         return;
     }
 
