@@ -203,10 +203,12 @@ pub unsafe fn da_en_iga_kuribo_execute_state_kyoro(actor: usize) {
     call1(D_EN_EN_BG_CHECK, actor as u32);
     if call1(FANM_IS_STOP, iga.walk_anm_addr()) != 0 {
         let mut point = GuestLocal::new([0u32; 4]);
+        // 0x80A80B98: the sound object is loaded before the conversion.
+        let manager = platform::read_u32(ENEMY_SOUND);
         call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,
-            platform::read_u32(ENEMY_SOUND),
+            manager,
             499,
             point.as_ptr() as u32,
             0,
@@ -1029,10 +1031,12 @@ pub unsafe fn iga_kuribo_set_164_to_170_clear_flag_200_play_sound_500_80a803f0(a
     body.set_flags_120(body.flags_120() & 0xFFFF_FDFF);
 
     let mut point = GuestLocal::new([0u32; 4]);
+    // 0x80A80440: the sound object is loaded before the conversion.
+    let manager = platform::read_u32(ENEMY_SOUND);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(ENEMY_SOUND),
+        manager,
         500,
         point.as_ptr() as u32,
         0,

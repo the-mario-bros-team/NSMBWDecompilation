@@ -1438,6 +1438,8 @@ pub unsafe fn crasher_handle_event_1a2_then_forward_80a47b90(actor: usize, other
             );
             if accepted != 0 {
                 let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+                // 0x80A47C2C: the sound object is loaded before the conversion.
+                let sound = platform::read_u32(DATA_80429D60);
                 call2(
                     D_AUDIO_CVT_SND_OBJCT_POS,
                     position.as_mut_ptr() as u32,
@@ -1445,7 +1447,7 @@ pub unsafe fn crasher_handle_event_1a2_then_forward_80a47b90(actor: usize, other
                 );
                 call4(
                     SND_OBJCT_CMN_MAP_START_SOUND,
-                    platform::read_u32(DATA_80429D60),
+                    sound,
                     0x2D1,
                     position.as_mut_ptr() as u32,
                     0,
@@ -1752,6 +1754,8 @@ pub unsafe fn crasher_play_indexed_sound_from_child_80a48620(actor: usize, child
         object_position.as_mut_ptr() as u32,
         actor as u32,
     );
+    // 0x80A486DC: the sound object is loaded between the two calls.
+    let sound = platform::read_u32(DATA_80429D5C);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
         sound_position.as_mut_ptr() as u32,
@@ -1759,7 +1763,7 @@ pub unsafe fn crasher_play_indexed_sound_from_child_80a48620(actor: usize, child
     );
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(DATA_80429D5C),
+        sound,
         crate::game::layouts::AgTblSoundIds::at(crate::platform::rel(SOUND_IDS)).item_0(index as usize),
         sound_position.as_mut_ptr() as u32,
         0,
@@ -1800,6 +1804,8 @@ pub unsafe fn crasher_play_sound_on_frame_0_or_12_80a48730(actor: usize) {
     let frame = call1_ret_f32(BANM_GET_FRAME, crasher.anim_clip_addr()) as i32;
     if (frame == 0 || frame == 0xC) && crasher.sound_countdown() == 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+        // 0x80A48794: the sound object is loaded before the conversion.
+        let sound = platform::read_u32(DATA_80429D5C);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
@@ -1807,7 +1813,7 @@ pub unsafe fn crasher_play_sound_on_frame_0_or_12_80a48730(actor: usize) {
         );
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,
-            platform::read_u32(DATA_80429D5C),
+            sound,
             0x218,
             position.as_mut_ptr() as u32,
             0,

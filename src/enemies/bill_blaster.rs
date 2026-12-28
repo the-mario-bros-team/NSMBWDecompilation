@@ -545,6 +545,12 @@ pub unsafe fn da_en_kanon_execute_state_get_up(this: usize) {
     }
 
     if !armed && kanon.alert_played() == 0 {
+        // 0x80AA0D50: the variant is loaded before the store and the conversion.
+        let id = if kanon.variant() == 1 {
+            0x1D6
+        } else {
+            0x1D3
+        };
         kanon.set_alert_played(1);
         let sound = platform::read_u32(DAT_80429D5C);
         let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
@@ -553,11 +559,6 @@ pub unsafe fn da_en_kanon_execute_state_get_up(this: usize) {
             position.as_mut_ptr() as u32,
             body.pos().addr,
         );
-        let id = if kanon.variant() == 1 {
-            0x1D6
-        } else {
-            0x1D3
-        };
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,
             sound,
