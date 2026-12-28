@@ -16423,7 +16423,7 @@ pub unsafe fn bta_dm_rmt_name(record: usize) {
                 BTM_READ_REMOTE_NAME,
                 (cur + 2) as u32,
                 0x801F_BF24usize as u32,
-            ) != 1
+            ) & 0xFF != 1
             {
                 platform::call1(0x801F_A88C, BTA_DM_TIMER_NODE as u32);
                 let cur = platform::read_u32(BTA_DM_INQUIRY_RECORD) as usize;
@@ -16975,7 +16975,7 @@ pub unsafe fn bta_dm_pin_cback(addr: u32, code: usize, name: usize) -> u32 {
         platform::write_u8(BTA_DM_PIN_CODE, platform::read_u8(code));
         crate::game::layouts::BtaDmPinCodeRecord::at(BTA_DM_PIN_CODE).set_unk_1(platform::read_u8(code + 1));
         crate::game::layouts::BtaDmPinCodeRecord::at(BTA_DM_PIN_CODE).set_unk_2(platform::read_u8(code + 2));
-        if platform::call2(BTM_READ_REMOTE_NAME, addr, 0x801F_C104usize as u32) == 1 {
+        if platform::call2(BTM_READ_REMOTE_NAME, addr, 0x801F_C104usize as u32) & 0xFF == 1 {
             return 1;
         }
         if platform::read_u8(SDA_BTA_TRACE_LEVEL) > 1 {

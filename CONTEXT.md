@@ -392,6 +392,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` fourth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The 199 "pass" rows of `diff-test` with a different call target that a nesting check could not explain:
+  150 artifacts, 49 errors, each hunk confirmed by a second reader (0 wrong).
+  - Can change behaviour: `0x80C22CA0` (Bowser: four state ids were passed as 0; the listing passes
+    `0x808290F4`, `0x8082C83C`, `0x8082D8E8`, `0x8082D710`, `lis 0x8083` at `0x80C22D48..0x80C22D54`; also the
+    trail limit and the order of the `0x80162D50` lookup), `0x801F9490` (pool failure is `0xFF`; state byte
+    `+0x13`), `0x801FBE08` (the callback's flag from the payload), `0x802D8B10` (message alone in `r5`),
+    `0x80727720` (`+0x12C` read again), `0x80AFB3D0` (combo count after `0x800A7C00`).
+  - WHY THE BOWSER ZEROS: the body came from an export of the unrelocated module, where a relocated
+    `lis rX,0` / `addi` reads as zero. A script compared, for 22,007 REL bodies, the module addresses the
+    listing passes with the literal zeros the Rust passes (it flags the old Bowser body) and found no other;
+    82 of its 133 weaker candidates were read by hand, 50 were not.
+  - Harmless: 25 bodies load the sound object (and actor id) before the position conversion as the listing
+    does; `0x80197F00`/`0x80198C30` (second `0x80275760` call); `0x8071E060`/`0x8071D500` (y before x);
+    `0x8007E1D0`, `0x80234B60`, `0x80210830`, `0x80211F18`, `0x80094DE0`, `0x801214A0`, `0x80121B00`, `0x801F44C0`,
+    `0x801FB0C4`, `0x801FB1D8`, `0x801FE174`, `0x801FE43C`, `0x806D96A0`, `0x8077E760`, `0x80B01350`; and the
+    byte mask on the result of `0x80204A0C` in `0x801FB3FC` and `0x801FC1C4`.
+  - Seen, not changed: `obj_wendy.rs` sound `0x552` in `0x8071D500` asks x before y (listing `0x8071DAAC`);
+    `0x80A15310` passes the volume without `extsh` (`0x80A153B4`); the Rust of the callers of `0x80204A0C`
+    at `0x8020C8C4` and `0x8020CAA4` was not looked at.
 - **2026-12-27, Claude (mothy), `mothy/staging` third batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The 51 "pass" rows of `diff-test` where the Rust side called an empty pointer (plus 3 "takes a local"
   rows): in every row the pointer is a vtable call inside a callee that Rust runs natively, so the reason
