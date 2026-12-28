@@ -335,11 +335,14 @@ pub unsafe fn side_pos_set(this: usize, point: usize, flag: u32, angle: i16) {
 /// medium - every offset, call and store is literal; the dropped heading
 /// argument of the first call is the only inference.
 pub unsafe fn draw_800c07b0(this: usize) {
-    let angles = [
+    // observed: one angle triple at r1+0x2C, handed by address to 0x80064AF0 at
+    // 0x800C0834, 0x800C0928 and 0x800C0A3C. The backends in the table
+    // 0x802F4A18 only move the position.
+    let mut angles = crate::platform::GuestLocal::new( [
         read_u16(this + DBaseActor::OFFSET_ACCEL),
         DaLiftNormalModelDraw::at(this).unk_11e(),
         read_u16(this + DBaseActor::OFFSET_FLAGS_120),
-    ];
+    ]);
     let heading = angles[2] as i16;
     let zero = read_f32(W106_F_6880);
     let mut point = crate::platform::GuestLocal::new( [
@@ -349,7 +352,7 @@ pub unsafe fn draw_800c07b0(this: usize) {
     ]);
     crate::platform::in_frame(0x800C_0570, || side_pos_set(this, point.as_mut_ptr() as usize, 0, heading));
     let translate = [zero, zero, zero];
-    w106_bind_model(this, 0x20, &mut point, angles, &translate);
+    w106_bind_model(this, 0x20, &mut point, &mut angles, &translate);
 
     if read_f32(this + DBaseActor::OFFSET_DRAW_ENABLED) != read_f32(W106_F_6868) {
         let mut second = crate::platform::GuestLocal::new( [
@@ -359,7 +362,7 @@ pub unsafe fn draw_800c07b0(this: usize) {
         ]);
         // `stfs f4,0x58(r1)`: `+0x124` is the vector's first word (x).
         let offset = [read_f32(this + DBaseActor::OFFSET_DRAW_ENABLED), zero, zero];
-        w106_bind_model(this, 0x60, &mut second, angles, &offset);
+        w106_bind_model(this, 0x60, &mut second, &mut angles, &offset);
     }
 
     let mut third = crate::platform::GuestLocal::new( [
@@ -367,10 +370,12 @@ pub unsafe fn draw_800c07b0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
         crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + DBaseActor::OFFSET_ANGLE),
     ]);
+    // observed: 0x800C09E8 `lha r6,0x30(r1)`, read from the triple again.
+    let heading = angles[2] as i16;
     crate::platform::in_frame(0x800C_0570, || side_pos_set(this, third.as_mut_ptr() as usize, 1, heading));
     if DaLiftNormalModelDraw::at(this).unk_12c() == 1 {
         third[2] -= read_f32(W106_F_6878);
     }
     let translate = [zero, zero, zero];
-    w106_bind_model(this, 0xA0, &mut third, angles, &translate);
+    w106_bind_model(this, 0xA0, &mut third, &mut angles, &translate);
 }

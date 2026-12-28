@@ -468,6 +468,8 @@ pub unsafe fn da_ice_ball_water_splash(height: f64, object: usize) {
     source[0] = DBaseActor::at(object).pos().x().to_bits();
     source[1] = height_f.to_bits();
     source[2] = platform::read_u32(SDA2_BASE - 0x59E8);
+    // observed: the sound object is loaded before the conversion.
+    let sound = platform::read_u32(SDA_5920_WORD);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
     platform::call2(
         FUN_8006A4B0,
@@ -476,7 +478,7 @@ pub unsafe fn da_ice_ball_water_splash(height: f64, object: usize) {
     );
     platform::call4(
         FUN_80198C30,
-        platform::read_u32(SDA_5920_WORD),
+        sound,
         0x265,
         record.as_ptr() as u32,
         0,
@@ -540,6 +542,8 @@ pub unsafe fn da_ice_ball_yogan_splash(height: f64, object: usize) {
     source[0] = DBaseActor::at(object).pos().x().to_bits();
     source[1] = height_f.to_bits();
     source[2] = platform::read_u32(SDA2_BASE - 0x59E8);
+    // observed: the sound object is loaded before the conversion.
+    let sound = platform::read_u32(SDA_5920_WORD);
     let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     platform::call2(
         FUN_8006A4B0,
@@ -548,7 +552,7 @@ pub unsafe fn da_ice_ball_yogan_splash(height: f64, object: usize) {
     );
     platform::call4(
         FUN_80198C30,
-        platform::read_u32(SDA_5920_WORD),
+        sound,
         0x284,
         record.as_ptr() as u32,
         0,
@@ -606,6 +610,8 @@ pub unsafe fn da_ice_ball_poison_splash(height: f64, object: usize) {
     source[0] = DBaseActor::at(object).pos().x().to_bits();
     source[1] = height_f.to_bits();
     source[2] = platform::read_u32(SDA2_BASE - 0x59E8);
+    // observed: the sound object is loaded before the conversion.
+    let sound = platform::read_u32(SDA_5920_WORD);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
     platform::call2(
         FUN_8006A4B0,
@@ -614,7 +620,7 @@ pub unsafe fn da_ice_ball_poison_splash(height: f64, object: usize) {
     );
     platform::call4(
         FUN_80198C30,
-        platform::read_u32(SDA_5920_WORD),
+        sound,
         0x283,
         record.as_ptr() as u32,
         0,

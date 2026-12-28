@@ -13603,6 +13603,8 @@ pub unsafe fn d_ac_py_jump_set(object: usize, record: usize) {
     if platform::call2(FUN_80056CF0, object as u32, 0xC0) != 0 {
         mode = 0;
     }
+    // observed: 0x80128070 reads the flags again.
+    let bits = crate::game::layouts::DaPlBase::at(object as usize).flags_10d4();
     if (bits & 0x1800_0000) != 0
         || crate::game::layouts::DAcPy::at(object as usize).unk_1568() == 0
         || vcall60_0(object, 0x3C8) != 0
@@ -17664,14 +17666,17 @@ pub unsafe fn d_ac_py_set_spin_jump_effect_sub(object: usize, arg: u32) {
     let mut entry_b = crate::platform::GuestLocal::new( [0.0f32; 4]);
     let mut entry_e = crate::platform::GuestLocal::new( [0.0f32; 4]);
     platform::call3(W102_FUN_800D5790, model as u32, entry_b.as_mut_ptr() as u32, 0x0B);
+    // observed: 0x80129088 loads the model again.
+    let model = crate::game::layouts::DAcPy::at(object as usize).model() as usize;
     platform::call3(W102_FUN_800D5790, model as u32, entry_e.as_mut_ptr() as u32, 0x0E);
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(object as usize).pos().x(),
         read_f32(R2_5914_FOUR) + (entry_e[1] + entry_b[1]) * read_f32(R2_591C_HALF),
         crate::game::layouts::DBaseActor::at(object as usize).pos().z(),
     ]);
-    let slot = vcall60_1(object, 0xE8, 0xFFFF_FFFF) & 0xFF;
+    // observed: 0x801290C8 reads the state before the call.
     let table_state = crate::game::layouts::DaPlBase::at(object as usize).unk_14d4() as i32;
+    let slot = vcall60_1(object, 0xE8, 0xFFFF_FFFF) & 0xFF;
     let base = if table_state < 2 || table_state > 3 {
         W102_DAT_802F4E28
     } else {

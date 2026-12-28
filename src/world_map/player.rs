@@ -9630,6 +9630,8 @@ pub unsafe fn wm_effect_transition_spawn(object: usize, when: i32) {
             RecWmEffectTransitionSpawnDescriptor::at(descriptor).unk_152() as u32,
         );
     }
+    // observed: 0x801012B0 reads `+0x1D0` again.
+    let descriptor = RecWmEffectTransitionSpawnObject::at(object).unk_1d0() as usize;
     call_f64_u32_u32_u32_u32(
         FUN_80105060,
         read_f32(R2_5F9C_ZERO) as f64,
