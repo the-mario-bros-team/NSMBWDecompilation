@@ -5335,11 +5335,13 @@ pub unsafe fn d_ac_py_set_kani_action_hang(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0x8000 as u16) as i16);
     crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(read_f32(R2_5928_ZERO));
     let controller = crate::game::layouts::DAcPy::at(actor as usize).model() as usize;
-    vcall_f64_f64_u32(
-        controller,
-        0x5C,
+    let slot = platform::read_u32(platform::read_u32(controller) as usize + 0x5C) as usize;
+    let apply = crate::platform::guest_fn!(slot, fn(f64, f64, f64, usize, u32));
+    apply(
         read_f32(G_803710B4) as f64,
         read_f32(G_803710B8) as f64,
+        read_f32(R2_5928_ZERO) as f64,
+        controller,
         0x3E,
     );
     vcall60_2(actor, 0x434, 0x22, 0);

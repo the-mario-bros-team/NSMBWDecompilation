@@ -355,8 +355,8 @@ pub unsafe fn bind_pata_model_80add570(this: usize) {
     let model = call3(
         W130_FN_800DF180,
         platform::read_u32(W130_PTR_8042A038) + 4,
-        crate::platform::rel(W130_STR_BLOCK_PATA_BRRES),
         crate::platform::rel(W130_STR_BLOCK_PATA),
+        crate::platform::rel(W130_STR_BLOCK_PATA_BRRES),
     );
     DaEnPataBlock::at(this).set_model(model);
 

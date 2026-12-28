@@ -13783,6 +13783,9 @@ pub(crate) const C262_F32_ZERO_7D80: usize = SDA2_BASE - 0x7D80;
 /// `r2 - 0x7D78` (`0x8042B308`): `f32 1.0`, the notice scale of the turn
 /// bodies and the bind scale stored by `0x801680E0`.
 pub(crate) const C262_F32_ONE_7D78: usize = SDA2_BASE - 0x7D78;
+/// `r2 - 0x7D5C` (`0x8042B324`): `f32 2.0`, the `y - 2.0` / `z + 2.0`
+/// displacement of the [`rebuild_ice_render_record_80024b10`] record.
+pub(crate) const C262_F32_2_7D5C: usize = SDA2_BASE - 0x7D5C;
 /// `r2 - 0x7D54` (`0x8042B32C`): `f32 1.3`, first triple of the
 /// [`rebuild_ice_render_record_80024b10`] record.
 pub(crate) const C262_F32_1P3_7D54: usize = SDA2_BASE - 0x7D54;
@@ -14092,19 +14095,19 @@ pub unsafe fn rebuild_ice_render_record_80024b10(this: usize) -> u32 {
     let x = ice_mng.unk_ac();
     let y = ice_mng.unk_b0();
     let z = ice_mng.unk_b4();
+    let two = read_f32(C262_F32_2_7D5C);
     let one_point_one = read_f32(C262_F32_1P1_7D50);
     let one_point_three = read_f32(C262_F32_1P3_7D54);
-    let four = read_f32(C262_F32_4_7D40);
     let one_point_one_three = read_f32(C262_F32_1P13_7D4C);
     let zero = read_f32(C262_F32_ZERO_7D80);
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
     record[0] = 1;
     record[1] = x.to_bits();
-    record[2] = (y - one_point_one).to_bits();
-    record[3] = (z + one_point_one).to_bits();
+    record[2] = (y - two).to_bits();
+    record[3] = (z + two).to_bits();
     record[4] = one_point_three.to_bits();
-    record[5] = four.to_bits();
+    record[5] = one_point_one.to_bits();
     record[6] = one_point_one_three.to_bits();
     for word in record.iter_mut().skip(7) {
         *word = zero.to_bits();

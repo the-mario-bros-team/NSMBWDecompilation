@@ -1010,13 +1010,13 @@ pub unsafe fn reset_idle_animation_8077e570(actor: usize) {
     let sub_member_1cc = WmSubPlayerUnk1cc::at(view);
     let model = sub_member_1cc.unk_4() as usize;
     let model_obj = WmSubPlayerUnk1ccUnk4::at(model);
-    f32_of_f32(
+    let frame = f32_of_f32(
         0x800B_2F10,
         model_obj.unk_50() - platform::read_f32(crate::platform::rel(0x807C_F69C)),
     );
     let refresh = platform::read_u32(platform::read_u32(model) as usize + 0x84) as usize;
-    // observed: the export prints no argument, but the model is still in `r3`.
-    abi_call1!(refresh, model);
+    // observed: `0x800B2F10` leaves the random frame in `f1` for virtual `+0x84`.
+    call_f32_u32(refresh, frame, model as u32);
 }
 
 /// Snaps the model to the per-player bone offset and clears the effect flag.
@@ -1060,12 +1060,12 @@ pub unsafe fn reapply_sub_player_animation_8077e5e0(actor: usize) {
         model as u32,
         sub_member_294.unk_298(),
     );
-    f32_of_f32(
+    let frame = f32_of_f32(
         0x800B_2F10,
         model_obj.unk_50() - platform::read_f32(crate::platform::rel(0x807C_F69C)),
     );
     let refresh = platform::read_u32(platform::read_u32(model) as usize + 0x84) as usize;
-    abi_call1!(refresh, model);
+    call_f32_u32(refresh, frame, model as u32);
     sub_player.set_unk_2f8(0);
 }
 

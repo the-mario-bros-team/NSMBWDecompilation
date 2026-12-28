@@ -108,7 +108,7 @@ pub unsafe fn da_en_lkuribo_base_create_mdl(this: usize) {
         0,
     );
 
-    let mut second = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + DaEnLkuriboBase::OFFSET_UNK_540), p32(S_KURIBO_BIG_D)));
+    let mut second = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + DaEnLkuriboBase::OFFSET_UNK_540), p32(S_KURIBO_ANIM_WALK_D)));
     crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_5bc(*second);
     platform::call6(
         ANM_TEX_PAT_CREATE,

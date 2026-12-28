@@ -118,25 +118,19 @@ pub unsafe fn wm_map_object_refresh(object: usize) -> u32 {
     let g0 = read_f32(G_80358B6C);
     let g1 = read_f32(G_80358B70);
     let mut values = crate::platform::GuestLocal::new( [0.0f32; 8]);
+    let y_center = read_f32(R2_567C_NEG4) + g1 * one * half;
     values[0] = g0 * one * half;
-                          // local_40
-    values[1] = read_f32(R2_567C_NEG4) + g1 * one * half; // local_3c
+    values[1] = -g1 * one * half + y_center;
     values[2] = -values[0];
-                               // local_38
-    values[3] = g1 * one * half + values[1];
-              // local_34
+    values[3] = g1 * one * half + y_center;
     values[4] = values[0];
-                                // local_30
-    values[5] = -g1 * one * half + values[1];
-             // local_2c
+    values[5] = values[1];
     values[6] = values[2];
-                                // local_28
     values[7] = values[3];
-                                // local_24
     let zero = platform::read_u32(R2_5680_ZERO);
     DBaseActor::at(object).center_offset().set_x(f32::from_bits(zero));
     DBaseActor::at(object).center_offset().set_z(f32::from_bits(zero));
-    DBaseActor::at(object).center_offset().set_y(values[1]);
+    DBaseActor::at(object).center_offset().set_y(y_center);
     // 0x8007FAD0 reads param_3[0..1] and param_4[0..1]; the original passes
     // &local_38 (values[2]) and &local_40 (values[0]).
     let bind = crate::platform::guest_fn!(FUN_8007FAD0, fn(usize, usize, usize, usize, usize, usize, usize, u32, u8, u32));

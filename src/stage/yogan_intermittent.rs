@@ -780,8 +780,8 @@ pub unsafe fn yogan_intermittent_build_firepillar_model(actor: usize) {
     let resource = abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_C28Cu32), // observed: "g3d/firepillar.brres"
-        crate::platform::rel(0x8081_C2A4u32)  // observed: "firepillar"
+        crate::platform::rel(0x8081_C2A4u32), // observed: "firepillar"
+        crate::platform::rel(0x8081_C28Cu32)  // observed: "g3d/firepillar.brres"
     );
     yogan_intermittent.set_unk_3ec(resource);
 
