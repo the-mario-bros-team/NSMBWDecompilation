@@ -491,8 +491,8 @@ pub unsafe fn da_en_crasher_initialize_state_attack_jump(actor: usize) {
     crasher.set_unk_638(4);
     crasher.set_record_id(5);
 
-    let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
-    if crate::game::layouts::DActor::at(actor as usize).facing() == side {
+    let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr); // 80A49298 compares the whole word
+    if crate::game::layouts::DActor::at(actor as usize).facing() as u32 == side {
         crasher.set_unk_65c(1);
     }
 }
@@ -634,8 +634,8 @@ pub unsafe fn da_en_crasher_execute_state_attack_walk(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
     crasher.set_record_id(0x1180_4101);
 
-    let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
-    if side != act.facing() && crasher.side_debounce() == 0 {
+    let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr); // 80A494D0 compares the whole word
+    if side != act.facing() as u32 && crasher.side_debounce() == 0 {
         if platform::in_frame(crate::platform::rel(0x80A4_88B0u32), || crasher_screen_cull_check_80a488b0(actor)) == 0 {
             crasher.set_side_debounce(0x20);
         } else {
