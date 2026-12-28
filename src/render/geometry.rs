@@ -3568,12 +3568,12 @@ pub unsafe fn d3d_tex_quad_snow_c_draw_tex_quad(this: usize) {
         // so the first eleven records keep the unrotated corners.
         if index > 10 {
             // observed 0x8000823C..0x8000831C: four phases, sine first. The
-            // angle is a signed halfword (`lha`, `psq_l` through GQR3).
+            // halfword goes through `psq_l` with GQR3 = 0x00050005 (u16, set
+            // at 0x8025EEF4): it is read unsigned.
             let angle = D3dTexQuadSnow::at(this).unk_1270();
-            let quarter = angle.wrapping_add(0x4000) as i16;
-            let half = angle.wrapping_add(0x8000) as i16;
-            let three_quarters = angle.wrapping_add(0xC000) as i16;
-            let angle = angle as i16;
+            let quarter = angle.wrapping_add(0x4000);
+            let half = angle.wrapping_add(0x8000);
+            let three_quarters = angle.wrapping_add(0xC000);
             sin0 = call_f32(FN_80237BD0, angle as f32 * phase_scale);
             cos0 = call_f32(FN_80237C40, angle as f32 * phase_scale);
             sin1 = call_f32(FN_80237BD0, quarter as f32 * phase_scale);
