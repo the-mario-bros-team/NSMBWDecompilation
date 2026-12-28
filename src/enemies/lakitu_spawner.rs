@@ -170,11 +170,8 @@ pub unsafe fn lakitu_spawner_is_other_in_slot_camera_rect_80b19cb0(this: usize, 
 
     let px = DBaseActor::at(other).pos().x();
     let py = DBaseActor::at(other).pos().y();
-    if px < x || x + width < px || y < py || py < y - height {
-        0
-    } else {
-        1
-    }
+    // observed 0x80B19D34..0x80B19D68: four `fcmpo` + `cror` + `bne`, so a NaN is outside.
+    u32::from(x <= px && px <= x + width && py <= y && y - height <= py)
 }
 
 /// Counts the active players whose class byte differs from this spawner's. It retires the spawner

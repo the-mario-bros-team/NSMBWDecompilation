@@ -227,10 +227,11 @@ pub unsafe fn waki_fire_point_in_rect_80747a80(actor: usize, point: usize) -> u3
     }
 
     // observed: `countLeadingZeros(y < bottom) >> 5` is 1 when `y >= bottom`.
-    if y >= fire.rect_bottom() {
-        1
-    } else {
+    // observed 0x80747AC8..0x80747AD8: the result is `!(y < bottom)`, so a NaN gives 1.
+    if y < fire.rect_bottom() {
         0
+    } else {
+        1
     }
 }
 
