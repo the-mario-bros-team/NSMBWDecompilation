@@ -34131,7 +34131,8 @@ pub unsafe fn nw4r_g3d_calc_world(matrices: u32, state_words: u32, commands: usi
             }
             write_u32(words + target * 4, format);
             let merge = if *node == 0 { 0 } else { read_u32(*node + 0x18) };
-            write_u32(words + target * 4, (format & 0xffff_ff00) | (merge & 0xff));
+            // observed 0x80251290/0x80251294: only the format is masked.
+            write_u32(words + target * 4, (format & 0xffff_ff00) | merge);
             if hooks != 0 && key == hook_key && read_u8(hooks + 4) & 2 != 0 {
                 let args = crate::platform::GuestLocal::new( [target_matrix as u32, target_vector as u32, (words + target * 4) as u32, ]);
                 let first = crate::platform::GuestLocal::new( read_u32(root) as u32);

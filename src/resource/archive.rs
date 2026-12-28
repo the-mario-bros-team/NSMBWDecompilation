@@ -27128,7 +27128,8 @@ pub unsafe fn nw4r_snd_detail_bank_note_on(this: usize, descriptor: usize) -> i3
     Nw4rSndDetailBankTarget::at(target as usize).set_unk_a8(Nw4rSndDetailBankDescriptor::at(descriptor).unk_4());
     Nw4rSndDetailBankTarget::at(target as usize).set_unk_ac(ArcUnk802654f0BlockPtrArr::at(block_ptr).unk_15() as u32);
     let time = platform::read_f32(SDA2_102_F32_4868);
-    let pitch = ((Nw4rSndDetailBankDescriptor::at(descriptor).unk_8()) as i32 as f64 / time as f64) as f32;
+    // observed 0x802655C8/0x802655DC: `fsubs` rounds the integer first, then `fdivs`.
+    let pitch = (Nw4rSndDetailBankDescriptor::at(descriptor).unk_8() as i32) as f32 / time;
     let amplitude = ArcUnk802654f0BlockPtrArr::at(block_ptr).unk_17() as f32 / time;
     Nw4rSndDetailBankTarget::at(target as usize).set_unk_90(pitch * pitch * amplitude);
     Nw4rSndDetailBankTarget::at(target as usize).set_unk_9c(ArcUnk802654f0BlockPtrArr::at(block_ptr).unk_18());

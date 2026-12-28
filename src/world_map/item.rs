@@ -235,17 +235,17 @@ pub unsafe fn da_wm_item_create_model(actor: usize) {
     abi_call3!(0x802E_1A68, path.as_mut_ptr() as u32, crate::platform::rel(0x8081_5D5Cu32), 99); // ".brres"
 
     // dRes_c::getRes on the resource manager's `dRes_c` member (+4).
-    let mut file = crate::platform::GuestLocal::new([abi_call3!(
+    item.set_model_res(abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
         platform::read_u32(crate::platform::rel(MODEL_NAMES) + kind * 4),
         path.as_mut_ptr() as u32
-    )]);
-    item.set_model_res(file[0]);
+    ));
 
     let res_mdl = abi_call2!(
         0x8023_9E30, // ResFile::GetResMdl
-        file.as_mut_ptr() as u32,
+        // observed 0x80767664: `addi r3,r29,444`, the member itself.
+        actor + DaWmItem::OFFSET_MODEL_RES,
         platform::read_u32(crate::platform::rel(MDL_NAMES) + kind * 4)
     );
     let mut model_holder = crate::platform::GuestLocal::new([res_mdl]);

@@ -8801,7 +8801,9 @@ pub unsafe fn skip_masked_task_80257f80(this: usize, index: u32, a: u32, b: u32)
     let nw4r_g3d_scn_group = Nw4rG3dScnGroup::at(this);
     let mut flag = 0u32;
     if index < 9 {
-        let bit = 1u32.wrapping_shl(index.wrapping_sub(1));
+        // observed 0x80257F88/0x80257F94: `addi r7,r4,-1` / `slw r7,r8,r7`; for
+        // index 0 the count is 63, which shifts the bit out.
+        let bit = if index == 0 { 0 } else { 1u32 << (index - 1) };
         if nw4r_g3d_scn_group.unk_cc() & bit != 0 {
             flag = 1;
         }

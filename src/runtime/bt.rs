@@ -16740,13 +16740,14 @@ pub unsafe fn btm_is_sco_active_by_bdaddr(bd_addr: u32) -> u32 {
     let mut index: u32 = 0;
 
     loop {
-        if BteBtmSco::at(record).conn_slot_in_use() == 4
-            && platform::call3(
-                COMPARE_BYTES,
-                (record + CONN_SLOT_BDADDR) as u32,
-                bd_addr,
-                6,
-            ) == 0
+        // observed 0x802076AC / 0x802076B8: the address compare comes first.
+        if platform::call3(
+            COMPARE_BYTES,
+            (record + CONN_SLOT_BDADDR) as u32,
+            bd_addr,
+            6,
+        ) == 0
+            && BteBtmSco::at(record).conn_slot_in_use() == 4
         {
             return 1;
         }
@@ -49403,7 +49404,8 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                         LOG_3,
                         0x0009_0000,
                         S_RFC_PORT_ERROR_STATE,
-                        state as u32,
+                        // observed 0x8021B8E0: the state is read again after the close.
+                        bte_port.rf_dlc_event_state() as u32,
                         event,
                     );
                 }
@@ -49609,7 +49611,8 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                         LOG_3,
                         0x0009_0000,
                         S_RFC_PORT_ERROR_STATE,
-                        state as u32,
+                        // observed 0x8021BF5C: the state is read again after the close.
+                        bte_port.rf_dlc_event_state() as u32,
                         event,
                     );
                 }

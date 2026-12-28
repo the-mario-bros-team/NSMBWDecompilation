@@ -287,7 +287,8 @@ pub unsafe fn destroy_member_then_free_when_flagged_8060c250(this: usize, count:
 /// `corseClear_<region>_inText.brlan` names (observed in the REL).
 pub unsafe fn load_course_clear_layout_8060c400(this: usize) -> bool {
     let course_clear = DCourseClear::at(this);
-    let loaded = abi_call3!(0x800C_8CB0, this + DCourseClear::OFFSET_LAYOUT, crate::platform::rel(0x807D_366Cu32), 1);
+    // observed 0x8060C424: `addi r4,r31,684` = 0x807D386C, "corseClear/corseClear.arc".
+    let loaded = abi_call3!(0x800C_8CB0, this + DCourseClear::OFFSET_LAYOUT, crate::platform::rel(0x807D_386Cu32), 1);
     if loaded == 0 {
         return false;
     }
