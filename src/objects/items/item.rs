@@ -921,7 +921,8 @@ pub unsafe fn step_item_toward_target_80a86610(actor: usize) -> u32 {
         }
     } else if current > goal {
         current -= step;
-        if !(current >= goal) {
+        // 0x80A86650 `bge`: a NaN keeps the stepped value.
+        if current < goal {
             reached = 1;
             current = goal;
         }

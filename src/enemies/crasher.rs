@@ -1433,7 +1433,8 @@ pub unsafe fn crasher_handle_event_1a2_then_forward_80a47b90(actor: usize, other
             let accepted = call2(
                 crate::platform::rel(W109_FN_806550B0),
                 owner as u32,
-                (read_f32(crate::platform::rel(ZERO)) <= value) as u32,
+                // 0x80A47C0C `bge`: only a value below zero gives 0.
+                u32::from(!(value < read_f32(crate::platform::rel(ZERO)))),
             );
             if accepted != 0 {
                 let mut position = crate::platform::GuestLocal::new( [0u32; 2]);

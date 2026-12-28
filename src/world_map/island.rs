@@ -562,9 +562,9 @@ pub unsafe fn da_wm_island_update_fog(actor: usize) {
     }
     island.set_fog_index(island.fog_index_request());
     let mut res_mdl = crate::platform::GuestLocal::new([abi_call1!(0x8016_8400, island.model_addr())]);
-    let count = abi_call1!(0x8023_B8C0, res_mdl.as_mut_ptr() as u32); // GetResMatNumEntries
     let mut index = 0u32;
-    while index < count {
+    // 0x8076698C: GetResMatNumEntries is asked before every round.
+    while index < abi_call1!(0x8023_B8C0, res_mdl.as_mut_ptr() as u32) {
         // The model's scene object (`mdl_c + 4`), used only if it is a ScnMdl.
         let scene_object = platform::read_u32(island.model_addr() as usize + 4) as usize;
         let mut scene_model = 0usize;

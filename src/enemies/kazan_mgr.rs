@@ -631,7 +631,8 @@ pub unsafe fn kazan_mgr_is_any_player_in_stage_rect_806b05a0(actor: usize) -> u3
             let y = DBaseActor::at(player).pos().y();
             if rect[0] <= x
                 && x < rect[0] + rect[2]
-                && rect[1] <= y
+                // 0x806B0668: `y <= top`; the rectangle extends downwards.
+                && y <= rect[1]
                 && rect[1] - rect[3] < y
             {
                 return 1;
