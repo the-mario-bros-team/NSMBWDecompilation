@@ -23432,8 +23432,10 @@ unsafe fn wave104_spawn_player_se(
         return 0;
     }
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
+    // observed: the word is asked for twice, once for the limit and once for
+    // the refuse flag (`bl 0x80275760` at `0x80197F48` and `0x80197F5C`).
+    let mut limit = platform::call2(FN_80275760, owner, id) & 0xF;
     let raw = platform::call2(FN_80275760, owner, id);
-    let mut limit = raw & 0xF;
     // observed: a 0x20-byte status block at `sp+0x18`.
     let mut status = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 8]);
     platform::call3(FN_80275780, owner, id, status.as_mut_ptr() as u32);

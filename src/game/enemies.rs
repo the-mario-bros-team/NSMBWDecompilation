@@ -25232,9 +25232,10 @@ pub unsafe fn post_effect_play_sound_800973f0(this: usize, position: usize, scal
 
     let mut screen = crate::platform::GuestLocal::new( [0u32; 2]);
     let screen_addr = screen.as_mut_ptr() as usize;
+    let sound_object = platform::read_u32(W233D_SOUND_OBJECT_8042_9D60);
     platform::in_frame(0x8006_A4B0u32, || crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(screen_addr, record_addr));
     platform::in_frame(0x8019_8C30u32, || crate::audio::ax::snd_objct_cmn_map_start_sound(
-        platform::read_u32(W233D_SOUND_OBJECT_8042_9D60),
+        sound_object,
         0x284,
         screen_addr as u32,
         0,
@@ -25246,8 +25247,8 @@ pub unsafe fn post_effect_play_sound_800973f0(this: usize, position: usize, scal
     };
     w233d_call_f32_f32_u32_u32(
         0x8007_8410usize,
-        x,
-        y,
+        read_f32(position),
+        read_f32(position + 4),
         platform::read_u32(W233D_SCENE_OBJECT_8042_9DD0),
         tag,
     );
@@ -25319,9 +25320,10 @@ pub unsafe fn post_water_splash_effect_with_sound_800974f0(this: usize, position
 
     let mut screen = crate::platform::GuestLocal::new( [0u32; 2]);
     let screen_addr = screen.as_mut_ptr() as usize;
-    platform::in_frame(0x8006_A4B0u32, || crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(screen_addr, record_addr));
+    let sound_object = platform::read_u32(W233D_SOUND_OBJECT_8042_9D60);
+    platform::in_frame(0x8006_A4B0u32, || crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(screen_addr, position));
     platform::in_frame(0x8019_8C30u32, || crate::audio::ax::snd_objct_cmn_map_start_sound(
-        platform::read_u32(W233D_SOUND_OBJECT_8042_9D60),
+        sound_object,
         0x283,
         screen_addr as u32,
         0,
@@ -25333,8 +25335,8 @@ pub unsafe fn post_water_splash_effect_with_sound_800974f0(this: usize, position
     };
     w233d_call_f32_f32_u32_u32(
         0x8007_8410usize,
-        x,
-        y,
+        read_f32(position),
+        read_f32(position + 4),
         platform::read_u32(W233D_SCENE_OBJECT_8042_9DD0),
         tag,
     );
@@ -28023,9 +28025,10 @@ pub unsafe fn play_se_by_bit_800a1c00(this: usize) {
 /// high - the id, the offsets and the call order are literal.
 pub unsafe fn play_se_379_800a1bb0(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
+    let sound_object = platform::read_u32(SOUND_OBJECT_8042_9D5C_D237);
     platform::in_frame(0x8006_A4B0u32, || crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(point.as_mut_ptr() as usize, this + DBaseActor::OFFSET_POS));
     platform::in_frame(0x8019_7F00u32, || crate::audio::ax::snd_objct_cmn_emy_start_sound(
-        platform::read_u32(SOUND_OBJECT_8042_9D5C_D237),
+        sound_object,
         379,
         point.as_ptr() as u32,
         0,
@@ -29946,9 +29949,10 @@ pub unsafe fn spawn_impact_effect_80095530(this: usize, point: usize) {
 /// literal.
 pub unsafe fn play_se_379_80095580(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
+    let sound_object = platform::read_u32(SOUND_8042_9D5C_C241);
     platform::in_frame(0x8006_A4B0u32, || crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(point.as_mut_ptr() as usize, this + DBaseActor::OFFSET_POS));
     platform::in_frame(0x8019_7F00u32, || crate::audio::ax::snd_objct_cmn_emy_start_sound(
-        platform::read_u32(SOUND_8042_9D5C_C241),
+        sound_object,
         379,
         point.as_ptr() as u32,
         0,

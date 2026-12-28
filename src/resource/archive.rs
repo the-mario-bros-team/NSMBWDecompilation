@@ -57907,7 +57907,8 @@ pub unsafe fn calc_effects_all_groups_802d8a90(this: usize, message: u32) {
 pub unsafe fn calc_effects_one_group_802d8b10(this: usize, index: u32, message: u32) {
     let effect_table = crate::render::gx_band::nw4r_ef_effect_system_get_instance();
     let base = ArcUnk802d01b0::at(this).unk_14();
-    platform::in_frame(0x8028_6B70, || crate::render::gx_band::nw4r_ef_effect_system_calc(effect_table, base | index, base | message));
+    // observed 0x802D8B3C: `mr r5,r31` passes the message alone; only r4 is or-ed.
+    platform::in_frame(0x8028_6B70, || crate::render::gx_band::nw4r_ef_effect_system_calc(effect_table, base | index, message));
 }
 
 // ---------------------------------------------------------------------------
