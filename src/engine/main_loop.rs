@@ -7269,15 +7269,17 @@ pub unsafe fn trktest_for_packet() -> u32 {
     let _ = trk_set_buffer_position(*buffer as usize, 0);
     let mut header = crate::platform::GuestLocal::new( [0_u32; 0x40]);
     let handler = platform::read_u32(HANDLER_SLOT_804256E0) as usize;
-    let mut rc = platform::call2(handler, header.as_mut_ptr() as u32, 0x40) as i32;
+    let rc = platform::call2(handler, header.as_mut_ptr() as u32, 0x40) as i32;
     if rc == 0 {
-        rc = trkappend_buffer_ui8(*buffer as usize, header.as_mut_ptr() as usize, 0x40);
-        if rc == 0 && header[0] > 0x40 {
+        // 0x802E9D9C: the append result is not tested; the size compare at
+        // 0x802E9DA8 is signed.
+        let _ = trkappend_buffer_ui8(*buffer as usize, header.as_mut_ptr() as usize, 0x40);
+        if header[0].wrapping_sub(0x40) as i32 > 0 {
             let mut payload = crate::platform::GuestLocal::new( [0_u8; 2188]);
             let handler = platform::read_u32(HANDLER_SLOT_804256E0) as usize;
             // observed 0x802E9DA8/0x802E9DB4: `addic. r4,r3,-64` then
             // `bl 0x802E98B4` - the transport read gets the payload size.
-            rc = platform::call2(
+            let rc = platform::call2(
                 handler,
                 payload.as_mut_ptr() as u32,
                 header[0].wrapping_sub(0x40),

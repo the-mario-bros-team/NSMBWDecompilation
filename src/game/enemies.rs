@@ -26061,7 +26061,7 @@ pub unsafe fn dispatch_contact_mode2_80098b60(this: usize, other: usize, event: 
         let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
         let gate = DEnBossCVtable::at(vtable).unk_338() as usize;
         if call1(gate, this as u32) == 0 {
-            platform::in_frame(0x8009_8D90u32, || crate::game::stage::d_en_boss_fumi_proc(this, actor));
+            platform::in_frame(0x8009_8D90u32, || crate::game::stage::d_en_boss_fumi_proc(this, platform::read_u32(event + 4) as usize));
         }
         return;
     }
@@ -27342,56 +27342,64 @@ pub unsafe fn reduce_counter_on_fireball_hit_80099060(this: usize, other: usize,
         DEnCUnk5f8Unk0::at(source_vtable).unk_1c() as usize,
         source as u32,
     );
-    let after = saved.wrapping_sub(amount as i32);
+    // 0x800990D4: the counter is read again after the call.
+    let after = DEnCUnk5f8::at(source).unk_4().wrapping_sub(amount as i32);
     DEnCUnk5f8::at(source).set_unk_4((after as u32) as i32);
     if after > 0 {
+        let source_vtable = DEnCUnk5f8::at(source).unk_0() as usize;
         call2(
             DEnCUnk5f8Unk0::at(source_vtable).unk_3c() as usize,
             source as u32,
             amount,
         );
     }
+    // 0x80099100: read again before the drain store; this value is compared.
+    let now = DEnCUnk5f8::at(source).unk_4();
     if platform::read_u8(W235F_DRAIN_MODE_8042_FBE8) != 0 {
-        DEnCUnk5f8::at(source).set_unk_4(0);
+        DEnCUnk5f8::at(DEn::at(this).unk_5f8() as usize).set_unk_4(0);
     }
-    if after >= saved {
+    if now >= saved {
         platform::in_frame(0x8009_7E50u32, || crate::game::stage::d_en_fireball_invalid(this as u32, other as u32, event));
         return 1;
     }
 
-    let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
+    // Every slot call below loads the actor's vtable again.
+    let vtable = || DEnCVtable::at(platform::read_u32(this + DEn::OFFSET_VPTR) as usize);
+    let source = DEn::at(this).unk_5f8() as usize;
     if DEnCUnk5f8::at(source).unk_4() > 0 {
-        let count = call1(DEnCVtable::at(vtable).unk_2e4() as usize, this as u32);
+        let count = call1(vtable().unk_2e4() as usize, this as u32);
         DEn::at(this).set_unk_540(count);
-        call1(DEnCVtable::at(vtable).unk_2d8() as usize, this as u32);
-        call1(DEnCVtable::at(vtable).unk_354() as usize, this as u32);
-        call1(DEnCVtable::at(vtable).unk_374() as usize, this as u32);
+        call1(vtable().unk_2d8() as usize, this as u32);
+        call1(vtable().unk_354() as usize, this as u32);
+        call1(vtable().unk_374() as usize, this as u32);
         call2(
-            DEnCVtable::at(vtable).unk_2fc() as usize,
+            vtable().unk_2fc() as usize,
             this as u32,
             actor as u32,
         );
-        call1(DEnCVtable::at(vtable).unk_32c() as usize, this as u32);
+        call1(vtable().unk_32c() as usize, this as u32);
     } else {
         DEnCUnk5f8::at(source).set_unk_4(0);
-        let count = call1(DEnCVtable::at(vtable).unk_2e4() as usize, this as u32);
+        let count = call1(vtable().unk_2e4() as usize, this as u32);
         DEn::at(this).set_unk_540(count);
-        call1(DEnCVtable::at(vtable).unk_2d8() as usize, this as u32);
-        call1(DEnCVtable::at(vtable).unk_354() as usize, this as u32);
-        call1(DEnCVtable::at(vtable).unk_378() as usize, this as u32);
-        call1(DEnCVtable::at(vtable).unk_2f0() as usize, this as u32);
+        call1(vtable().unk_2d8() as usize, this as u32);
+        call1(vtable().unk_354() as usize, this as u32);
+        call1(vtable().unk_378() as usize, this as u32);
+        call1(vtable().unk_2f0() as usize, this as u32);
         let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+        // 0x800991C0: the manager is loaded before the call.
+        let demo_manager = platform::read_u32(W235F_SOUND_HANDLE_8042_9C94) as usize;
         let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
         crate::game::player::da_py_demo_mng_set_boss_down_player_no(
-            platform::read_u32(W235F_SOUND_HANDLE_8042_9C94) as usize,
+            demo_manager,
             (platform::read_u8(name) as i8) as i32 as u32,
         );
         call2(
-            DEnCVtable::at(vtable).unk_300() as usize,
+            vtable().unk_300() as usize,
             this as u32,
             actor as u32,
         );
-        call1(DEnCVtable::at(vtable).unk_330() as usize, this as u32);
+        call1(vtable().unk_330() as usize, this as u32);
     }
     1
 }

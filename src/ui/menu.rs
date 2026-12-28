@@ -9488,13 +9488,15 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
             let index = home_button.unk_18() as i32;
             if read_word(indexed_word(menu, 0xB0 + index) as usize, 0x14) != 1 {
                 let numeric = (home_button.unk_458() as i32) as f64;
+                // 0x80177B94: state 0x13 tests this word for its end condition.
+                home_button.set_unk_45c(1);
                 home_button.set_unk_9a(1);
                 home_button.set_unk_14(0x13);
                 home_button.set_unk_79c(numeric as f32);
                 let interface = home_button.unk_4() as usize;
                 let callback = read_word(interface, 0x14) as usize;
                 if (home_button.unk_b8() as i32) != 3 && callback != 0 {
-                    let _ = platform::call2(callback, 3, numeric as i32 as u32);
+                    let _ = platform::call2(callback, 3, numeric as f32 as i32 as u32);
                 }
             }
         }

@@ -1979,7 +1979,8 @@ pub unsafe fn fseek(file: usize, offset: u32, whence: u32) -> i32 {
             }
         }
         file_view.set_unk_9(0);
-        file_view.set_unk_18(position);
+        // 0x802DED54 reads the stack copy again: the callback got its address.
+        file_view.set_unk_18(*seek_offset);
         file_view.set_unk_28(0);
     }
     0

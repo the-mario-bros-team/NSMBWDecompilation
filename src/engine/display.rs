@@ -24535,7 +24535,9 @@ pub unsafe fn d_bg_gm_any_player_ypos_check(upper: f64, lower: f64) -> u32 {
             && (read_float(player, 0x1530) as f64) < upper
             && lower < read_float(player, 0x1530) as f64
         {
-            mask |= 1u32 << (w109_player_index(player) as u32 + 1);
+            // 0x80154F0C: sign-extended byte plus one, then `slw`.
+            let shift = (w109_player_index(player) as i8 as i32 + 1) as u32 & 0x3F;
+            mask |= 1u32.checked_shl(shift).unwrap_or(0);
         }
         slot += 1;
     }

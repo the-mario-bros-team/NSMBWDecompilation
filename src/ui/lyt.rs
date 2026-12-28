@@ -16864,7 +16864,8 @@ pub unsafe fn draw_window_glyph_frame_801866f0(window: usize, context: u32) {
         alpha,
     );
 
-    let slot = match kind {
+    // 0x80186780: the kind and the alpha are read again after the call.
+    let slot = match hbm_lyt_window.unk_100() {
         1 => 0x70,
         4 => 0x74,
         8 => 0x78,
@@ -16876,7 +16877,7 @@ pub unsafe fn draw_window_glyph_frame_801866f0(window: usize, context: u32) {
         offsets.as_ptr() as u32,
         hbm_lyt_window.unk_fc(),
         rect.as_ptr() as u32,
-        alpha,
+        hbm_lyt_window.unk_ce() as u32,
     );
 }
 

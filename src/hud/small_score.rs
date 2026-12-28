@@ -126,8 +126,9 @@ pub unsafe fn small_score_position_set(this: usize) {
 
     let zero = read_f32(SDA_ZERO_F32);
     let mut step = score.unk_1a8();
-    // observed 0x80015C34..0x80015C5C.
-    if zero < step {
+    // observed 0x80015C34..0x80015C5C: only `step <= 0` stores zero, so a NaN
+    // takes the add arm.
+    if !(step <= zero) {
         let offset = score.unk_1b8();
         score.set_unk_1b8(offset + step);
         let decrement = score.unk_1b0();
