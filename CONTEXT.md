@@ -392,6 +392,20 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` fifth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The first 109 of the 436 "pass" rows of `diff-test` whose different call target is a nested call
+  (`0x800100D0`..`0x80129330`): 94 artifacts, 15 errors, none that changes behaviour unless a callee writes
+  the value. A second reader confirmed every hunk (0 wrong).
+  - Reads moved to where the listing has them: `0x80041C00`, `0x80062F00`, `0x8008AF80`, `0x80097250`,
+    `0x80098D90`, `0x800D36E0`, `0x80101230`, `0x80127FC0`, `0x80129050`; sound object loaded before
+    `0x8006A4B0`: `0x80021BD0`, `0x80021C80`, `0x80021EA0`, `0x80021F50`, `0x800411D0`, `0x80087F40`,
+    `0x800A7560`, `0x80123E60`, `0x80123F30`, `0x80123FF0`.
+  - `0x800C07B0`: the three model binds share one angle triple (`r1+0x2C`) passed by address to `0x80064AF0`;
+    `w106_bind_model` in `src/game/stage.rs` now takes it as `&mut GuestLocal<[u16; 3]>`. If this batch
+    fails to build, look here first.
+  - Seen, not changed (same kind, harmless): `0x80041000` (owner before `0x8006A4B0`, `+0xAC` and `+0x38F`
+    after `0x80198C30`, manager again at `0x8004109C`), `0x800217F0` (`0x800218AC`), `0x800A7C60`
+    (`0x800A7CDC`), the three ice-ball splashes read the height back from the stack vector (`0x80123EB0`).
 - **2026-12-27, Claude (mothy), `mothy/staging` fourth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The 199 "pass" rows of `diff-test` with a different call target that a nesting check could not explain:
   150 artifacts, 49 errors, each hunk confirmed by a second reader (0 wrong).
