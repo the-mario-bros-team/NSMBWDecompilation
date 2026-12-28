@@ -1918,21 +1918,22 @@ pub unsafe fn da_far_bg_create_model(
             );
         }
     }
-    let head = far_bgc_mdl_data_t.unk_0();
+    // observed 0x801168A0..0x8011690C: `+0x0` is loaded again for every call.
+    let head = || far_bgc_mdl_data_t.unk_0();
     if call0_u32(W106_FUN_80089030) == 0 {
         if crate::game::layouts::RecDaFarBgCreateModelController::at(controller as usize).unk_4e4() == 0 {
-            let _ = platform::call3(W94_FUN_8016A2A0, head, 0x15, 1);
+            let _ = platform::call3(W94_FUN_8016A2A0, head(), 0x15, 1);
         } else {
-            let _ = platform::call3(W94_FUN_8016A2A0, head, 0x13, 0);
+            let _ = platform::call3(W94_FUN_8016A2A0, head(), 0x13, 0);
         }
     } else if crate::game::layouts::RecDaFarBgCreateModelController::at(controller as usize).unk_4e4() == 0 {
-        let _ = platform::call3(W94_FUN_8016A2A0, head, 0xF, 0xFFFF_FFFF);
+        let _ = platform::call3(W94_FUN_8016A2A0, head(), 0xF, 0xFFFF_FFFF);
     } else {
-        let _ = platform::call3(W94_FUN_8016A2A0, head, 0xE, 0xFFFF_FFFF);
+        let _ = platform::call3(W94_FUN_8016A2A0, head(), 0xE, 0xFFFF_FFFF);
     }
-    platform::call2(FUN_8016A150, head, (controller + DBaseActor::OFFSET_SCALE) as u32);
-    platform::call1(W106_FUN_80064BE0, head);
-    platform::call2(W106_FUN_8016A000, head, (controller + DaFarBG::OFFSET_UNK_394) as u32);
+    platform::call2(FUN_8016A150, head(), (controller + DBaseActor::OFFSET_SCALE) as u32);
+    platform::call1(W106_FUN_80064BE0, head());
+    platform::call2(W106_FUN_8016A000, head(), (controller + DaFarBG::OFFSET_UNK_394) as u32);
 }
 
 /// Rebuilds the whole `3 x 9` background grid.

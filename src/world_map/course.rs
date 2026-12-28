@@ -890,7 +890,7 @@ pub unsafe fn dispatch_door_animation_start_807616e0(this: usize, mirrored: u32)
 /// type byte is neither `40` nor the "bursting" test `0x800FD7E0`, accepting
 /// either that test or the stage-7/type-23 combination. When any actor matches,
 /// every node of the same resource gets its `+0x20C` pane set to `1.0` when
-/// `this` is non-null, or cleared through two setters when `this` is null.
+/// `this` is non-null, or rate `0.0` and frame `60.0` when `this` is null.
 ///
 /// # Original
 /// - Ghidra: `FUN_80761510` at `0x80761510` (340 bytes)
@@ -947,7 +947,9 @@ pub unsafe fn set_course_color_anim_rate_80761510(this: usize) {
         if this == 0 {
             // unknown: the two pane-scale setters on `node + 0x20C`.
             call_f32_u32x2(ANM_MAT_CLR_SET_RATE, 0.0, (node + 0x20C) as u32, 0);
-            call_f32_u32x2(ANM_MAT_CLR_SET_FRAME, 0.0, (node + 0x20C) as u32, 0);
+            // observed 0x807615C4/0x80761610..0x80761628: `li r0,60` converted to
+            // a float (`xoris 0x8000`, `lfd`, `fsubs` with 0x807CEDD8): frame 60.
+            call_f32_u32x2(ANM_MAT_CLR_SET_FRAME, 60.0, (node + 0x20C) as u32, 0);
         } else {
             call_f32_u32x2(ANM_MAT_CLR_SET_RATE, 1.0, (node + 0x20C) as u32, 0);
         }

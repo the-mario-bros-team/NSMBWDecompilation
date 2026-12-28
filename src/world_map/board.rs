@@ -274,10 +274,12 @@ pub unsafe fn da_wm_board_create_model(board: usize) {
     RecDaWmBoardCreateModelBoard::at(board).set_unk_1a8(abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_COBBOARD), crate::platform::rel(STR_G3D_MODEL_BRRES)));
 
     let mut model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, board + 0x1A8, crate::platform::rel(STR_COBBOARD)));
+    // observed 0x8075C75C/0x8075C76C: the call gets its own copy (`r1+0xC`).
+    let mut create_model = crate::platform::GuestLocal::new( *model);
     abi_call6!(
         SMDL_CREATE,
         board + 0x1AC,
-        (model.as_mut_ptr() as *mut u32) as u32,
+        (create_model.as_mut_ptr() as *mut u32) as u32,
         board + 0x18C,
         0x40,
         1,
@@ -328,7 +330,6 @@ pub unsafe fn da_wm_board_create_model(board: usize) {
     );
     vmethod1(board + 0x1AC, 0x18, (board + 0x1B8) as u32);
 
-    let active = RecDaWmBoardCreateModelBoard::at(board).unk_4() & 0xF;
     let mut name = crate::platform::GuestLocal::new( [0u8; 10]);
     for i in 0..8usize {
         abi_call4!(
@@ -341,6 +342,8 @@ pub unsafe fn da_wm_board_create_model(board: usize) {
         let node = abi_call2!(RES_MDL_GET_RES_NODE, (model.as_mut_ptr() as *mut u32) as u32, name.as_ptr() as u32);
         if node != 0 {
             let value = RecDaWmBoardCreateModelNode::at(node as usize).unk_c();
+            // observed 0x8075C8A8: the parameter word is loaded again each pass.
+            let active = RecDaWmBoardCreateModelBoard::at(board).unk_4() & 0xF;
             if i as u32 == active {
                 abi_call3!(D3D_SET_NODE_VISIBILITY, board + 0x1AC, value, 1);
             } else {

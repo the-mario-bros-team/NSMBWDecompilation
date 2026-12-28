@@ -2171,7 +2171,8 @@ pub unsafe fn ax_out_init(mode: u32) {
     write_u32(SDA_JAS_RING_WRITE, 0x12);
     write_u32(SDA_JAS_RING_SIZE, 0xB4);
 
-    if mode == 1 {
+    // The listing tests the stored mode, not the argument (0x801A1EE0, 0x801A1F4C).
+    if read_u32(SDA_AX_OUT_MODE) == 1 {
         platform::call3(
             FN_801A0E90,
             JAS_MIX_CONFIG as u32,
@@ -2190,13 +2191,13 @@ pub unsafe fn ax_out_init(mode: u32) {
     write_u32(SDA_JAS_DMA_STATE, 1);
     write_u32(SDA_JAS_FRAME_CB, 0);
 
-    if mode == 1 {
+    if read_u32(SDA_AX_OUT_MODE) == 1 {
         let index = read_u32(SDA_JAS_DMA_INDEX_B);
         platform::in_frame(0x8019_F100, || ai_init_dma(
             (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x180)),
             0x180,
         ));
-        write_u32(SDA_JAS_DMA_INDEX_B, index.wrapping_add(1));
+        write_u32(SDA_JAS_DMA_INDEX_B, read_u32(SDA_JAS_DMA_INDEX_B).wrapping_add(1));
     } else {
         let index = read_u32(SDA_JAS_DMA_INDEX);
         platform::in_frame(0x8019_F100, || ai_init_dma(
@@ -19564,12 +19565,14 @@ unsafe fn call_f64x2_6(
 /// The four list heads live at `base + 0x0C`, `+0x1C`, `+0x2C`, `+0x3C` and use
 /// `base + 0x0C + 0x10 * i` as their sentinel. A node's record starts `0x108`
 /// bytes before the link word. The record word at `+0` is the object handle;
-/// the object's `+0x9C` word is compared with `token`.
+/// the object's `+0x9C` word is compared with the token at `token_slot`, and
+/// the stop call takes the count at `count_slot`; both globals are read again
+/// for every node (`lwz r5,-0x51F0(r13)` / `lwz r4,-0x51EC(r13)`).
 ///
 /// # Safety
 /// The four lists must be intact and every non-zero record handle must be a
 /// live object.
-unsafe fn wave99_release_matching(base: u32, token: i32, argument: u32) {
+unsafe fn wave99_release_matching(base: u32, token_slot: usize, count_slot: usize) {
     let mut group = base;
     for _ in 0..4 {
         let sentinel = group + 0x0C;
@@ -19588,8 +19591,8 @@ unsafe fn wave99_release_matching(base: u32, token: i32, argument: u32) {
             } else {
                 (Nw4rSndDetailBasicSound::at(handle as usize).unk_9c() as i32)
             };
-            if id == token && handle != 0 {
-                platform::call2(FN_80266250, handle, argument);
+            if id == read_u32(token_slot) as i32 && handle != 0 {
+                platform::call2(FN_80266250, handle, read_u32(count_slot));
             }
             platform::call1(FN_8027A200, record.as_mut_ptr() as u32);
             node = next;
@@ -19971,7 +19974,7 @@ pub unsafe fn snd_objct_ply_start_sound(param_1: u32, param_2: u32, param_3: u32
 pub unsafe fn snd_objct_emy_stop_sound(table: u32, token: u32) {
     write_u32(SDA_STREAM_TOKEN_51F0, token);
     write_u32(SDA_STREAM_COUNT_51EC, 10);
-    wave99_release_matching(table, token as i32, 10);
+    wave99_release_matching(table, SDA_STREAM_TOKEN_51F0, SDA_STREAM_COUNT_51EC);
 }
 
 /// Same four-list token release as [`snd_objct_emy_stop_sound`].
@@ -20002,7 +20005,7 @@ pub unsafe fn snd_objct_emy_stop_sound(table: u32, token: u32) {
 pub unsafe fn snd_objct_cmn_emy_stop_sound(table: u32, token: u32) {
     write_u32(SDA_STREAM_TOKEN_51F0, token);
     write_u32(SDA_STREAM_COUNT_51EC, 10);
-    wave99_release_matching(table, token as i32, 10);
+    wave99_release_matching(table, SDA_STREAM_TOKEN_51F0, SDA_STREAM_COUNT_51EC);
 }
 
 /// Releases every list object with the third captured token.
@@ -20034,7 +20037,7 @@ pub unsafe fn snd_objct_cmn_emy_stop_sound(table: u32, token: u32) {
 pub unsafe fn snd_objct_cmn_map_stop_sound(table: u32, token: u32) {
     write_u32(SDA_STREAM_TOKEN_51E8, token);
     write_u32(SDA_STREAM_COUNT_51E4, 10);
-    wave99_release_matching(table, token as i32, 10);
+    wave99_release_matching(table, SDA_STREAM_TOKEN_51E8, SDA_STREAM_COUNT_51E4);
 }
 
 /// Destroys one cue table object.
@@ -20774,8 +20777,10 @@ pub unsafe fn snd_scene_mgr_start_adj_bgm(param_1: u32) {
             let _ = platform::in_frame(0x8019_6010, || snd_audio_mgr_set_bgm_fade_in_frame(manager as u32, 30));
             let _ = platform::in_frame(0x8019_6050, || snd_audio_mgr_set_stream_fade_in_frame(manager as u32, 30));
         }
-        if snd_scene_mgr_is_pause_snd(sound) != 0 {
-            platform::in_frame(0x8019_D1C0, || snd_scene_mgr_adj_bgm_start_pos(sound));
+        // observed 0x8019D3E8/0x8019D3F8: `mr r3,r28` - both take the scene
+        // manager this function was called with, not the BGM manager.
+        if snd_scene_mgr_is_pause_snd(param_1) != 0 {
+            platform::in_frame(0x8019_D1C0, || snd_scene_mgr_adj_bgm_start_pos(param_1));
         }
     } else {
         platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager as u32, 0));
@@ -23050,7 +23055,19 @@ pub unsafe fn snd_audio_mgr_set_sound_position(param_1: u32, param_2: *mut u32, 
     record[2] = record[0];
     record[3] = read_f32(SDA2_LEVEL_52E4);
 
-    let id = Nw4rSndDetailBasicSound::at(stream as usize).unk_9c();
+    // The handle is loaded again and null-tested before every use (0x801961F4,
+    // 0x80196224, 0x8019623C, 0x80196250, 0x80196270, 0x80196294); a detached
+    // handle has the id -1.
+    let current = || read_u32(param_2 as usize);
+    let current_id = || {
+        let sound = current();
+        if sound == 0 {
+            0xFFFF_FFFF
+        } else {
+            Nw4rSndDetailBasicSound::at(sound as usize).unk_9c()
+        }
+    };
+    let id = current_id();
     let resolved = platform::in_frame(0x8019_6660, || snd_audio_mgr_get3_d_ctrl_flag(param_1, id));
     platform::in_frame(0x8019_ECE0, || snd2_d_calc_fn_8019ee20(
         SndAudioMgr::at(p).unk_94c(),
@@ -23059,9 +23076,18 @@ pub unsafe fn snd_audio_mgr_set_sound_position(param_1: u32, param_2: *mut u32, 
         resolved,
     ));
 
-    call_f32_2(FN_80267420, record[0], stream, 0);
-    call_f32_1(FN_802674B0, record[2], stream);
-    call_f32_1(FN_802674C0, record[3], stream);
+    let sound = current();
+    if sound != 0 {
+        call_f32_2(FN_80267420, record[0], sound, 0);
+    }
+    let sound = current();
+    if sound != 0 {
+        call_f32_1(FN_802674B0, record[2], sound);
+    }
+    let sound = current();
+    if sound != 0 {
+        call_f32_1(FN_802674C0, record[3], sound);
+    }
 
     // The original tests the record's second word as a **signed int**
     // (`lwz r0,0xC(r1)` / `cmpi cr0,0,r0,0` / `bge`), not as a float:
@@ -23074,11 +23100,14 @@ pub unsafe fn snd_audio_mgr_set_sound_position(param_1: u32, param_2: *mut u32, 
         platform::call3(
             FN_80275780,
             SndAudioMgr::at(p).unk_100(),
-            id,
+            current_id(),
             status.as_mut_ptr() as u32,
         );
         let delta = status[3].wrapping_add(record_word);
-        platform::call2(FN_80267390, stream, delta);
+        let sound = current();
+        if sound != 0 {
+            platform::call2(FN_80267390, sound, delta);
+        }
     }
 }
 
@@ -25123,12 +25152,12 @@ unsafe fn dvd_transfer(dst: u32, len: u32, offset: u32) {
         if platform::call1(FN_801CEE90, descriptor.as_mut_ptr() as u32) == 0 {
             break;
         }
-        let state = platform::call1(FN_801CEE90, descriptor.as_mut_ptr() as u32);
-        if state > 2 {
-            platform::call0(FN_801B3B80);
-        }
-        let code = platform::call1(FN_801CEE90, descriptor.as_mut_ptr() as u32) as i32;
-        if code < 0 {
+        // observed 0x801AEAAC..0x801AEAC4: both compares are signed, and the
+        // third poll is skipped when the second one is above 2.
+        let state = platform::call1(FN_801CEE90, descriptor.as_mut_ptr() as u32) as i32;
+        if state > 2
+            || (platform::call1(FN_801CEE90, descriptor.as_mut_ptr() as u32) as i32) < 0
+        {
             platform::call0(FN_801B3B80);
         }
     }
@@ -25152,8 +25181,13 @@ unsafe fn exec_chunk_size() -> u32 {
             write_u32(OS_EXEC_CHUNK, chunk);
         } else {
             let probe = os_alloc_from_mem1_arena_lo(0x40, 0x20);
-            dvd_transfer(probe, 0x40, reported >> 2);
-            chunk = reported.wrapping_add(RecExecChunkSizeProbe::at(probe as usize).unk_38()) >> 2;
+            // observed 0x801AEA1C/0x801AEA74: both shifts are `srawi`, and the
+            // reported size is read again after the transfer.
+            dvd_transfer(probe, 0x40, ((reported as i32) >> 2) as u32);
+            chunk = ((read_u32(OS_EXEC_CHUNK_BYTES)
+                .wrapping_add(RecExecChunkSizeProbe::at(probe as usize).unk_38())
+                as i32)
+                >> 2) as u32;
             write_u32(OS_EXEC_CHUNK, chunk);
         }
     }
@@ -25179,17 +25213,20 @@ unsafe fn boot_yuv(color: u32) -> u32 {
     let b = ((color >> 16) & 0xFF) as f32;
     let offset = read_f32(SDA2_BOOT_OFFSET);
 
+    // observed 0x801AF890..0x801AF960: every sum is built from the inside out,
+    // and the 0.5 rounding term is added last.
     let y = base
-        + low
-        + read_f32(SDA2_BOOT_COEF_R) * r
-        + read_f32(SDA2_BOOT_COEF_G) * g
-        + read_f32(SDA2_BOOT_COEF_B) * b;
-    let u = base + offset
-        + read_f32(SDA2_BOOT_U_R) * r
-        + (read_f32(SDA2_BOOT_U_G) * g - read_f32(SDA2_BOOT_U_B) * b);
-    let v = base + offset
-        + ((read_f32(SDA2_BOOT_U_R) * g - read_f32(SDA2_BOOT_V_G) * b)
-            - read_f32(SDA2_BOOT_V_R) * r);
+        + (low
+            + (read_f32(SDA2_BOOT_COEF_R) * r
+                + (read_f32(SDA2_BOOT_COEF_G) * g + read_f32(SDA2_BOOT_COEF_B) * b)));
+    let u = base
+        + (offset
+            + (read_f32(SDA2_BOOT_U_R) * r
+                + (read_f32(SDA2_BOOT_U_G) * g - read_f32(SDA2_BOOT_U_B) * b)));
+    let v = base
+        + (offset
+            + ((read_f32(SDA2_BOOT_U_R) * g - read_f32(SDA2_BOOT_V_G) * b)
+                - read_f32(SDA2_BOOT_V_R) * r));
 
     let y = clamp_band(y, read_f32(SDA2_BOOT_HIGH_FILL), low);
     let u = clamp_band(u, read_f32(SDA2_BOOT_HIGH_INK), low);
@@ -26954,6 +26991,8 @@ unsafe fn d274_find_slot_by_id(this: usize, id: u32) -> usize {
 /// a direct call to `0x801974A0`; the image reaches it through the constant
 /// table `0x8032DFF0 + 0x08`, which holds that same address.
 pub unsafe fn count_cues_by_id_80197570(this: usize, id: u32, filter: i32) -> u8 {
+    // observed 0x80197584..0x801975A0: `cmpwi r5,3` / `bgt` keeps `-1` (any).
+    let filter = if filter > 3 { -1 } else { filter };
     let mut counter = crate::platform::GuestLocal::<u8>::new( 0u8);
     let table = crate::platform::GuestLocal::new( [
         0x8032_DFF0u32,

@@ -293,10 +293,12 @@ pub unsafe fn initialize_state_play_move(actor: usize) {
     crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8bf(0);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+    // 0x806FBA10: the sound object is loaded before the conversion.
+    let sound_object = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, (actor + DBaseActor::OFFSET_POS) as u32);
     abi_call4!(
         0x8019_8C30,
-        platform::read_u32(0x8042_9D60),
+        sound_object,
         0x5EA,
         sample.as_ptr() as u32,
         0
@@ -431,7 +433,9 @@ pub unsafe fn execute_state_play_move(actor: usize) {
         if manager != 0 {
             resolved = crate::platform::in_frame(crate::platform::rel(0x806F_CFF0u32), || resolve_panel_match_806fcff0(manager, (FBase::at(actor).params() & 0xFF) as usize));
             // unknown: 0x806FE170 resets the manager's round records.
-            abi_call1!(crate::platform::rel(0x806F_E170), manager);
+            // 806FBC38, 806FBC40: the manager word is loaded again for each call.
+            abi_call1!(crate::platform::rel(0x806F_E170), platform::read_u32(crate::platform::rel(0x8082_F078)) as usize);
+            let manager = platform::read_u32(crate::platform::rel(0x8082_F078)) as usize;
             crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || start_panel_fade_806fd440(manager, 1));
         }
 

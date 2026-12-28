@@ -84,8 +84,7 @@ pub unsafe fn execute_state_move_80680fd0(this: usize) {
     // Pipe controllers: 16768 + yaw, then 8192 per pipe.
     let radius = platform::read_f32(crate::platform::rel(0x807C_9660)); // 400.0
     let zero = platform::read_f32(crate::platform::rel(0x807C_9664)); // 0.0
-    let index = platform::read_f32(crate::platform::rel(0x807C_9644)) as i32 // 16768.0 truncated
-        + (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32;
+    let index = platform::read_f32(crate::platform::rel(0x807C_9644)) as i32; // 16768.0 truncated
     for k in 0..8usize {
         let node = this + 0x3D4 + k * 0x74;
         call_f32x5_u32x2(
@@ -96,7 +95,8 @@ pub unsafe fn execute_state_move_80680fd0(this: usize) {
             zero,
             -radius,
             node as u32,
-            (index + k as i32 * 8192) as u32,
+            // 0x80681184 loads the angle again for every pipe.
+            (index + k as i32 * 8192 + (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32) as u32,
         );
         vmethod0(node, 0x0C);
         vmethod0(node, 0x10);

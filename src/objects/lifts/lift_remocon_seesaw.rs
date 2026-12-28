@@ -781,10 +781,12 @@ pub unsafe fn step_remocon_seesaw_angle_806d1ef0(this: usize, players: u32) {
             DaLiftRemoconSeesaw::at(this).set_debounce(3);
             DaLiftRemoconSeesaw::at(this).set_move_active(0);
             let mut p = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
+            // 0x806D20FC: the sound object is loaded before the conversion.
+            let sound = platform::read_u32(0x8042_9D60);
             abi_call2!(0x8006_A4B0, (p.as_mut_ptr() as *mut [f32; 3]) as usize, this + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
-                platform::read_u32(0x8042_9D60),
+                sound,
                 683,
                 (p.as_ptr() as *const [f32; 3]) as usize,
                 0

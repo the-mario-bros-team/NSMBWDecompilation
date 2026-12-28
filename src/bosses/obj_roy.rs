@@ -52,11 +52,14 @@ pub unsafe fn da_obj_roy_initialize_state_appear(this: usize) {
     DaObjRoy::at(this).set_unk_a08(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_CE14))));
     abi_call4!(0x800D_8960, platform::read_u32(0x8042_A008), 0, 1, 0);
 
-    if index == 0 {
+    // 0x80719528: `+0x694` is loaded again after the call.
+    if DaObjRoy::at(this).unk_694() == 0 {
         let first = call_f32_0(0x800B_30E0);
         let second = call_f32_0(0x800B_30C0);
         let source = crate::platform::GuestLocal::new( [second.to_bits(), first.to_bits()]);
         let mut pair = crate::platform::GuestLocal::new( [0u32; 2]);
+        // 0x80719548: the sound object is loaded before the conversion.
+        let sound = platform::read_u32(0x8042_9D60);
         abi_call2!(
             0x8006_A3F0,
             pair.as_mut_ptr() as u32,
@@ -64,7 +67,7 @@ pub unsafe fn da_obj_roy_initialize_state_appear(this: usize) {
         );
         abi_call4!(
             0x8019_8C30,
-            platform::read_u32(0x8042_9D60),
+            sound,
             0x533,
             pair.as_ptr() as u32,
             0
@@ -575,6 +578,7 @@ pub unsafe fn rebuild_pipe_transform_80718cf0(this: usize) -> u32 {
     let index = platform::read_u32(this + 4) & 0xF;
     DaObjRoy::at(this).set_unk_694(index);
     crate::platform::in_frame(crate::platform::rel(0x8071_8E80u32), || load_roy_model_80718e80(this));
+    let index = DaObjRoy::at(this).unk_694(); // 80718D28, read back after the call
 
     let axis = platform::read_f32(crate::platform::rel(0x8080_83D4) + index as usize * 4);
     let scale = platform::read_f32(crate::platform::rel(0x8080_8400)); // 10.0

@@ -2610,7 +2610,8 @@ pub(crate) unsafe fn ptr_at(addr: usize) -> usize {
 #[inline]
 pub(crate) unsafe fn vmethod0(obj: usize, slot: usize) -> u32 {
     let vtable = ptr_at(obj);
-    let function = ptr_at(vtable + slot);
+    // `lwz r12,slot(r12)`: the address stays in 32 bits, like the original's.
+    let function = ptr_at((vtable as u32).wrapping_add(slot as u32) as usize);
     abi_call1!(function, obj as u32)
 }
 
@@ -2628,7 +2629,7 @@ pub(crate) unsafe fn vmethod0(obj: usize, slot: usize) -> u32 {
 #[inline]
 pub(crate) unsafe fn vmethod1(obj: usize, slot: usize, arg: u32) -> u32 {
     let vtable = ptr_at(obj);
-    let function = ptr_at(vtable + slot);
+    let function = ptr_at((vtable as u32).wrapping_add(slot as u32) as usize);
     abi_call2!(function, obj as u32, arg)
 }
 
@@ -5480,7 +5481,7 @@ pub(crate) unsafe fn call_f32x5_u32x2(
 #[inline]
 pub(crate) unsafe fn vmethod2(obj: usize, slot: usize, a: u32, b: u32) -> u32 {
     let vtable = ptr_at(obj);
-    let function = ptr_at(vtable + slot);
+    let function = ptr_at((vtable as u32).wrapping_add(slot as u32) as usize);
     abi_call3!(function, obj as u32, a, b)
 }
 

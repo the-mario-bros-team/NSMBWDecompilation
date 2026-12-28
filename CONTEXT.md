@@ -402,6 +402,97 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` tenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  Second half of the `untested` rows (89 bodies, `0x80274CE0`..`0x80C4F3A0`): 67 match, 15 errors written,
+  6 host replacements by design, 1 adapter item. A second reader confirmed every hunk (0 wrong) and
+  re-read 9 of the "match" bodies in full: no wrong call, compare, store or width in any; a "match"
+  here means the same behaviour, not that every reload or stack copy is identical.
+  With this, all 179 `untested` rows of the v27 report are read: 48 errors written.
+  - Can change behaviour: `0x8029F900` (the second, mirrored effect quad is chosen by byte source`+0x149`,
+    `0x802A0588`, not `+0xAD`; NaN arms), `0x8061B890` (game over: the four ids are written back to
+    `0x80354E60`..`0x80354E6C`, `0x8061BA3C`..`0x8061BA48`), `0x80761510` (with a null argument the frame is
+    60.0, `0x807615C4`).
+  - Only if a callee changes a value: `0x802CB930`, `0x80642540`, `0x8075C6F0`, `0x807665A0`, `0x80C1D550`.
+    Harmless: `0x80274CE0`, `0x8027BAF0`, `0x80281E70`, `0x80745490`, `0x80795620`, `0x80A580B0`, `0x80C4F3A0`.
+  - SHARED CODE: `vmethod0/1/2` (`src/game/bases.rs`) and `vmethod` (`src/enemies/common_ag.rs`) now add
+    vtable and slot with 32-bit wrap; `0x80162D50` wraps both sums. Same result for every sum that fits
+    in 32 bits; the old code panicked on the others. Signatures unchanged. Build before relying on it.
+  - For the `native-hooks` owner: `n_802e9300` passes `gprs[3]`; the hardware id arrives in r5
+    (`0x802E9370 mr r3,r5`; `boot/entry.rs` calls it with `(0, 0, hardware_id)`): `init_metro_trk(gprs[5] as u32)`.
+    The address is in `GATED` and not in `EXCLUDED`.
+  - Seen, not changed: `0x80C1D550` loads `0x80C57BFC` once before the loop (`0x80C1D5C8`); sibling
+    `0x80C1D430` reads `+0xAC` again after the size call (`0x80C1D4D8`); `0x807901E0` loads the table word
+    again at `0x8079023C`; `0x8029F900` reloads the scene vtable at `0x8029FDC8` / `0x8029FE14`.
+- **2026-12-27, Claude (mothy), `mothy/staging` ninth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  First half of the rows `diff-test` reports as `untested` (90 `main.dol` bodies, `0x80004050`..`0x80269AF0`:
+  more than 600 calls, past 100000 instructions, faults in the empty test world, time base). No test can
+  run these, so a reading is the only check: 54 match, 33 errors written, 3 host replacements by design.
+  A second reader confirmed every hunk except one, which is corrected (`0x80007DE0` keeps the angle
+  unsigned: GQR3 = `0x00050005`, u16, set at `0x8025EEF4`).
+  - Can change behaviour: `0x80007DE0` (snow quads: the rotation belongs to records 11 and up, `0x80008238`;
+    mode byte loaded each pass), `0x80197570` (a filter above 3 becomes -1), `0x8019D2D0` (the last two calls
+    take the incoming manager, `0x8019D3E8`, `0x8019D3F8`), `0x801AF7C0` (order of the colour sums),
+    `0x801B2BC0` (jumps to the stub in r3 through SRR0/`rfi`; it used to load a context from code bytes;
+    `0x801B2BE0` and `0x801B2D00` use it), `0x801B5FA0` (`OSGetTick` returned nothing; now the low time-base
+    word), `0x801CF4B0` (signed 64-bit time compare), `0x8000F950` (NaN arm).
+  - Load order: `0x8007BEF0`, `0x800E6090`, `0x80116430`, `0x80197E30`, `0x80198AE0`, `0x80199810`, `0x800814D0`,
+    `0x800EF430`. Missing stores: `0x800EDF70`. 32-bit wraps: `0x80164080`, `0x80164120`, `0x801715D0`,
+    `0x8021A23C`, `0x80175510`, `0x8023FA30`. `0x801AE840` (signed compares, one poll fewer on an error),
+    `0x801F9E10` (low-byte test). Six DVD bodies (`0x801D22D0`, `0x801D2470`, `0x801D25E0`, `0x801D2760`,
+    `0x801D30D0`, `0x801D3700`) pass the context index to the error message; `dvd_low_claim_context` lost
+    a parameter, all 21 callers are in `src/runtime/dvd.rs`.
+  - For the `native-hooks` owner: `n_801b5fa0` drops the value (`Kind::Void`); it should return
+    `nsmbw::runtime::os::os_get_tick() as u32` with `Kind::Word` (the address stays in `DIRECT_ORIGINAL`).
+  - Also in this batch: the "seen, not changed" siblings of batches seven and eight (sound object before
+    `0x8006A4B0` in twelve bodies, `+0x694` again at `0x80719528`, the variant at `0x80AA0D50`).
+  - Seen, not changed (only if a callee writes the value): `0x80007DE0` loads the angle before each of the
+    eight calls; `0x8019D2D0`, `0x8007BEF0`, `0x80175510` reload on each pass; `0x801AE840` loads the size
+    after the allocation (`0x801AEA08`).
+- **2026-12-27, Claude (mothy), `mothy/staging` eighth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The last 109 of the "nested call" rows (`0x80A74E20`..`0x80C32680`): 91 artifacts, 18 errors, none that
+  changes behaviour unless a callee writes the value; a second reader confirmed every hunk (0 wrong).
+  With this, all 1,001 "pass" rows of the v27 `diff-test` report that had suspect states are read:
+  242 errors written, about 37 that can change behaviour, the rest load-order, width and NaN-arm slips.
+  - Reads moved to where the listing has them: `0x80AA0C20` (state word `+0x844` after each call; side
+    result as a whole word; NaN arm at `0x80AA0D10`), `0x80AC9870`, `0x80AC9AA0` (second effect record filled
+    before the first effect call), `0x80AFCED0`, `0x80B02040`, `0x80B193A0`, `0x80B1DED0`, `0x80C32680`.
+  - Sound object before `0x8006A4B0`: `0x80A80A60`, `0x80AC9540`, `0x80AC9C20`, `0x80AC9D60`, `0x80AC9FF0`,
+    `0x80B1E480`. NaN arms: `0x80A8D970` (`0x80A8DA20`), `0x80A94D10` (`0x80A94DA8`). `0x80AE2B50`: `slw` by the
+    facing byte gives 0 for counts 32..63. `0x80B0D9A0`: low-byte test at `0x80B0DA04`.
+  - Seen, not changed: in `0x80AA0C20` the variant `+0x872` is loaded at `0x80AA0D50`, before `0x8006A4B0`
+    (Rust reads it after); the sound object order in `0x80A80B10`, `0x80A803F0`, `0x80B1ED40`, `0x80B1EEB0`,
+    `0x80B1D440`.
+- **2026-12-27, Claude (mothy), `mothy/staging` seventh batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The third 109 of the "nested call" rows (`0x806D3B60`..`0x80A74DA0`, REL bodies): 88 artifacts, 21 errors,
+  all load-order or width, none that changes behaviour unless a callee writes the value; a second reader
+  confirmed every hunk (0 wrong).
+  - Reads moved to where the listing has them: `0x806EA110`, `0x806FBA90`, `0x80718CF0`, `0x80784A30`,
+    `0x8078E9A0`, `0x807BBE20` (also a low-byte test at `0x807BBE68`), `0x80A19BD0`, `0x80A63EE0`.
+  - Sound object (and owner id) loaded before `0x8006A4B0`: `0x806D6680`, `0x806EC190`, `0x806EC8B0`,
+    `0x80716590`, `0x80748D50`, `0x80A69670`, `0x80A697A0`, `0x80A69A00`, `0x80A6AB30`, `0x80A6AC60`, `0x80A6AEC0`.
+  - `0x80A49230`, `0x80A49490`: the result of `0x80096240` is compared as a whole word (`0x80A49298`,
+    `0x80A494D0`); the callee returns 0 or 1.
+  - Seen, not changed (same kind, in sibling functions): `0x80719528` (`+0x694` again after `0x800D8960`),
+    `0x80719548`, `0x80715F54`, `0x80A47C2C`, `0x80A486DC`, `0x80A48794`, `0x806EC9E0`, `0x806FBA10` (sound object
+    before the conversion).
+- **2026-12-27, Claude (mothy), `mothy/staging` sixth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The second 109 of the "nested call" rows (`0x801359C0`..`0x806D2390`): 79 artifacts, 29 errors, 1 adapter
+  item; a second reader confirmed every hunk (0 wrong).
+  - Can change behaviour: `0x8021FF38` (add SDP attribute, reached from `0x8021F260`): the attribute count is
+    read again at `0x8021FFC8` after `0x80220524` deleted the old attribute; the old count made a replace
+    leave the count one too high and refused a replace on a full record.
+  - Reads moved to where the listing has them (matter only if a callee writes the value): `0x8013CE00`,
+    `0x801435E0`, `0x80196190`, `0x802B60B0`, `0x802C7EF0`, `0x802C8BB0`, `0x802D4A90`, `0x80680FD0`, `0x80699C00`,
+    `0x806B0AD0`, `0x806B0C90`, `0x8014DE00`, `0x80159AF0`, `0x80167420`, `0x8017F250`, `0x801A1DD0`, `0x801FB5CC`,
+    `0x801FBB40`, `0x80220C38`, `0x802348F0`; low-byte tests `0x8020B5BC`, `0x8020B3BC`, `0x8021F260`,
+    `0x80667D00`; sound object before the position conversion in `0x8065C9A0`, `0x80667F60`, `0x8067A900`,
+    `0x80689C10`, `0x806A8DD0`, `0x806B5CE0`, `0x806B9580`, `0x806D1EF0`.
+  - For the `crates/native-hooks` owner: `n_80234a80` passes `gprs[4]` as the argument list; `0x80234A80` is
+    variadic with ONE fixed argument (`lane_p107_with_full_va_list(gprs, fprs, 1, ..)`). And the body itself
+    hands the same list to both printers where the original builds a second, fresh one at `r1+0x68`
+    (`0x80234B28..0x80234B40`) for `0x802344E0`: not changed here.
+  - Seen, not changed (same kind): `0x802C7FD8` (count read on every pass), `0x80143720`, `0x802D49EC`,
+    `0x801FBC04`, `0x801FBBB8`, `0x80689C84`, `0x8020B35C`, `0x80220F50`, `0x80221078`, `0x80221024`, `0x80234B30`.
 - **2026-12-27, Claude (mothy), `mothy/staging` fifth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The first 109 of the 436 "pass" rows of `diff-test` whose different call target is a nested call
   (`0x800100D0`..`0x80129330`): 94 artifacts, 15 errors, none that changes behaviour unless a callee writes

@@ -249,7 +249,9 @@ pub unsafe fn da_en_wan_wan_initialize_state_walk(actor: usize) {
     }
 
     body.set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B326A4))));
-    body.speed_target().set_x(speed);
+    // 0x80B1DF88, 0x80B1DFA0: the facing byte and the table are read again here.
+    let side = act.facing() as usize;
+    body.speed_target().set_x(crate::game::layouts::AgTblData80b32590::at(crate::platform::rel(DATA_80B32590)).item_0_f32(side));
     wanwan.set_pose_word(0);
 }
 
@@ -431,6 +433,7 @@ pub unsafe fn da_en_wan_wan_initialize_state_attack(actor: usize) {
     ));
     platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor, crate::platform::rel(CLIP_ATTACK), 0));
 
+    let manager = platform::read_u32(SOUND_MANAGER);
     let mut sound = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
@@ -439,7 +442,7 @@ pub unsafe fn da_en_wan_wan_initialize_state_attack(actor: usize) {
     );
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(SOUND_MANAGER),
+        manager,
         0x1C6,
         sound.as_mut_ptr() as u32,
         0,
@@ -730,6 +733,8 @@ pub unsafe fn da_en_wan_wan_execute_state_release(actor: usize) {
         {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B32694))));
             let mut sound = crate::platform::GuestLocal::new( [0u32; 2]);
+            // 0x80B1EE7C: the sound object is loaded before the conversion.
+            let manager = platform::read_u32(SOUND_MANAGER);
             call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
                 sound.as_mut_ptr() as u32,
@@ -737,7 +742,7 @@ pub unsafe fn da_en_wan_wan_execute_state_release(actor: usize) {
             );
             call4(
                 SND_OBJCT_CMN_EMY_START_SOUND,
-                platform::read_u32(SOUND_MANAGER),
+                manager,
                 0x1C8,
                 sound.as_mut_ptr() as u32,
                 0,
@@ -793,6 +798,8 @@ pub unsafe fn da_en_wan_wan_initialize_state_die_crush(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(f32::from_bits(zero));
 
     let mut sound = crate::platform::GuestLocal::new( [0u32; 2]);
+    // 0x80B1EF18: the sound object is loaded before the conversion.
+    let manager = platform::read_u32(SOUND_MANAGER);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
         sound.as_mut_ptr() as u32,
@@ -800,7 +807,7 @@ pub unsafe fn da_en_wan_wan_initialize_state_die_crush(actor: usize) {
     );
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(SOUND_MANAGER),
+        manager,
         0x1C8,
         sound.as_mut_ptr() as u32,
         0,
@@ -1783,6 +1790,8 @@ pub unsafe fn chain_chomp_snap_to_anchor_y_with_land_smoke_80b1d440(actor: usize
         );
 
         let mut sound = crate::platform::GuestLocal::new( [0u32; 2]);
+        // 0x80B1D4D0: the sound object is loaded before the conversion.
+        let manager = platform::read_u32(SOUND_MANAGER);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             sound.as_mut_ptr() as u32,
@@ -1790,7 +1799,7 @@ pub unsafe fn chain_chomp_snap_to_anchor_y_with_land_smoke_80b1d440(actor: usize
         );
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,
-            platform::read_u32(SOUND_MANAGER),
+            manager,
             0x1C7,
             sound.as_mut_ptr() as u32,
             0,

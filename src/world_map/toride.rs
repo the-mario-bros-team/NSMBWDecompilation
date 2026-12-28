@@ -125,13 +125,13 @@ pub unsafe fn drive_toride_frame_80784a30(actor: usize) -> u32 {
     wm.set_unk_134(f32::from_bits(scale));
     crate::platform::in_frame(crate::platform::rel(0x8078_4E50u32), || da_wm_toride_calc_model(actor));
     crate::platform::in_frame(crate::platform::rel(0x8078_4F00u32), || run_door_state_machine_80784f00(actor));
-    let world = platform::read_u8(0x8042_A24D) as u32;
-    if abi_call1!(0x800F_B2D0, world) == 0 {
+    // 80784A84, 80784AC4, 80784ADC, 80784B28: the world byte is loaded again for each use.
+    if abi_call1!(0x800F_B2D0, platform::read_u8(0x8042_A24D) as u32) == 0 {
         if abi_call1!(0x800F_D8A0, actor) == 0
             && crate::platform::in_frame(crate::platform::rel(0x8078_56E0u32), || check_door_spawn_allowed_807856e0()) != 0
             && abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) == 0
         {
-            let manager = abi_call1!(crate::platform::rel(0x8078_9B10), world);
+            let manager = abi_call1!(crate::platform::rel(0x8078_9B10), platform::read_u8(0x8042_A24D) as u32);
             abi_call3!(crate::platform::rel(0x8078_9A80), manager, actor, 2);
         }
     } else if abi_call1!(0x800F_D8A0, actor) == 0 && crate::platform::in_frame(crate::platform::rel(0x8078_56E0u32), || check_door_spawn_allowed_807856e0()) != 0 {
@@ -140,7 +140,7 @@ pub unsafe fn drive_toride_frame_80784a30(actor: usize) -> u32 {
         } else {
             1
         };
-        let manager = abi_call1!(crate::platform::rel(0x8078_9B10), world);
+        let manager = abi_call1!(crate::platform::rel(0x8078_9B10), platform::read_u8(0x8042_A24D) as u32);
         abi_call3!(crate::platform::rel(0x8078_9A80), manager, actor, variant);
     }
     1

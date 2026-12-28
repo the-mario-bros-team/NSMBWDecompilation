@@ -15616,14 +15616,20 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
     let one = platform::read_f32(SDA2_BASE - 0x4AEC);
     let root = platform::read_u32(resource) as usize;
     let root_view = Nw4rG3dResAnmTexSrt::at(root);
-    let first_offset = root_view.unk_10() as usize;
-    let mut node = if first_offset == 0 { 0 } else { root + first_offset };
+    // observed 0x8023FA74, 0x8023FAA0, 0x8023FB04, 0x8023FCA0: every address
+    // sum is a 32-bit `add`.
+    let add32 = |base: usize, offset: u32| (base as u32).wrapping_add(offset) as usize;
+    // observed 0x8023FC50/0x8023FDF4: `slw` looks at the low six bits of the
+    // count and gives 0 from 32 to 63.
+    let slw = |value: u32, count: u32| if count & 0x20 != 0 { 0 } else { value << (count & 0x1F) };
+    let first_offset = root_view.unk_10();
+    let mut node = if first_offset == 0 { 0 } else { add32(root, first_offset) };
     if node != 0 {
         // observed 0x8023FA88: `addi r5,r5,1` / `rlwinm r5,r5,4,0,27` /
         // `add r5,r0,r5` -- `(index + 1) * 0x10` in 32 bits.
-        let offset = (index as u32).wrapping_add(1).wrapping_shl(4) as usize;
-        let second_offset = platform::read_u32(node + offset + 0x14) as usize;
-        node = if second_offset == 0 { 0 } else { node + second_offset };
+        let offset = (index as u32).wrapping_add(1).wrapping_shl(4);
+        let second_offset = platform::read_u32(add32(node, offset.wrapping_add(0x14)));
+        node = if second_offset == 0 { 0 } else { add32(node, second_offset) };
     }
     let mask_a = G3dTexSrtAnmNode::at(node).unk_4();
     let mask_b = G3dTexSrtAnmNode::at(node).unk_8();
@@ -15639,7 +15645,7 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
         if mask & 1 != 0 {
             let offset = platform::read_u32(offsets);
             offsets += 4;
-            let record = node + offset as usize;
+            let record = add32(node, offset);
             let flags = platform::read_u32(record);
             let mut lane = 0_usize;
             if flags & 2 == 0 {
@@ -15720,7 +15726,7 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
             }
             platform::write_u32(
                 out,
-                platform::read_u32(out) | (flags & 0xF).wrapping_shl(shift),
+                platform::read_u32(out) | slw(flags & 0xF, shift),
             );
         }
         dst += 20;
@@ -15736,7 +15742,7 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
             let row = counter + 8;
             let offset = platform::read_u32(offsets);
             offsets += 4;
-            let record = node + offset as usize;
+            let record = add32(node, offset);
             let flags = platform::read_u32(record);
             let mut lane = 0_usize;
             if flags & 2 == 0 {
@@ -15817,7 +15823,7 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
                 platform::write_f32(out + (row * 5 + 7) * 4, one);
             }
             crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultOut::at(out as usize).set_unk_4(
-                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultOut::at(out as usize).unk_4() | (flags & 0xF).wrapping_shl(shift),
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultOut::at(out as usize).unk_4() | slw(flags & 0xF, shift),
             );
         }
         shift += 4;
@@ -16291,7 +16297,8 @@ pub unsafe fn nw4r_db_dump_exception(record: usize) {
             if height <= line {
                 line = (Nw4rDbDetailConsoleHead::at(active).unk_14() as i32);
             }
-            Nw4rDbDetailConsoleHead::at(active).set_unk_18((line as u32));
+            // 0x80234A04 reads the active console again for this store.
+            Nw4rDbDetailConsoleHead::at(platform::read_u32(CONSOLE_ACTIVE) as usize).set_unk_18((line as u32));
             platform::call1(CONSOLE_PAINT_PASS, active as u32);
 
             let start = platform::call_u64(OS_GET_TIME);

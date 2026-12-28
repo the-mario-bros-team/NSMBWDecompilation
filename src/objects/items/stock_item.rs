@@ -1467,7 +1467,10 @@ pub unsafe fn calc_pos_scale(this: usize) {
     // no later instruction reads.
     let _dead = platform::read_u32(
         platform::read_u32(
-            this + (DStockItem::at(this).used_slot_count() as u32 as usize - 1) * 4 + 0x24C,
+            // `addi r0,r4,-1` / `rlwinm r0,r0,2,0,29`: 32-bit arithmetic.
+            (this as u32)
+                .wrapping_add((DStockItem::at(this).used_slot_count() as u32).wrapping_sub(1) << 2)
+                .wrapping_add(0x24C) as usize,
         ) as usize
             + 0x44,
     );
@@ -1516,6 +1519,10 @@ pub unsafe fn calc_pos_scale(this: usize) {
         input[0] = DStockItemSource::at(source).unk_90();
         input[1] = DStockItemSource::at(source).unk_a0();
         input[2] = zero.to_bits();
+        // observed 0x80642710..0x8064272C: both words are read before the call.
+        let link = crate::game::layouts::DStockItem::at(this).arr_2a0(pane) as usize;
+        let link_x = DStockItemLink::at(link).unk_44();
+        let link_y = DStockItemLink::at(link).unk_48();
         abi_call2!(
             0x800B_32E0,
             position.as_mut_ptr() as u32,
@@ -1525,9 +1532,8 @@ pub unsafe fn calc_pos_scale(this: usize) {
         DStockItemDest::at(dest).set_unk_ac(position[0]);
         DStockItemDest::at(dest).set_unk_b0(position[1]);
         DStockItemDest::at(dest).set_unk_b4(position[2]);
-        let link = crate::game::layouts::DStockItem::at(this).arr_2a0(pane) as usize;
-        DStockItemDest::at(dest).set_unk_1f4(DStockItemLink::at(link).unk_44());
-        DStockItemDest::at(dest).set_unk_1f8(DStockItemLink::at(link).unk_48());
+        DStockItemDest::at(dest).set_unk_1f4(link_x);
+        DStockItemDest::at(dest).set_unk_1f8(link_y);
         DStockItemDest::at(dest).set_unk_1fc(one.to_bits());
         pane += 1;
     }

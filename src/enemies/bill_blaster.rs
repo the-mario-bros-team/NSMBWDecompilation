@@ -538,26 +538,27 @@ pub unsafe fn da_en_kanon_execute_state_get_up(this: usize) {
         }
     }
 
-    let mut armed = delta >= read_f32(crate::platform::rel(F32_80B2F354));
+    let mut armed = !(delta < read_f32(crate::platform::rel(F32_80B2F354)));
     if !armed && !probed {
         armed = call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr())
             == read_f32(crate::platform::rel(F32_80B2F380));
     }
 
     if !armed && kanon.alert_played() == 0 {
+        // 0x80AA0D50: the variant is loaded before the store and the conversion.
+        let id = if kanon.variant() == 1 {
+            0x1D6
+        } else {
+            0x1D3
+        };
         kanon.set_alert_played(1);
+        let sound = platform::read_u32(DAT_80429D5C);
         let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
             body.pos().addr,
         );
-        let sound = platform::read_u32(DAT_80429D5C);
-        let id = if kanon.variant() == 1 {
-            0x1D6
-        } else {
-            0x1D3
-        };
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,
             sound,
@@ -579,24 +580,23 @@ pub unsafe fn da_en_kanon_execute_state_get_up(this: usize) {
     if kanon.alert_played() != 0
         && call1(FANM_IS_STOP, kanon.anim_driver_addr()) != 0
     {
-        let clip = kanon.cached_state() as usize;
-        if w141_vcall1(clip as u32, 0x10, crate::platform::rel(CLIP_80B74688)) != 0 {
-            let _ = w144_actor_vcall1(this as u32, 0xD4, clip as u32);
-        } else if w141_vcall1(clip as u32, 0x10, crate::platform::rel(CLIP_80B746C8)) != 0 {
-            let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
-            let chosen = if side == crate::game::layouts::DActor::at(this as usize).facing() {
+        if w141_vcall1(kanon.cached_state(), 0x10, crate::platform::rel(CLIP_80B74688)) != 0 {
+            let _ = w144_actor_vcall1(this as u32, 0xD4, kanon.cached_state());
+        } else if w141_vcall1(kanon.cached_state(), 0x10, crate::platform::rel(CLIP_80B746C8)) != 0 {
+            let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr);
+            let chosen = if side == crate::game::layouts::DActor::at(this as usize).facing() as u32 {
                 crate::platform::rel(CLIP_80B74648)
             } else {
                 crate::platform::rel(CLIP_80B74688)
             };
             let _ = w144_actor_vcall1(this as u32, 0xD4, chosen);
         } else {
-            let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
-            if side == crate::game::layouts::DActor::at(this as usize).facing() {
-                if w141_vcall1(clip as u32, 0x10, crate::platform::rel(CLIP_80B74788)) != 0 {
+            let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr);
+            if side == crate::game::layouts::DActor::at(this as usize).facing() as u32 {
+                if w141_vcall1(kanon.cached_state(), 0x10, crate::platform::rel(CLIP_80B74788)) != 0 {
                     let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(CLIP_80B74648));
                 } else {
-                    let _ = w144_actor_vcall1(this as u32, 0xD4, clip as u32);
+                    let _ = w144_actor_vcall1(this as u32, 0xD4, kanon.cached_state());
                 }
             } else {
                 let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(CLIP_80B74688));

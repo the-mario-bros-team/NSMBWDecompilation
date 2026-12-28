@@ -6869,9 +6869,10 @@ pub unsafe fn play_anim_frame_sounds_until_stop_800ef430(this: u32) -> u32 {
         if check(container, value) == 0 {
             continue;
         }
-        buffer[8] = 0;
         let format = platform::guest_fn!(0x802E_16E8usize, fn(u32, u32, u32, u32) -> u32);
         format(buffer.as_ptr() as u32, 9, 0x8031_BAEC, i);
+        // observed 0x800EF498: the terminator is stored after the format call.
+        buffer[8] = 0;
         platform::call6(
             0x8010_3310,
             read_u32(0x8042_A26C),

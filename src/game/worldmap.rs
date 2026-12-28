@@ -25799,8 +25799,9 @@ pub unsafe fn da_yoshi_execute_state_crouch(this: usize) {
     if (action == 21 || action == 120)
         && platform::call1(FUN_80169020, (controller + 0x28) as u32) != 0
     {
+        // 0x8014DEA0: +0x14D8 is loaded again after the call.
         let _ = vcall_f64_f64_f64_u32(
-            controller,
+            yoshi.unk_14d8() as usize,
             0x5C,
             read_f32(B241_VEC20_A_80370EBC) as f64,
             read_f32(R2_562C_TEN) as f64,

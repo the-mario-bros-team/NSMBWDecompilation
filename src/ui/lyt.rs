@@ -3928,7 +3928,7 @@ pub unsafe fn detail_init_gx_tex_obj_from_tpl(texture_obj: usize, pattern: usize
             mipmap,
             0,
         );
-        platform::call2(FN_801C7160_TEX_PALETTE, p32(texture_obj), palette);
+        platform::call2(FN_801C7160_TEX_PALETTE, p32(texture_obj), tpl_entry.unk_4());
     }
 
     // observed: `iVar4 = *piVar2` is a fresh load after the initialisers.

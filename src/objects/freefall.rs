@@ -232,10 +232,12 @@ pub unsafe fn place_on_freefall_target_80689c10(actor: usize, target: usize) {
     ActUnk80689ab0::at(actor).set_unk_b4(DBaseActor::at(target).pos().z() + DaFreefall::at(actor).unk_468());
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+    // 0x80689C8C: the sound object is loaded before the conversion.
+    let sound = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call6!(
         0x8019_95A0,
-        platform::read_u32(0x8042_9D60),
+        sound,
         0x2F0,
         ActUnk80689ab0::at(actor).unk_0(),
         sample.as_ptr() as u32,

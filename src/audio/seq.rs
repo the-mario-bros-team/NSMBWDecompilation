@@ -14790,9 +14790,10 @@ context,
             if mask & 1 != 0 {
                 let value = values[0];
                 let current = Nw4rSndSoundAmbientParam::at(out).unk_0();
-                if value > current {
-                    Nw4rSndSoundAmbientParam::at(out).set_unk_0(value);
-                }
+                // observed 0x80274D9C `fcmpo f0,f1` / `bge`: only an ordered
+                // "less" keeps the old level, so a NaN is stored too.
+                let result = if value < current { current } else { value };
+                Nw4rSndSoundAmbientParam::at(out).set_unk_0(result);
             }
             if mask & 8 != 0 {
 // observed 0x80274DB8..0x80274DCC: `lwz r3,0x18(r1)` / `lwz r0,0x20(r31)` /
@@ -15975,7 +15976,10 @@ pub unsafe fn nw4r_snd_sound_thread_sound_thread_func(this: usize) -> u32 {
 /// medium - every call, walk and store is literal; the tick routine names are
 /// taken from their addresses only.
 pub unsafe fn nw4r_snd_sound_thread_frame_process(this: usize) {
-    lock_seq_manager();
+    // observed 0x8027BB04: the mutex is `this + 0x354` (r28 for both calls);
+    // the singleton getter is not called here.
+    let mutex = (this + 0x354) as u32;
+    platform::call1(MUTEX_LOCK, mutex);
 
     // observed: in all three loops r3 = the link (`mr r3,rN`), whose vtable
     // word is at `+8`.
@@ -16021,7 +16025,7 @@ pub unsafe fn nw4r_snd_sound_thread_frame_process(this: usize) {
         link = next;
     }
 
-    platform::call1(MUTEX_UNLOCK, (call0_r(SEQ_MANAGER) + 0x354) as u32);
+    platform::call1(MUTEX_UNLOCK, mutex);
 }
 
 // ===========================================================================

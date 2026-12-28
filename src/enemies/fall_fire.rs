@@ -171,10 +171,12 @@ pub unsafe fn da_fall_fire_initialize_state_hit(this: usize) {
     // observed: the C declares a 16-byte scratch block; only the sample the
     // sound call reads is written by 0x8006_A4B0.
     let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
+    // 0x8067A924: the sound object is loaded before the conversion.
+    let sound = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, body.pos().addr as usize);
     abi_call4!(
         0x8019_8C30,
-        platform::read_u32(0x8042_9D60),
+        sound,
         0x51E,
         sample.as_ptr() as u32,
         0

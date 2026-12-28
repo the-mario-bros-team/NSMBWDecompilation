@@ -6176,7 +6176,7 @@ pub unsafe fn f_manager_search_base_by_prof_name(profile_name: u32, previous: u3
     let start = if previous == 0 {
         0
     } else {
-        previous + FBASE_MANAGER as u32
+        previous.wrapping_add(FBASE_MANAGER as u32)
     };
     let found = platform::in_frame(0x8016_3090, || {
         f_tr_mg_ba_search_node_by_prof_name(CONNECT_TREE, profile_name, start)
@@ -6184,7 +6184,8 @@ pub unsafe fn f_manager_search_base_by_prof_name(profile_name: u32, previous: u3
     if found == 0 {
         0
     } else {
-        platform::read_u32(found as usize + CONNECT_OWNER)
+        // `lwz r3,0x10(r3)`: the address stays in 32 bits.
+        platform::read_u32(found.wrapping_add(CONNECT_OWNER as u32) as usize)
     }
 }
 
@@ -10289,7 +10290,8 @@ pub unsafe fn m2d_anm_res_v2_remove(this: usize) -> u32 {
 /// medium - the loop and four arguments are literal; the slot role is
 /// inferred.
 pub unsafe fn m2d_anm_res_v2_set_anm_enable(key: u32, list: usize, value: u32) {
-    let head = list + 0x10;
+    // observed 0x80164094: the head address wraps at 32 bits.
+    let head = (list as u32).wrapping_add(0x10) as usize;
     let mut node = platform::read_u32(head) as usize;
     while node != head {
         let object = AnmLinkNode::at(node).object();
@@ -10333,7 +10335,8 @@ pub unsafe fn m2d_anm_res_v2_set_anm_enable(key: u32, list: usize, value: u32) {
 /// medium - the loop and key lookup are literal; the value semantics come from
 /// the callee.
 pub unsafe fn m2d_anm_res_v2_update_frame(value: f64, key: u32, list: usize) {
-    let head = list + 0x10;
+    // observed 0x8016413C: the head address wraps at 32 bits.
+    let head = (list as u32).wrapping_add(0x10) as usize;
     let mut node = platform::read_u32(head) as usize;
     while node != head {
         let object = AnmLinkNode::at(node).object();
@@ -16559,7 +16562,8 @@ pub unsafe fn m3d_anm_tex_srt_create(
         if ok == 0 {
             let handle = banm.heap_buffer() as usize;
             m_heap_destroy_frm_heap(handle);
-            platform::call2(W93_FN_802B8F70, handle as u32, 0);
+            // 0x801675E4 reads the heap again.
+            platform::call2(W93_FN_802B8F70, banm.heap_buffer() as u32, 0);
             return 0;
         }
         if index == 0 {

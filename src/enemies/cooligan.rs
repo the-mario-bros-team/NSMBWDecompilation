@@ -376,6 +376,7 @@ pub unsafe fn da_en_slip_penguin2_execute_state_slide(actor: usize) {
         }
     } else {
         let owner = platform::read_u32(actor);
+        let sound = platform::read_u32(ENEMY_SOUND);
         let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
@@ -384,7 +385,7 @@ pub unsafe fn da_en_slip_penguin2_execute_state_slide(actor: usize) {
         );
         call5(
             SND_OBJCT_CMN_EMY_HOLD_SOUND,
-            platform::read_u32(ENEMY_SOUND),
+            sound,
             0x1F6,
             owner,
             position.as_mut_ptr() as u32,
@@ -445,6 +446,8 @@ pub unsafe fn da_en_slip_penguin2_execute_state_slide(actor: usize) {
                 body.speed().set_x(read_f32(crate::platform::rel(ZERO)));
             }
         } else {
+            // 0x80B022C0: the facing byte is loaded again after the call.
+            let direction = act.facing() as usize;
             penguin.set_dive_commit(0);
             body.speed().set_x(f32::from_bits(crate::game::layouts::AgTblFacingSpeedX::at(crate::platform::rel(FACING_SPEED_X)).item_0((direction) as usize)));
             penguin.set_was_walking(0);

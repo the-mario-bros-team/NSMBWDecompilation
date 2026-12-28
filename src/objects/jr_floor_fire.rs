@@ -122,10 +122,12 @@ pub unsafe fn delete_floor_fire_with_effects_806a8dd0(actor: usize) {
     );
 
     let mut record = crate::platform::GuestLocal::new( [0u8; 8]);
+    // 0x806A8E54: the sound object is loaded before the conversion.
+    let sound = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, record.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
-        platform::read_u32(0x8042_9D60),
+        sound,
         0x51F,
         record.as_mut_ptr() as u32,
         0

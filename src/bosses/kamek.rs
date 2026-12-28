@@ -680,21 +680,31 @@ pub unsafe fn scan_slots_for_class_box_80c1d550(actor: usize, point: usize) -> u
     let mut index = 0u32;
     let result;
     loop {
-        let slot = platform::read_u32(actor + DaEnBossKameck::OFFSET_UNK_E80 + index as usize * 4) as usize;
+        // observed 0x80C1D5D4, 0x80C1D60C, 0x80C1D654, 0x80C1D68C: the slot
+        // word is loaded again before each of the four tests.
+        let read_slot = || {
+            platform::read_u32(actor + DaEnBossKameck::OFFSET_UNK_E80 + index as usize * 4) as usize
+        };
+        let slot = read_slot();
         let list = vcall1(slot + Rec80c1d550Slot::OFFSET_UNK_394, 0x28, (slot + Rec80c1d550Slot::OFFSET_UNK_394) as u32) as usize;
         let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x8082_F788));
-        if tag != 0
-            && Rec80c1d550Slot::at(slot).unk_ac() < high_x
-            && low_x
-                < Rec80c1d550Slot::at(slot).unk_ac()
-                    + platform::read_f32(crate::platform::rel(0x80C5_7BFC))
-                        * platform::call1(crate::platform::rel(0x8071_00C0), slot as u32) as i32 as f32
-            && Rec80c1d550Slot::at(slot).unk_b0()
-                - (platform::read_f32(crate::platform::rel(0x80C5_7BFC))
-                    * platform::call1(crate::platform::rel(0x8071_00F0), slot as u32) as i32 as f32)
-                < high_y
-            && low_y < Rec80c1d550Slot::at(slot).unk_b0()
-        {
+        let unit = platform::read_f32(crate::platform::rel(0x80C5_7BFC));
+        // The size calls run before the position words are read (0x80C1D630,
+        // 0x80C1D668).
+        let right_of_low_x = |slot: usize| {
+            let width = platform::call1(crate::platform::rel(0x8071_00C0), slot as u32) as i32 as f32;
+            low_x < Rec80c1d550Slot::at(slot).unk_ac() + unit * width
+        };
+        let below_high_y = |slot: usize| {
+            let height = platform::call1(crate::platform::rel(0x8071_00F0), slot as u32) as i32 as f32;
+            Rec80c1d550Slot::at(slot).unk_b0() - unit * height < high_y
+        };
+        let in_box = tag != 0 && {
+            let slot = read_slot();
+            Rec80c1d550Slot::at(slot).unk_ac() < high_x && right_of_low_x(slot)
+        } && below_high_y(read_slot())
+            && low_y < Rec80c1d550Slot::at(read_slot()).unk_b0();
+        if in_box {
             result = 0;
             break;
         }

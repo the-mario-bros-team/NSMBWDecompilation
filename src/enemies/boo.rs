@@ -1024,7 +1024,7 @@ pub unsafe fn teresa_tail_follow_step_80b0d9a0(this: usize) {
     let tx = target_body.pos().x();
     if tx - body.pos().x() == read_f32(crate::platform::rel(F32_80B31E34)) {
         arrived = true;
-    } else if call1(crate::platform::rel(W142_FN_80B0D6E0), this as u32) == 0 {
+    } else if call1(crate::platform::rel(W142_FN_80B0D6E0), this as u32) & 0xFF == 0 {
         let object = teresa.effect_emitter_addr();
         let vtable = platform::read_u32(object as usize) as usize;
         let entry = platform::read_u32(vtable + 0xA0) as usize;
@@ -1033,12 +1033,13 @@ pub unsafe fn teresa_tail_follow_step_80b0d9a0(this: usize) {
 
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
         if teresa.substate() == 1 {
+            let sound = platform::read_u32(DAT_80429D5C);
             // `addi r3,r1,8`: the original's own slot.
             let mut pos = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
             call2(D_AUDIO_CVT_SND_OBJCT_POS, pos.as_mut_ptr() as u32, body.pos().addr);
             let _ = call4(
                 SND_OBJCT_CMN_EMY_START_SOUND,
-                platform::read_u32(DAT_80429D5C),
+                sound,
                 0x1E3,
                 pos.as_mut_ptr() as u32,
                 0,

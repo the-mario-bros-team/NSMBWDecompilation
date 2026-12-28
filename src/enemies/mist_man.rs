@@ -210,6 +210,7 @@ pub unsafe fn da_en_mist_man_initialize_state_mist_st(this: usize) {
     body.speed().set_y(zero);
     body.speed().set_z(zero);
 
+    let sound = platform::read_u32(ENEMY_SOUND);
     let mut position = GuestLocal::new([0f32; 3]);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
@@ -218,7 +219,7 @@ pub unsafe fn da_en_mist_man_initialize_state_mist_st(this: usize) {
     );
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(ENEMY_SOUND),
+        sound,
         0x226,
         position.as_mut_ptr() as u32,
         0,
@@ -338,6 +339,7 @@ pub unsafe fn da_en_mist_man_initialize_state_fumi_dmg(this: usize) {
     body.speed().set_y(zero);
     body.speed().set_z(zero);
 
+    let sound = platform::read_u32(ENEMY_SOUND);
     let mut position = GuestLocal::new([0f32; 3]);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
@@ -346,7 +348,7 @@ pub unsafe fn da_en_mist_man_initialize_state_fumi_dmg(this: usize) {
     );
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(ENEMY_SOUND),
+        sound,
         0x223,
         position.as_mut_ptr() as u32,
         0,
@@ -470,6 +472,7 @@ pub unsafe fn da_en_mist_man_initialize_state_vanish(this: usize) {
         0,
     );
 
+    let sound = platform::read_u32(ENEMY_SOUND);
     let mut position = GuestLocal::new([0f32; 3]);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
@@ -478,7 +481,7 @@ pub unsafe fn da_en_mist_man_initialize_state_vanish(this: usize) {
     );
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(ENEMY_SOUND),
+        sound,
         0x224,
         position.as_mut_ptr() as u32,
         0,
@@ -627,6 +630,7 @@ pub unsafe fn da_en_mist_man_initialize_state_ice_break(this: usize) {
         0,
     );
 
+    let sound = platform::read_u32(ENEMY_SOUND);
     let mut position = GuestLocal::new([0f32; 3]);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
@@ -635,7 +639,7 @@ pub unsafe fn da_en_mist_man_initialize_state_ice_break(this: usize) {
     );
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(ENEMY_SOUND),
+        sound,
         0x224,
         position.as_mut_ptr() as u32,
         0,
@@ -873,14 +877,14 @@ pub unsafe fn da_en_mist_man_execute_state_mist_ed(this: usize) {
         mist.haze_pos().y().to_bits(),
         platform::read_u32(rel(W131_DAT_80B305F8)),
     ]);
-    w131_emit_effect(this + 0x878, rel(STR_WM_EN_HUHUHAZE_2), first.as_mut_ptr() as u32);
-
-    // 0x80AC9B84: second effect record, from `+0x604/+0x608`.
+    // 0x80AC9B60: second effect record, from `+0x604/+0x608`; both are filled
+    // before the first effect call.
     let mut second = GuestLocal::new([
         mist.float_pos().x().to_bits(),
         mist.float_pos().y().to_bits(),
         platform::read_u32(rel(W131_DAT_80B305F8)),
     ]);
+    w131_emit_effect(this + 0x878, rel(STR_WM_EN_HUHUHAZE_2), first.as_mut_ptr() as u32);
     w131_emit_effect(this + 0x9A0, rel(STR_WM_EN_HUHUFLOAT_2), second.as_mut_ptr() as u32);
 
     // 0x80AC9BB4 `mullw.` - the product of the old and new yaw.
@@ -951,6 +955,8 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     }
 
     // The original's stack slots: `r1 + 8`, `r1 + 0x1C` and `r1 + 0x10`.
+    let sound = platform::read_u32(ENEMY_SOUND);
+    let sound_owner = platform::read_u32(this);
     let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
@@ -959,9 +965,9 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     );
     call5(
         SND_OBJCT_CMN_EMY_HOLD_SOUND,
-        platform::read_u32(ENEMY_SOUND),
+        sound,
         0x225,
-        platform::read_u32(this),
+        sound_owner,
         position.as_mut_ptr() as u32,
         0,
     );
@@ -970,6 +976,11 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     haze[0] = mist.haze_pos().x();
     haze[1] = mist.haze_pos().y();
     haze[2] = ro_f32(F_5500);
+    // Both records are filled before the first effect call.
+    let mut float = crate::platform::GuestLocal::at_frame(0x10, [0f32; 3]);
+    float[0] = mist.float_pos().x();
+    float[1] = mist.float_pos().y();
+    float[2] = ro_f32(F_5500);
     let haze_holder = this + 0x878;
     let haze_vtable = platform::read_u32(haze_holder) as usize;
     let haze_call = platform::read_u32(haze_vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
@@ -985,10 +996,6 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
         0,
     );
 
-    let mut float = crate::platform::GuestLocal::at_frame(0x10, [0f32; 3]);
-    float[0] = mist.float_pos().x();
-    float[1] = mist.float_pos().y();
-    float[2] = ro_f32(F_5500);
     let float_holder = this + 0x9A0;
     let float_vtable = platform::read_u32(float_holder) as usize;
     let float_call = platform::read_u32(float_vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;

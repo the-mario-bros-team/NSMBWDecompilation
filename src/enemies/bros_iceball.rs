@@ -54,10 +54,12 @@ pub unsafe fn da_bros_iceball_execute_state_move(actor: usize) {
             abi_call2!(crate::platform::rel(0x8066_7DD0), actor, kind);
 
             let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
+            // 0x80667FD4: the sound object is loaded before the conversion.
+            let sound = platform::read_u32(0x8042_9D5C);
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, body.pos().addr as usize);
             abi_call4!(
                 0x8019_7F00,
-                platform::read_u32(0x8042_9D5C),
+                sound,
                 0x271,
                 sample.as_mut_ptr() as u32,
                 0
@@ -258,7 +260,7 @@ pub unsafe fn bros_iceball_check_bg_or_water_contact_80667d00(actor: usize) -> u
         act.layer() as u32,
         ground.as_mut_ptr() as u32,
     );
-    if found != 0 && body.pos().y() <= ground[0] {
+    if found & 0xFF != 0 && body.pos().y() <= ground[0] {
         return 2;
     }
     0

@@ -1760,10 +1760,11 @@ pub unsafe fn redraw_ride_off_count_806d6680(this: usize, index: u32) {
             // unknown: 0x8006_A4B0 copies the three-float position at +0xAC
             // into the stack sample consumed by the sound call.
             let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
+            let sound = platform::read_u32(0x8042_9D60); // 806D6754, before the conversion
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
-                platform::read_u32(0x8042_9D60),
+                sound,
                 crate::game::layouts::Rel8082D840Record::at(crate::platform::rel(0x8082_D840)).entry(index as usize),
                 position.as_mut_ptr() as u32,
                 0
@@ -1773,12 +1774,15 @@ pub unsafe fn redraw_ride_off_count_806d6680(this: usize, index: u32) {
 
     if index >= 5 {
         let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
+        // 806D678C, 806D6790: owner id and sound object are read before the conversion.
+        let owner = ActUnk806d5680::at(this).unk_0();
+        let sound = platform::read_u32(0x8042_9D60);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
         abi_call5!(
             0x8019_9390,
-            platform::read_u32(0x8042_9D60),
+            sound,
             0x2BB,
-            ActUnk806d5680::at(this).unk_0(),
+            owner,
             position.as_mut_ptr() as u32,
             0
         );
