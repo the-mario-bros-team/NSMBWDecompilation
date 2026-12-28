@@ -419,11 +419,13 @@ pub unsafe fn da_wm_island_create_model(actor: usize) {
         allocator,
         0
     );
+    // observed 0x80766694: the clip word is stored again in a slot of its own.
+    let mut set_clip_holder = crate::platform::GuestLocal::new([clip]);
     abi_call4!(
         0x8016_51F0, // m3d::anmChr_c::setAnm
         island.chr_anim_addr(),
         island.model_addr(),
-        clip_holder.as_mut_ptr() as u32,
+        set_clip_holder.as_mut_ptr() as u32,
         0
     );
     call_f32_u32x2(
@@ -442,7 +444,8 @@ pub unsafe fn da_wm_island_create_model(actor: usize) {
     let tex_pat = || crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || da_wm_island_create_tex_pat_anim(actor));
     let tex_srt = || crate::platform::in_frame(crate::platform::rel(0x8076_6250u32), || da_wm_island_create_tex_srt_anim(actor));
     let mat_clr = || crate::platform::in_frame(crate::platform::rel(0x8076_6340u32), || da_wm_island_create_mat_clr_anim(actor));
-    match world {
+    // observed 0x807666CC: the island index is loaded again for the switch.
+    match island.island_index() as u32 {
         0 | 2 | 3 | 4 => tex_pat(),
         1 | 5 | 6 | 8 => {
             tex_srt();

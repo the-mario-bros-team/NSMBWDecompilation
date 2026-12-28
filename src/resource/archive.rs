@@ -43678,6 +43678,8 @@ pub unsafe fn egg_light_texture_initialize(value: u32, heap: usize) {
     let mut variant = 0u32;
     let block = nw(0x18, heap, 4);
     if block != 0 {
+        // observed 0x802CBB18: the size is loaded again after the allocation.
+        let size = platform::read_u16(SDA_802CB930_SIZE_D);
         variant = platform::call4(
             FN_802C0A80_D,
             block,

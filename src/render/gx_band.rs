@@ -5206,9 +5206,9 @@ pub unsafe fn nw4r_snd_voice_calc_ax_mix(object: usize) -> i32 {
 /// # Confidence
 /// high - the raw loop and the handle argument are explicit.
 pub unsafe fn nw4r_snd_voice_reset_delta(object: usize) {
-    let column_count = Nw4rSndDetailVoice::at(object).voice_out_count();
     let mut col = 0u32;
-    while (col as i32) < (column_count as i32) {
+    // observed 0x80281ECC: the column count is loaded again on every pass.
+    while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
         let mut cell = object + col as usize * 4;
         let mut row = 0u32;
         while (row as i32) < Nw4rSndDetailVoice::at(object).channel_count() {
@@ -32015,6 +32015,9 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(
         let mut projection = crate::platform::GuestLocal::new([0u32; 7]);
         call1(FN_801C9900, projection.as_mut_ptr() as u32);
         let mode = f32::from_bits(projection[0]) as i32;
+        // observed 0x8029FB10/9FB50/9FB94/9FBA8: the bias is loaded again after
+        // the calls.
+        let bias = Nw4rEfDrawInfo::at(context).unk_88();
         if mode == 1 {
             matrix[11] += bias;
         } else if mode == 0 {
@@ -32119,7 +32122,8 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(
     // observed 0x8029FC3C..0x8029FCA8: normalise the `z` column in place when
     // its squared length reaches FLT_EPSILON; a shorter column is kept as is.
     let squared_z = square_length(&basis_z);
-    if epsilon <= squared_z {
+    // observed 0x8029FC88/0x8029FD50: `bge`, so a NaN length is normalised too.
+    if !(squared_z < epsilon) {
         let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f32) -> f32);
         let inverse = rsqrt(squared_z);
         basis_z = [
@@ -32175,7 +32179,8 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(
         let scale_x = Nw4rEfParticle::at(node).size_x()
             * Nw4rEfParticle::at(node).scale_x()
             * Nw4rEfParticleManager::at(object).size_scale();
-        if !(epsilon <= scale_x) {
+        // observed 0x8029FE9C/0x8029FF08: `blt`, a NaN size is not skipped.
+        if scale_x < epsilon {
             node = next(descriptor as u32, node as u32) as usize;
             continue;
         }
@@ -32201,7 +32206,7 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(
             Nw4rEfParticle::at(node).size_x() * Nw4rEfParticle::at(node).scale_x()
         };
         let scale_y = product * Nw4rEfParticleManager::at(object).unk_5c();
-        if !(epsilon <= scale_y) {
+        if scale_y < epsilon {
             node = next(descriptor as u32, node as u32) as usize;
             continue;
         }
@@ -32301,7 +32306,8 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(
             axis0.as_mut_ptr() as u32,
         );
         let squared_axis = square_length(&axis0);
-        if epsilon <= squared_axis {
+        // observed 0x802A047C: `bge`, so a NaN length is normalised too.
+        if !(squared_axis < epsilon) {
             let inverse = rsqrt(squared_axis);
             *axis0 = [axis0[0] * inverse, axis0[1] * inverse, axis0[2] * inverse];
         } else {
@@ -32345,7 +32351,9 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(
         platform::in_frame(0x8029_F4A0, || {
             nw4r_ef_draw_quad(drawn.as_ptr() as usize, 0x802F_CC30, quad_flags)
         });
-        if Nw4rEfParticleManagerUnk24::at(source).unk_ad() == 1 {
+        // observed 0x802A0588: `lbz r0,0xad(r28)` with r28 = `source + 0x9C`
+        // (0x8029FA3C), so the byte is `source + 0x149`.
+        if platform::read_u8(source + 0x149) == 1 {
             // observed 0x802A0588..0x802A05A0: the second, mirrored quad.
             platform::in_frame(0x8029_F4A0, || {
                 nw4r_ef_draw_quad(drawn.as_ptr() as usize, 0x802F_CC60, quad_flags)

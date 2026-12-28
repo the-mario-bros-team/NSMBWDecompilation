@@ -276,12 +276,14 @@ pub unsafe fn pre_game_set_player_rest(actor: usize) {
 
         // 0x80354E60 maps the slot key to a row, 0x80354E90 holds the model
         // handle for that row.
-        let row = platform::call1(0x8006_0110, key) as usize;
-        let column = platform::read_u32(0x8035_4E60 + row * 4) as usize;
-        let mut handle = crate::platform::GuestLocal::new( [platform::read_u32(0x8035_4E90 + column * 4)]);
-
+        // observed 0x80C4F3F4..0x80C4F414: `rlwinm rN,rN,2,0,29` / `lwzx`, so
+        // the index and the sum stay in 32 bits.
+        let entry = |table: u32, index: u32| table.wrapping_add(index << 2) as usize;
+        let row = platform::call1(0x8006_0110, key);
         let second = PreGameRelArray::at(crate::platform::rel(0x80C5_9118)).unk_0(index as usize);
-        let third = PreGameRelArray::at(crate::platform::rel(0x80C5_9128)).unk_0(index as usize);
+        let column = platform::read_u32(entry(0x8035_4E60, row));
+        let mut handle = crate::platform::GuestLocal::new( [platform::read_u32(entry(0x8035_4E90, column))]);
+
         platform::call4(
             0x800B_3B60,
             handle.as_mut_ptr() as u32,
@@ -289,6 +291,8 @@ pub unsafe fn pre_game_set_player_rest(actor: usize) {
             PreGameRow4::at(actor + second as usize * 4).unk_19c(),
             1,
         );
+        // observed 0x80C4F428: read after the first call.
+        let third = PreGameRelArray::at(crate::platform::rel(0x80C5_9128)).unk_0(index as usize);
         platform::call4(
             0x800B_3B60,
             handle.as_mut_ptr() as u32,
