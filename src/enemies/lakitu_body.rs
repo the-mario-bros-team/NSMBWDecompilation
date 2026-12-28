@@ -1093,15 +1093,15 @@ pub unsafe fn lakitu_body_set_target_lean_if_contact_80a94d10(this: usize, targe
     let extra = read_f32(table);
 
     let mut value;
-    if measured >= zero {
-        value = base + extra;
-        if value > ro_f32(F_2) {
-            value = ro_f32(F_2);
-        }
-    } else {
+    if measured < zero {
         value = base - extra;
         if value < ro_f32(F_NEG_2) {
             value = ro_f32(F_NEG_2);
+        }
+    } else {
+        value = base + extra;
+        if value > ro_f32(F_2) {
+            value = ro_f32(F_2);
         }
     }
 
@@ -1111,6 +1111,7 @@ pub unsafe fn lakitu_body_set_target_lean_if_contact_80a94d10(this: usize, targe
     let value = value * sine;
     let negative = value < zero;
 
+    let sound = platform::read_u32(ENEMY_SOUND);
     let mut position = GuestLocal::new([0u32; 3]);
     let base_ptr = position.as_mut_ptr() as usize;
     platform::write_u32(base_ptr, CarriedObj::at(target).position().x().to_bits());
@@ -1124,7 +1125,7 @@ pub unsafe fn lakitu_body_set_target_lean_if_contact_80a94d10(this: usize, targe
     );
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(ENEMY_SOUND),
+        sound,
         0x1B9,
         packed.as_ptr() as usize as u32,
         0,

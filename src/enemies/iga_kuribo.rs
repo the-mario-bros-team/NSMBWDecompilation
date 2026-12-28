@@ -152,10 +152,11 @@ pub unsafe fn da_en_iga_kuribo_initialize_state_kyoro(actor: usize) {
     platform::in_frame(rel(0x80A8_07F0u32), || iga_kuribo_bind_mat_clr_clip_and_commit_80a807f0(actor, rel(STR_LOOK), 1));
 
     let mut point = GuestLocal::new([0u32; 4]);
+    let sound = platform::read_u32(ENEMY_SOUND);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(ENEMY_SOUND),
+        sound,
         0x1F2,
         point.as_ptr() as u32,
         0,

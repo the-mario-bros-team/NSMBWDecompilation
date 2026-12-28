@@ -639,7 +639,7 @@ pub unsafe fn jellybeam_update_has_target_and_eye_80a8d970(actor: usize) {
 
     if !jelly.has_target()
         || jelly.eye_mode() != 0
-        || jelly.eye_timer() <= ro_f32(ZERO)
+        || !(jelly.eye_timer() > ro_f32(ZERO))
     {
         if !jelly.has_target()
             && jelly.eye_mode() == 1
