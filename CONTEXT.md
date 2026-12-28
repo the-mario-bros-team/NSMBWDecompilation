@@ -392,6 +392,24 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` sixth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The second 109 of the "nested call" rows (`0x801359C0`..`0x806D2390`): 79 artifacts, 29 errors, 1 adapter
+  item; a second reader confirmed every hunk (0 wrong).
+  - Can change behaviour: `0x8021FF38` (add SDP attribute, reached from `0x8021F260`): the attribute count is
+    read again at `0x8021FFC8` after `0x80220524` deleted the old attribute; the old count made a replace
+    leave the count one too high and refused a replace on a full record.
+  - Reads moved to where the listing has them (matter only if a callee writes the value): `0x8013CE00`,
+    `0x801435E0`, `0x80196190`, `0x802B60B0`, `0x802C7EF0`, `0x802C8BB0`, `0x802D4A90`, `0x80680FD0`, `0x80699C00`,
+    `0x806B0AD0`, `0x806B0C90`, `0x8014DE00`, `0x80159AF0`, `0x80167420`, `0x8017F250`, `0x801A1DD0`, `0x801FB5CC`,
+    `0x801FBB40`, `0x80220C38`, `0x802348F0`; low-byte tests `0x8020B5BC`, `0x8020B3BC`, `0x8021F260`,
+    `0x80667D00`; sound object before the position conversion in `0x8065C9A0`, `0x80667F60`, `0x8067A900`,
+    `0x80689C10`, `0x806A8DD0`, `0x806B5CE0`, `0x806B9580`, `0x806D1EF0`.
+  - For the `crates/native-hooks` owner: `n_80234a80` passes `gprs[4]` as the argument list; `0x80234A80` is
+    variadic with ONE fixed argument (`lane_p107_with_full_va_list(gprs, fprs, 1, ..)`). And the body itself
+    hands the same list to both printers where the original builds a second, fresh one at `r1+0x68`
+    (`0x80234B28..0x80234B40`) for `0x802344E0`: not changed here.
+  - Seen, not changed (same kind): `0x802C7FD8` (count read on every pass), `0x80143720`, `0x802D49EC`,
+    `0x801FBC04`, `0x801FBBB8`, `0x80689C84`, `0x8020B35C`, `0x80220F50`, `0x80221078`, `0x80221024`, `0x80234B30`.
 - **2026-12-27, Claude (mothy), `mothy/staging` fifth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The first 109 of the 436 "pass" rows of `diff-test` whose different call target is a nested call
   (`0x800100D0`..`0x80129330`): 94 artifacts, 15 errors, none that changes behaviour unless a callee writes
