@@ -392,6 +392,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` third batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The 51 "pass" rows of `diff-test` where the Rust side called an empty pointer (plus 3 "takes a local"
+  rows): in every row the pointer is a vtable call inside a callee that Rust runs natively, so the reason
+  itself is an artifact; reading the whole bodies still found 16 errors. A second reader checked each hunk
+  (0 wrong) and all 25 callers of `0x8008E890` (the rectangle whose y is the top edge).
+  - Can change behaviour: `0x801769B0` (HOME menu: state `0x0F` stores 1 to `+0x45C` at `0x80177B94`; state
+    `0x13` tests it before it ends), `0x806B05A0` (volcano manager's player-in-area test: inside means
+    `y <= top`, `0x806B0668`; it was reversed).
+  - Only if a callee changes the value (reads moved to where the listing has them): `0x80050E60`,
+    `0x80099060`, `0x8009C710` and its twin `0x8009C650`, `0x802DEBB8`, `0x80098B60`, `0x801866F0`,
+    `0x80097E50`, `0x8009CA30`, `0x807668B0`.
+  - NaN arm of a compare: `0x80015C10`, `0x80A47B90`, `0x80A86610`, `0x802AA830` (`bge` at `0x802AAA78`), and
+    the view-rectangle tests `0x80748A50`, `0x8074DA00`, `0x80B19CB0`, `0x8067E500`, `0x80747A80`.
+  - Harmless: `0x800A56D0` (the other constant slot, both 0.0), `0x80154E50`, `0x802E9D3C`.
+  - Seen, not changed: HOME menu state `0x0D` passes `numeric as i32` where the listing rounds to single
+    first (`0x80177918`); it differs only above 2^24.
 - **2026-12-27, Claude (mothy), `mothy/staging` second batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The rest of the "pass with suspects" bodies of `diff-test` that had an argument or call-count difference
   (312 in the v27 report; all read now: 73 real errors, 225 artifacts of the test, 12 adapter items). Each
