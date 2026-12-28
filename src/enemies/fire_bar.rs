@@ -29,8 +29,9 @@ const EMIT_NAME_A: usize = 0x80B4_67C4;
 const EMIT_NAME_B: usize = 0x80B4_67B0;
 /// The Wm_en_firebar effect name emitted through the holder at +0x2340.
 const EMIT_NAME_C: usize = 0x80B4_679C;
-/// Module data at `0x80B4_6444`.
-const STR_CENTER_FIREBAR: usize = 0x80B4_6444;
+/// Module data at `0x80B4_6494`.
+// observed 0x80A564E8: r4 is this copy of the name, not the table's at 0x80B46444.
+const STR_CENTER_FIREBAR: usize = 0x80B4_6494;
 /// Module data at `0x80B4_6478`.
 const STR_G3D_CENTER_FIREBAR_BRRES: usize = 0x80B4_6478;
 /// Module data at `0x80B4_6470`.

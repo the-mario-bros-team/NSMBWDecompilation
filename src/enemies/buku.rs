@@ -1023,8 +1023,9 @@ pub unsafe fn buku_bind_model_and_swim_clip_80a03b10(actor: usize) {
     let model = call3(
         D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(STR_G3D_BAKUBAKU) as u32,
+        // observed 0x80A03B54 / 0x80A03B5C: r4 is the name, r5 the path.
         crate::platform::rel(STR_BAKUBAKU) as u32,
+        crate::platform::rel(STR_G3D_BAKUBAKU) as u32,
     );
     buku.set_model(model);
 

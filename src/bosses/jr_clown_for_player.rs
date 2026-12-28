@@ -770,12 +770,14 @@ pub unsafe fn scan_overlap_actor_lists_806a4110(this: usize) -> u32 {
     let mut actor = abi_call2!(0x8016_2D50, 299, 0) as usize;
     while actor != 0 {
         if actor != this {
-            let radius = actor_method0_f32(actor, 0x314);
-            let point = crate::platform::GuestLocal::new( [
+            // observed 0x806A4144..0x806A416C: the position is copied before the call.
+            let (x, y, z) = (
                 DBaseActor::at(actor).pos().x(),
-                DBaseActor::at(actor).pos().y() - radius,
+                DBaseActor::at(actor).pos().y(),
                 DBaseActor::at(actor).pos().z(),
-            ]);
+            );
+            let radius = actor_method0_f32(actor, 0x314);
+            let point = crate::platform::GuestLocal::new( [x, y - radius, z]);
             if test_point_overlap_box_806a42c0(this, point.as_ptr() as usize, actor + DBaseActor::OFFSET_SPEED) != 0 {
                 return 1;
             }
@@ -785,12 +787,14 @@ pub unsafe fn scan_overlap_actor_lists_806a4110(this: usize) -> u32 {
 
     let special = abi_call2!(0x8016_2D50, 0x129, 0) as usize;
     if special != 0 {
-        let radius = actor_method0_f32(special, 0x314);
-        let point = crate::platform::GuestLocal::new( [
+        // observed 0x806A41CC..0x806A41F0: the position is copied before the call.
+        let (x, y, z) = (
             DBaseActor::at(special).pos().x(),
-            DBaseActor::at(special).pos().y() - radius,
+            DBaseActor::at(special).pos().y(),
             DBaseActor::at(special).pos().z(),
-        ]);
+        );
+        let radius = actor_method0_f32(special, 0x314);
+        let point = crate::platform::GuestLocal::new( [x, y - radius, z]);
         if test_point_overlap_box_806a42c0(this, point.as_ptr() as usize, special + DBaseActor::OFFSET_SPEED) != 0 {
             return 1;
         }

@@ -167,7 +167,7 @@ pub unsafe fn destruct_and_free_when_flagged_806f7280(this: usize, free: i32) ->
 /// # Side effects
 /// Constructs the `+0x560` resource accessor, loads `g3d/MG_balloon.brres`,
 /// builds the model adapters and the clip selected by bit `4` of `+0x04`
-/// (`wait_2` when set, `wait` otherwise), starts it at `1.0`, then binds the
+/// (`wait` when set, `wait_2` otherwise), starts it at `1.0`, then binds the
 /// `MG_balloon` animation and sets its two blend values to the float value of
 /// `+0x524` and `0.0`.
 ///
@@ -222,9 +222,10 @@ pub unsafe fn load_mg_balloon_806f64b0(this: usize) {
 
     // observed: `rlwinm r0,r0,28,31,31` keeps bit 4 of the word at +0x04.
     let clip: u32 = if (FBase::at(this).params() >> 4) & 1 == 1 {
-        crate::platform::rel(0x8080_1BD8) // observed: "wait_2"
-    } else {
+        // observed 0x806F655C: `bne` keeps "wait_2"; the bit set takes 0x806F6560.
         crate::platform::rel(0x8080_1BD0) // observed: "wait"
+    } else {
+        crate::platform::rel(0x8080_1BD8) // observed: "wait_2"
     };
     let animation = abi_call2!(0x8023_A0B0, this + DaMiniGameBalloon::OFFSET_UNK_57C, clip);
     scratch[5] = model;
