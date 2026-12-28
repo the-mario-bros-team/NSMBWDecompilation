@@ -827,10 +827,11 @@ pub unsafe fn update_line_train_cart_animation_806ec190(this: usize) {
         DaLineTrainCart::at(this).set_unk_17a(1);
         DaLineTrainCart::at(this).set_unk_17b(1);
         let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
+        let sound = platform::read_u32(0x8042_9D5C); // 806EC1E8, before the conversion
         abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + 0x16C);
         abi_call4!(
             0x8019_7F00,
-            platform::read_u32(0x8042_9D5C),
+            sound,
             0x235,
             sample.as_ptr() as u32,
             0
@@ -1078,10 +1079,11 @@ pub unsafe fn start_line_train_animation_806ec8b0(this: usize) {
     ));
     ActUnk806ebf10::at(this).set_unk_1b1(3);
     let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
+    let sound = platform::read_u32(0x8042_9D5C); // 806EC8F4, before the conversion
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + DActor::OFFSET_CC + 36);
     abi_call4!(
         0x8019_7F00,
-        platform::read_u32(0x8042_9D5C),
+        sound,
         0x233,
         sample.as_ptr() as u32,
         0

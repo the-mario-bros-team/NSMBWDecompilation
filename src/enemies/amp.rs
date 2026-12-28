@@ -615,20 +615,21 @@ pub unsafe fn da_en_birikyu_execute(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let state_mgr = this + STATE_MGR;
-    // observed: the vtable pointer is loaded once and reused below.
     let vtable = platform::read_u32(state_mgr) as usize;
     call1(platform::read_u32(vtable + 0x10) as usize, state_mgr as u32);
     platform::in_frame(crate::platform::rel(0x80A1_9DF0u32), || birikyu_rebuild_model_matrix_80a19df0(this));
     let mut released = false;
     if !act.unk_390() {
+        let vtable = platform::read_u32(state_mgr) as usize; // 80A19C14, loaded again
         let state = call1(platform::read_u32(vtable + 0x28) as usize, state_mgr as u32);
         if !is_same_state(state, STATE_80358004 as u32) {
             let id = platform::read_u32(this);
+            let sound = platform::read_u32(ENEMY_SOUND); // 80A19C70, before the conversion
             let mut point = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 4]);
             call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
             call5(
                 SND_OBJCT_CMN_EMY_HOLD_SOUND,
-                platform::read_u32(ENEMY_SOUND),
+                sound,
                 0x1CE,
                 id,
                 point.as_ptr() as u32,

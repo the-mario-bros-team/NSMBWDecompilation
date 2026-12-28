@@ -339,6 +339,8 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e4_or_2df_80a6ab30(actor: usiz
         let ratio = (platform::in_frame(crate::platform::rel(0x80A6_AAD0u32), || gokubuto_big_pile_upper_depth_below_display_center_80a6aad0(actor)) / read_f32(crate::platform::rel(DAT_80B2D7EC)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D7E8)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
+        // 80A6AB90: read before the position conversion.
+        let sound = platform::read_u32(DAT_80429D60);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             out.as_mut_ptr() as usize as u32,
@@ -346,7 +348,7 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e4_or_2df_80a6ab30(actor: usiz
         );
         call5(
             FN_80198FC0,
-            platform::read_u32(DAT_80429D60),
+            sound,
             0x2E4,
             out.as_ptr() as usize as u32,
             (amount as i16) as i32 as u32,
@@ -363,6 +365,8 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e4_or_2df_80a6ab30(actor: usiz
         let amount = (read_f32(crate::platform::rel(DAT_80B2D7E8)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
+            // 80A6AC18: read before the position conversion.
+            let sound = platform::read_u32(DAT_80429D60);
             call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
                 out.as_mut_ptr() as usize as u32,
@@ -370,7 +374,7 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e4_or_2df_80a6ab30(actor: usiz
             );
             call5(
                 FN_80198FC0,
-                platform::read_u32(DAT_80429D60),
+                sound,
                 0x2DF,
                 out.as_ptr() as usize as u32,
                 (amount as i16) as i32 as u32,
@@ -413,6 +417,9 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e5_or_2e0_80a6ac60(actor: usiz
         let ratio = (platform::in_frame(crate::platform::rel(0x80A6_AAD0u32), || gokubuto_big_pile_upper_depth_below_display_center_80a6aad0(actor)) / read_f32(crate::platform::rel(DAT_80B2D7EC)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D7E8)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
+        // 80A6ACC4: read before the position conversion.
+        let owner = platform::read_u32(actor);
+        let sound = platform::read_u32(DAT_80429D60);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             out.as_mut_ptr() as usize as u32,
@@ -420,9 +427,9 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e5_or_2e0_80a6ac60(actor: usiz
         );
         call6(
             FN_801995A0,
-            platform::read_u32(DAT_80429D60),
+            sound,
             0x2E5,
-            platform::read_u32(actor),
+            owner,
             out.as_ptr() as usize as u32,
             (amount as i16) as i32 as u32,
             0,
@@ -438,6 +445,9 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e5_or_2e0_80a6ac60(actor: usiz
         let amount = (read_f32(crate::platform::rel(DAT_80B2D7E8)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
+            // 80A6AD50: read before the position conversion.
+            let owner = platform::read_u32(actor);
+            let sound = platform::read_u32(DAT_80429D60);
             call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
                 out.as_mut_ptr() as usize as u32,
@@ -445,9 +455,9 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e5_or_2e0_80a6ac60(actor: usiz
             );
             call6(
                 FN_801995A0,
-                platform::read_u32(DAT_80429D60),
+                sound,
                 0x2E0,
-                platform::read_u32(actor),
+                owner,
                 out.as_ptr() as usize as u32,
                 (amount as i16) as i32 as u32,
                 0,
@@ -490,6 +500,9 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e7_or_2e2_80a6aec0(actor: usiz
         let ratio = (platform::in_frame(crate::platform::rel(0x80A6_AAD0u32), || gokubuto_big_pile_upper_depth_below_display_center_80a6aad0(actor)) / read_f32(crate::platform::rel(DAT_80B2D7EC)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D7E8)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
+        // 80A6AF24: read before the position conversion.
+        let owner = platform::read_u32(actor);
+        let sound = platform::read_u32(DAT_80429D60);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             out.as_mut_ptr() as usize as u32,
@@ -497,9 +510,9 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e7_or_2e2_80a6aec0(actor: usiz
         );
         call6(
             FN_801995A0,
-            platform::read_u32(DAT_80429D60),
+            sound,
             0x2E7,
-            platform::read_u32(actor),
+            owner,
             out.as_ptr() as usize as u32,
             (amount as i16) as i32 as u32,
             0,
@@ -515,6 +528,9 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e7_or_2e2_80a6aec0(actor: usiz
         let amount = (read_f32(crate::platform::rel(DAT_80B2D7E8)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
+            // 80A6AFB0: read before the position conversion.
+            let owner = platform::read_u32(actor);
+            let sound = platform::read_u32(DAT_80429D60);
             call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
                 out.as_mut_ptr() as usize as u32,
@@ -522,9 +538,9 @@ pub unsafe fn gokubuto_big_pile_upper_play_sound_2e7_or_2e2_80a6aec0(actor: usiz
             );
             call6(
                 FN_801995A0,
-                platform::read_u32(DAT_80429D60),
+                sound,
                 0x2E2,
-                platform::read_u32(actor),
+                owner,
                 out.as_ptr() as usize as u32,
                 (amount as i16) as i32 as u32,
                 0,

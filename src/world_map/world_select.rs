@@ -1033,7 +1033,7 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
     let save = abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
     for i in 0..10usize {
         let unlock = abi_call3!(D_MJ2D_GAME_IS_WORLD_DATA_FLAG, save, i as u32, 1);
-        WmByteCell::at(screen + DWorldSelect::OFFSET_UNK_2A8 + i).set_value((unlock != 0) as u8);
+        WmByteCell::at(screen + DWorldSelect::OFFSET_UNK_2A8 + i).set_value((unlock & 0xFF != 0) as u8);
     }
 
     // 2. mark the `+0x270` object visible and set sound group state 3.
@@ -1065,6 +1065,8 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
         pane0_obj.set_unk_26c(4);
         pane0_obj.set_unk_275(1);
         crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || da_wm_island_calc_model(pane0));
+        // 807BBF3C: the pane word is loaded again after the call.
+        let pane0_obj = WorldSelectUnk268::at(select.unk_268() as usize);
         pane0_obj.set_unk_2a4((platform::read_f32(crate::platform::rel(0x807D_0A0C))).to_bits());
     }
 
@@ -1092,6 +1094,7 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
     }
 
     // 6. tail.
+    let pane0_obj = WorldSelectUnk268::at(select.unk_268() as usize); // 807BC000, 807BC010
     if select.unk_2b7() != 0 {
         pane0_obj.set_unk_284(0);
     }

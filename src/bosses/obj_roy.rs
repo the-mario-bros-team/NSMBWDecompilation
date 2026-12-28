@@ -575,6 +575,7 @@ pub unsafe fn rebuild_pipe_transform_80718cf0(this: usize) -> u32 {
     let index = platform::read_u32(this + 4) & 0xF;
     DaObjRoy::at(this).set_unk_694(index);
     crate::platform::in_frame(crate::platform::rel(0x8071_8E80u32), || load_roy_model_80718e80(this));
+    let index = DaObjRoy::at(this).unk_694(); // 80718D28, read back after the call
 
     let axis = platform::read_f32(crate::platform::rel(0x8080_83D4) + index as usize * 4);
     let scale = platform::read_f32(crate::platform::rel(0x8080_8400)); // 10.0

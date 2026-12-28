@@ -372,7 +372,6 @@ pub unsafe fn count_mask_bits_806ea0f0(mask: u32) -> u32 {
 /// `CONCAT44` block is the integer-to-double idiom and is folded to
 /// `((flags >> 8) & 0xF) + 1`, with the `0x807CBE68` word as its `2^52` bias.
 pub unsafe fn create_line_kinoko_block_806ea110(actor: usize) -> u32 {
-    let flags = FBase::at(actor).params();
     let scale = platform::read_f32(crate::platform::rel(0x807C_BE44));
 
     DBaseActor::at(actor).center_offset().set_x(platform::read_f32(crate::platform::rel(0x807C_BE48)) * scale);
@@ -409,6 +408,7 @@ pub unsafe fn create_line_kinoko_block_806ea110(actor: usize) -> u32 {
     DaLineKinokoBlock::at(actor).set_unk_4cc(1);
     abi_call1!(0x8007_F900, actor + 0x3FC);
 
+    let flags = FBase::at(actor).params(); // 806EA1DC, after the three calls
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).center_offset().x(),
         DBaseActor::at(actor).pos().y() + DBaseActor::at(actor).center_offset().y(),

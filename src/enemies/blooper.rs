@@ -1022,6 +1022,7 @@ pub unsafe fn da_en_gesso_initialize_state_shoot(actor: usize) {
     call1(platform::read_u32(vtable + 0x2B4) as usize, actor as u32);
     crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
     crate::game::layouts::DaEnGesso::at(actor as usize).set_stance_flag(1);
+    let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize; // 80A63F64, loaded again
     call1(platform::read_u32(vtable + 0x2B0) as usize, actor as u32);
 }
 
