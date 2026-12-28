@@ -7278,32 +7278,34 @@ pub unsafe fn os_protect_range(a: u32, b: u32, size: u32, mode: u32) {
     }
 }
 
-/// Returns from the current interrupt with EI/FP cleared.
+/// Runs one BAT setup stub in real mode (`rfi` with `MSR[IR]`/`MSR[DR]` clear).
 ///
 /// # Original
 /// - Ghidra: `FUN_801b2bc0` at `0x801b2bc0` (24 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801b2bc0_FUN_801b2bc0.c`
 ///
 /// # Arguments
-/// - `target`: code address the export passes to `returnFromInterrupt`.
-///   The Rust helper keeps it as the context-restore argument.
+/// - `target`: address of the stub to run (`0x801b2740` and its siblings).
 ///
 /// # Returns
 /// `MSR & 0xffffffcf`.
 ///
 /// # Side effects
-/// Clears `MSR[FP]` and `MSR[EE]` through the context-restore path.
+/// Whatever the stub does: it writes the BAT registers.
 ///
 /// # Safety
-/// Must be called from interrupt context.
+/// Must be called with interrupts disabled; `target` must be one of the stubs.
 ///
 /// # Confidence
-/// medium - the mask `0xffffffcf` is literal; `returnFromInterrupt` is
-/// dispatched by address because it is an assembly leaf.
+/// medium - observed `0x801B2BC0..0x801B2BD4`: SRR0 is `target & 0x3FFFFFFF`,
+/// SRR1 is `MSR & 0xFFFFFFCF`, then `rfi`. The stub ends (`0x801B27A8..0x801B27BC`)
+/// with SRR0 = LR, SRR1 = `MSR | 0x30` and `rfi`, so it comes back to the caller of
+/// this function with translation on. Host model: the stub is called at its
+/// virtual address, with translation left on.
 pub unsafe fn real_mode(target: u32) -> u32 {
     let msr = get_msr();
     let next = msr & 0xffff_ffcf;
-    call2(0x801a_ce30, target, next);
+    call1(target as usize, next);
     next
 }
 
@@ -9977,29 +9979,30 @@ pub unsafe fn os_get_thread_priority(record: usize) -> u32 {
     OSThread::at(record).base_priority() as u32
 }
 
-/// Does nothing.
+/// Returns the low word of the time base (`OSGetTick`).
 ///
 /// # Original
 /// - Ghidra: `FUN_801b5fa0` at `0x801b5fa0` (8 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/801b5fa0_FUN_801b5fa0.c`: the whole
-///   recovered body is `return;`.
+/// - Evidence: observed `0x801B5FA0`: `mftb r3,tbl` / `blr`; the export shows an
+///   empty body.
 ///
 /// # Arguments
 /// None.
 ///
 /// # Returns
-/// Nothing.
+/// The low 32 bits of the time base.
 ///
 /// # Side effects
 /// None.
 ///
 /// # Safety
-/// None.
+/// Executes `mftb` on the target CPU.
 ///
 /// # Confidence
-/// high - the export body is empty, so the translation is the empty body; the
-/// function is preserved because call sites still target this address.
-pub unsafe fn os_get_tick() {
+/// high - one instruction; the read goes through [`read_time_base`], whose low
+/// word is the same register.
+pub unsafe fn os_get_tick() -> u32 {
+    read_time_base() as u32
 }
 
 // ===========================================================================

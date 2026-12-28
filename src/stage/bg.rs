@@ -2625,6 +2625,8 @@ pub unsafe fn d_bg_init_scroll(this: usize) {
     let stage_info = read_u32(G_STAGE_INFO) as usize;
     let stage = SStageInfoS::at(stage_info as usize).stage_index() as u32;
     let area = SStageInfoS::at(stage_info as usize).unk_1211() as u32;
+    // observed 0x8007BF48: the scene owner is loaded before the first call.
+    let scene = read_u32(G_BG_SCENE) as usize;
     let mut min_x = read_f32(W96_F_BG_MARGIN_MIN);
     let mut max_x = read_f32(W96_F_BG_MARGIN_MAX);
     let mut max_z = max_x;
@@ -2682,7 +2684,6 @@ pub unsafe fn d_bg_init_scroll(this: usize) {
     }
     platform::call3(0x8007_A6C0, this as u32, camera.as_mut_ptr() as u32, 1);
     let pitch = read_f32(W70_F_PANEL_STEP);
-    let scene = read_u32(G_BG_SCENE) as usize;
     bg.set_unk_8fe94(f32::from_bits(bg.unk_8fe8c().to_bits()));
     bg.set_unk_8fe90(f32::from_bits(bg.unk_8fe88().to_bits()));
     crate::game::layouts::RecDBgInitScrollScene::at(scene as usize).set_unk_38( bg.unk_8fe88().to_bits());
@@ -2715,6 +2716,8 @@ pub unsafe fn d_bg_init_scroll(this: usize) {
     bg.set_zoom_eased(f32::from_bits(one));
     bg.set_zoom_previous_target(f32::from_bits(one));
     bg.set_unk_900a8(f32::from_bits(zero));
+    // observed 0x8007C130/0x8007C140: loaded again after the calls.
+    let scene = read_u32(G_BG_SCENE) as usize;
     bg.set_unk_8fea8(crate::game::layouts::RecDBgInitScrollScene::at(scene as usize).unk_38());
     bg.set_unk_8feac(crate::game::layouts::RecDBgInitScrollScene::at(scene as usize).unk_3c());
 

@@ -3031,7 +3031,7 @@ pub unsafe fn group_anm_controller_do_calc(this: usize) {
     }
 
     let list_owner = anm_group.unk_20() as usize;
-    let end = list_owner + 0x10;
+    let end = (list_owner as u32).wrapping_add(0x10) as usize;
     let mut node = platform::read_u32(end) as usize;
     while node != end {
         let child = HbmGroupNode::at(node).unk_8() as usize;
@@ -8463,7 +8463,8 @@ pub unsafe fn home_button_create(this: usize) {
     build_pane_group(
         this,
         0x2C0,
-        home_button.unk_10() as usize,
+        // observed 0x80175804: the count is compared signed.
+        (home_button.unk_10() as i32).max(0) as usize,
         Some(TABLE_802F5AB0 + 8),
         TABLE_CNTBTN_IN_BRLAN,
         TABLE_BTNL_00_INOUT,
@@ -8576,11 +8577,15 @@ pub unsafe fn home_button_create(this: usize) {
         // absent and would then call through that null pointer; the
         // reconstruction skips the call instead.
         let node = if present { pane } else { 0 };
-        let text_index =
-            platform::read_u32(home_button.unk_4() as usize + 0x1C) as usize * 0x18
-                + index * 4;
-        let text = platform::read_u32(this + 0xBC + text_index) as usize;
-        let length = text_length_to_quote(text);
+        // observed 0x80175CEC..0x80175D00: the index arithmetic wraps at 32 bits.
+        let text_index = platform::read_u32(home_button.unk_4() as usize + 0x1C)
+            .wrapping_mul(0x18)
+            .wrapping_add(index as u32 * 4);
+        let text = platform::read_u32(
+            (this as u32).wrapping_add(0xBC).wrapping_add(text_index) as usize,
+        ) as usize;
+        // observed 0x80175D24: only the low halfword of the length is passed.
+        let length = text_length_to_quote(text) & 0xFFFF;
         if node != 0 {
             platform::call4(
                 vtable_method(node, 0, 0x70),

@@ -7886,7 +7886,10 @@ pub unsafe fn d_wipe_fader_create_texture(param_1: usize) {
     );
 
     let mut texture = crate::platform::GuestLocal::new( [0u32; 10]); // 0x28-byte texture descriptor
+    // observed 0x800EDFD8/0x800EE000: the vtable word at `+0x20`, base class first.
+    texture[8] = DESC_8031BA10 as u32;
     platform::call5(FN_80170670, texture.as_mut_ptr() as u32, 4, 4, 4, 4);
+    texture[8] = DESC_80329C18 as u32;
     platform::call4(
         FN_801707E0,
         texture.as_mut_ptr() as u32,
@@ -9670,7 +9673,6 @@ pub unsafe fn tag_processor_set_scissor_cursor_x(param_1: u32, param_2: usize) {
     let param_2_view = TagStreamState::at(param_2);
     let _ = param_1;
     let object = param_2_view.target() as usize;
-    let object_view = Nw4rUtCharWriter::at(object);
     let table = param_2_view.cursor() as usize;
     let table_view = RecTagProcessorSetScissorCursorX::at(table);
 
@@ -9711,7 +9713,8 @@ pub unsafe fn tag_processor_set_scissor_cursor_x(param_1: u32, param_2: usize) {
     }
 
     let scaled = ((value as f64 * gain) as f32) * read_f32(F_SIGN_FLIP);
-    object_view.set_unk_2c(scaled);
+    // observed 0x800E6230: the object pointer is loaded again after the loop.
+    Nw4rUtCharWriter::at(param_2_view.target() as usize).set_unk_2c(scaled);
     platform::call2(FN_802307E0, record.as_mut_ptr() as u32, 0xFFFF_FFFF);
 }
 
