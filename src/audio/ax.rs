@@ -2171,7 +2171,8 @@ pub unsafe fn ax_out_init(mode: u32) {
     write_u32(SDA_JAS_RING_WRITE, 0x12);
     write_u32(SDA_JAS_RING_SIZE, 0xB4);
 
-    if mode == 1 {
+    // The listing tests the stored mode, not the argument (0x801A1EE0, 0x801A1F4C).
+    if read_u32(SDA_AX_OUT_MODE) == 1 {
         platform::call3(
             FN_801A0E90,
             JAS_MIX_CONFIG as u32,
@@ -2190,13 +2191,13 @@ pub unsafe fn ax_out_init(mode: u32) {
     write_u32(SDA_JAS_DMA_STATE, 1);
     write_u32(SDA_JAS_FRAME_CB, 0);
 
-    if mode == 1 {
+    if read_u32(SDA_AX_OUT_MODE) == 1 {
         let index = read_u32(SDA_JAS_DMA_INDEX_B);
         platform::in_frame(0x8019_F100, || ai_init_dma(
             (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x180)),
             0x180,
         ));
-        write_u32(SDA_JAS_DMA_INDEX_B, index.wrapping_add(1));
+        write_u32(SDA_JAS_DMA_INDEX_B, read_u32(SDA_JAS_DMA_INDEX_B).wrapping_add(1));
     } else {
         let index = read_u32(SDA_JAS_DMA_INDEX);
         platform::in_frame(0x8019_F100, || ai_init_dma(
@@ -23050,7 +23051,19 @@ pub unsafe fn snd_audio_mgr_set_sound_position(param_1: u32, param_2: *mut u32, 
     record[2] = record[0];
     record[3] = read_f32(SDA2_LEVEL_52E4);
 
-    let id = Nw4rSndDetailBasicSound::at(stream as usize).unk_9c();
+    // The handle is loaded again and null-tested before every use (0x801961F4,
+    // 0x80196224, 0x8019623C, 0x80196250, 0x80196270, 0x80196294); a detached
+    // handle has the id -1.
+    let current = || read_u32(param_2 as usize);
+    let current_id = || {
+        let sound = current();
+        if sound == 0 {
+            0xFFFF_FFFF
+        } else {
+            Nw4rSndDetailBasicSound::at(sound as usize).unk_9c()
+        }
+    };
+    let id = current_id();
     let resolved = platform::in_frame(0x8019_6660, || snd_audio_mgr_get3_d_ctrl_flag(param_1, id));
     platform::in_frame(0x8019_ECE0, || snd2_d_calc_fn_8019ee20(
         SndAudioMgr::at(p).unk_94c(),
@@ -23059,9 +23072,18 @@ pub unsafe fn snd_audio_mgr_set_sound_position(param_1: u32, param_2: *mut u32, 
         resolved,
     ));
 
-    call_f32_2(FN_80267420, record[0], stream, 0);
-    call_f32_1(FN_802674B0, record[2], stream);
-    call_f32_1(FN_802674C0, record[3], stream);
+    let sound = current();
+    if sound != 0 {
+        call_f32_2(FN_80267420, record[0], sound, 0);
+    }
+    let sound = current();
+    if sound != 0 {
+        call_f32_1(FN_802674B0, record[2], sound);
+    }
+    let sound = current();
+    if sound != 0 {
+        call_f32_1(FN_802674C0, record[3], sound);
+    }
 
     // The original tests the record's second word as a **signed int**
     // (`lwz r0,0xC(r1)` / `cmpi cr0,0,r0,0` / `bge`), not as a float:
@@ -23074,11 +23096,14 @@ pub unsafe fn snd_audio_mgr_set_sound_position(param_1: u32, param_2: *mut u32, 
         platform::call3(
             FN_80275780,
             SndAudioMgr::at(p).unk_100(),
-            id,
+            current_id(),
             status.as_mut_ptr() as u32,
         );
         let delta = status[3].wrapping_add(record_word);
-        platform::call2(FN_80267390, stream, delta);
+        let sound = current();
+        if sound != 0 {
+            platform::call2(FN_80267390, sound, delta);
+        }
     }
 }
 

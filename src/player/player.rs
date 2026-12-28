@@ -7445,38 +7445,40 @@ pub unsafe fn d_ac_py_execute_state_propel(actor: usize) {
 pub unsafe fn d_ac_py_update_propel_parts(actor: usize) {
     if platform::call2(FUN_80056CF0, actor as u32, 0x45) == 0 {
         if platform::call2(FUN_80056CF0, actor as u32, 0x26) == 0 {
-            let record = crate::game::layouts::DActor::at(actor as usize).unk_388() as usize;
             if vcall60_0(actor, 0x3CC) == 0 {
                 let state = if platform::call2(FUN_80056CF0, actor as u32, 0x70) == 0 {
                     4
                 } else {
                     5
                 };
-                PlUnk388::at(record).set_unk_8(state);
+                PlUnk388::at(crate::game::layouts::DActor::at(actor as usize).unk_388() as usize).set_unk_8(state);
             } else {
-                PlUnk388::at(record).set_unk_8(3);
+                PlUnk388::at(crate::game::layouts::DActor::at(actor as usize).unk_388() as usize).set_unk_8(3);
             }
         } else {
             d_ac_py_update_propel_fly_parts_move(actor);
         }
     }
-    let controller = crate::game::layouts::DAcPy::at(actor as usize).model() as usize;
+    // The listing loads the model (+0x2A64) and the record (+0x388) again for
+    // every use (0x8013CEB8, 0x8013CEC4, 0x8013CEEC, 0x8013CF0C, 0x8013CF24, 0x8013CF3C).
+    let model = || crate::game::layouts::DAcPy::at(actor as usize).model() as usize;
+    let record = || crate::game::layouts::DActor::at(actor as usize).unk_388();
+    let controller = model();
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 52]);
     let vtable = platform::read_u32(controller) as usize;
     let entry = ActUnk8013ce00VtableView::at(vtable).unk_54() as usize;
     let fill = crate::platform::guest_fn!(entry, fn(usize, *mut u8));
     fill(controller, buffer.as_mut_ptr());
-    let record = crate::game::layouts::DActor::at(actor as usize).unk_388();
-    platform::call2(FUN_800D82A0, record, buffer.as_ptr() as u32);
-    let state = platform::call2(FUN_800D84F0, record, 3);
+    platform::call2(FUN_800D82A0, record(), buffer.as_ptr() as u32);
+    let state = platform::call2(FUN_800D84F0, record(), 3);
     if state == 0 && platform::call2(FUN_80056CF0, actor as u32, 0x2A) == 0 {
-        let angle = (PlUnk388::at(record as usize).unk_c()) as i16 as i32 as u32;
-        let _ = vcall1(controller, 0x94, angle);
+        let angle = (PlUnk388::at(record() as usize).unk_c()) as i16 as i32 as u32;
+        let _ = vcall1(model(), 0x94, angle);
     } else {
-        let _ = vcall1(controller, 0x94, 0);
-        let _ = vcall1(controller, 0x9C, 0);
+        let _ = vcall1(model(), 0x94, 0);
+        let _ = vcall1(model(), 0x9C, 0);
     }
-    let _ = vcall_f64(controller, 0xA4, PlUnk388::at(record as usize).unk_10() as f64);
+    let _ = vcall_f64(model(), 0xA4, PlUnk388::at(record() as usize).unk_10() as f64);
 }
 
 /// Selects the animation state word for the current spin phase.
@@ -11006,6 +11008,8 @@ pub unsafe fn d_ac_py_set_follow_effect(object: usize, kind: i32) {
         frame.as_mut_ptr() as u32,
         0,
     );
+    // 0x80143638: the model is loaded again after the call.
+    let model = crate::game::layouts::DAcPy::at(object as usize).model() as usize;
     let face = DPyMdlBase::at(model).unk_152() as usize;
     let colour = platform::read_u32(G_80370DA8 + face * 4);
     let mut record = crate::platform::GuestLocal::new( [colour, colour, colour]);

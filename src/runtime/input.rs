@@ -16555,7 +16555,10 @@ pub unsafe fn bta_dm_sdp_result(event: usize) {
                 platform::write_u32(
                     BTA_DM_FOUND_MASK,
                     platform::read_u32(BTA_DM_FOUND_MASK)
-                        | (1u32 << index.wrapping_sub(1)),
+                        // 0x801FB690 reads the index again.
+                        | (1u64
+                            << ((platform::read_u8(BTA_DM_SCAN_INDEX) as u32).wrapping_sub(1)
+                                & 0x3F)) as u32,
                 );
             }
         }
@@ -16705,6 +16708,8 @@ pub unsafe fn bta_dm_find_services(bd_addr: usize) {
         crate::game::layouts::Sda2BtaConnDescriptorRecord::at(SDA2_BTA_CONN_DESCRIPTOR).unk_2(),
     );
 
+    // 0x801FBB78: set once before the loop, and it stays 2 after 0x801FBBE4.
+    let mut kind = 1;
     loop {
         let index = platform::read_u8(BTA_DM_SCAN_INDEX);
         if index > 0x16 {
@@ -16726,7 +16731,9 @@ pub unsafe fn bta_dm_find_services(bd_addr: usize) {
                 let parameter_base = parameter.as_mut_ptr() as usize;
                 platform::write_u16(parameter_base, 2);
                 platform::write_u16(parameter_base + 4, clock as u16);
-                let kind = if clock == 0x1200 { 2 } else { 1 };
+                if clock == 0x1200 {
+                    kind = 2;
+                }
                 platform::call6(
                     HCI_CONNECT_DESCRIPTOR,
                     buffer as u32,
@@ -16742,11 +16749,14 @@ pub unsafe fn bta_dm_find_services(bd_addr: usize) {
                     buffer as u32,
                     0x801F_BDC0usize as u32,
                 );
-                if started != 0 {
-                    platform::write_u8(BTA_DM_SCAN_INDEX, index + 1);
+                if started & 0xFF != 0 {
+                    platform::write_u8(
+                        BTA_DM_SCAN_INDEX,
+                        platform::read_u8(BTA_DM_SCAN_INDEX).wrapping_add(1),
+                    );
                     return;
                 }
-                platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
+                platform::in_frame(0x801F_7240, || gki_freebuf(platform::read_u32(BTA_DM_INQUIRY_BUFFER) as usize));
                 platform::write_u32(BTA_DM_INQUIRY_BUFFER, 0);
                 platform::write_u8(BTA_DM_SCAN_INDEX, 0x17);
             }

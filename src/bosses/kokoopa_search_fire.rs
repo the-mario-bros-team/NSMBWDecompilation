@@ -705,10 +705,12 @@ pub unsafe fn play_burst_and_retire_806b9580(actor: usize) {
     abi_call5!(0x8016_C890, crate::platform::rel(0x807F_6178u32), 0, actor + DBaseActor::OFFSET_POS, 0, actor + DBaseActor::OFFSET_SCALE);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+    // 0x806B95D8: the sound object is loaded before the conversion.
+    let sound = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
-        platform::read_u32(0x8042_9D60),
+        sound,
         0x51F,
         sample.as_mut_ptr() as u32,
         0

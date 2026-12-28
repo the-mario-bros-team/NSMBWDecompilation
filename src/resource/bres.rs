@@ -16291,7 +16291,8 @@ pub unsafe fn nw4r_db_dump_exception(record: usize) {
             if height <= line {
                 line = (Nw4rDbDetailConsoleHead::at(active).unk_14() as i32);
             }
-            Nw4rDbDetailConsoleHead::at(active).set_unk_18((line as u32));
+            // 0x80234A04 reads the active console again for this store.
+            Nw4rDbDetailConsoleHead::at(platform::read_u32(CONSOLE_ACTIVE) as usize).set_unk_18((line as u32));
             platform::call1(CONSOLE_PAINT_PASS, active as u32);
 
             let start = platform::call_u64(OS_GET_TIME);
