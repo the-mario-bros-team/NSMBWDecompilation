@@ -225,8 +225,9 @@ pub unsafe fn da_fly_dokan_create(actor: usize) -> u32 {
     // observed 0x80041C2C: load the BRRES models (and their 32 B parts).
     da_fly_dokan_create_mdl(actor);
 
-    let kind = (params >> 16) & 0xFF;
-    if kind < 2 && mode == 1 {
+    // observed 0x80041C30/0x80041C40: both words are read again.
+    let kind = (FBase::at(actor).params() >> 16) & 0xFF;
+    if kind < 2 && DaFlyDokanC::at(actor).unk_558() == 1 {
         // observed 0x80041C4C..0x80041C64:
         //   +0x554 = [0x8042B754] = 8.0f
         //   +0x0DC = [0x8042B758] = 2.0f
@@ -267,13 +268,14 @@ pub unsafe fn da_fly_dokan_create(actor: usize) -> u32 {
 
     // observed 0x80041CD0..0x80041CEC: project the world position to screen
     // space and start sound 0x70E at that position.
+    // 0x80041CD4 loads the sound system before the projection.
+    let sound_system = platform::read_u32(G_SOUND_SYSTEM);
     let mut screen = crate::platform::GuestLocal::new( [0.0f32; 4]); // 16-byte stack slot in the original
     platform::call2(
         0x8006_A4B0,
         screen.as_mut_ptr() as u32,
         (actor + OFF_POS) as u32,
     );
-    let sound_system = platform::read_u32(G_SOUND_SYSTEM);
     call4(
         0x8019_8C30,
         sound_system,
@@ -284,6 +286,9 @@ pub unsafe fn da_fly_dokan_create(actor: usize) -> u32 {
 
     // observed 0x80041CF0..0x80041D14: mode 2 mirrors the heading by half a
     // turn; all other modes copy it unchanged.
+    // Mode and heading are read again (0x80041CF0, 0x80041CFC, 0x80041D10).
+    let mode = DaFlyDokanC::at(actor).unk_558();
+    let angle = DBaseActor::at(actor).angle().z();
     if mode == 2 {
         // observed: `addis +1` then `addi -0x8000` = +0x8000 (see doc above).
         DaFlyDokanC::at(actor).set_unk_54e(((angle as u16).wrapping_add(0x8000)) as u16);

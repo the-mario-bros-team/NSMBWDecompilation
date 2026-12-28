@@ -13603,6 +13603,8 @@ pub unsafe fn d_ac_py_jump_set(object: usize, record: usize) {
     if platform::call2(FUN_80056CF0, object as u32, 0xC0) != 0 {
         mode = 0;
     }
+    // observed: 0x80128070 reads the flags again.
+    let bits = crate::game::layouts::DaPlBase::at(object as usize).flags_10d4();
     if (bits & 0x1800_0000) != 0
         || crate::game::layouts::DAcPy::at(object as usize).unk_1568() == 0
         || vcall60_0(object, 0x3C8) != 0

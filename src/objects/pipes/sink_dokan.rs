@@ -71,6 +71,8 @@ pub unsafe fn create_80062f00(this: usize) -> u32 {
 
     crate::platform::in_frame(0x8006_30B0, || create_mdl_800630b0(this));
 
+    // observed: 0x80062F30 reads the parameter word again.
+    let params = FBase::at(this).params();
     // observed: 0x8042BAC4 = 1.0f, written to the scale triple.
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(1.0);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(1.0);
@@ -93,7 +95,8 @@ pub unsafe fn create_80062f00(this: usize) -> u32 {
 
     let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
     DaSinkDokan::at(this).set_unk_650(angle as u16);
-    if mode == 2 {
+    // observed: 0x80062FE0 reads the mode again.
+    if DaSinkDokan::at(this).unk_640() == 2 {
         // observed: `addis +1` then `addi -0x8000`, i.e. `+0x8000` before the
         // 16-bit store; the two spellings are the same angle.
         DaSinkDokan::at(this).set_unk_652((angle as u16).wrapping_add(0x8000));
@@ -101,6 +104,8 @@ pub unsafe fn create_80062f00(this: usize) -> u32 {
         DaSinkDokan::at(this).set_unk_652(angle as u16);
     }
 
+    // observed: 0x80063008 loads the owner before the conversion.
+    let owner = platform::read_u32(W97_EFFECT_OWNER_80429D60);
     let mut screen = crate::platform::GuestLocal::new( [0.0f32; 4]);
     platform::call2(
         W97_POSITION_COPY_8006A4B0,
@@ -109,7 +114,7 @@ pub unsafe fn create_80062f00(this: usize) -> u32 {
     );
     platform::call4(
         W97_DESCRIPTOR_BIND_80198C30,
-        platform::read_u32(W97_EFFECT_OWNER_80429D60),
+        owner,
         0x70E, // observed: sound id; the sample is not resolved
         screen.as_ptr() as u32,
         0,

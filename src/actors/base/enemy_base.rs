@@ -2097,6 +2097,8 @@ pub unsafe fn d_en_water_line_proc(scale: f64, this: usize, point: usize) -> i32
             DEn::at(this as usize).set_saved_speed_target_y(f32::from_bits(DBaseActor::at(this as usize).speed_target().y().to_bits()));
             DEn::at(this as usize).set_saved_fall_speed_limit(f32::from_bits(DBaseActor::at(this as usize).fall_speed_limit().to_bits()));
             platform::call1(ActUnk80097250VtableView::at(vtable).unk_21c() as usize, this as u32);
+            // observed: 0x8009730C loads the vtable again.
+            let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
             w113_vcall_f64_ptr2(ActUnk80097250VtableView::at(vtable).unk_c8() as usize, scale, this, record);
         }
     } else if code == 3 {

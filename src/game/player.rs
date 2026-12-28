@@ -19288,11 +19288,13 @@ pub unsafe fn get_e269_f_8042b73c_120_80040ff0() -> f32 {
 /// high - every id, offset and store is literal; the `0.6f` tint and the
 /// `5500.0f` Z are read from `0x8042B748`/`0x8042B740`.
 pub unsafe fn fireball_emit_hit_effect_800411d0(this: usize, height: f32) {
+    // observed: 0x800411F8 loads the owner before the conversion.
+    let owner = platform::read_u32(W97_EFFECT_OWNER_80429D60);
     let mut block = crate::platform::GuestLocal::new( [0u32; 2]);
     let block_addr = block.as_mut_ptr() as usize;
     d_audio_cvt_snd_objct_pos_8006a4b0(block_addr, this + 0xAC);
     crate::audio::ax::snd_objct_cmn_map_start_sound(
-        platform::read_u32(W97_EFFECT_OWNER_80429D60),
+        owner,
         0x283,
         block_addr as u32,
         0,

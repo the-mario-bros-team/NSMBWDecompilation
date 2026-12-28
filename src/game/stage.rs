@@ -16783,12 +16783,11 @@ pub(crate) unsafe fn w106_bind_model(
     this: usize,
     model: usize,
     point: &mut crate::platform::GuestLocal<[f32; 3]>,
-    angles: [u16; 3],
+    angle: &mut crate::platform::GuestLocal<[u16; 3]>,
     translate: &[f32; 3],
 ) {
     // The game reads these through their addresses: guest copies.
     let translate = crate::platform::GuestLocal::new(*translate);
-    let mut angle = crate::platform::GuestLocal::new( angles);
     platform::call3(
         W29_SEGMENT_ROTATE,
         point.as_mut_ptr() as u32,

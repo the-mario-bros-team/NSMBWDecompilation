@@ -335,6 +335,7 @@ pub unsafe fn d_enemy_mng_common_create_yoshi_egg(
 
     // observed: `addi r3,r1,8` / `addi r4,r1,16` / `bl 0x8006A4B0`
     // (`0x800A75A0`/`0x800A75B8`/`0x800A75C8`).
+    let manager = read_u32(W23_G_EFFECT_MANAGER);
     platform::call2(
         FN_8006A4B0_C,
         mapped.as_mut_ptr() as u32,
@@ -344,7 +345,7 @@ pub unsafe fn d_enemy_mng_common_create_yoshi_egg(
     // `FUN_80198c30(r31, 0x25d, r1+8, 0)` (`0x800A75BC..0x800A75DC`).
     call4(
         FN_80198C30_C,
-        read_u32(W23_G_EFFECT_MANAGER),
+        manager,
         0x25D,
         mapped.as_ptr() as u32,
         0,

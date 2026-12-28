@@ -14796,8 +14796,6 @@ pub unsafe fn d_player_mdl_calc(object: usize) {
     let receiver = vcall0(object, 0x28);
     let _ = platform::call2(W93_FN_8016A1A0, receiver, 0);
 
-    let view = read_word(object, 0x770);
-    let view_record = read_word(object, 0x778) as usize;
     let _ = w93_vcall2(
         object,
         0x50,
@@ -14819,8 +14817,10 @@ pub unsafe fn d_player_mdl_calc(object: usize) {
         src.as_mut_ptr() as u32,
     );
 
-    let view_node = object + (view as usize * 0x20 + 0x12A) * 4;
+    // observed: 0x800D3778, 0x800D3790 and 0x800D37D0 each read `+0x770` again.
+    let view_node = object + (read_word(object, 0x770) as usize * 0x20 + 0x12A) * 4;
     let _ = platform::call2(W93_FN_8016A170, view_node as u32, src.as_ptr() as u32);
+    let view_node = object + (read_word(object, 0x770) as usize * 0x20 + 0x12A) * 4;
     let _ = platform::call2(W93_FN_8016A1A0, view_node as u32, 0);
 
     let _ = w93_vcall2(
@@ -14836,7 +14836,9 @@ pub unsafe fn d_player_mdl_calc(object: usize) {
     );
 
     // observed: y = -(*(f32 *)(view_record + view * 4 + 0x28)); x = z = SDA2 6648.
-    let offset = read_const_f32(view_record + view as usize * 4 + 0x28);
+    let view = read_word(object, 0x770) as usize;
+    let view_record = read_word(object, 0x778) as usize;
+    let offset = read_const_f32(view_record + view * 4 + 0x28);
     call_f64_f64_f64_ptr(
         W93_FN_801C0BD0,
         read_const_f32(W93_F32_SDA2_6648) as f64,
