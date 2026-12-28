@@ -4447,18 +4447,19 @@ pub unsafe fn axfx_delay_exp_init_dpl2(ctx: u32) -> u32 {
         let limit = read_f32(SDA2_VOICE_STREAM_LOW);
         AXFXDelayExpDpl2::at(v).set_unk_3c(1);
 
-        if limit < AXFXDelayExpDpl2::at(v).unk_40() {
+        // observed: 0x801A610C `<=` releases; a NaN goes on.
+        if !(AXFXDelayExpDpl2::at(v).unk_40() <= limit) {
             let scale = read_f32(SDA2_VOICE_STREAM_SCALE);
-            let mut words = wave5_f32_to_i32(scale * AXFXDelayExpDpl2::at(v).unk_40());
+            let words = wave5_f32_to_i32(scale * AXFXDelayExpDpl2::at(v).unk_40());
             AXFXDelayExpDpl2::at(v).set_unk_18(words as u32);
             if words == 0 {
-                words = 1;
                 AXFXDelayExpDpl2::at(v).set_unk_18(1);
             }
 
             let mut ok = true;
             for slot in 0..4usize {
-                let buffer = wave5_alloc((words as u32) << 2);
+                // observed: 0x801A619C loads +0x18 again for every buffer.
+                let buffer = wave5_alloc((AXFXDelayExpDpl2::at(v).unk_18() as u32) << 2);
                 AXFXDelayExpDpl2::at(v).set_unk_0(slot, buffer);
                 if buffer == 0 {
                     ok = false;
@@ -7782,7 +7783,8 @@ pub unsafe fn axfx_chorus_exp_init_dpl2(voice: u32) -> u32 {
         }
 
         if ok {
-            let scaled = (read_f32(SDA2_SEQ4_RATE) * AXFXChorusExpDpl2::at(v).unk_94()) as i32;
+            // observed: 0x801A9078 converts through 0x802DCC4C (unsigned).
+            let scaled = wave5_f32_to_i32(read_f32(SDA2_SEQ4_RATE) * AXFXChorusExpDpl2::at(v).unk_94());
             AXFXChorusExpDpl2::at(v).set_unk_10(0);
             let phase = AXFXChorusExpDpl2::at(v).unk_20()
                 .wrapping_sub(scaled)
@@ -7976,10 +7978,10 @@ pub unsafe fn init_params_801a9780(ctx: u32) -> u32 {
     AXFXChorusExpDpl2::at(v).set_unk_40(0);
     let c_bits = c.to_bits();
     AXFXChorusExpDpl2::at(v).set_unk_44(0);
-    AXFXChorusExpDpl2::at(v).set_unk_30((j * span) as i32 as u32);
-    AXFXChorusExpDpl2::at(v).set_unk_28((j * ((h * AXFXChorusExpDpl2::at(v).unk_9c()) / g)) as i32 as u32);
-    AXFXChorusExpDpl2::at(v).set_unk_2c((j * ratio) as i32 as u32);
-    AXFXChorusExpDpl2::at(v).set_unk_48((j * (span / ratio)) as i32 as u32);
+    AXFXChorusExpDpl2::at(v).set_unk_30(crate::rel_fill::fctiwz(j * span));
+    AXFXChorusExpDpl2::at(v).set_unk_28(crate::rel_fill::fctiwz(j * ((h * AXFXChorusExpDpl2::at(v).unk_9c()) / g)));
+    AXFXChorusExpDpl2::at(v).set_unk_2c(crate::rel_fill::fctiwz(j * ratio));
+    AXFXChorusExpDpl2::at(v).set_unk_48(crate::rel_fill::fctiwz(j * (span / ratio)));
 
     for offset in [
         0x4Cusize, 0x50, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x68, 0x6C, 0x70, 0x74, 0x78, 0x7C, 0x80,

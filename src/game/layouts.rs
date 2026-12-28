@@ -105397,7 +105397,7 @@ impl Nw4rLytAnimShareInfo {
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    pub const OFFSET_COUNT: usize = 0x1a;
+    pub const OFFSET_COUNT: usize = 0x12;
     #[inline] pub unsafe fn count(&self) -> u16 { platform::read_u16(ea(self.addr, Self::OFFSET_COUNT)) }
     #[inline] pub unsafe fn set_count(&self, v: u16) { platform::write_u16(ea(self.addr, Self::OFFSET_COUNT), v) }
 }
@@ -260228,7 +260228,7 @@ mod tests {
 
     #[test]
     fn nw4r_lyt_anim_share_info_layout() {
-        assert_eq!(Nw4rLytAnimShareInfo::OFFSET_COUNT, 0x1a);
+        assert_eq!(Nw4rLytAnimShareInfo::OFFSET_COUNT, 0x12);
     }
 
     #[test]

@@ -3359,35 +3359,37 @@ pub unsafe fn wpad_control_blc(channel: u32, value: u32, callback: u32) -> i32 {
                 if count + 4 <= capacity.wrapping_sub(1) {
                     // observed 0x801E4B40/58/70: only the first chunk is seven
                     // bytes; the other three send one byte.
-                    platform::call5(
-                        KPAD_QUEUE_COMMAND,
-                        channel,
-                        block.as_ptr() as u32,
-                        1,
-                        0xF1,
-                        0,
-                    );
-                    platform::call5(
-                        KPAD_QUEUE_COMMAND,
-                        channel,
-                        block.as_ptr() as u32,
-                        1,
-                        0xF1,
-                        0,
-                    );
-                    platform::call5(
-                        KPAD_QUEUE_COMMAND,
-                        channel,
-                        block.as_ptr() as u32,
-                        1,
-                        0xF1,
-                        0,
-                    );
+                    // observed: 0x801E4B30 sends the seven bytes first, then three
+                    // times one byte; only the last send has the callback.
                     platform::call5(
                         KPAD_QUEUE_COMMAND,
                         channel,
                         block.as_ptr() as u32,
                         7,
+                        0xF1,
+                        0,
+                    );
+                    platform::call5(
+                        KPAD_QUEUE_COMMAND,
+                        channel,
+                        block.as_ptr() as u32,
+                        1,
+                        0xF1,
+                        0,
+                    );
+                    platform::call5(
+                        KPAD_QUEUE_COMMAND,
+                        channel,
+                        block.as_ptr() as u32,
+                        1,
+                        0xF1,
+                        0,
+                    );
+                    platform::call5(
+                        KPAD_QUEUE_COMMAND,
+                        channel,
+                        block.as_ptr() as u32,
+                        1,
                         0xF1,
                         callback,
                     );
@@ -4865,7 +4867,8 @@ pub unsafe fn a1_35_data_type(channel: u32, report: usize, out: usize) {
             parse_vs_data(
                 channel,
                 status.as_ptr() as *const u32 as usize,
-                state & 0xFF,
+                // observed: 0x801E8D68 loads the format again.
+                WPADControlBlock::at(control).data_format() & 0xFF,
                 report + 6,
                 0x10,
             );
@@ -24544,7 +24547,10 @@ unsafe fn wud_save_finish(value: u32) -> u32 {
 /// as `sum << 16 | folded`, and the WiiFit adoption test keeps Ghidra's
 /// "first key equal OR 16-byte key different" polarity.
 pub unsafe fn wud_get_dev_info_from_wii_fit() -> u32 {
-    let mut header = crate::platform::GuestLocal::new([0u8; 16]);
+    // observed: the checksum word at r1+0x10 and sixteen zero bytes at r1+0x18
+    // are two locals; both compares take the zero bytes (0x801F29A4, 0x801F29EC).
+    let mut header = crate::platform::GuestLocal::new([0u8; 4]);
+    let zeros = crate::platform::GuestLocal::new([0u8; 16]);
 
     if platform::read_u8(SDA_WUD_4B2C) != 0 {
         return wud_save_finish(2);
@@ -24667,7 +24673,7 @@ pub unsafe fn wud_get_dev_info_from_wii_fit() -> u32 {
                 if platform::call3(
                     BTA_MEMCMP,
                     WUD_SEARCH_CLASS as u32,
-                    header.as_ptr() as u32,
+                    zeros.as_ptr() as u32,
                     6,
                 ) == 0
                 {
@@ -24684,7 +24690,7 @@ pub unsafe fn wud_get_dev_info_from_wii_fit() -> u32 {
                         platform::call3(
                             BTA_MEMCMP,
                             WUD_LINK_KEY_STAGE as u32,
-                            header.as_ptr() as u32,
+                            zeros.as_ptr() as u32,
                             0x10,
                         ) != 0
                     };
@@ -24710,6 +24716,8 @@ pub unsafe fn wud_get_dev_info_from_wii_fit() -> u32 {
                         wud_debug_print();
                         wud_debug_print();
                         wud_debug_print();
+                        // observed: 0x801F2B24 saves the device array.
+                        platform::call1(0x801D_D500, WUD_LINK_OBJECT_A as u32);
                         platform::write_u8(SDA_WUD_4B2C, 1);
                         platform::call1(WPAD_START_SAMPLING, WUD_SAVE_RESTART);
                     } else {
@@ -24852,7 +24860,7 @@ pub unsafe fn wud_sync_handler() {
                         if platform::call3(
                             BTA_MEMCMP,
                             WUD_SEARCH_RESULT_NAME as u32,
-                            BTA_NAME_NINTENDO_CNT as u32,
+                            WUD_NAME_RVL_CNT as u32,
                             0x10,
                         ) == 0
                         {
@@ -24868,7 +24876,7 @@ pub unsafe fn wud_sync_handler() {
                         {
                             chosen = 5;
                         }
-                        if platform::read_u8(SDA_WUD_4B1A) < platform::read_u8(WUD_LINK_LIMIT_382B)
+                        if (platform::read_u8(SDA_WUD_4B1A) as i8) < platform::read_u8(WUD_LINK_LIMIT_382B) as i8
                         {
                             chosen = 1;
                         }
@@ -25034,7 +25042,8 @@ pub unsafe fn wud_sync_handler() {
                 } else {
                     platform::write_u8(BTA_DM_STATE_39D1, 1);
                     let pin = platform::read_u8(BTA_DM_STATE_39D3);
-                    if pin == 2 {
+                    // observed: 0x801F0E9C..0x801F0EC8: 0, 2, 4, 5 / 1, 3 / the rest.
+                    if matches!(pin, 0 | 2 | 4 | 5) {
                         if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
                             wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
                             crate::platform::call1(0x801F_4620, WUD_DEFAULT_ADDR as u32);
@@ -25043,25 +25052,8 @@ pub unsafe fn wud_sync_handler() {
                             platform::write_u8(BTA_DM_STATE_39D3, 4);
                             next = 0xF;
                         }
-                    } else if pin == 0 {
-                        if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
-                            wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
-                            crate::platform::call1(0x801F_4620, WUD_DEFAULT_ADDR as u32);
-                            next = 0x11;
-                        } else {
-                            platform::write_u8(BTA_DM_STATE_39D3, 4);
-                            next = 0xF;
-                        }
-                    } else if pin > 2 && pin < 4 {
-                        wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
-                        crate::platform::call1(0x801F_4620, WUD_DEFAULT_ADDR as u32);
-                        next = 0x11;
                     } else if pin > 5 {
                         next = 0xF;
-                    } else if pin > 3 {
-                        wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
-                        crate::platform::call1(0x801F_4620, WUD_DEFAULT_ADDR as u32);
-                        next = 0x11;
                     } else {
                         wu_di_move_bottom_smp_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
                         wu_di_remove_device(
@@ -25101,7 +25093,7 @@ pub unsafe fn wud_sync_handler() {
                 }
             }
             if !cancelled {
-                let counter = platform::read_u16(WUD_SCAN_TIMER_TICKS) as i16 - 1;
+                let counter = (platform::read_u16(WUD_SCAN_TIMER_TICKS) as i16).wrapping_sub(1);
                 platform::write_u16(WUD_SCAN_TIMER_TICKS, counter as u16);
                 next = if counter < 0 { 2 } else { 0x1D };
             }
@@ -25120,7 +25112,7 @@ pub unsafe fn wud_sync_handler() {
                     next = 0xE;
                 }
             }
-            let counter = platform::read_u16(WUD_OPEN_TIMER_TICKS) as i16 - 1;
+            let counter = (platform::read_u16(WUD_OPEN_TIMER_TICKS) as i16).wrapping_sub(1);
             platform::write_u16(WUD_OPEN_TIMER_TICKS, counter as u16);
             if counter < 0 {
                 next = 1;
@@ -25158,7 +25150,8 @@ pub unsafe fn wud_sync_handler() {
             platform::write_u8(WUD_STATE_312C, 0xD);
             crate::platform::call1(0x801B_1180, token);
             platform::call1(WPAD_START_SAMPLING, 0x801E_FFA0);
-            next = 0xD;
+            // observed: 0x801F12D8 leaves without a second store.
+            return;
         }
     } else if state == 0x67 {
         if platform::read_u8(SDA_WUD_4B2C) == 0 {

@@ -1799,10 +1799,9 @@ unsafe fn find_dialog_group(mode: i32) -> i32 {
 /// pane roles are inferred from the surrounding menu state.
 pub unsafe fn menu_confirm_pending(this: usize) {
     let home_button = HomeButton::at(this);
-    let count = home_button.unk_c() as i32;
-
+    // observed: the count +0xC is loaded again on every pass (0x8017CD48).
     let mut i: i32 = 0;
-    while i < count {
+    while i < home_button.unk_c() as i32 {
         let flag_offset = 0x20usize + i as usize * 4;
         if read_word(this, flag_offset) != 0 {
             let pair_count = home_button.unk_10() as i32;
@@ -1827,17 +1826,20 @@ pub unsafe fn menu_confirm_pending(this: usize) {
     }
 
     // observed: piVar1[piVar1[3] + 8] -> +0x20 + count*4.
+    let count = home_button.unk_c() as i32;
     let slot8_offset = 0x20usize + count as usize * 4;
     if read_word(this, slot8_offset) != 0 {
         let pane = home_button.unk_448() as usize;
         let pane_fields_2 = UirMenuPane2::at(pane);
         let _ = platform::call1(FN_80171400, pane as u32);
         pane_fields_2.set_unk_14(1);
-        // observed: piVar1[piVar1[3] + 9] = 0.
+        // observed: piVar1[piVar1[3] + 9] = 0, the count loaded again (0x8017CD80).
+        let count = home_button.unk_c() as i32;
         write_word(this, 0x24usize + count as usize * 4, 0);
     }
 
     // observed: the second pending slot selects one of two table modes.
+    let count = home_button.unk_c() as i32; // loaded again at 0x8017CD94
     let slot9_offset = 0x24usize + count as usize * 4;
     if read_word(this, slot9_offset) != 0 {
         if home_button.unk_0() == 1 {
@@ -1847,7 +1849,8 @@ pub unsafe fn menu_confirm_pending(this: usize) {
                 let pane_view = HbmMenuPane::at(pane);
                 let _ = platform::call1(FN_80171400, pane as u32);
                 pane_view.set_unk_14(1);
-                write_word(this, slot8_offset, 0);
+                let count = home_button.unk_c() as i32; // 0x8017CE4C
+                write_word(this, 0x20usize + count as usize * 4, 0);
             }
         } else {
             let index = find_dialog_group(3);
@@ -1855,7 +1858,8 @@ pub unsafe fn menu_confirm_pending(this: usize) {
             let pane_view_2 = HbmMenuPane::at(pane);
             let _ = platform::call1(FN_80171400, pane as u32);
             pane_view_2.set_unk_14(1);
-            write_word(this, slot8_offset, 0);
+            let count = home_button.unk_c() as i32; // 0x8017CEE4
+            write_word(this, 0x20usize + count as usize * 4, 0);
         }
     }
 }

@@ -36237,7 +36237,8 @@ pub unsafe fn create_anim_transform_bind_groups_802ad1f0(
         call4(
             Nw4rLytAnimTransformVtable::at(node_vtable).unk_10() as usize,
             node as u32,
-            child as u32,
+            // observed: 0x802AD314 loads it again after the loop.
+            Nw4rLytAnimResource::at(param_2).unk_4(),
             param_3,
             total & 0xffff,
         );

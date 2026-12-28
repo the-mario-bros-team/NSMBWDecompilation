@@ -4470,21 +4470,26 @@ pub unsafe fn dvd_partition_open_801cc3e0(status: u32) {
         return;
     }
 
-    let entry_value = platform::read_u32(entry as usize);
+    // observed: 0x801CC51C reads the kind before the calls; 0x801CC53C and
+    // 0x801CC5D4/0x801CC600 load the entry and its value again after them.
+    let kind = platform::read_u32(SDA_DVD_4CDC);
     platform::write_u32(SDA_DVD_ERROR_COUNT, 0);
     platform::call1(DVD_LOW_CLEAR_COVER, 0);
+    let entry_value = platform::read_u32(platform::read_u32(SDA_DVD_4D18) as usize);
 
     let token = call0_ret(0x801B_1140);
     dvd_push_event_locked(0x22, entry_value, 0);
     platform::call1(0x801B_1180, token);
 
-    let callback = if platform::read_u32(SDA_DVD_4CDC) == 3 {
+    let callback = if kind == 3 {
         DVD_PARTITION_CB_801CC860
     } else {
         DVD_PARTITION_CB_801CC9F0
     };
 
-    if platform::read_u8(LOW_MEM_DRIVE_PROBE) == 0x80 {
+    let probe = platform::read_u8(LOW_MEM_DRIVE_PROBE);
+    let entry_value = platform::read_u32(platform::read_u32(SDA_DVD_4D18) as usize);
+    if probe == 0x80 {
         let tmd_size = platform::read_u32(SDA_DVD_DRIVE_ID);
         platform::call7(
             DVD_LOW_OPEN_PARTITION_TMD,

@@ -21042,6 +21042,9 @@ pub unsafe fn da_pl_base_execute_state_demo_out_water_tank(this: usize) {
             let interface = pl.model_mng() as usize;
             let object = RecDaPlBaseExecuteStateDemoOutWaterTankInterface::at(interface).unk_4() as usize;
             if platform::call1(C237_FUN_80169020, (object + 0x28) as u32) != 0 {
+                // observed: 0x80050614 and 0x80050624 load the object again.
+                let interface = pl.model_mng() as usize;
+                let object = RecDaPlBaseExecuteStateDemoOutWaterTankInterface::at(interface).unk_4() as usize;
                 c237_emit_effect(
                     object,
                     131,

@@ -1739,7 +1739,8 @@ pub unsafe fn btm_acl_created(
                 HCI_CMD_040F,
                 BteBtmAclConn::at(slot).id() as u32,
                 mask,
-            ) != 0
+            ) as u8
+                != 0 // observed: 0x80200518 tests the low byte
             {
                 BteBtmAclConn::at(slot).set_link_policy(mask as u16);
             }
@@ -47407,6 +47408,8 @@ pub unsafe fn btm_sec_bond(
         platform::in_frame(0x8020_E2C8, || btsnd_hcic_write_pin_type(1));
     }
     platform::write_u8(BTM_SEC_QUEUED_HANDLE, 0);
+    // observed: 0x80207F80 loads the handle again, after the calls.
+    let handle = BteBtmDevRec::at(record).dev_handle();
 
     if handle == 0xFFFF {
         if platform::read_u8(BTM_SEC_MODE_803D34F0) != 3 {
@@ -48184,7 +48187,13 @@ pub unsafe fn btu_hcif_process_event(packet: usize) {
             )
         }),
         0xEF | 0xFF => {
-            platform::in_frame(0x8020_396C, || btm_vendor_specific_evt(payload as u32, 0))
+            platform::in_frame(0x8020_396C, || {
+                // observed: r4 still holds the length byte of 0x8020A6F4.
+                btm_vendor_specific_evt(
+                    payload as u32,
+                    game::layouts::RecBtuHcifProcessEventHeader::at(header as usize).unk_9() as u32,
+                )
+            })
         }
         _ => {}
     }
@@ -50809,7 +50818,7 @@ pub unsafe fn ios_ioctlv_reboot(
         platform::call1(OS_DEBUG_RESTORE, state);
 
         let allocated = platform::call3(
-            IPC_ALLOC_80225EB0,
+            0x8022_60B0,
             platform::read_u32(SDA_IPC_POOL),
             IPC_REQUEST_SIZE,
             IPC_REQUEST_ALIGN,
@@ -50901,10 +50910,14 @@ pub unsafe fn ios_ioctlv_reboot(
                     }
 
                     // observed: `FUN_801b5c90(*(int *)(r13 - 0x4ac4) + 0x2c);`
-                    platform::call1(UNLOCK_801B5C90, IPC_STATIC_LOCK as u32);
+                    // observed: 0x80225D1C and 0x80225D30 load the copy's address each time.
+                    platform::call1(
+                        UNLOCK_801B5C90,
+                        platform::read_u32(SDA_IPC_SYNC_COPY).wrapping_add(0x2C),
+                    );
                     platform::call1(OS_DEBUG_RESTORE, guard);
                     rc = crate::game::layouts::GlbIpcStaticBlockAt803d9f00::at(
-                        IPC_STATIC_BLOCK as usize,
+                        platform::read_u32(SDA_IPC_SYNC_COPY) as usize,
                     )
                     .unk_4();
                 } else {

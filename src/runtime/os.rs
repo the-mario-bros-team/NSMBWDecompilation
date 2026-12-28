@@ -325,7 +325,6 @@ const OS_SAVE_REGION_SECOND_SDA: isize = -0x4f94;
 const OS_RESTART_ARG_SDA: isize = -0x4f90;
 const OS_SHUTDOWN_REQUESTED_SDA: isize = -0x4f8c;
 const OS_IPC_BUFFER_HI_SDA: isize = -0x4f70;
-const OS_SDA_4F6C: isize = -0x4f6c;
 const OS_SDA_4F40: isize = -0x4f40;
 const OS_SDA_4F3C: isize = -0x4f3c;
 const PLAY_RECORD_STOP_REQUEST_SDA: isize = -0x4f38;
@@ -6293,154 +6292,30 @@ pub unsafe fn parse_string_s(mode: u32, src: usize, out_base: usize, out_value: 
 /// the only branch.
 pub unsafe fn expand_font_sheet(font: usize, src: usize, dst: usize) {
     let table = font + OsFont::OFFSET_UNK_2C;
+    // The source byte is loaded again after every store, as in the original.
+    let lut = |byte: u8, shift: u32| read_u8(table + ((byte >> shift) & 3) as usize);
     let depth = OsFont::at(font).unk_18();
     if depth == 0 {
-        let mut count = (OsFont::at(font).unk_28() as i32 / 2) as u32;
-        if (count as i32) - 1 >= 0 {
-            let mut cur_count = count;
-            let mut src_end = src + ((count - 1) as usize);
-            let mut dst_idx = (cur_count - 1) * 2;
-            let mut pairs = cur_count >> 1;
-            if pairs != 0 {
-                loop {
-                    let b = read_u8(src_end) as u32;
-                    let prev = read_u8(src_end - 1) as u32;
-                    crate::game::layouts::RecExpandFontSheetDst::at(dst as usize).set_unk_0(
-                        dst_idx as usize,
-                        ((read_u8(table + ((b >> 6) & 3) as usize) as u32 & 0xf0)
-                            | (read_u8(table + ((b >> 4) & 3) as usize) as u32 & 0x0f))
-                            as u8,
-                    );
-                    crate::game::layouts::RecExpandFontSheetDst::at(dst as usize).set_unk_1(
-                        dst_idx as usize,
-                        ((read_u8(table + ((b >> 2) & 3) as usize) as u32 & 0xf0)
-                            | (read_u8(table + (b & 3) as usize) as u32 & 0x0f))
-                            as u8,
-                    );
-                    let mid = dst_idx.wrapping_sub(2);
-                    write_u8(
-                        dst + mid as usize,
-                        ((read_u8(table + ((prev >> 6) & 3) as usize) as u32 & 0xf0)
-                            | (read_u8(table + ((prev >> 4) & 3) as usize) as u32 & 0x0f))
-                            as u8,
-                    );
-                    write_u8(
-                        dst + mid as usize + 1,
-                        ((read_u8(table + ((prev >> 2) & 3) as usize) as u32 & 0xf0)
-                            | (read_u8(table + (prev & 3) as usize) as u32 & 0x0f))
-                            as u8,
-                    );
-                    dst_idx = dst_idx.wrapping_sub(4);
-                    src_end = src_end.wrapping_sub(2);
-                    pairs -= 1;
-                    if pairs == 0 {
-                        break;
-                    }
-                }
-                count &= 1;
-                if count == 0 {
-                    call2(0x801A_C4A0, dst as u32, OsFont::at(font).unk_28() as u32);
-                    return;
-                }
-            }
-            loop {
-                let b = read_u8(src_end) as u32;
-                let here = dst_idx;
-                write_u8(
-                    dst + here as usize,
-                    ((read_u8(table + ((b >> 6) & 3) as usize) as u32 & 0xf0)
-                        | (read_u8(table + ((b >> 4) & 3) as usize) as u32 & 0x0f))
-                        as u8,
-                );
-                dst_idx = dst_idx.wrapping_sub(2);
-                write_u8(
-                    dst + here as usize + 1,
-                    ((read_u8(table + ((b >> 2) & 3) as usize) as u32 & 0xf0)
-                        | (read_u8(table + (b & 3) as usize) as u32 & 0x0f))
-                        as u8,
-                );
-                src_end -= 1;
-                count -= 1;
-                if count == 0 {
-                    break;
-                }
-            }
+        let mut index = OsFont::at(font).unk_28() as i32 / 2 - 1;
+        while index >= 0 {
+            let from = src + index as usize;
+            let to = dst + index as usize * 2;
+            let b = read_u8(from);
+            write_u8(to, (lut(b, 6) & 0xf0) | (lut(b, 4) & 0x0f));
+            let b = read_u8(from);
+            write_u8(to + 1, (lut(b, 2) & 0xf0) | (lut(b, 0) & 0x0f));
+            index -= 1;
         }
     } else if depth == 2 {
-        let raw = OsFont::at(font).unk_28();
-        let mut count = (raw as i32 / 4) as u32;
-        if (count as i32) - 1 >= 0 {
-            let mut src_end = src + ((count - 1) as usize);
-            let mut dst_idx = (count - 1) * 4;
-            let mut pairs = count >> 1;
-            if pairs != 0 {
-                loop {
-                    let b = read_u8(src_end) as u32;
-                    let prev = read_u8(src_end - 1) as u32;
-                    let here = dst_idx;
-                    write_u8(
-                        dst + here as usize,
-                        read_u8(table + ((b >> 6) & 3) as usize),
-                    );
-                    write_u8(
-                        dst + here as usize + 1,
-                        read_u8(table + ((b >> 4) & 3) as usize),
-                    );
-                    write_u8(
-                        dst + here as usize + 2,
-                        read_u8(table + ((b >> 2) & 3) as usize),
-                    );
-                    write_u8(dst + here as usize + 3, read_u8(table + (b & 3) as usize));
-                    let mid = dst_idx.wrapping_sub(4);
-                    write_u8(
-                        dst + mid as usize,
-                        read_u8(table + ((prev >> 6) & 3) as usize),
-                    );
-                    write_u8(
-                        dst + mid as usize + 1,
-                        read_u8(table + ((prev >> 4) & 3) as usize),
-                    );
-                    write_u8(
-                        dst + mid as usize + 2,
-                        read_u8(table + ((prev >> 2) & 3) as usize),
-                    );
-                    write_u8(dst + mid as usize + 3, read_u8(table + (prev & 3) as usize));
-                    dst_idx = dst_idx.wrapping_sub(8);
-                    src_end = src_end.wrapping_sub(2);
-                    pairs -= 1;
-                    if pairs == 0 {
-                        break;
-                    }
-                }
-                count &= 1;
-                if count == 0 {
-                    call2(0x801A_C4A0, dst as u32, OsFont::at(font).unk_28() as u32);
-                    return;
-                }
-            }
-            loop {
-                let b = read_u8(src_end) as u32;
-                let here = dst_idx;
-                write_u8(
-                    dst + here as usize,
-                    read_u8(table + ((b >> 6) & 3) as usize),
-                );
-                dst_idx = dst_idx.wrapping_sub(4);
-                write_u8(
-                    dst + here as usize + 1,
-                    read_u8(table + ((b >> 4) & 3) as usize),
-                );
-                write_u8(
-                    dst + here as usize + 2,
-                    read_u8(table + ((b >> 2) & 3) as usize),
-                );
-                write_u8(dst + here as usize + 3, read_u8(table + (b & 3) as usize));
-                src_end -= 1;
-                count -= 1;
-                if count == 0 {
-                    break;
-                }
-            }
+        let mut index = OsFont::at(font).unk_28() as i32 / 4 - 1;
+        while index >= 0 {
+            let from = src + index as usize;
+            let to = dst + index as usize * 4;
+            write_u8(to, lut(read_u8(from), 6));
+            write_u8(to + 1, lut(read_u8(from), 4));
+            write_u8(to + 2, lut(read_u8(from), 2));
+            write_u8(to + 3, lut(read_u8(from), 0));
+            index -= 1;
         }
     }
     call2(0x801A_C4A0, dst as u32, OsFont::at(font).unk_28() as u32);
@@ -21916,9 +21791,9 @@ const W98_SI_COUNTER: usize = 0x8000_30c0;
     }
     >> 2;
     // observed 0x801BB7C0..0x801BB808: `lis 0x431c` + `addi -8573` =
-    // 0x431CDE83, `mulhwu`, then `(P>>9)&0x7FFFC0 + (P>>15)&0x1FFFF`, and
+    // 0x431BDE83, `mulhwu`, then `(P>>9)&0x7FFFC0 + (P>>15)&0x1FFFF`, and
     // `0x801BB808 rlwinm r10,r0,29,3,31` shifts the whole sum right by 3.
-    let product = (((ticks as u64) * 0x431c_de83u64) >> 32) as u32;
+    let product = (((ticks as u64) * 0x431b_de83u64) >> 32) as u32;
     (((product >> 9) & 0x007f_ffc0).wrapping_add((product >> 15) & 0x0001_ffff)) >> 3
 }
 
@@ -29167,9 +29042,11 @@ pub unsafe fn os_return_to_menu(flag: u8) {
     const HOT_RESET_FAILED: u32 = 0x8033_3b04;
     // "OSReturnToMenu: Falied to bo..."
     const MENU_FAILED: u32 = 0x8033_3b30;
-    let mut menu = crate::platform::GuestLocal::new( [0u8; 8]);
-    let mut alt = crate::platform::GuestLocal::new( [0u8; 8]);
-    let mut alt2 = crate::platform::GuestLocal::new( [0u8; 8]);
+    // observed: the state flag records at r1+0x58, r1+0x38 and r1+0x18 are 32 bytes; 0x801B7560
+    // fills and 0x801B7470 saves all of them.
+    let mut menu = crate::platform::GuestLocal::new( [0u8; 0x20]);
+    let mut alt = crate::platform::GuestLocal::new( [0u8; 0x20]);
+    let mut alt2 = crate::platform::GuestLocal::new( [0u8; 0x20]);
     let mut status = crate::platform::GuestLocal::new( [0i32; 1]);
     call0(0x801b_7280);
     call0(0x801b_6b40);
@@ -35742,8 +35619,8 @@ fn w110_font_index(block_stride: i32, x: i32, y: i32) -> i32 {
 /// allocator `0x801AFDB0(1, 0x54)` for the glyph offset, converts that offset
 /// into (page, cell row, cell column) with the record's `+0x1A`/`+0x1C` grid,
 /// and overwrites four consecutive halfwords starting at the fourth pixel of
-/// the cell with the two cached low-memory words `sda(-0x4F70)` and
-/// `sda(-0x4F6C)` (big-endian, two halfwords each).
+/// the cell with the two constant words at `r2-0x4F70` and
+/// `r2-0x4F6C` (big-endian, two halfwords each).
 ///
 /// # Original
 /// - Removed: the `_restgpr_25` epilogue call (`0x802DCDB8`).
@@ -35798,8 +35675,9 @@ pub unsafe fn read_font(source: usize, mode: u32, font: usize) -> u32 {
     if size != 0 {
         call2(0x801a_fef0, source as u32, font as u32);
         if mode == 1 {
-            let first = read_u32(sda(OS_IPC_BUFFER_HI_SDA));
-            let second = read_u32(sda(OS_SDA_4F6C));
+            // observed: 0x801B0294, 0x801B029C load both words from the r2 area (0x8042E110).
+            let first = read_u32(sda2(-0x4F70));
+            let second = read_u32(sda2(-0x4F6C));
             let glyph = call2(0x801a_fdb0, 1, 0x54) as i32;
             let grid_w = OsFont::at(font).unk_1a() as i32;
             let grid_h = OsFont::at(font).unk_1c() as i32;

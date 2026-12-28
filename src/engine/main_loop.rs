@@ -12141,7 +12141,11 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
 
     let mut dtoa_in = crate::platform::GuestLocal::new( [0_u8; 4]);
     dtoa_in[3] = 0x20;
-    let mut out = crate::platform::GuestLocal::new( [0_u8; 48]);
+    // observed: the decimal record (r1+0xC) and the 512 bytes of scratch text
+    // (r1+0x38) lie next to each other, so one local holds both: a text longer
+    // than the scratch runs down into the record, as in the original.
+    const TEXT: usize = 0x2C;
+    let mut out = crate::platform::GuestLocal::new( [0_u8; TEXT + 512]);
     // observed 0x802E321C: the value stays in `f1` for the dtoa call.
     call_f64_2(
         0x802D_E370,
@@ -12203,11 +12207,11 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
 
     // The narrow scratch buffer the finished text is built in; `local_23f` is
     // its digit area and `auStack_218` its body.
-    let mut tmp = crate::platform::GuestLocal::new( [0_u8; 512]);
-    let mut cursor = tmp.len() - 1;
-    tmp[cursor] = 0;
+    let mut cursor = TEXT + 512 - 1;
+    out[cursor] = 0;
 
-    let mut conv = spec_view.conversion_char() as u8;
+    // observed: 0x802E34D0 compares the whole halfword.
+    let mut conv = if conv_wide < 0x100 { conv_wide as u8 } else { 0 };
     let mut exponent =
         i16::from_be_bytes([out[2], out[3]]) as i32 + out[4] as i32 - 1;
     let stored = (exponent as i16).to_be_bytes();
@@ -12242,7 +12246,7 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
     } else if conv == b'e' || conv == b'E' {
         exponent_form = true;
     } else if conv != b'f' && conv != b'F' {
-        return widen(tmp.as_ptr().add(cursor) as u32, buf_end);
+        return widen(out.as_ptr().add(cursor) as u32, buf_end);
     }
 
     let precision = spec_view.precision();
@@ -12262,15 +12266,17 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
             let digit = (exp % 10) as u8;
             exp /= 10;
             cursor -= 1;
-            tmp[cursor] = digit + b'0';
+            out[cursor] = digit + b'0';
             count += 1;
         }
         cursor -= 1;
-        tmp[cursor] = exp_sign;
+        out[cursor] = exp_sign;
         cursor -= 1;
-        tmp[cursor] = conv;
+        out[cursor] = conv;
 
-        let written = (tmp.len() - 1 - cursor) as i32;
+        // observed: 0x802E364C..0x802E3660 subtracts the text pointer from the start of
+        // the scratch, not from its end, so the sum is never too large.
+        let written = TEXT as i32 - cursor as i32;
         if 0x1FD < precision + written {
             return 0;
         }
@@ -12281,7 +12287,7 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
                 pad != 0
             } {
                 cursor -= 1;
-                tmp[cursor] = b'0';
+                out[cursor] = b'0';
             }
         }
         // observed 0x802E36B0..0x802E36BC: only digits `1..count` are copied.
@@ -12290,31 +12296,31 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
         for _ in 1..digits {
             src -= 1;
             cursor -= 1;
-            tmp[cursor] = out[src];
+            out[cursor] = out[src];
         }
         if precision != 0 || spec_view.alternate_form() != 0 {
             cursor -= 1;
-            tmp[cursor] = decimal_point;
+            out[cursor] = decimal_point;
         }
         cursor -= 1;
-        tmp[cursor] = out[5];
+        out[cursor] = out[5];
         if out[0] != 0 {
             cursor -= 1;
-            tmp[cursor] = b'-';
+            out[cursor] = b'-';
         } else {
             match spec_view.sign() {
                 1 => {
                     cursor -= 1;
-                    tmp[cursor] = b'+';
+                    out[cursor] = b'+';
                 }
                 2 => {
                     cursor -= 1;
-                    tmp[cursor] = b' ';
+                    out[cursor] = b' ';
                 }
                 _ => {}
             }
         }
-        widen(tmp.as_ptr().add(cursor) as u32, buf_end)
+        widen(out.as_ptr().add(cursor) as u32, buf_end)
     } else {
         let mut fraction =
             out[4] as i32 - i16::from_be_bytes([out[2], out[3]]) as i32 - 1;
@@ -12344,36 +12350,36 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
         let mut copied = 0_i32;
         for _ in 0..(precision - fraction) {
             cursor -= 1;
-            tmp[cursor] = b'0';
+            out[cursor] = b'0';
         }
         while copied < fraction && (copied as usize) < available {
             src -= 1;
             cursor -= 1;
-            tmp[cursor] = out[src];
+            out[cursor] = out[src];
             copied += 1;
         }
         for _ in copied..fraction {
             cursor -= 1;
-            tmp[cursor] = b'0';
+            out[cursor] = b'0';
         }
 
         if precision != 0 || spec_view.alternate_form() != 0 {
             cursor -= 1;
-            tmp[cursor] = decimal_point;
+            out[cursor] = decimal_point;
         }
         if whole == 0 {
             cursor -= 1;
-            tmp[cursor] = b'0';
+            out[cursor] = b'0';
         } else {
             for _ in 0..(whole - available as i32) {
                 cursor -= 1;
-                tmp[cursor] = b'0';
+                out[cursor] = b'0';
             }
             let take = whole - (whole - available as i32).max(0);
             for _ in 0..take {
                 src -= 1;
                 cursor -= 1;
-                tmp[cursor] = out[src];
+                out[cursor] = out[src];
             }
         }
 
@@ -12381,19 +12387,19 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
             match spec_view.sign() {
                 1 => {
                     cursor -= 1;
-                    tmp[cursor] = b'+';
+                    out[cursor] = b'+';
                 }
                 2 => {
                     cursor -= 1;
-                    tmp[cursor] = b' ';
+                    out[cursor] = b' ';
                 }
                 _ => {}
             }
         } else {
             cursor -= 1;
-            tmp[cursor] = b'-';
+            out[cursor] = b'-';
         }
-        widen(tmp.as_ptr().add(cursor) as u32, buf_end)
+        widen(out.as_ptr().add(cursor) as u32, buf_end)
     }
 }
 

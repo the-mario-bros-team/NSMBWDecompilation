@@ -10742,6 +10742,8 @@ pub(crate) unsafe fn w282_acquire_tagged(table: u32, id: u32, tag: u32, paramete
         if limit == 0 {
             limit = 4;
         }
+        // observed: 0x8006BC74 loads the row count again after the call.
+        let count = PlUnk8006b330::at(table as usize).unk_54();
 
         let mut active = 0u32;
         let mut scan = table as usize;

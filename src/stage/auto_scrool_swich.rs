@@ -530,6 +530,9 @@ pub unsafe fn auto_scrool_swich_claim_shared_slot(this: usize) -> bool {
     }
 
     if claim {
+        // observed: 0x8064A8A8 and 0x8064A8AC load both words again, after the call.
+        let holder = platform::read_u32(0x8042_9D40) as usize;
+        let id = platform::read_u32(this);
         SSceneColliderS::at(holder as usize).set_unk_20(id as u32);
     }
     claim
