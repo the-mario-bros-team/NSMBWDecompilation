@@ -392,6 +392,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` twelfth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  Second half of the low-coverage lane (91 `main.dol` bodies, `0x80205570`..`0x802EBE90`): 66 match, 25 errors
+  written. A second reader confirmed every hunk and re-read 8 "match" bodies in full: 7 confirmed, 1 was
+  wrong (`0x8027C210`), which led to a pattern search (below).
+  - Can change behaviour: `0x80205570` (state set once before the loop), `0x802091C0` (low byte compared;
+    third callback argument), `0x80221440` (type nibble `0xF000` kept), `0x8025FE30` (per-mesh record cleared
+    from `+8`), `0x802CFD00` (mirrored column is `width-1-i`), `0x802D4F60` / `0x802D4F00` (guest address
+    `0x802D4C00`, not a host function pointer), `0x802D71F0` (pad buffer of 184 bytes), `0x802DFF64`
+    (precision word is 1), `0x802E3998` (wide printf: `%c` low byte, `mbtowc` target, empty string address).
+  - **File version tests** (`subfic rX,rV,K; li; orc; srwi 1; subf; srwi 31` is the unsigned `version <= K`,
+    after a `bge` on `0x100`): `0x80284210` (RWSD reader) accepted only `version > 0x103`, the listing accepts
+    `0x100..=0x103` (`0x8028423C..0x80284260`): **inverted for every real file**; `0x8027C210` (twice) and
+    `0x80270D20` accept exactly `0x100`; `0x80275D70` accepts `0x100..=0x104`. All eight sites of the idiom in
+    `main.dol` are now checked (`0x8019BA00`, `0x8026572C`, `0x80283AC8` were already literal). If lockstep has
+    `0x80284210` as validated on a real file, say so: that would contradict this reading.
+  - Reloads: `0x8020F97C`, `0x80210D04`, `0x80269F00`, `0x8026A010`, `0x8026A1B0`, `0x802770D0`, `0x80295400`,
+    `0x802E9A74`. Harmless: `0x802237F0`, `0x80223B40`, `0x80235AE0`, `0x802690D0` (32-byte aligned read
+    buffer), `0x8027C600`, `0x802A2940`, `0x802DDE04`, `0x802E624C`.
+  - For the `native-hooks` owner: `0x80269F00` returns `this` in r3 (`0x80269FF0`); the body returns nothing
+    and `n_80269f00` is `Kind::Void`. Change together: body returns `this as u32`, adapter returns it,
+    `Kind::Word`.
+  - Seen, not changed: `0x8027C600` and `0x8027C210` read into buffers the original aligns to 32 bytes;
+    `0x802A2940` uses `GuestLocal::at_frame(0, [0u8; 0x100])` where the frame is `0xF0`; the stale comment
+    above the mask in `add_attr` (`0x80221440`); `%#s` as the first conversion in `0x802E3998` reads the
+    caller's r25 in the original (no such format exists in `main.dol`).
 - **2026-12-27, Claude (mothy), `mothy/staging` eleventh batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   First half of a new lane: `main.dol` bodies that pass `diff-test` with fewer than half of their branch
   outcomes seen and that are in the Phase 2 unvalidated list (91 bodies, `0x80060DB0`..`0x80204750`).
