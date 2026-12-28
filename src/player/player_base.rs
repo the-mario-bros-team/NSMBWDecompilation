@@ -6072,34 +6072,35 @@ pub unsafe fn da_pl_base_set_demo_goal(
     position: *const f32,
     param_4: u32,
 ) -> u32 {
-    let manager = platform::read_u32(MANAGER_80429C94) as usize;
-    if DaPyDemoMng::at(manager).unk_10() & 0x04 != 0 {
+    // The original loads the manager and the player number again for each use.
+    let manager = || platform::read_u32(MANAGER_80429C94) as usize;
+    let index = || DActor::at(player as usize).owner_player() as i32 as u32;
+    if DaPyDemoMng::at(manager()).unk_10() & 0x04 != 0 {
         return 0xFFFF_FFFF;
     }
 
-    let x = unsafe { platform::read_f32(position as usize) };
-    let y = unsafe { platform::read_f32(position as usize + (1) * 4) };
-    let index = DActor::at(player as usize).owner_player();
-
-    DBaseActor::at(player as usize).pos().set_x(x);
+    DBaseActor::at(player as usize).pos().set_x(platform::read_f32(position as usize));
     let _ = call_actor_slot3(player, 0x294, W18_ANIM_NAME_8035421C as u32, 0);
     da_pl_base_change_demo_state(player, W18_IFACE_80354BAC, 0);
 
+    // 0x80050EE4..0x80050EF8: these reads come after the two calls above.
     DaPlBase::at(player as usize).set_unk_3fc(amount);
-    DaPlBase::at(player as usize).set_unk_400(y);
-    DaPlBase::at(player as usize).set_unk_404(W18_EIGHTY + x);
+    let number = index();
+    DaPlBase::at(player as usize).set_unk_400(platform::read_f32(position as usize + 4));
+    DaPlBase::at(player as usize).set_unk_404(W18_EIGHTY + platform::read_f32(position as usize));
 
-    let slot = platform::call2(0x8005_B780, manager as u32, index as i32 as u32);
+    let slot = platform::call2(0x8005_B780, manager() as u32, number);
     DaPlBase::at(player as usize).set_unk_430(slot);
 
     if slot == 0 {
-        platform::call3(0x8005_B5C0, manager as u32, 1, 0);
-        DaPyDemoMng::at(manager).set_unk_14(param_4);
+        platform::call3(0x8005_B5C0, manager() as u32, 1, 0);
+        DaPyDemoMng::at(manager()).set_unk_14(param_4);
 
         // observed 0x80050F28..0x80050F68: the probe point is
         // (amount - 112, y, 5500) and the result replaces the middle word.
+        DaPyDemoMng::at(manager()).set_unk_80(index());
+        let y = platform::read_f32(position as usize + 4);
         let mut probe = crate::platform::GuestLocal::new( [amount - W18_ONE_HUNDRED_TWELVE, y, W18_FIVE_THOUSAND_FIVE_HUNDRED]);
-        DaPyDemoMng::at(manager).set_unk_80(index as i32 as u32);
         let mut ground = crate::platform::GuestLocal::<f32>::new(0.0f32);
         let found = w18_ground_probe(
             probe.as_ptr(),
@@ -6111,22 +6112,23 @@ pub unsafe fn da_pl_base_set_demo_goal(
         if found != 0 {
             probe[1] = W18_ONE_HUNDRED_TWELVE + *ground;
         }
+        let manager = manager();
         DaPyDemoMng::at(manager).set_unk_48(probe[0]);
         DaPyDemoMng::at(manager).set_unk_4c(probe[1]);
         DaPyDemoMng::at(manager).set_unk_50((probe[2]).to_bits());
     }
 
     let mut held = false;
-    let item = platform::call1(0x8005_F900, index as i32 as u32) as usize;
+    let item = platform::call1(0x8005_F900, index()) as usize;
     if item != 0 && call_actor_slot1(item, 0xE0) != 0 {
         held = true;
     }
 
     if held {
-        DaPyDemoMng::at(manager).set_unk_42(1);
-        platform::call2(0x800B_3780, index as i32 as u32, 8);
+        DaPyDemoMng::at(manager()).set_unk_42(1);
+        platform::call2(0x800B_3780, index(), 8);
     } else if DaPlBase::at(player as usize).unk_430() != 0
-        && DaPlBase::at(player as usize).unk_430() + 1 == call0_u32(0x8005_FEF0)
+        && call0_u32(0x8005_FEF0) == DaPlBase::at(player as usize).unk_430().wrapping_add(1)
     {
         platform::call1(0x800C_E8C0, platform::read_u32(W18_SOUND_80429FB0));
     }
@@ -6134,7 +6136,7 @@ pub unsafe fn da_pl_base_set_demo_goal(
     let count_a = call0_u32(0x8006_0010);
     let count_b = call0_u32(0x8005_FEF0);
     if count_b.wrapping_add(count_a) == DaPlBase::at(player as usize).unk_430().wrapping_add(1) {
-        platform::call1(0x8005_B810, manager as u32);
+        platform::call1(0x8005_B810, manager() as u32);
     }
 
     0xFFFF_FFFF

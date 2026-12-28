@@ -921,7 +921,8 @@ pub unsafe fn step_item_toward_target_80a86610(actor: usize) -> u32 {
         }
     } else if current > goal {
         current -= step;
-        if !(current >= goal) {
+        // 0x80A86650 `bge`: a NaN keeps the stepped value.
+        if current < goal {
             reached = 1;
             current = goal;
         }
@@ -1688,6 +1689,7 @@ pub unsafe fn execute_state_star_move(actor: usize) {
                 select_wait_clip_80a865e0(actor);
 
                 let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
+                let sound_object = platform::read_u32(SOUND_MAP);
                 call2(
                     CVT_SND_POS,
                     out.as_mut_ptr() as usize as u32,
@@ -1695,7 +1697,7 @@ pub unsafe fn execute_state_star_move(actor: usize) {
                 );
                 call4(
                     START_SOUND,
-                    platform::read_u32(SOUND_MAP),
+                    sound_object,
                     0x264,
                     out.as_ptr() as usize as u32,
                     0,

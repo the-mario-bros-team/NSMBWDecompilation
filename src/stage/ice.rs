@@ -2490,12 +2490,15 @@ pub unsafe fn da_ice_execute_state_carry(object: usize) {
         vcall1(object + DActorState::OFFSET_STATE_MGR, 0x18, DATA_803759F8 as u32);
         return;
     }
+    // observed 0x8012154C..0x8012156C: all three words are copied before the calls.
     let height = DBaseActor::at(player as usize).pos_change().x();
+    let change_y = DBaseActor::at(player as usize).pos_change().y();
+    let change_z = DBaseActor::at(player as usize).pos_change().z();
     let side = (!(height >= 0.0)) as u32;
     let _ = platform::call1(FUN_80162590, object as u32);
     let _ = da_ice_get_manager(object);
     let mut blocked = platform::call2(FUN_80056CF0, player as u32, 0x46);
-    if blocked != 0 || DBaseActor::at(player as usize).pos_change().y() > 0.0 {
+    if blocked != 0 || change_y > 0.0 {
         crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(read_f32(R2_5B08_THREE));
         let on_ground = platform::call2(FUN_8006EF40, (object + DActor::OFFSET_BC) as u32, 0);
         crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(read_f32(R2_5B54_ZERO));
@@ -2519,9 +2522,9 @@ pub unsafe fn da_ice_execute_state_carry(object: usize) {
     if blocked == 0 {
         let mut probe = crate::platform::GuestLocal::new( [0f32; 4]);
         probe[0] = height;
-        probe[1] = DBaseActor::at(player as usize).pos_change().y();
+        probe[1] = change_y;
         // observed 0x80121568: the third staged word is player+0xCC.
-        probe[2] = DBaseActor::at(player as usize).pos_change().z();
+        probe[2] = change_z;
         let state = platform::call2(
             FUN_8006FA40,
             (object + DActor::OFFSET_BC) as u32,
@@ -2774,10 +2777,11 @@ pub unsafe fn da_ice_execute_state_throw(object: usize) {
             FUN_80082240,
             crate::game::layouts::DBaseActor::at(object as usize).pos().x() as f64,
             scene as u32,
-        ) as f64;
-        let position = crate::game::layouts::DBaseActor::at(object as usize).pos().x() as f64;
-        let margin = read_f32(W91_R2_5A14_64) as f64;
-        let far = margin + (rail + DBg::at(scene as usize).unk_40() as f64);
+        ) as f32;
+        // observed 0x80121CFC/0x80121D0C/0x80121D14: `fsubs`/`fadds`, single precision.
+        let position = crate::game::layouts::DBaseActor::at(object as usize).pos().x();
+        let margin = read_f32(W91_R2_5A14_64);
+        let far = margin + (rail + DBg::at(scene as usize).unk_40());
         if position < rail - margin || far < position {
             platform::call1(FUN_80162510, player);
         }

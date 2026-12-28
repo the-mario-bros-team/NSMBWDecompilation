@@ -895,12 +895,14 @@ pub unsafe fn yossy_color_search(this: usize) -> u32 {
 /// `sound_slot` is the caller's frame offset of the converted sound position
 /// (`addi r3,r1,..` before `bl 0x8006A4B0`).
 unsafe fn play_yoshi_egg_sound(position_ptr: usize, sound_slot: u32) {
+    // The game loads the sound object before the conversion (0x80021D48).
+    let sound = platform::read_u32(SDA_BASE - SOUND_MAP_SDA);
     let mut sound_pos = crate::platform::GuestLocal::at_frame_unwritten(sound_slot, [0u32; 2]);
     let sound_pos_ptr = sound_pos.as_mut_ptr() as usize;
     platform::call2(CVT_SND_POS, sound_pos_ptr as u32, position_ptr as u32);
     platform::call4(
         START_SOUND,
-        platform::read_u32(SDA_BASE - SOUND_MAP_SDA),
+        sound,
         SE_YOSHI_EGG,
         sound_pos_ptr as u32,
         0,

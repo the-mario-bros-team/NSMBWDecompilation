@@ -344,11 +344,8 @@ pub unsafe fn cheep_cheep_flying_spawner_player_in_view_rect_8074da00(actor: usi
 
     let x = player_body.pos().x();
     let y = player_body.pos().y();
-    if x < rect[0] || rect[0] + rect[2] < x || y < rect[1] - rect[3] || rect[1] < y {
-        0
-    } else {
-        1
-    }
+    // observed 0x8074DA64..0x8074DA98: four `fcmpo` + `cror` + `bne`, so a NaN is outside.
+    u32::from(rect[0] <= x && x <= rect[0] + rect[2] && y <= rect[1] && rect[1] - rect[3] <= y)
 }
 
 /// Advances an eight-step cycle counter and wraps it to zero.

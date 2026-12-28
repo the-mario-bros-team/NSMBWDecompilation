@@ -346,11 +346,8 @@ pub unsafe fn bullet_bill_spawner_player_in_view_rect_80748a50(actor: usize, pla
 
     let x = player_body.pos().x();
     let y = player_body.pos().y();
-    if x < rect[0] || rect[0] + rect[2] < x || rect[1] < y || y < rect[1] - rect[3] {
-        0
-    } else {
-        1
-    }
+    // observed 0x80748AB4..0x80748AF0: four `fcmpo` + `cror` + `bne`, so a NaN is outside.
+    u32::from(rect[0] <= x && x <= rect[0] + rect[2] && y <= rect[1] && rect[1] - rect[3] <= y)
 }
 
 /// Places one to four score-popup quads at the tracked actor's height.

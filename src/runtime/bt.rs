@@ -28967,6 +28967,8 @@ pub unsafe fn hidh_sec_check_complete_term(_tag: u32, record: usize, status: u32
                 // observed: `FUN_80212dec();` - the tested id is the argument.
                 platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(intr as u32));
             }
+            // observed 0x8021092C: the control id is read again after the first request.
+            let ctrl = bte_hh_dev_cb.ctrl_cid();
             if ctrl != 0 {
                 platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(ctrl as u32));
             }
@@ -29912,10 +29914,13 @@ pub unsafe fn hidh_l2cif_data_ind(cid: u32, packet: u32) {
                     if intr != 0 {
                         platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(intr as u32));
                     }
+                    // observed 0x802121B0: read again after the first request.
+                    let ctrl = BteHhDevCb::at(record).ctrl_cid();
                     if ctrl != 0 {
                         platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(ctrl as u32));
                     }
                 }
+                let owner = platform::read_u32(HID_OWNER_CALLBACK) as usize;
                 platform::call4(owner, index, 8, 0, 0);
             }
             platform::call1(HEAP_FREE, packet);

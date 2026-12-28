@@ -2331,8 +2331,8 @@ pub unsafe fn init_penguin_actor(actor: usize) -> u32 {
     if alternate == 0 {
         if facing == 1 {
             act.set_facing(0);
-            if body.pos().x() - read_f32(crate::platform::rel(EDGE_MARGIN))
-                < view_area.unk_38() + view_area.unk_40()
+            if !(body.pos().x() - read_f32(crate::platform::rel(EDGE_MARGIN))
+                >= view_area.unk_38() + view_area.unk_40())
             {
                 platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || set_clip_80b003c0(
                     read_f32(crate::platform::rel(ANIM_RATE)) as f64,
@@ -2347,8 +2347,8 @@ pub unsafe fn init_penguin_actor(actor: usize) -> u32 {
             }
         } else if facing == 2 {
             act.set_facing(1);
-            if view_area.unk_38()
-                < read_f32(crate::platform::rel(EDGE_MARGIN)) + body.pos().x()
+            if !(view_area.unk_38()
+                >= read_f32(crate::platform::rel(EDGE_MARGIN)) + body.pos().x())
             {
                 platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || set_clip_80b003c0(
                     read_f32(crate::platform::rel(ANIM_RATE)) as f64,

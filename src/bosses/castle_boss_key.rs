@@ -442,6 +442,8 @@ pub unsafe fn da_castle_boss_key_initialize_state_demo_catch(actor: usize) {
     DBaseActor::at(actor as usize).set_flags_120(DBaseActor::at(actor as usize).flags_120() & 0xFFFF_FFF7);
 
     let holder = DaCastleBossKey::at(actor as usize).unk_5ac() as usize;
+    // observed 0x8066CBC8: read before the virtual call.
+    let score_object = platform::read_u32(0x8042_A050);
     let descriptor_ptr = actor_method0(holder, 0x6C) as usize;
     let descriptor = platform::read_u8(descriptor_ptr);
 
@@ -450,7 +452,7 @@ pub unsafe fn da_castle_boss_key_initialize_state_demo_catch(actor: usize) {
         // observed: `lfs f1` / `lfs f2` (two f32s 4 bytes apart).
         platform::read_f32(0x8042_CC88) as f64,
         platform::read_f32(0x8042_CC8C) as f64,
-        platform::read_u32(0x8042_A050),
+        score_object,
         actor as u32,
         5,
         descriptor as i8 as u32,
@@ -471,10 +473,11 @@ pub unsafe fn da_castle_boss_key_initialize_state_demo_catch(actor: usize) {
     vmethod0(actor + DaCastleBossKey::OFFSET_UNK_5F4, 0x18);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
+    let sound_object = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
-        platform::read_u32(0x8042_9D60),
+        sound_object,
         0x2FF,
         sample.as_ptr() as u32,
         0

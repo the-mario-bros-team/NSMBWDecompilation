@@ -16783,12 +16783,11 @@ pub(crate) unsafe fn w106_bind_model(
     this: usize,
     model: usize,
     point: &mut crate::platform::GuestLocal<[f32; 3]>,
-    angles: [u16; 3],
+    angle: &mut crate::platform::GuestLocal<[u16; 3]>,
     translate: &[f32; 3],
 ) {
     // The game reads these through their addresses: guest copies.
     let translate = crate::platform::GuestLocal::new(*translate);
-    let mut angle = crate::platform::GuestLocal::new( angles);
     platform::call3(
         W29_SEGMENT_ROTATE,
         point.as_mut_ptr() as u32,
@@ -27535,8 +27534,8 @@ pub unsafe fn actor_full_per_frame_step(this: usize) {
     }
 
     if crate::platform::in_frame(0x8006_EF40, || crate::game::player::d_bc_check_head(this + DActor::OFFSET_BC, 0)) != 0 {
-        if base_actor.speed().y() > read_f32(crate::boot::entry::SDA2_BASE - 0x7440) {
-            base_actor.speed().set_y(read_f32(crate::boot::entry::SDA2_BASE - 0x7440));
+        if base_actor.speed().y() > read_f32(crate::boot::entry::SDA2_BASE - 0x6D44) {
+            base_actor.speed().set_y(read_f32(crate::boot::entry::SDA2_BASE - 0x6D44));
         }
     }
     let _ = crate::game::player::d_bc_check_wall(this + DActor::OFFSET_BC, 0);

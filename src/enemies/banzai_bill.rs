@@ -304,6 +304,8 @@ pub unsafe fn da_en_king_killer_execute_state_move(actor: usize) {
     );
 
     let mut position = crate::platform::GuestLocal::new( [0u8; 20]);
+    let sound_object = platform::read_u32(SOUND_80429D5C);
+    let sound_actor_id = platform::read_u32(actor);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
@@ -311,9 +313,9 @@ pub unsafe fn da_en_king_killer_execute_state_move(actor: usize) {
     );
     call5(
         SND_OBJCT_CMN_EMY_HOLD_SOUND,
-        platform::read_u32(SOUND_80429D5C),
+        sound_object,
         0x1C3,
-        platform::read_u32(actor),
+        sound_actor_id,
         position.as_mut_ptr() as u32,
         0,
     );

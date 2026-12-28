@@ -20778,7 +20778,8 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_get_initial_prev_axis(out: usi
     let y = Nw4rMathVEC3::at(out).unk_4();
     let z = Nw4rMathVEC3::at(out).unk_8();
     let length2 = square_length(&[x, y, z]);
-    if read_f32(F32_1_1921ENEG_7_AT_8042F020) <= length2 {
+    // observed 0x802AAA74/78: `fcmpo length2, epsilon; bge`, so a NaN length normalises too.
+    if !(length2 < read_f32(F32_1_1921ENEG_7_AT_8042F020)) {
         let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f32) -> f32);
         let scale = rsqrt(length2);
         Nw4rMathVEC3::at(out).set_unk_0(x * scale);

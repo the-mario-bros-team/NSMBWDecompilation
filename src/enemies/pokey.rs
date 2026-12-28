@@ -971,8 +971,9 @@ pub unsafe fn da_en_sanbo_set_death_info_quake(actor: usize, mode: i32) {
         body.pos().addr,
     );
     call2(D_ENEMY_MNG_INC_QUAKE_COMBO_COUNT, engine as u32, 0);
-    let combo = platform::read_u32(engine + 0x154);
-    let handle = call2(D_EN_COMBO_GET_QUAKE_SCORE, (actor + 0x510) as u32, combo);
+    // observed 0x80AFB494: `+0x154` is read again, after the count went up.
+    let field = platform::read_u32(platform::read_u32(W103_DAT_80429F10) as usize + 0x154);
+    let handle = call2(D_EN_COMBO_GET_QUAKE_SCORE, (actor + 0x510) as u32, field);
 
     en.set_death_pending(1);
     // observed 0x80AFB4DC..0x80AFB500: `+0x414`/`+0x418` are zero words, while

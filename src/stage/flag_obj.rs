@@ -453,10 +453,11 @@ pub unsafe fn flag_obj_any_actor_overlaps_rect(this: usize) -> u32 {
         }
         let outside = DActor::at(actor as usize).kind() != 3
             || DActor::at(actor as usize).unk_364() & 10 != 0
-            || DBaseActor::at(actor as usize).pos().x() < rect[0]
-            || x_max < DBaseActor::at(actor as usize).pos().x()
-            || rect[1] < DBaseActor::at(actor as usize).pos().y()
-            || DBaseActor::at(actor as usize).pos().y() < y_min;
+            // observed 0x8067E5A4..0x8067E5D0: inside needs all four compares true, so a NaN is outside.
+            || !(rect[0] <= DBaseActor::at(actor as usize).pos().x())
+            || !(DBaseActor::at(actor as usize).pos().x() <= x_max)
+            || !(DBaseActor::at(actor as usize).pos().y() <= rect[1])
+            || !(y_min <= DBaseActor::at(actor as usize).pos().y());
         if !outside {
             return 0;
         }

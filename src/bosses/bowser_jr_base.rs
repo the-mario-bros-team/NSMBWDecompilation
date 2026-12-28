@@ -578,7 +578,8 @@ pub unsafe fn d_en_boss_koopa_jr_base_create_damage_spin_effect(this: usize) {
         0,
         scale.as_mut_ptr() as u32,
     );
-    point[1] = (DBaseActor::at(this as usize).pos().y() + read_f32(W92_W_SPIN_RISE)).to_bits();
+    // observed 0x8009C6C0: y comes from the local point after the first call, as in 0x8009C710.
+    point[1] = (f32::from_bits(point[1]) + read_f32(W92_W_SPIN_RISE)).to_bits();
     let vtable = DEnBossKoopaJrBase::at(this).damage_spin_a() as usize;
     platform::call6(
         read_u32(vtable + vslot::D_EF_FOLLOW_EFFECT_CREATE_EFFECT) as usize,
@@ -637,7 +638,8 @@ pub unsafe fn d_en_boss_koopa_jr_base_follow_damage_spin_effect(this: usize) {
         0,
         scale.as_mut_ptr() as u32,
     );
-    point[1] = (DBaseActor::at(this as usize).pos().y() + read_f32(W92_W_SPIN_RISE)).to_bits();
+    // 0x8009C76C reads the local point, which the first call got by address.
+    point[1] = (f32::from_bits(point[1]) + read_f32(W92_W_SPIN_RISE)).to_bits();
     let vtable = DEnBossKoopaJrBase::at(this).damage_spin_a() as usize;
     platform::call4(
         read_u32(vtable + vslot::D_EF_FOLLOW_EFFECT_FOLLOW) as usize,
@@ -786,6 +788,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_down_fall_effect(this: usize) {
         0,
         0,
     );
+    let vtable = DEnBossKoopaJrBase::at(this).root_effect() as usize;
     call1_f64_ptr2(
         read_u32(vtable + 0x2C) as usize,
         read_f32(W92_F_BREAK_ANGLE) as f64,

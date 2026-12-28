@@ -129,6 +129,8 @@ pub unsafe fn bg_unit_effect_spawn_a(_this: usize, record: usize) {
         // same value as the test), which 0x80060690 reads.
         platform::call2(0x8006_0690, 10, raw as u32);
     }
+    // observed: 0x80087FEC loads the manager before the conversion.
+    let manager = read_u32(W23_G_EFFECT_MANAGER);
     let mut effect = crate::platform::GuestLocal::new( [0u32;
  4]);
     platform::call2(
@@ -136,7 +138,6 @@ pub unsafe fn bg_unit_effect_spawn_a(_this: usize, record: usize) {
         effect.as_mut_ptr() as u32,
         position.as_ptr() as u32,
     );
-    let manager = read_u32(W23_G_EFFECT_MANAGER);
     platform::call4(0x8019_8C30, manager, 0x274, effect.as_ptr() as u32, 0);
 }
 

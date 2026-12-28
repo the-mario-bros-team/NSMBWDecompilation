@@ -392,6 +392,56 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` fifth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The first 109 of the 436 "pass" rows of `diff-test` whose different call target is a nested call
+  (`0x800100D0`..`0x80129330`): 94 artifacts, 15 errors, none that changes behaviour unless a callee writes
+  the value. A second reader confirmed every hunk (0 wrong).
+  - Reads moved to where the listing has them: `0x80041C00`, `0x80062F00`, `0x8008AF80`, `0x80097250`,
+    `0x80098D90`, `0x800D36E0`, `0x80101230`, `0x80127FC0`, `0x80129050`; sound object loaded before
+    `0x8006A4B0`: `0x80021BD0`, `0x80021C80`, `0x80021EA0`, `0x80021F50`, `0x800411D0`, `0x80087F40`,
+    `0x800A7560`, `0x80123E60`, `0x80123F30`, `0x80123FF0`.
+  - `0x800C07B0`: the three model binds share one angle triple (`r1+0x2C`) passed by address to `0x80064AF0`;
+    `w106_bind_model` in `src/game/stage.rs` now takes it as `&mut GuestLocal<[u16; 3]>`. If this batch
+    fails to build, look here first.
+  - Seen, not changed (same kind, harmless): `0x80041000` (owner before `0x8006A4B0`, `+0xAC` and `+0x38F`
+    after `0x80198C30`, manager again at `0x8004109C`), `0x800217F0` (`0x800218AC`), `0x800A7C60`
+    (`0x800A7CDC`), the three ice-ball splashes read the height back from the stack vector (`0x80123EB0`).
+- **2026-12-27, Claude (mothy), `mothy/staging` fourth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The 199 "pass" rows of `diff-test` with a different call target that a nesting check could not explain:
+  150 artifacts, 49 errors, each hunk confirmed by a second reader (0 wrong).
+  - Can change behaviour: `0x80C22CA0` (Bowser: four state ids were passed as 0; the listing passes
+    `0x808290F4`, `0x8082C83C`, `0x8082D8E8`, `0x8082D710`, `lis 0x8083` at `0x80C22D48..0x80C22D54`; also the
+    trail limit and the order of the `0x80162D50` lookup), `0x801F9490` (pool failure is `0xFF`; state byte
+    `+0x13`), `0x801FBE08` (the callback's flag from the payload), `0x802D8B10` (message alone in `r5`),
+    `0x80727720` (`+0x12C` read again), `0x80AFB3D0` (combo count after `0x800A7C00`).
+  - WHY THE BOWSER ZEROS: the body came from an export of the unrelocated module, where a relocated
+    `lis rX,0` / `addi` reads as zero. A script compared, for 22,007 REL bodies, the module addresses the
+    listing passes with the literal zeros the Rust passes (it flags the old Bowser body) and found no other;
+    82 of its 133 weaker candidates were read by hand, 50 were not.
+  - Harmless: 25 bodies load the sound object (and actor id) before the position conversion as the listing
+    does; `0x80197F00`/`0x80198C30` (second `0x80275760` call); `0x8071E060`/`0x8071D500` (y before x);
+    `0x8007E1D0`, `0x80234B60`, `0x80210830`, `0x80211F18`, `0x80094DE0`, `0x801214A0`, `0x80121B00`, `0x801F44C0`,
+    `0x801FB0C4`, `0x801FB1D8`, `0x801FE174`, `0x801FE43C`, `0x806D96A0`, `0x8077E760`, `0x80B01350`; and the
+    byte mask on the result of `0x80204A0C` in `0x801FB3FC` and `0x801FC1C4`.
+  - Seen, not changed: `obj_wendy.rs` sound `0x552` in `0x8071D500` asks x before y (listing `0x8071DAAC`);
+    `0x80A15310` passes the volume without `extsh` (`0x80A153B4`); the Rust of the callers of `0x80204A0C`
+    at `0x8020C8C4` and `0x8020CAA4` was not looked at.
+- **2026-12-27, Claude (mothy), `mothy/staging` third batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The 51 "pass" rows of `diff-test` where the Rust side called an empty pointer (plus 3 "takes a local"
+  rows): in every row the pointer is a vtable call inside a callee that Rust runs natively, so the reason
+  itself is an artifact; reading the whole bodies still found 16 errors. A second reader checked each hunk
+  (0 wrong) and all 25 callers of `0x8008E890` (the rectangle whose y is the top edge).
+  - Can change behaviour: `0x801769B0` (HOME menu: state `0x0F` stores 1 to `+0x45C` at `0x80177B94`; state
+    `0x13` tests it before it ends), `0x806B05A0` (volcano manager's player-in-area test: inside means
+    `y <= top`, `0x806B0668`; it was reversed).
+  - Only if a callee changes the value (reads moved to where the listing has them): `0x80050E60`,
+    `0x80099060`, `0x8009C710` and its twin `0x8009C650`, `0x802DEBB8`, `0x80098B60`, `0x801866F0`,
+    `0x80097E50`, `0x8009CA30`, `0x807668B0`.
+  - NaN arm of a compare: `0x80015C10`, `0x80A47B90`, `0x80A86610`, `0x802AA830` (`bge` at `0x802AAA78`), and
+    the view-rectangle tests `0x80748A50`, `0x8074DA00`, `0x80B19CB0`, `0x8067E500`, `0x80747A80`.
+  - Harmless: `0x800A56D0` (the other constant slot, both 0.0), `0x80154E50`, `0x802E9D3C`.
+  - Seen, not changed: HOME menu state `0x0D` passes `numeric as i32` where the listing rounds to single
+    first (`0x80177918`); it differs only above 2^24.
 - **2026-12-27, Claude (mothy), `mothy/staging` second batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The rest of the "pass with suspects" bodies of `diff-test` that had an argument or call-count difference
   (312 in the v27 report; all read now: 73 real errors, 225 artifacts of the test, 12 adapter items). Each

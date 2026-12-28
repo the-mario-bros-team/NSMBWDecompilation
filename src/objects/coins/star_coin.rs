@@ -771,6 +771,7 @@ pub unsafe fn collect_star_coin_80b07650(this: usize) {
             call1(EN82_FN_80058170, player as u32);
             let owner = call1(EN82_FN_80069530, slot);
             let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
+            let sound_object = platform::read_u32(EN82_DAT_80429D60);
             call2(
                 EN82_FN_8006A4B0,
                 point.as_mut_ptr() as u32,
@@ -778,7 +779,7 @@ pub unsafe fn collect_star_coin_80b07650(this: usize) {
             );
             call4(
                 EN82_FN_80198C30,
-                platform::read_u32(EN82_DAT_80429D60),
+                sound_object,
                 0x24E,
                 point.as_ptr() as u32,
                 owner,
@@ -788,6 +789,7 @@ pub unsafe fn collect_star_coin_80b07650(this: usize) {
 
     let owner = call1(EN82_FN_80069530, slot);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
+    let sound_object = platform::read_u32(EN82_DAT_80429D60);
     call2(
         EN82_FN_8006A4B0,
         point.as_mut_ptr() as u32,
@@ -795,7 +797,7 @@ pub unsafe fn collect_star_coin_80b07650(this: usize) {
     );
     call4(
         EN82_FN_80198C30,
-        platform::read_u32(EN82_DAT_80429D60),
+        sound_object,
         0x24D,
         point.as_ptr() as u32,
         owner,

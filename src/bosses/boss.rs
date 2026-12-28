@@ -454,6 +454,8 @@ pub unsafe fn d_en_boss_fumi_proc(this: usize, other: usize) {
         let left = read_i32(record + 4).wrapping_sub(damage);
         write_u32(record + 4, left as u32);
         if left > 0 {
+            // observed: 0x80098DF8 loads the vtable again.
+            let record_vtable = read_u32(record) as usize;
             platform::call2(read_u32(record_vtable + 0x3C) as usize, record as u32, damage as u32);
         }
     } else {
@@ -467,7 +469,8 @@ pub unsafe fn d_en_boss_fumi_proc(this: usize, other: usize) {
         platform::call1(actor_method(this, slot::DEFEAT_34C), this as u32);
         platform::call1(actor_method(this, slot::DEFEAT_360), this as u32);
         platform::call1(actor_method(this, slot::DEFEAT_384), this as u32);
-        write_u32(record + 4, 0);
+        // observed: 0x80098E84 loads the record pointer again.
+        write_u32(boss.hit_points() as usize + 4, 0);
         platform::call1(actor_method(this, slot::DEFEAT_2F0), this as u32);
         let demo_manager = read_u32(W84_G_SOUND_MANAGER);
         let player_no = platform::call1(actor_method(other, slot::PLAYER_NO), other as u32) as usize;

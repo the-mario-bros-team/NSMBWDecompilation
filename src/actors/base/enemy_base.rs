@@ -1227,8 +1227,9 @@ pub unsafe fn d_en_fireball_invalid(_a: u32, _b: u32, event: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  5]);
     let source = (DCc::at(event).owner() as usize) + 0xAC;
-    platform::call2(0x8006_A4B0, point.as_mut_ptr() as u32, source as u32);
+    // 0x80097E68: the manager is loaded before the call.
     let manager = read_u32(W23_G_EFFECT_MANAGER);
+    platform::call2(0x8006_A4B0, point.as_mut_ptr() as u32, source as u32);
     platform::call4(0x8019_8C30, manager, 0x266, point.as_mut_ptr() as u32, 0);
 }
 
@@ -2096,6 +2097,8 @@ pub unsafe fn d_en_water_line_proc(scale: f64, this: usize, point: usize) -> i32
             DEn::at(this as usize).set_saved_speed_target_y(f32::from_bits(DBaseActor::at(this as usize).speed_target().y().to_bits()));
             DEn::at(this as usize).set_saved_fall_speed_limit(f32::from_bits(DBaseActor::at(this as usize).fall_speed_limit().to_bits()));
             platform::call1(ActUnk80097250VtableView::at(vtable).unk_21c() as usize, this as u32);
+            // observed: 0x8009730C loads the vtable again.
+            let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
             w113_vcall_f64_ptr2(ActUnk80097250VtableView::at(vtable).unk_c8() as usize, scale, this, record);
         }
     } else if code == 3 {

@@ -221,10 +221,11 @@ pub unsafe fn da_en_toge_tekkyu_execute_state_move(actor: usize) {
             platform::in_frame(rel(0x80B1_3950u32), || toge_tekkyu_spawn_landing_smoke_80b13950(actor));
             let amount = toge_tekkyu_scaled_max_speed_component_80b13a10(actor) as i16 as i32 as u32;
             let mut position = GuestLocal::at_frame_unwritten(0x10, [0u8; 8]);
+            let sound_object = platform::read_u32(MAP_SOUND);
             call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
             call5(
                 FN_80198FC0,
-                platform::read_u32(MAP_SOUND),
+                sound_object,
                 0x2D4,
                 position.as_mut_ptr() as u32,
                 amount,
@@ -284,10 +285,11 @@ pub unsafe fn da_en_toge_tekkyu_execute_state_move(actor: usize) {
         let amount = toge_tekkyu_scaled_max_speed_component_80b13a10(actor) as i16 as i32 as u32;
         let first_word = fbase.id();
         let mut position = GuestLocal::at_frame_unwritten(8, [0u8; 8]);
+        let sound_object = platform::read_u32(MAP_SOUND);
         call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
         call6(
             FN_801995A0,
-            platform::read_u32(MAP_SOUND),
+            sound_object,
             0x2D3,
             first_word,
             position.as_mut_ptr() as u32,
@@ -826,10 +828,11 @@ pub unsafe fn toge_tekkyu_bounce_step_80b137a0(actor: usize) {
     let amount = toge_tekkyu_scaled_max_speed_component_80b13a10(actor) as i16 as i32 as u32;
 
     let mut position = GuestLocal::new([0u8; 16]);
+    let sound_object = platform::read_u32(MAP_SOUND);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
     call5(
         FN_80198FC0,
-        platform::read_u32(MAP_SOUND),
+        sound_object,
         0x2D4,
         position.as_mut_ptr() as u32,
         amount,

@@ -11090,10 +11090,11 @@ pub unsafe fn update_pakkun_fire_attack_state_80029c20(this: usize) {
 
             let mut sound = crate::platform::GuestLocal::new([0u32; 2]);
             let sound_ptr = p32(sound.as_mut_ptr() as usize);
+            let sound_object = platform::read_u32(G_SDA_5924_D);
             platform::call2(FN_8006A4B0, sound_ptr, p32(this + 0xAC));
             platform::call4(
                 FN_80197F00_D,
-                platform::read_u32(G_SDA_5924_D),
+                sound_object,
                 0x1AF,
                 sound_ptr,
                 0,
