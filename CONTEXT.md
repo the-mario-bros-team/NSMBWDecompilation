@@ -392,6 +392,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` ninth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  First half of the rows `diff-test` reports as `untested` (90 `main.dol` bodies, `0x80004050`..`0x80269AF0`:
+  more than 600 calls, past 100000 instructions, faults in the empty test world, time base). No test can
+  run these, so a reading is the only check: 54 match, 33 errors written, 3 host replacements by design.
+  A second reader confirmed every hunk except one, which is corrected (`0x80007DE0` keeps the angle
+  unsigned: GQR3 = `0x00050005`, u16, set at `0x8025EEF4`).
+  - Can change behaviour: `0x80007DE0` (snow quads: the rotation belongs to records 11 and up, `0x80008238`;
+    mode byte loaded each pass), `0x80197570` (a filter above 3 becomes -1), `0x8019D2D0` (the last two calls
+    take the incoming manager, `0x8019D3E8`, `0x8019D3F8`), `0x801AF7C0` (order of the colour sums),
+    `0x801B2BC0` (jumps to the stub in r3 through SRR0/`rfi`; it used to load a context from code bytes;
+    `0x801B2BE0` and `0x801B2D00` use it), `0x801B5FA0` (`OSGetTick` returned nothing; now the low time-base
+    word), `0x801CF4B0` (signed 64-bit time compare), `0x8000F950` (NaN arm).
+  - Load order: `0x8007BEF0`, `0x800E6090`, `0x80116430`, `0x80197E30`, `0x80198AE0`, `0x80199810`, `0x800814D0`,
+    `0x800EF430`. Missing stores: `0x800EDF70`. 32-bit wraps: `0x80164080`, `0x80164120`, `0x801715D0`,
+    `0x8021A23C`, `0x80175510`, `0x8023FA30`. `0x801AE840` (signed compares, one poll fewer on an error),
+    `0x801F9E10` (low-byte test). Six DVD bodies (`0x801D22D0`, `0x801D2470`, `0x801D25E0`, `0x801D2760`,
+    `0x801D30D0`, `0x801D3700`) pass the context index to the error message; `dvd_low_claim_context` lost
+    a parameter, all 21 callers are in `src/runtime/dvd.rs`.
+  - For the `native-hooks` owner: `n_801b5fa0` drops the value (`Kind::Void`); it should return
+    `nsmbw::runtime::os::os_get_tick() as u32` with `Kind::Word` (the address stays in `DIRECT_ORIGINAL`).
+  - Also in this batch: the "seen, not changed" siblings of batches seven and eight (sound object before
+    `0x8006A4B0` in twelve bodies, `+0x694` again at `0x80719528`, the variant at `0x80AA0D50`).
+  - Seen, not changed (only if a callee writes the value): `0x80007DE0` loads the angle before each of the
+    eight calls; `0x8019D2D0`, `0x8007BEF0`, `0x80175510` reload on each pass; `0x801AE840` loads the size
+    after the allocation (`0x801AEA08`).
 - **2026-12-27, Claude (mothy), `mothy/staging` eighth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The last 109 of the "nested call" rows (`0x80A74E20`..`0x80C32680`): 91 artifacts, 18 errors, none that
   changes behaviour unless a callee writes the value; a second reader confirmed every hunk (0 wrong).
