@@ -1197,11 +1197,6 @@ pub unsafe fn menu_refresh_buttons(this: usize) {
         return;
     }
 
-    let layout_owner = home_button.unk_238() as usize;
-    let gui = HbmGuiManager::at(layout_owner);
-    let layout = gui.unk_10() as usize;
-    let control_object = home_button.unk_250() as usize;
-
     for i in 0..10usize {
         let visible = match page {
             0 => i < 2 || i == 9,
@@ -1211,6 +1206,9 @@ pub unsafe fn menu_refresh_buttons(this: usize) {
             _ => false,
         };
 
+        // observed 0x80179EB8..0x80179EDC: the layout, the name and the control
+        // owner are loaded for every button.
+        let layout = HbmGuiManager::at(home_button.unk_238() as usize).unk_10() as usize;
         let name = read_word(TABLE_B_BTN_00, i * 4);
         let pane = platform::call3(
             vtable_method(layout, 0, 0x3C),
@@ -1218,6 +1216,7 @@ pub unsafe fn menu_refresh_buttons(this: usize) {
             name,
             1,
         );
+        let control_object = home_button.unk_250() as usize;
         let control = platform::call2(
             vtable_method(control_object, 0, 0x4C),
             control_object as u32,
@@ -10449,12 +10448,12 @@ pub unsafe fn home_button_start_left_event(menu: usize, button_table: usize) {
     if read_i32(menu, (selected + 8) as usize * 4) > 0 {
         if selected == count + 1 || selected == count + 9 {
             let first = count + 9;
-            set_indexed_word(menu, first, indexed_word(menu, first) - 1);
+            set_indexed_word(menu, first, indexed_word(menu, first).wrapping_sub(1));
             let second = count + 0x11;
-            set_indexed_word(menu, second, indexed_word(menu, second) - 1);
+            set_indexed_word(menu, second, indexed_word(menu, second).wrapping_sub(1));
         } else {
             let pending = selected + 8;
-            set_indexed_word(menu, pending, indexed_word(menu, pending) - 1);
+            set_indexed_word(menu, pending, indexed_word(menu, pending).wrapping_sub(1));
         }
     }
 
@@ -10509,8 +10508,8 @@ pub unsafe fn home_button_start_left_event(menu: usize, button_table: usize) {
                             home_button.set_unk_70(first as u32);
                         }
                     } else if mode == 1 {
-                        // observed 0x8017A62C/0x8017A638: the mode==1 arm starts with (4, 0x13).
-        let first = find_menu_pair(4, 0x13);
+                        // observed 0x8017B3F0..0x8017B434: the mode==1 arm starts with (5, 0x14).
+                        let first = find_menu_pair(5, 0x14);
                         let second = find_menu_pair(4, 2);
                         let third = find_menu_pair(5, 3);
                         let fourth = find_menu_pair(4, 0x13);
@@ -11607,9 +11606,9 @@ pub unsafe fn find_pane_entry_by_key_801727c0(this: usize, key: u32) -> u32 {
 /// medium - the chain walk and slot are literal; the notify role is inferred.
 pub unsafe fn notify_typed_pane_children_80172840(this: usize, value: u32) {
     let pane_manager = HbmGuiPaneManager::at(this);
-    let count = pane_manager.unk_10();
     let mut index: u32 = 0;
-    while index < count as u32 {
+    // observed 0x801728EC: the count is loaded on every pass.
+    while index < pane_manager.unk_10() as u32 {
         let entry = ut_list_get_nth(this + 0x18, (index & 0xFFFF) as i32);
         let entry_view = HbmPaneEntry::at(entry);
         let object = entry_view.unk_0() as usize;

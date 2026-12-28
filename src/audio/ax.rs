@@ -7598,10 +7598,10 @@ pub unsafe fn init_params_801a8c10(ctx: u32) -> u32 {
     AXFXChorusExp::at(v).set_unk_3c(0);
     let c_bits = c.to_bits();
     AXFXChorusExp::at(v).set_unk_40(0);
-    AXFXChorusExp::at(v).set_unk_2c((j * span) as i32 as u32);
-    AXFXChorusExp::at(v).set_unk_24((j * ((h * AXFXChorusExp::at(v).unk_88()) / g)) as i32 as u32);
-    AXFXChorusExp::at(v).set_unk_28((j * ratio) as i32 as u32);
-    AXFXChorusExp::at(v).set_unk_44((j * (span / ratio)) as i32 as u32);
+    AXFXChorusExp::at(v).set_unk_2c(crate::rel_fill::fctiwz(j * span));
+    AXFXChorusExp::at(v).set_unk_24(crate::rel_fill::fctiwz(j * ((h * AXFXChorusExp::at(v).unk_88()) / g)));
+    AXFXChorusExp::at(v).set_unk_28(crate::rel_fill::fctiwz(j * ratio));
+    AXFXChorusExp::at(v).set_unk_44(crate::rel_fill::fctiwz(j * (span / ratio)));
 
     for offset in [0x48usize, 0x4C, 0x50, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x68, 0x6C, 0x70, 0x74] {
         write_u32(v + offset, c_bits);
@@ -14650,13 +14650,13 @@ pub unsafe fn axfx_chorus_exp_callback(inputs: u32, voice: u32) {
             let out_base = AXFXChorusExp::at(s).unk_0_x4(channel) as usize;
             crate::game::layouts::RecAxfxChorusExpCallbackOutBase::at(out_base as usize).set_unk_0(out_index as usize, input as f32 + fir * env);
 
-            write_u32(main_in[channel], (fir * input_gain) as i32 as u32);
+            write_u32(main_in[channel], crate::rel_fill::fctiwz(fir * input_gain));
             main_in[channel] += 4;
             if extra_in != 0 {
                 extra[channel] += 4;
             }
             if aux_out != 0 {
-                write_u32(aux[channel], (fir * aux_gain) as i32 as u32);
+                write_u32(aux[channel], crate::rel_fill::fctiwz(fir * aux_gain));
                 aux[channel] += 4;
             }
         }
@@ -14811,13 +14811,13 @@ pub unsafe fn axfx_chorus_exp_callback_dpl2(inputs: u32, voice: u32) {
             let out_base = AXFXChorusExpDpl2::at(s).unk_0_x4(channel) as usize;
             crate::game::layouts::RecAxfxChorusExpCallbackDpl2OutBase::at(out_base as usize).set_unk_0(out_index as usize, input as f32 + fir * env);
 
-            write_u32(main_in[channel], (fir * input_gain) as i32 as u32);
+            write_u32(main_in[channel], crate::rel_fill::fctiwz(fir * input_gain));
             main_in[channel] += 4;
             if extra_in != 0 {
                 extra[channel] += 4;
             }
             if aux_out != 0 {
-                write_u32(aux[channel], (fir * aux_gain) as i32 as u32);
+                write_u32(aux[channel], crate::rel_fill::fctiwz(fir * aux_gain));
                 aux[channel] += 4;
             }
         }
@@ -14984,14 +14984,14 @@ pub unsafe fn axfx_reverb_std_exp_callback(inputs: u32, voice: u32) {
 
             // observed: `b * gain` is formed once before the loop (f6/f7).
             let mixed = direct * (b * gain_direct) + (previous4 - sum * coef3) * (b * gain_mix);
-            write_u32(input[channel], (mixed * AXFXReverbStdExp::at(s).unk_e0()) as i32 as u32);
+            write_u32(input[channel], crate::rel_fill::fctiwz(mixed * AXFXReverbStdExp::at(s).unk_e0()));
             input[channel] += 4;
 
             if extra_in != 0 {
                 extra[channel] += 4;
             }
             if aux_out != 0 {
-                write_u32(aux[channel], (mixed * AXFXReverbStdExp::at(s).unk_e4()) as i32 as u32);
+                write_u32(aux[channel], crate::rel_fill::fctiwz(mixed * AXFXReverbStdExp::at(s).unk_e4()));
                 aux[channel] += 4;
             }
         }
@@ -15162,14 +15162,14 @@ pub unsafe fn axfx_reverb_std_exp_callback_dpl2(inputs: u32, voice: u32) {
 
             // observed: `b * gain` is formed once before the loop (f6/f7).
             let mixed = direct * (b * gain_direct) + (previous4 - sum * coef3) * (b * gain_mix);
-            write_u32(input[channel], (mixed * AXFXReverbStdExpDpl2::at(s).unk_fc()) as i32 as u32);
+            write_u32(input[channel], crate::rel_fill::fctiwz(mixed * AXFXReverbStdExpDpl2::at(s).unk_fc()));
             input[channel] += 4;
 
             if extra_in != 0 {
                 extra[channel] += 4;
             }
             if aux_out != 0 {
-                write_u32(aux[channel], (mixed * AXFXReverbStdExpDpl2::at(s).unk_100()) as i32 as u32);
+                write_u32(aux[channel], crate::rel_fill::fctiwz(mixed * AXFXReverbStdExpDpl2::at(s).unk_100()));
                 aux[channel] += 4;
             }
         }
@@ -21594,14 +21594,14 @@ pub unsafe fn axfx_reverb_hi_exp_callback(planes: u32, state: u32) {
         input[1] += 4;
         input[2] += 4;
 
-        write_u32(out_0, (mono * out_gain) as i32 as u32);
-        write_u32(out_1, (mid * out_gain) as i32 as u32);
-        write_u32(out_2, (lower * out_gain) as i32 as u32);
+        write_u32(out_0, crate::rel_fill::fctiwz(mono * out_gain));
+        write_u32(out_1, crate::rel_fill::fctiwz(mid * out_gain));
+        write_u32(out_2, crate::rel_fill::fctiwz(lower * out_gain));
 
         if extra_out != 0 {
-            write_u32(aux[0], (mono * aux_gain) as i32 as u32);
-            write_u32(aux[1], (mid * aux_gain) as i32 as u32);
-            write_u32(aux[2], (lower * aux_gain) as i32 as u32);
+            write_u32(aux[0], crate::rel_fill::fctiwz(mono * aux_gain));
+            write_u32(aux[1], crate::rel_fill::fctiwz(mid * aux_gain));
+            write_u32(aux[2], crate::rel_fill::fctiwz(lower * aux_gain));
             aux[0] += 4;
             aux[1] += 4;
             aux[2] += 4;
@@ -21798,16 +21798,16 @@ pub unsafe fn axfx_reverb_hi_exp_callback_dpl2(planes: u32, state: u32) {
         input[2] += 4;
         input[3] += 4;
 
-        write_u32(out_0, (mono * out_gain) as i32 as u32);
-        write_u32(out_1, (mid * out_gain) as i32 as u32);
-        write_u32(out_2, (lower * out_gain) as i32 as u32);
-        write_u32(out_3, (fourth * out_gain) as i32 as u32);
+        write_u32(out_0, crate::rel_fill::fctiwz(mono * out_gain));
+        write_u32(out_1, crate::rel_fill::fctiwz(mid * out_gain));
+        write_u32(out_2, crate::rel_fill::fctiwz(lower * out_gain));
+        write_u32(out_3, crate::rel_fill::fctiwz(fourth * out_gain));
 
         if extra_out != 0 {
-            write_u32(aux[0], (mono * aux_gain) as i32 as u32);
-            write_u32(aux[1], (mid * aux_gain) as i32 as u32);
-            write_u32(aux[2], (lower * aux_gain) as i32 as u32);
-            write_u32(aux[3], (fourth * aux_gain) as i32 as u32);
+            write_u32(aux[0], crate::rel_fill::fctiwz(mono * aux_gain));
+            write_u32(aux[1], crate::rel_fill::fctiwz(mid * aux_gain));
+            write_u32(aux[2], crate::rel_fill::fctiwz(lower * aux_gain));
+            write_u32(aux[3], crate::rel_fill::fctiwz(fourth * aux_gain));
             aux[0] += 4;
             aux[1] += 4;
             aux[2] += 4;

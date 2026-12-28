@@ -3250,14 +3250,16 @@ pub unsafe fn find_unflagged_slot_other_record_80100030(manager: u32, value: u32
 /// literal; the slot meaning is unknown.
 pub unsafe fn find_slot_with_value_80100390(manager: u32, value: u32) -> u32 {
     let manager_view = Obj80100390::at(manager as usize);
-    let index = manager_view.unk_338c();
-    let base = manager
-        .wrapping_add(index.wrapping_mul(0x16518))
-        .wrapping_add(0x3394);
-    let base_view = DCsvData::at(base as usize);
-    let count = base_view.unk_c();
     let mut slot = 0u32;
-    while (slot as i32) < count as i32 {
+    loop {
+        // observed 0x801003EC..0x801003F8: index and count are loaded on every pass.
+        let index = manager_view.unk_338c();
+        let base = manager
+            .wrapping_add(index.wrapping_mul(0x16518))
+            .wrapping_add(0x3394);
+        if (slot as i32) >= DCsvData::at(base as usize).unk_c() as i32 {
+            break;
+        }
         if platform::call3(0x800F_57A0, base, slot, value) != 0 {
             return slot;
         }
