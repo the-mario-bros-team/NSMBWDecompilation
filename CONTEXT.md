@@ -392,6 +392,25 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), branch `mothy/staging`, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  This PC could not build the `nsmbw` crate tonight (it needs about 8 GB, its user was working), so nothing
+  here was compiled, diff-tested or gated: TRI-BEAST offered to do that. A second reader checked every
+  behaviour change against the revision 1 listing (46 functions, 0 wrong, 0 unproven).
+  - Six listing fixes: `0x80031FA0` (both landing-smoke probes at `y - 8.0`), `0x8014B670` (`>> 16`, and
+    `+0x320 = 0.0`, `+0x324 = 20.0`, `+0x1030 = 31.0`, `+0xD4 = 15.5`; it has no adapter yet), `0x80052900`
+    (mask `0x18000000`), `0x80047F10` (probe point `x, y + 4.0, z` at `sp+0xC`, compare false on NaN),
+    `0x807BF930`/`0x807BFE20` (`0x3D4CCCCC`). The first commit's title says eight; the two ice-ball ones
+    were already in `874ed6b6`.
+  - `0x800C9F90` calls `0x80006780` first. `0x801AF5D0` is `OSFatal`, not a `blr` (Ghidra split its first
+    instruction off); its body `0x801AF5D4` compares the deadline signed. The adapter still calls the empty
+    placeholder.
+  - "pass" with suspect states in `diff-test` can hide real errors. Lane s1 (71 `main.dol` bodies,
+    `0x80031370`..`0x80213A3C`): 19 fixes here, among them the missing `extsb` on the player number after
+    `lbz 0x38D` (`0x8011A800`, `0x80129220`, `0x80128B00`, `0x8012BBA0`, `0x8012FCF0`, `0x8013D140`,
+    `0x8013D230`, `0x8013E000`, `0x80138A90`), `0x80033310` (`"walk"`), `0x80194C50` (argument of `0x802667D0`),
+    `0x8020FE8C` (calls `0x80212648`), `0x801D97D0` (context in `r4`), `fctiwz` of NaN in `0x8006E720` and
+    `0x800C18B0`. Several hunks only pass a leftover register so the test's argument compare matches.
+  - To check after the build: `--only` on the addresses above with 40 seeds, then the 1-1 gate.
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 39:**
   - `0x80096D60`: `0x8016C890` sets only r3..r7 and passes r9/r10 on to `0x8016CAB0`; in the original r8..r10 are what
     the second `0x800582F0` left. The body now forwards `call_registers(..).r5_r10[3..6]`, the same pattern as
