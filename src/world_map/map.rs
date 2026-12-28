@@ -2029,7 +2029,9 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
         }
         4 => {
             abi_call5!(0x800F_2A00, 0x2AD, this, 0, 0, 0);
-            if abi_call1!(D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED, mode) == 0 {
+            // observed: `+0x3388` is loaded again for each of the three calls
+            // (0x807746BC, 0x807746D0, 0x807746E8).
+            if abi_call1!(D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED, map.world_index()) == 0 {
                 abi_call5!(
                     0x800F_2A00,
                     0x270,
@@ -2039,8 +2041,8 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
                     body.angle().addr
                 );
             } else {
-                abi_call3!(D_INFO_SET_IBARA_NOW, platform::read_u32(G_DINFO), mode, 0);
-                abi_call3!(D_INFO_SET_IBARA_OLD, platform::read_u32(G_DINFO), mode, 0);
+                abi_call3!(D_INFO_SET_IBARA_NOW, platform::read_u32(G_DINFO), map.world_index(), 0);
+                abi_call3!(D_INFO_SET_IBARA_OLD, platform::read_u32(G_DINFO), map.world_index(), 0);
             }
         }
         5 => {

@@ -277,7 +277,9 @@ pub unsafe fn emit_enemy_pair_entries_8075bd20(this: usize) {
                 scene + (world_scene.unk_338c() as u32) as usize * 0x16518 + 0x3394,
                 id
             );
-            let digit = Rec8075bd20Entry::at(entry as usize).unk_3() as i8;
+            // observed: `extsb`, then `addi -48` on the whole word
+            // (0x8075BDE4, 0x8075BDF0).
+            let digit = Rec8075bd20Entry::at(entry as usize).unk_3() as i8 as i32;
 
             // observed: `bl 0x800BBBD0` (dInfo_c::SetMapEnemyInfo).
             abi_call5!(

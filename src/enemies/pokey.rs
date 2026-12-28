@@ -1068,7 +1068,6 @@ pub unsafe fn pokey_respread_segments_around_slot_80afb670(actor: usize, child: 
         (DBaseActor::at(child).pos().x() + DBaseActor::at(child).center_offset().x()) as f64,
     ) as u8;
 
-    let mask = sanbo.live_mask();
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93
@@ -1084,7 +1083,8 @@ pub unsafe fn pokey_respread_segments_around_slot_80afb670(actor: usize, child: 
                     if slot < index {
                         break;
                     }
-                    if mask & bit != 0 {
+                    // observed: `+0x528` is loaded on every pass (`0x80AFB730`).
+                    if sanbo.live_mask() & bit != 0 {
                         live_before += 1;
                     }
                     bit <<= 1;
