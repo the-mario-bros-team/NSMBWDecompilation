@@ -5557,10 +5557,11 @@ pub unsafe fn bta_hh_start_sdp(control: usize, event: usize) {
             ) as u8;
             if message[0] != 0 {
                 if bta_trace_level() > 4 {
-                    platform::call2(
-                        BTA_TRACE_0,
+                    platform::call3(
+                        BTA_TRACE_1,
                         0x504,
                         0x8034_7800, // "bta_hh_start_sdp: HID_HostGetSDP..."
+                        message[0] as u32,
                     );
                 }
                 message[0] = 7;
@@ -6374,10 +6375,11 @@ pub unsafe fn bta_hh_write_dev_act(control: usize, event: usize) {
 
     if failed != 0 {
         if bta_trace_level() != 0 {
-            platform::call2(
+            platform::call3(
                 BTA_TRACE_1,
                 0x500,
                 0x8034_7AE0, // "HID_HostWriteDev Error %d"
+                failed as u32,
             );
         }
         payload[0] = 6;
@@ -6413,10 +6415,11 @@ pub unsafe fn bta_hh_write_dev_act(control: usize, event: usize) {
         }
     }
     if !report_done && bta_trace_level() > 4 {
-        platform::call2(
+        platform::call3(
             BTA_TRACE_1,
             0x504,
             0x8034_7AFC, // "bta_hh_write_dev_act: cmd_type..."
+            command as u32,
         );
     }
 
@@ -14104,13 +14107,11 @@ pub unsafe fn wu_di_remove_device(bd_addr: u32) {
             WUD_NAME_RVL_CNT as u32,
             0x10,
         ) == 0;
-        let is_board = platform::call3(
-            BTA_MEMCMP,
-            record as u32,
-            WUD_NAME_RVL_WBC as u32,
-            0x10,
-        ) == 0;
-        if is_remote || (is_board && platform::read_u32(SDA_WUD_4B38) != 0) {
+        // observed 0x801F46C0: `beq` skips the second compare for a remote.
+        if is_remote
+            || (platform::call3(BTA_MEMCMP, record as u32, WUD_NAME_RVL_WBC as u32, 0x10) == 0
+                && platform::read_u32(SDA_WUD_4B38) != 0)
+        {
             // observed: "BTA_HhRemoveDev()" then "handle = %d".
             wud_debug_print();
             wud_debug_print();
@@ -18046,7 +18047,7 @@ pub unsafe fn wud_shutdown(record: usize) {
 ///   `"bta_hh_cback: HID event = %s"` at `0x80347C08`.
 ///
 /// # Arguments
-/// * `handle` - HID handle, low byte matched against the device blocks.
+/// * `handle` - HID handle; the whole word is compared with each device block's byte (0x801FF438).
 /// * `event` - `HID_HDEV_EVT_*` id (`0`..`8`).
 /// * `word0` - stored at message `+8`.
 /// * `word1` - stored at message `+12`; also the word passed to
@@ -18100,7 +18101,7 @@ pub unsafe fn bta_hh_cback(handle: u32, event: u32, word0: u32, word1: u32) {
             let mut index = 0usize;
             while index < 16 {
                 let slot = HID_DEVICE_EVENT_SLOTS + index * 0x20;
-                if HidDeviceEventSlot801ff308::at(slot as usize).unk_e() == handle as u8 {
+                if HidDeviceEventSlot801ff308::at(slot as usize).unk_e() as u32 == handle {
                     HidDeviceEventSlot801ff308::at(slot as usize).set_unk_f(1);
                     break;
                 }
@@ -18424,9 +18425,10 @@ pub unsafe fn wud_sync_prepare_search() -> u32 {
                     let state = HidDeviceRecord801e0700::at(slot as usize).unk_59();
                     restore_interrupts(token);
                     if state == 9 {
+                        // observed 0x801F010C: `lbz r3,0x70a(r3)`, the byte at 0x803A382A.
                         platform::call3(
                             BTM_CHANNEL_REQUEST,
-                            WUD_HCI_HANDLE as u32,
+                            platform::read_u8(WUD_HCI_HANDLE) as u32,
                             (slot + 0x40) as u32,
                             record.as_ptr() as u32,
                         );
@@ -18676,9 +18678,10 @@ pub unsafe fn wud_sync_done() -> u32 {
             let state = HidDeviceRecord801e0700::at(slot as usize).unk_59();
             restore_interrupts(token);
             if state == 8 {
+                // observed 0x801F0A30: `lbz r3,0x70a(r3)`, the byte at 0x803A382A.
                 platform::call3(
                     BTM_CHANNEL_REQUEST,
-                    WUD_HCI_HANDLE as u32,
+                    platform::read_u8(WUD_HCI_HANDLE) as u32,
                     (slot + 0x40) as u32,
                     record.as_ptr() as u32,
                 );
@@ -22267,14 +22270,14 @@ pub unsafe fn wud_get_allocated_mem_size() -> u32 {
 ///   The save `bl` returns no value; the value it appeared to return is the incoming `r3`.
 /// - Ghidra: `FUN_801f36f0` at `0x801F36F0` (332 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f36f0_FUN_801f36f0.c`
-/// - `0x803A3807` (`[WUD_LINK_MODE_3807]`) receives the sign of the fourth
-///   argument; `0x803A3808` receives the second.
+/// - `0x803A3807` (`[WUD_LINK_MODE_3807]`) receives whether the fourth
+///   argument is non-zero; `0x803A3808` receives the second.
 ///
 /// # Arguments
 /// * `_arg0` - first argument; not read.
 /// * `mode` - byte stored at `0x803A3808` (the "removal pending" flag).
 /// * `value` - byte stored at `r13-0x4B1B`.
-/// * `sign_source` - only its sign is used; negative stores `1`.
+/// * `sign_source` - any non-zero value stores `1`, zero stores `0`.
 ///
 /// # Returns
 /// `1` when the connection was armed, `0` otherwise.
@@ -22310,8 +22313,9 @@ pub unsafe fn wud_start_sync_device(_arg0: u32, mode: u32, value: u8, sign_sourc
 
         if idle {
             token = disable_interrupts();
-            // observed: the sign bit of `param_4` is extracted with shift/XOR.
-            platform::write_u8(WUD_LINK_MODE_3807, u8::from(sign_source < 0));
+            // observed 0x801F378C..0x801F379C: `neg` / `or` / `rlwinm 1,31,31`,
+            // i.e. `param_4 != 0` (0x801F3840 passes 1).
+            platform::write_u8(WUD_LINK_MODE_3807, u8::from(sign_source != 0));
             platform::write_u8(SDA_WUD_4B1B, value);
             platform::write_u8(BTA_HH_PENDING_MODE, 1);
             platform::write_u8(WUD_MODE_3806, 0);

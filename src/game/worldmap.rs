@@ -14389,10 +14389,9 @@ pub(crate) const A232_FN_80162920: usize = 0x8016_2920;
 
 /// `r2 - 0x5660` = `0x8042DA20`: `32.0f`, stored in `+0x318` and `+0x31C`.
 pub(crate) const A232_SDA2_5660_32: usize = SDA2_BASE - 0x5660;
-/// `r2 - 0x565C` = `0x8042DA24`: `31.0f`, the `+0x324` limit.
+/// `r2 - 0x565C` = `0x8042DA24`: `31.0f`, stored in `+0x1030` (and halved into `+0xD4`).
 pub(crate) const A232_SDA2_565C_31: usize = SDA2_BASE - 0x565C;
-/// `r2 - 0x5654` = `0x8042DA2C`: `-4.0f`, the initial `+0x1030` and `+0x118`
-/// value.
+/// `r2 - 0x5654` = `0x8042DA2C`: `-4.0f`, the initial `+0x118` value.
 pub(crate) const A232_SDA2_5654_NEG4: usize = SDA2_BASE - 0x5654;
 /// `r2 - 0x5650` = `0x8042DA30`: `-0.15f`, the initial `+0x114` value.
 pub(crate) const A232_SDA2_5650_NEG0_15: usize = SDA2_BASE - 0x5650;
@@ -14434,9 +14433,9 @@ pub(crate) const A232_EVENT_80376B08: usize = 0x8037_6B08;
 /// free of four global slots at `0x80354E20` and answers `0` when the table is
 /// full (or the pointer is null); that case returns `2` immediately. Otherwise
 /// it clears the list at `+0x14D4` (passing the low nibble of the actor word
-/// `+0x04` as the second argument), seeds the two move limits `+0x320 = 20.0`
-/// and `+0x324 = 31.0`, with `+0x318`/`+0x31C = 32.0`, writes `-4.0` to
-/// `+0x1030`, `0.0` to `+0xD0`/`+0xD8` and `-2.0` to `+0xD4`, and binds the
+/// `+0x04` as the second argument), seeds the two move limits `+0x320 = 0.0`
+/// and `+0x324 = 20.0`, with `+0x318`/`+0x31C = 32.0`, writes `31.0` to
+/// `+0x1030`, `0.0` to `+0xD0`/`+0xD8` and `15.5` to `+0xD4`, and binds the
 /// animation layout at `+0x1EC` to `this` plus the three static parameter blocks
 /// [`A232_REC_802F5838`], [`A232_REC_802F5848`], [`A232_REC_802F5858`].
 ///
@@ -14449,7 +14448,7 @@ pub(crate) const A232_EVENT_80376B08: usize = 0x8037_6B08;
 /// `0` to `+0x1524`.
 ///
 /// The dispatch tail posts an event through virtual slot `+0x294`: the record
-/// [`A232_EVENT_80376B08`] when `(actor_word >> 8) & 0xFF == 1`, else
+/// [`A232_EVENT_80376B08`] when `(actor_word >> 16) & 0xFF == 1`, else
 /// [`WM_EVENT_80376AC8`]. It finishes with `0x8014ED00(this, 0x80376E88)`, the
 /// interface attach `0x8004E290(this, 0x8035476C, 0)`, `0x80046A50(this)`,
 /// status bit `0xB8`, `+0xE98 = 4` and `0x8004D5A0(this)`.
@@ -14489,13 +14488,15 @@ pub unsafe fn wm_player_enter(this: usize) -> u32 {
     // observed: `0x800D6DF0` gets the low nibble of the actor word in `r4` and
     // `r5` = `r6` = 0 (its tail `0x800D5580` reads all three).
     let lanes = RecWmPlayerEnterThis::at(this).unk_4() & 0xF;
-    RecWmPlayerEnterThis::at(this).set_unk_320(read_f32(R2_5664_TWENTY));
-    RecWmPlayerEnterThis::at(this).set_unk_324(read_f32(A232_SDA2_565C_31));
+    // observed: `lfs f2,-0x5668(r2)` (0.0) -> `+0x320` at 0x8014B6C0, `lfs f1,-0x5664(r2)` (20.0) -> `+0x324` at 0x8014B6C8.
+    RecWmPlayerEnterThis::at(this).set_unk_320(read_f32(R2_5668_ZERO));
+    RecWmPlayerEnterThis::at(this).set_unk_324(read_f32(R2_5664_TWENTY));
     RecWmPlayerEnterThis::at(this).set_unk_318(read_f32(A232_SDA2_5660_32));
     RecWmPlayerEnterThis::at(this).set_unk_31c(read_f32(A232_SDA2_5660_32));
     let _ = platform::call4(A232_FN_800D6DF0, (this + 0x14D4) as u32, lanes, 0, 0);
 
-    let fall_step = read_f32(A232_SDA2_5654_NEG4);
+    // observed: `lfs f2,-0x565C(r2)` (31.0) at 0x8014B6D8, `lfs f1,-0x5658(r2)` (0.5), `fmuls f1,f2,f1` at 0x8014B6F0.
+    let fall_step = read_f32(A232_SDA2_565C_31);
     let half = read_f32(R2_5658_HALF);
     RecWmPlayerEnterThis::at(this).set_unk_1030(fall_step);
     RecWmPlayerEnterThis::at(this).set_unk_d0(read_f32(R2_5668_ZERO));
@@ -14527,8 +14528,8 @@ pub unsafe fn wm_player_enter(this: usize) -> u32 {
     RecWmPlayerEnterThis::at(this).set_unk_114(read_f32(A232_SDA2_5650_NEG0_15));
     RecWmPlayerEnterThis::at(this).set_unk_1524(0);
 
-    // observed: `rlwinm r0,r0,16,24,31` = bits 8..15 of the actor word.
-    let sub_kind = (RecWmPlayerEnterThis::at(this).unk_4() >> 8) & 0xFF;
+    // observed: `rlwinm r0,r0,16,24,31` (0x8014B76C) = `(word >> 16) & 0xFF`.
+    let sub_kind = (RecWmPlayerEnterThis::at(this).unk_4() >> 16) & 0xFF;
     if sub_kind == 1 {
         let _ = vcall60_2(this, 0x294, A232_EVENT_80376B08 as u32, 0);
     } else {
@@ -22152,7 +22153,7 @@ pub unsafe fn da_pl_base_initialize_state_demo_control(this: usize) {
 ///   the animation speed to `±+0x45C`.
 /// - `4`: applies record `0x8035476C` with mode `0` once `+0x145C` is clear.
 /// - `5`: same record gate as mode `1`; when it passes it clears flag `116`,
-///   and unless the `0x18` flag mask or the two [`crate::game::player::da_pl_base_check_kinopio_wait_bg`]
+///   and unless the `0x18000000` flag mask or the two [`crate::game::player::da_pl_base_check_kinopio_wait_bg`]
 ///   probes veto it, advances the direction word `+0x460`: decrement
 ///   `+0x464`, choose the near/far anchor branch, store the new speed and, if
 ///   the direction changed, arm `+0x464` to `180`.
@@ -22246,7 +22247,8 @@ pub unsafe fn da_pl_base_execute_state_demo_control(this: usize) {
             } else {
                 platform::call2(0x8005_6C70, this as u32, 116);
                 let flags = pl.flags_10d4();
-                let advance = if flags & 0x18 != 0 {
+                // observed: `rlwinm. r0,r0,0,3,4` at 0x80052B9C.
+                let advance = if flags & 0x1800_0000 != 0 {
                     false
                 } else {
                     platform::call2(0x8005_26C0, this as u32, 0) == 0

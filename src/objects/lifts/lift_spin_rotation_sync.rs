@@ -233,8 +233,8 @@ pub unsafe fn rebind_lift_spin_sync_panes_806e0d60(this: usize) {
 
 /// Finds the live actor of kind `0x1F7` whose `+0x6F8` word equals `+0x6FC`.
 ///
-/// The search uses the engine's index-based actor walk `0x80162D50(kind, i)` and
-/// stops at the first null result.
+/// The search uses the engine's actor walk `0x80162D50(kind, previous)`, which goes
+/// on after the previous actor, and stops at the first null result.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e0dc0` at `0x806E0DC0` (92 bytes)
@@ -256,16 +256,17 @@ pub unsafe fn rebind_lift_spin_sync_panes_806e0d60(this: usize) {
 /// # Confidence
 /// high - the loop, the kind word and both offsets are literal.
 pub unsafe fn find_lift_spin_sync_partner_806e0dc0(this: usize) -> usize {
-    let mut index = 0u32;
+    // observed 0x806E0DF0: `mr r4,r3`, the search goes on after the actor found last.
+    let mut previous = 0u32;
     loop {
-        let other = abi_call2!(0x8016_2D50, 0x1F7, index) as usize;
+        let other = abi_call2!(0x8016_2D50, 0x1F7, previous) as usize;
         if other == 0 {
             return 0;
         }
         if DaLiftSpinRotationSync::at(this).unk_6fc() == DaLiftSpinRotationSyncOther::at(other).unk_6f8() {
             return other;
         }
-        index += 1;
+        previous = other as u32;
     }
 }
 

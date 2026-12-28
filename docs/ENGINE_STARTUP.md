@@ -5,7 +5,7 @@ Lane: engine.  Target: `sys/main.dol` of SMNE01 (r37675), PowerPC Broadway.
 ## In plain English
 
 The DOL entry (`0x80004050`) never calls a game `main`. At the very end it calls
-`0x800C9F90`, which does five things: it snapshots the 64-bit time base into a
+`0x800C9F90`, which does six things: it checks the disc's BCA, snapshots the 64-bit time base into a
 global, fixes up the heap arena bounds, creates an `OSThread` whose entry point
 is `0x800C9F60` on a 60 KiB stack taken out of its own frame, resumes that
 thread, and then demotes itself to the lowest priority and suspends itself.
@@ -160,7 +160,8 @@ module-list pointer).  Both are `0` unless the boot descriptor carries a module
 list.
 
 **observed:** `0x800C9F90` never reads `r3`/`r4`.  The first instruction that
-touches them is `bl 0x801B5F80`, which returns the time base in `r3:r4` and is
+touches them after the disc check (`bl 0x80006780`, which reads neither) is
+`bl 0x801B5F80`, which returns the time base in `r3:r4` and is
 immediately followed by two stores of that result.  The function is effectively
 **0-argument**; the two registers are pass-through leftovers.  (Ghidra even
 decompiled the two stores as one 8-byte store of `FUN_801b5f80()`'s result —
@@ -170,6 +171,7 @@ that part of the C output is correct.)
 
 | # | Address | Target | Arguments at the call | `// inferred:` role |
 |---|---|---|---|---|
+| 0 | `0x800C9FC8` | `0x80006780` | — | `b 0x801D0CF0`: disc BCA check |
 | 1 | `0x800C9FCC` | `0x801B5F80` | — | `OSGetTime()` → u64 in `r3:r4`; stored at `0x80429F98` (low word first in address order, so big-endian u64) |
 | 2 | `0x800C9FD8` | `0x800E51A0` | — | arena bounds maintenance (MEM1 window) |
 | 3 | `0x800C9FDC` | `0x801B4B30` | — | `OSGetCurrentThread()` = `*(u32*)0x800000E4` |

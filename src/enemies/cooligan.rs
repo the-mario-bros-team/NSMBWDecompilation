@@ -2156,10 +2156,12 @@ pub unsafe fn emit_trail_effects(actor: usize) {
 
     if penguin.was_grounded() == 0 {
         let mut copy = crate::platform::GuestLocal::new( [0u8; 16]);
+        // observed 0x80B00FFC: the sound object is read before the call.
+        let sound = platform::read_u32(MAP_SOUND);
         call2(D_AUDIO_CVT_SND_OBJCT_POS, copy.as_mut_ptr() as u32, position.as_ptr() as u32);
         call4(
             SND_OBJCT_CMN_MAP_START_SOUND,
-            platform::read_u32(MAP_SOUND),
+            sound,
             0x26F,
             copy.as_mut_ptr() as u32,
             0,
@@ -2177,10 +2179,12 @@ pub unsafe fn emit_trail_effects(actor: usize) {
         }
         let mut copy = crate::platform::GuestLocal::new( [0u8; 16]);
         let owner = platform::read_u32(actor);
+        // observed 0x80B01068: the sound object is read before the call.
+        let sound = platform::read_u32(MAP_SOUND);
         call2(D_AUDIO_CVT_SND_OBJCT_POS, copy.as_mut_ptr() as u32, position.as_ptr() as u32);
         call6(
             0x8019_95A0,
-            platform::read_u32(MAP_SOUND),
+            sound,
             0x26E,
             owner,
             copy.as_mut_ptr() as u32,

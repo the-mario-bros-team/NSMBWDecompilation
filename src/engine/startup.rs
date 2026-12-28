@@ -29,6 +29,7 @@
 //!
 //! * [`crate::platform`] - big-endian volatile loads/stores and indirect calls.
 //! * Runtime lane (OS), called by absolute address, **not** translated here:
+//!   `0x80006780` (`b 0x801D0CF0`) disc BCA check,
 //!   `0x801B5F80` `OSGetTime`, `0x801B4B30` `OSGetCurrentThread`,
 //!   `0x801B5F70` thread base-priority read, `0x801B5130` `OSCreateThread`,
 //!   `0x801B5860` `OSResumeThread`, `0x801B5E80` `OSSetThreadPriority`,
@@ -130,6 +131,14 @@ pub const MAIN_STACK_SIZE: usize = 0xF000;
 /// - Evidence: `work/ghidra/main-gb/export/801b5f80_FUN_801b5f80.c`
 /// - Observed: `mftb r3,TBU / mftb r4,TBL / mftb r5,TBU / cmp / bne -0x10 / blr`
 const OS_GET_TIME: usize = 0x801B_5F80;
+
+/// Disc BCA check, the first call of [`start_main_thread`].
+///
+/// # Original
+/// - Address: `0x80006780`, one instruction: `b 0x801D0CF0`
+///   (`subsystems::r801c0_80200::check_disc_bca_801d0cf0`).
+/// - Observed: `0x800C9FC8 bl 0x80006780`
+const CHECK_DISC_BCA: usize = 0x8000_6780;
 
 /// `0x800E51A0` - guarantees the OS heap arena covers `[0x806E0000, 0x817F0000]`.
 ///
@@ -291,7 +300,7 @@ unsafe fn call_u64(addr: usize) -> u64 {
 
 /// Creates the game's main thread and then parks the thread that called it.
 ///
-/// In plain English: snapshot the time base into a global, make sure the heap
+/// In plain English: check the disc's BCA, snapshot the time base into a global, make sure the heap
 /// arena covers the expected MEM1 window, create a thread that starts at
 /// `0x800C9F60` on a 60 KiB stack carved out of this function's own frame at
 /// the *caller's* priority, resume it, then drop the caller to the lowest
@@ -316,6 +325,7 @@ unsafe fn call_u64(addr: usize) -> u64 {
 /// reschedules away first.
 ///
 /// # Side effects
+/// * runs the disc BCA check (`0x80006780`);
 /// * writes an 8-byte big-endian time base to `0x80429F98` ([`G_BOOT_TIME_HI`]);
 /// * indirectly clamps the OS arena (`0x800E51A0`);
 /// * initialises the `OSThread` at `0x80359938` ([`G_MAIN_THREAD`]) and makes
@@ -347,6 +357,9 @@ pub unsafe fn start_main_thread(_module_count: u32, _module_list: u32) {
     };
     #[cfg(not(feature = "guest-memory"))]
     let stack_top = (base + MAIN_STACK_SIZE + 0x20) & !0x1F;
+
+    // 0x800C9FC8: `bl 0x80006780` = the disc BCA check; it reads no argument.
+    platform::call0(CHECK_DISC_BCA);
 
     // Step 1 - 0x800C9FCC: `bl 0x801B5F80` = OSGetTime().
     // r3 = TBU (high word), r4 = TBL (low word).

@@ -2808,7 +2808,7 @@ pub unsafe fn bg_unit_tile_pick_left_right(
         let cell = platform::call5(
             TILE_CELL_LOOKUP,
             owner as u32,
-            ((x as i32 - 1) * 0x10) as u32,
+            ((x as i32 - 1) * 0x10) as u32 & 0xfff0,
             ((y & 0xfff) << 4) as u32,
             0,
             1,
@@ -2821,7 +2821,7 @@ pub unsafe fn bg_unit_tile_pick_left_right(
         let cell = platform::call5(
             TILE_CELL_LOOKUP,
             owner as u32,
-            ((x as i32 + 1) * 0x10) as u32,
+            ((x as i32 + 1) * 0x10) as u32 & 0xfff0,
             ((y & 0xfff) << 4) as u32,
             0,
             1,
@@ -2893,7 +2893,7 @@ pub unsafe fn bg_unit_tile_pick_up_down(
             TILE_CELL_LOOKUP,
             owner as u32,
             ((x & 0xfff) << 4) as u32,
-            ((y as i32 - 1) * 0x10) as u32,
+            ((y as i32 - 1) * 0x10) as u32 & 0xfff0,
             0,
             1,
         ) as usize;
@@ -2906,7 +2906,7 @@ pub unsafe fn bg_unit_tile_pick_up_down(
             TILE_CELL_LOOKUP,
             owner as u32,
             ((x & 0xfff) << 4) as u32,
-            ((y as i32 + 1) * 0x10) as u32,
+            ((y as i32 + 1) * 0x10) as u32 & 0xfff0,
             0,
             1,
         ) as usize;
@@ -4217,7 +4217,7 @@ pub unsafe fn bg_unit_tile_pick_four(
             TILE_CELL_LOOKUP,
             owner as u32,
             ((x as u32 & 0xfff) << 4) as u32,
-            ((y as i32 - 1) * 0x10) as u32,
+            ((y as i32 - 1) * 0x10) as u32 & 0xfff0,
             0,
             1,
         ) as usize;
@@ -4230,7 +4230,7 @@ pub unsafe fn bg_unit_tile_pick_four(
             TILE_CELL_LOOKUP,
             owner as u32,
             ((x as u32 & 0xfff) << 4) as u32,
-            ((y as i32 + 1) * 0x10) as u32,
+            ((y as i32 + 1) * 0x10) as u32 & 0xfff0,
             0,
             1,
         ) as usize;
@@ -4242,7 +4242,7 @@ pub unsafe fn bg_unit_tile_pick_four(
         let cell = platform::call5(
             TILE_CELL_LOOKUP,
             owner as u32,
-            ((x as i32 - 1) * 0x10) as u32,
+            ((x as i32 - 1) * 0x10) as u32 & 0xfff0,
             ((y as u32 & 0xfff) << 4) as u32,
             0,
             1,
@@ -4255,7 +4255,7 @@ pub unsafe fn bg_unit_tile_pick_four(
         let cell = platform::call5(
             TILE_CELL_LOOKUP,
             owner as u32,
-            ((x as i32 + 1) * 0x10) as u32,
+            ((x as i32 + 1) * 0x10) as u32 & 0xfff0,
             ((y as u32 & 0xfff) << 4) as u32,
             0,
             1,
@@ -18339,9 +18339,9 @@ pub unsafe fn scene_effect_list_draw_into_layer_matrix(x: f64, z: f64, desc: usi
         let mut node = s_bg_layer_record_s.first_node() as usize;
         while node != 0 {
             let tile = platform::call1(W108_CALL_80014630, node as u32) as u16;
-            let sub = platform::call1(W108_CALL_80014640, node as u32) as u16;
+            let sub = platform::call1(W108_CALL_80014640, node as u32);
             let value =
-                platform::call2(W108_CALL_800822E0, tile as u32, sub as u32) & 0xffff;
+                platform::call2(W108_CALL_800822E0, tile as u32, sub) & 0xffff;
             let draw = if mode == 0 {
                 value.wrapping_sub(0x2c0) < 0x40
             } else {

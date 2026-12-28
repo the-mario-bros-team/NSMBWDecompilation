@@ -713,8 +713,10 @@ pub unsafe fn stage_area_overlap_x(a: usize, b: usize) -> u32 {
     let edge3 = a_center_x + cc.unk_4c();
     let a_min_y = collision_area_min_y(a);
     let a_max_y = collision_area_max_y(a);
-    if !(b_min_x <= edge0 as f64 || b_min_x <= edge2 as f64)
-        || !((edge1 as f64) <= b_max_x || (edge3 as f64) <= b_max_x)
+    // observed 0x8008D5BC/0x8008D5C8 `bc 4,0` and 0x8008D5DC/0x8008D5E8 `bc 4,1`:
+    // a NaN on either side goes on to the next test, it does not return 0.
+    if ((edge0 as f64) < b_min_x && (edge2 as f64) < b_min_x)
+        || ((edge1 as f64) > b_max_x && (edge3 as f64) > b_max_x)
     {
         return 0;
     }

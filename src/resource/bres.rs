@@ -10081,7 +10081,10 @@ pub unsafe fn nw4r_db_do_draw_console(record: usize, renderer: usize) {
             drawn = drawn.wrapping_add(1) & 0xFFFF;
         }
         if (drawn as i32) < pending {
-            platform::call1(MUTEX_UNLOCK, CONSOLE_MUTEX as u32);
+            // 0x80234064: the mutex is only released when a thread is running.
+            if call0_word(THREADS_RUNNING) != 0 {
+                platform::call1(MUTEX_UNLOCK, CONSOLE_MUTEX as u32);
+            }
             return;
         }
     }
@@ -10145,7 +10148,10 @@ pub unsafe fn nw4r_db_do_draw_console(record: usize, renderer: usize) {
         }
     }
 
-    platform::call1(MUTEX_UNLOCK, CONSOLE_MUTEX as u32);
+    // 0x80234064..0x8023406C
+    if call0_word(THREADS_RUNNING) != 0 {
+        platform::call1(MUTEX_UNLOCK, CONSOLE_MUTEX as u32);
+    }
 }
 
 /// Writes text into a console record's scrolling character grid.

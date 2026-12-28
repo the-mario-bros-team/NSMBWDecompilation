@@ -575,19 +575,17 @@ pub unsafe fn da_far_bg_get_model_num_xy(_object: usize, columns: usize, rows: u
 /// `object`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x8015F800(object, 0)` and optionally `0x802B9280`.
+/// Calls `0x802B9280` when `object` is set and `free` is above zero.
 ///
 /// # Safety
 /// `object` must be null or live.
 ///
 /// # Confidence
-/// high - the guard and both calls are literal.
+/// high - the guard and the call are literal.
 pub unsafe fn da_far_bg_bg_data_t_destruct(object: usize, free: i32) -> usize {
-    if object != 0 {
-        platform::call2(FUN_8015F800, object as u32, 0);
-        if free > 0 {
-            platform::call1(FUN_802B9280, object as u32);
-        }
+    // observed 0x80117C28..0x80117C34: the only call is `bl 0x802b9280`.
+    if object != 0 && free > 0 {
+        platform::call1(FUN_802B9280, object as u32);
     }
     object
 }

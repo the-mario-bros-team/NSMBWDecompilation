@@ -2127,9 +2127,8 @@ pub unsafe fn dres_get_res_silently_size(
                     entry as u32,
                     info.as_mut_ptr() as usize,
                 );
-                if data != 0 {
-                    size = info[1];
-                }
+                // observed 0x800DF4B0: `lwz r29,0xc(r1)` without a test of the result.
+                size = info[1];
             }
         }
     }

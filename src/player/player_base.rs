@@ -12295,17 +12295,16 @@ pub unsafe fn da_pl_base_set_cancel_crouch(this: usize) -> u32 {
 ///
 /// # Safety
 /// Both vtable slots must be live and must accept `this` in `r3`; the probe
-/// must use the `(in x, out surface, byte, byte)` shape shown here.
+/// must use the `(in point of three floats, out surface, byte, byte)` shape shown here.
 ///
 /// # Confidence
 /// medium - the branch tree, both record offsets and both comparisons are
 /// literal; the two virtual slots and the probe's float semantics are inferred
-/// from the call shape, and the two dead stack words named below are omitted.
+/// from the call shape.
 ///
 /// # Notes
-/// The export also writes the probe's `y` (`+0xB0` plus the SDA word at
-/// `0x8042B8AC`) and `z` (`+0xB4`) into two stack words that are never read, so
-/// they are omitted. Its `0x43300000` sequence is the signed-int to double
+/// The probe point is three floats at `sp+0xC`: `x`, `y` (`+0xB0` plus the SDA
+/// word at `0x8042B8AC`, `4.0`) and `z` (`+0xB4`). Its `0x43300000` sequence is the signed-int to double
 /// conversion and is written here as a plain `i32` cast.
 pub unsafe fn da_pl_base_check_stand_up_roof(this: usize) -> u32 {
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -12327,29 +12326,37 @@ pub unsafe fn da_pl_base_check_stand_up_roof(this: usize) -> u32 {
     let owner = crate::game::layouts::DActor::at(this as usize).layer() as u32;
     let mode = crate::game::layouts::DaPlBase::at(this as usize).unk_1035() as u32;
 
-    let mut x = crate::platform::GuestLocal::new( crate::game::layouts::DBaseActor::at(this as usize).pos().x() + ((FBase::at(record).params()) as i32 as f32) / scale);
-    let mut surface = crate::platform::GuestLocal::<f32>::new( 0.0f32); // observed: uninitialised in the export; written by the probe.
+    // observed: the probe point is three floats at `sp+0xC` (`stfs` at
+    // 0x80047FB8..0x80047FC4): x, `y + 4.0f` (0x8042B8AC) and the actor's z.
+    let mut point = crate::platform::GuestLocal::at_frame(0xC, [
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() + ((FBase::at(record).params()) as i32 as f32) / scale,
+        4.0 + crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
+    ]);
+    let mut surface = crate::platform::GuestLocal::<f32>::at_frame_unwritten(0x8, 0.0f32); // observed: never initialised; written by the probe.
     let first = platform::call4(
         W97_PROBE_80075CA0,
-        ((x.as_mut_ptr() as *mut f32)) as u32,
+        point.as_mut_ptr() as u32,
         ((surface.as_mut_ptr() as *mut f32)) as u32,
         owner,
         mode,
     );
-    if first != 0 && !((above as f64) <= (*surface as f64)) {
+    // observed: `fcmpo cr0,f0,f31` + `bc 4,0` at 0x80047FE0: taken only when surface < above (false on NaN).
+    if first != 0 && (*surface as f64) < (above as f64) {
         return 1;
     }
 
-    *x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + (ActUnk80047f10RecordArr::at(record).unk_8() as f32) / scale;
-    *surface = 0.0;
+    // observed: only x is stored again (0x80048028).
+    point[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + (ActUnk80047f10RecordArr::at(record).unk_8() as f32) / scale;
     let second = platform::call4(
         W97_PROBE_80075CA0,
-        ((x.as_mut_ptr() as *mut f32)) as u32,
+        point.as_mut_ptr() as u32,
         ((surface.as_mut_ptr() as *mut f32)) as u32,
         owner,
         mode,
     );
-    if second != 0 && !((above as f64) <= (*surface as f64)) {
+    // observed: the same test at 0x80048044.
+    if second != 0 && (*surface as f64) < (above as f64) {
         1
     } else {
         0

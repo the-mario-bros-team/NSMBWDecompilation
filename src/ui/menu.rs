@@ -3429,7 +3429,8 @@ pub unsafe fn menu_item_recompute_current(this: usize) {
 /// operand on the `0x801742E0` call, so the index is supplied from `*this`.
 pub unsafe fn controller_start_motor(this: usize) {
     let entry_controller = HbmEntryController::at(this);
-    if entry_controller.unk_0() < 4 && entry_controller.unk_44() != 0 {
+    // observed 0x80173898: `cmpi cr0,4,r4,4`, the channel is signed.
+    if (entry_controller.unk_0() as i32) < 4 && entry_controller.unk_44() != 0 {
         if remote_spk_is_playing(entry_controller.unk_20() as usize, entry_controller.unk_0()) == 0 {
             entry_controller.set_unk_1c(1);
             platform::call2(FN_801E14E0, entry_controller.unk_0(), 1);
@@ -3656,7 +3657,9 @@ pub unsafe fn remote_spk_delay_speaker_play_callback() {
 /// # Confidence
 /// high - the arithmetic is the original `(-u | u) >> 31`.
 pub unsafe fn remote_spk_is_playing(base: usize, index: u32) -> u32 {
-    let value = read_word(base + index as usize * 0x68, 0x50);
+    // observed 0x801742E0/0x801742E4: 32-bit `mulli` and `add`.
+    let record = (base as u32).wrapping_add(index.wrapping_mul(0x68)) as usize;
+    let value = read_word(record, 0x50);
     (0u32.wrapping_sub(value) | value) >> 31
 }
 
@@ -4954,7 +4957,8 @@ pub unsafe fn homebutton_init_ax_sound(sound: usize, manager: usize, size: u32) 
         home_button.set_unk_14340(0);
         home_button.set_unk_14348(0);
 
-        if platform::call2(FN_8019F660, sound as u32, p32(manager + 0x1434C)) != 0 {
+        // `r5` and `r6` still hold what the clearing stores used.
+        if platform::call4(FN_8019F660, sound as u32, p32(manager + 0x1434C), p32(manager + 0x5C58), 0) != 0 {
             let mut wt_handle = crate::platform::GuestLocal::new( [0u32; 4]);
             if platform::call3(
                 FN_8019F700,

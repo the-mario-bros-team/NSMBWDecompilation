@@ -524,7 +524,7 @@
 use crate::game::layouts::{GXProjectionParams, GXStageState, GXViewportParams, MVec3, Mtx34, Mtx44, Quaternion};
 use crate::game::layouts::SettingsRecord801dc280;
 use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDCommandBlock, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDFileInfo, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, DVDQueueHead801cfa70, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, NANDBannerHeader801dafa0, NANDFile801d9320, NANDRequestBlock801d86e0, NANDStatusBlock801d91c0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WPADControlBlock, WpadPositionRecord801de010, WpadRingHeader801e4a40};
-use crate::platform::{self, call4, call6, call7};
+use crate::platform::{self, call4, call5, call6, call7};
 use crate::runtime::os::{
     call0_ret, disable_interrupts, enable_interrupts, restore_interrupts, sda2, SDA_BASE,
 };
@@ -1318,12 +1318,14 @@ pub unsafe fn dvd_change_disk_801cae90() {
     // the values captured for the ring record.
     let size_for_read = platform::read_u32(G_DISC_FST_SIZE_ADDR).wrapping_shl((!shift) & 2);
     let offset_for_read = platform::read_u32(G_DISC_FST_OFFSET_ADDR).wrapping_shr(shift);
-    call4(
+    // `r7` still holds the command block; the callee never uses it.
+    call5(
         DVD_LOW_READ_FST,
         DVDCommandBlock::at(command).unk_38(),
         (size_for_read.wrapping_add(0x1F)) & !0x1F,
         offset_for_read,
         DVD_FST_READ_CALLBACK,
+        command as u32,
     );
 }
 
@@ -5913,8 +5915,8 @@ const DVD_GET_RTC_DATE: usize = 0x801A_9E70;
 /// `0x801B00F0`: selects a video/Retrace mode and returns the previous one.
 const DVD_SET_VIDEO_MODE: usize = 0x801B_00F0;
 
-/// `0x801AF5D0`: four-byte report stub (`blr`); called with two stack slots
-/// and a message pointer exactly as the original does.
+/// `0x801AF5D0`: `OSFatal(foreground, background, message)`; the two colours are
+/// passed as pointers to stack slots.
 const DVD_OS_REPORT: usize = 0x801A_F5D0;
 
 /// `0x801DD320`: returns the current error kind byte (0..10 observed).
@@ -6584,8 +6586,8 @@ pub unsafe fn dvd_compare_disc_header_801d0710(a: *const u8, b: *const u8) -> u3
 /// `()`.
 ///
 /// # Side effects
-/// Selects a video mode through `0x801B00F0`, then calls the four-byte report
-/// stub `0x801AF5D0` with two stack slots and one message pointer.
+/// Selects a video mode through `0x801B00F0`, then calls `OSFatal`
+/// (`0x801AF5D0`) with two stack slots and one message pointer.
 ///
 /// # Safety
 /// The `r2` slot, message tables and report stub must be valid.
@@ -7666,7 +7668,8 @@ unsafe fn dvd_state_step_read(state: usize, callback: u32, unencrypted: bool) {
     } else {
         0x801D_2F20
     };
-    platform::call4(read, dst, block.unk_1c(), position, callback);
+    // `r7` still holds the destination base; the callee never uses it.
+    platform::call5(read, dst, block.unk_1c(), position, callback, block.unk_18());
 }
 
 /// Handles one completion status for the DVD state machine.
@@ -16157,12 +16160,8 @@ unsafe fn settings_descriptor(record: usize, descriptor: &mut crate::platform::G
 unsafe fn settings_read_fixed(out: usize, id: u32, width: u8) -> bool {
     let mut descriptor = crate::platform::GuestLocal::new( [0u8; 0x20]);
     let token = disable_interrupts();
-    // observed 0x801DC6D0 `cmpl r27,r0` + 0x801DC6D4 `bc 12,2,0x801DC75C`: a null
-    // destination skips the lookup and returns the r31 = 0 tail.
-    if out == 0 {
-        restore_interrupts(token);
-        return false;
-    }
+    // observed 0x801DC8D4..0x801DC8DC, 0x801DC9B4..0x801DC9BC, 0x801DCA94..0x801DCAA8:
+    // no null test of the destination (that one belongs to 0x801DC6A0).
     let record = settings_record(id);
     let mut copied = false;
     if record != 0 && settings_descriptor(record, &mut descriptor) {
@@ -22352,10 +22351,11 @@ pub unsafe fn nand_check(request: u32, request2: u32, out: usize) -> u32 {
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    let mut dir_size = crate::platform::GuestLocal::<i32>::new( 0i32);
-    let mut dir_blocks = crate::platform::GuestLocal::<i32>::new( 0i32);
-    let mut meta_size = crate::platform::GuestLocal::<i32>::new( 0i32);
-    let mut meta_blocks = crate::platform::GuestLocal::<i32>::new( 0i32);
+    // observed 0x801DB14C, 0x801DB168..0x801DB174: all four start at -1.
+    let mut dir_size = crate::platform::GuestLocal::<i32>::new( -1i32);
+    let mut dir_blocks = crate::platform::GuestLocal::<i32>::new( -1i32);
+    let mut meta_size = crate::platform::GuestLocal::<i32>::new( -1i32);
+    let mut meta_blocks = crate::platform::GuestLocal::<i32>::new( -1i32);
     let home = nand_get_home_dir_801daf90();
     let mut result = platform::call3(
         ISFS_STAT_PATH,
@@ -25936,7 +25936,7 @@ pub unsafe fn nand_get_status(
 ///
 /// # Side effects
 /// On success stores `result` in the descriptor slot, sets its state bytes
-/// `+0x89 = 2`/`+0x8A = 1` and calls `completion(0)`. On failure calls
+/// `+0x89 = 2`/`+0x8A = 1` and calls `completion(0, context)`. On failure calls
 /// `completion(mapped, context)` with the result mapped by [`nand_convert_error_code`].
 ///
 /// # Safety
@@ -25945,7 +25945,7 @@ pub unsafe fn nand_get_status(
 ///
 /// # Confidence
 /// high - the sign test, the two stores and the two indirect calls are literal;
-/// the success branch really passes one word while the error branch passes two.
+/// the success branch leaves `context` in `r4` (0x801D9818), so both branches pass two words.
 pub unsafe fn nand_open_callback(result: i32, context: usize) {
     let callback = NANDRequestBlock801d86e0::at(context).unk_4() as usize;
     if result < 0 {
@@ -25957,8 +25957,8 @@ pub unsafe fn nand_open_callback(result: i32, context: usize) {
         platform::write_u32(file, result as u32);
         NANDFile801d9320::at(file).set_unk_89(2);
         NANDFile801d9320::at(file).set_unk_8a(1);
-        let func = crate::platform::guest_fn!(callback, fn(u32));
-        func(0);
+        let func = crate::platform::guest_fn!(callback, fn(u32, u32));
+        func(0, context as u32);
     }
 }
 

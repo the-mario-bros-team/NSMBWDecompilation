@@ -2665,7 +2665,7 @@ pub unsafe fn dispatch_port_event_8021bad8(port: usize, event: u32, packet: u32)
         }
         0x0E => {
             if trace() >= 1 {
-                platform::call5(0x801F_9D10, 0x0009_0001, STRINGS + 0xFC, packet, 0x8021_BBA8, STRINGS);
+                platform::call5(0x801F_9D10, 0x0009_0000, STRINGS + 0xFC, packet, 0x8021_BBA8, STRINGS);
             }
             platform::call1(0x801F_7240, packet);
         }
@@ -2750,7 +2750,7 @@ pub unsafe fn dispatch_port_event_8021bc94(port: usize, event: u32, packet: u32)
         }
         0x0E => {
             if trace >= 1 {
-                platform::call2(0x801F_9D10, 0x0009_0001, 0x8034_C1E8);
+                platform::call2(0x801F_9D10, 0x0009_0000, 0x8034_C1E8);
             }
             platform::call1(0x801F_7240, packet);
         }
@@ -4082,6 +4082,10 @@ pub unsafe fn noop_80213288() {}
 pub unsafe fn dispatch_ccb_event_80213520(this: usize, event: u32, arg: u32) {
     let l2cap_ccb = L2capCcb::at(this);
     let id = l2cap_ccb.local_cid() as u32;
+    // Read before `0x80217DE4` releases the channel block, as the original does.
+    let callbacks = Obj80213520::at(l2cap_ccb.callbacks() as usize);
+    let disconnect_ind_cb = callbacks.unk_18() as usize;
+    let connect_cfm_cb = callbacks.unk_8() as usize;
     if read_u8(0x803D_4C40) >= 4 {
         platform::call3(0x801F_9D30, 0x80003, 0x8034_AA8C, event);
     }
@@ -4091,8 +4095,7 @@ pub unsafe fn dispatch_ccb_event_80213520(this: usize, event: u32, arg: u32) {
                 platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
             }
             platform::call1(0x8021_7DE4, this as u32);
-            let cb = l2cap_ccb.callbacks() as usize;
-            platform::call2(Obj80213520::at(cb).unk_18() as usize, id, 0);
+            platform::call2(disconnect_ind_cb, id, 0);
         }
         4 => {
             l2cap_ccb.set_state(3);
@@ -4105,8 +4108,7 @@ pub unsafe fn dispatch_ccb_event_80213520(this: usize, event: u32, arg: u32) {
                 platform::call4(0x801F_9D50, 0x80002, 0x8034_A9D4, id, 5);
             }
             platform::call1(0x8021_7DE4, this as u32);
-            let cb = l2cap_ccb.callbacks() as usize;
-            platform::call2(Obj80213520::at(cb).unk_8() as usize, id, 5);
+            platform::call2(connect_cfm_cb, id, 5);
         }
         16 | 26 => {
             platform::call1(0x801F_7240, arg);
@@ -4362,6 +4364,8 @@ pub unsafe fn dispatch_ccb_event_802137f8(this: usize, event: u32, arg: u32) {
 /// from the L2CAP strings.
 pub unsafe fn dispatch_ccb_event_80213a3c(this: usize, event: u32, arg: u32) {
     let l2cap_ccb = L2capCcb::at(this);
+    // Read before `0x80217DE4` releases the channel block, as the original does.
+    let disconnect_ind_cb = Obj80213a3c::at(l2cap_ccb.callbacks() as usize).unk_18() as usize;
     if read_u8(0x803D_4C40) >= 4 {
         platform::call3(0x801F_9D30, 0x80003, 0x8034_AD50, event);
     }
@@ -4372,8 +4376,7 @@ pub unsafe fn dispatch_ccb_event_80213a3c(this: usize, event: u32, arg: u32) {
                 platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
             }
             platform::call1(0x8021_7DE4, this as u32);
-            let cb = l2cap_ccb.callbacks() as usize;
-            platform::call2(Obj80213a3c::at(cb).unk_18() as usize, id, 0);
+            platform::call2(disconnect_ind_cb, id, 0);
         }
         18 => {
             let record = arg as usize;
@@ -4412,8 +4415,7 @@ pub unsafe fn dispatch_ccb_event_80213a3c(this: usize, event: u32, arg: u32) {
                 platform::call3(0x801F_9D30, 0x80002, 0x8034_A990, id);
             }
             platform::call1(0x8021_7DE4, this as u32);
-            let cb = l2cap_ccb.callbacks() as usize;
-            platform::call2(Obj80213a3c::at(cb).unk_18() as usize, id, 0);
+            platform::call2(disconnect_ind_cb, id, 0);
         }
         16 | 26 => {
             platform::call1(0x801F_7240, arg);
@@ -8799,7 +8801,9 @@ pub unsafe fn skip_masked_task_80257f80(this: usize, index: u32, a: u32, b: u32)
     let nw4r_g3d_scn_group = Nw4rG3dScnGroup::at(this);
     let mut flag = 0u32;
     if index < 9 {
-        let bit = 1u32.wrapping_shl(index.wrapping_sub(1));
+        // observed 0x80257F88/0x80257F94: `addi r7,r4,-1` / `slw r7,r8,r7`; for
+        // index 0 the count is 63, which shifts the bit out.
+        let bit = if index == 0 { 0 } else { 1u32 << (index - 1) };
         if nw4r_g3d_scn_group.unk_cc() & bit != 0 {
             flag = 1;
         }

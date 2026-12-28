@@ -470,7 +470,7 @@ pub unsafe fn calc_sound_system_80194c50(this: u32) {
     platform::call1(0x8019_55F0, this);
     let mut enabled = false;
     if obj80194_b90.unk_910() != 0 && obj80194_b90.unk_8f2() != 0 {
-        if platform::guest_fn!(0x8026_67D0, fn() -> u32)() == 0 {
+        if platform::call1(0x8026_67D0, obj80194_b90.unk_910()) == 0 {
             enabled = true;
         }
     }

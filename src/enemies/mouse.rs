@@ -526,6 +526,9 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
     let sub = w141_vcall0(DActorMultiState::at(other).state_mgr_addr(), 0x28) as usize;
     if w141_vcall1(sub as u32, 0x14, rel(STATE_WALK)) != 0 {
         let mut position = GuestLocal::new([0u8; 16]);
+        // observed 0x80ACC9B0 / 0x80ACC9B4: both words are read before the call.
+        let owner = platform::read_u32(this);
+        let sound = platform::read_u32(ENEMY_SOUND);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
@@ -533,9 +536,9 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
         );
         call6(
             W145_FN_80198870,
-            platform::read_u32(ENEMY_SOUND),
+            sound,
             0x1E7,
-            platform::read_u32(this),
+            owner,
             position.as_mut_ptr() as u32,
             0,
             0,
@@ -544,6 +547,9 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
         let sub = w141_vcall0(DActorMultiState::at(other).state_mgr_addr(), 0x28) as usize;
         if w141_vcall1(sub as u32, 0x14, rel(STATE_PANIC_RUN)) != 0 {
             let mut position = GuestLocal::new([0u8; 16]);
+            // observed 0x80ACCA20 / 0x80ACCA24: both words are read before the call.
+            let owner = platform::read_u32(this);
+            let sound = platform::read_u32(ENEMY_SOUND);
             call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
                 position.as_mut_ptr() as u32,
@@ -551,9 +557,9 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
             );
             call6(
                 W145_FN_80198870,
-                platform::read_u32(ENEMY_SOUND),
+                sound,
                 0x1E8,
-                platform::read_u32(this),
+                owner,
                 position.as_mut_ptr() as u32,
                 0,
                 0,

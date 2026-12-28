@@ -19316,26 +19316,22 @@ pub unsafe fn configure_video(fb_width: u16, xfb_height: u16) {
     platform::call4(FN_801BD950, 0, 0, 0x280, 0x1E0);
 }
 
-/// Returns without touching any register.
+/// Placeholder for `OSFatal`: does nothing, which is **not** what the original does.
+///
+/// Ghidra split the first instruction off: `0x801AF5D0` is `stwu r1,-0x30(r1)`, and the
+/// function runs on to its `blr` at `0x801AF7B4` (488 bytes). The whole body is
+/// [`reset_video_di_and_wait_disc_801af5d4`], which takes the entry `r3`, `r4` and `r5`; the
+/// adapter of `0x801AF5D0` passes no registers here, so it has to call that body itself.
 ///
 /// # Original
-/// - Ghidra: `FUN_801af5d0` at `0x801AF5D0` (4 bytes)
+/// - Ghidra: `FUN_801af5d0` at `0x801AF5D0` (4 bytes, a wrong split)
 /// - Evidence: `work/ghidra/main-gb/export/801af5d0_FUN_801af5d0.c`
 ///
-/// # Arguments
-/// None.
-///
-/// # Returns
-/// Whatever `r3` already held.
-///
-/// # Side effects
-/// None.
-///
 /// # Safety
-/// None; the body is a single `blr`.
+/// None; the placeholder is empty.
 ///
 /// # Confidence
-/// high - the four bytes are exactly `blr`.
+/// high - the listing has no `blr` at `0x801AF5D0`.
 pub unsafe fn os_fatal() {}
 
 /// Expands the compressed block described by `state`.
@@ -22094,7 +22090,8 @@ pub unsafe fn os_launch_menu() {
 /// `r3`/`r4`/`r5`, and switch stacks to `0x801AF7C0`.
 ///
 /// # Original
-/// - Ghidra: `FUN_801af5d4` at `0x801af5d4` (484 bytes)
+/// - Ghidra: `FUN_801af5d4` at `0x801af5d4` (484 bytes). The function starts one instruction
+///   earlier, at `0x801AF5D0` (`stwu r1,-0x30(r1)`): this is the body of `OSFatal`.
 /// - Evidence: `work/ghidra/main-gb/export/801af5d4_FUN_801af5d4.c`
 /// - `// observed:` the `0x802DCD68` prologue saves the incoming `r3`/`r4`,
 ///   which are stored to `0x8038E8C8`/`0x8038E8CC` at the end, and the last
@@ -22157,7 +22154,9 @@ pub unsafe fn reset_video_di_and_wait_disc_801af5d4(param_1: u32, param_2: u32, 
             break;
         }
         let now = platform::call_u64(FN_801B5F80);
-        if now.wrapping_sub(start_time) >= deadline {
+        // observed: `subfc`/`subfe` on the words XORed with 0x80000000
+        // (0x801AF694..0x801AF6BC): a signed 64-bit compare.
+        if now.wrapping_sub(start_time) as i64 >= deadline as i64 {
             break;
         }
     }

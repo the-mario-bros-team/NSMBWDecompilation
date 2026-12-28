@@ -780,6 +780,7 @@ pub unsafe fn yogan_intermittent_build_firepillar_model(actor: usize) {
     let resource = abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
+        // observed 0x807A2004 / 0x807A200C: r4 is the name, r5 the path.
         crate::platform::rel(0x8081_C2A4u32), // observed: "firepillar"
         crate::platform::rel(0x8081_C28Cu32)  // observed: "g3d/firepillar.brres"
     );

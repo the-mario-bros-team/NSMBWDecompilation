@@ -26975,7 +26975,7 @@ pub unsafe fn spawn_cmnspark_effect_8003d200(this: usize) {
 // | 143 | `0x80304B7C` | `+0x244` | `0x80032800` | 8 B | leaf, return `+0x5F0` |
 // | 170 | `0x80304BE8` | `+0x2B0` | `0x80031870` | 8 B | tail contact effect `0x800A1190`, flag `1` |
 // | 172 | `0x80304BF0` | `+0x2B8` | `0x800312E0` | 116 B | prologue: buffer re-init, `+0x2BC`/`+0x2C0`, detach |
-// | 173 | `0x80304BF4` | `+0x2BC` | `0x80031370` | 228 B | prologue: `kuribo` model, two `"dead"` clip records |
+// | 173 | `0x80304BF4` | `+0x2BC` | `0x80031370` | 228 B | prologue: `kuribo` model, two `"walk"` clip records |
 // | 175 | `0x80304BFC` | `+0x2C4` | `0x800315E0` | 16 B | tail dispatch of the `+0x544` object's `+0x14` |
 // | 178 | `0x80304C08` | `+0x2D0` | `0x80031EC0` | 204 B | prologue: hit side, state query, heading limit, `+0x2D4` |
 // | 183 | `0x80304C1C` | `+0x2E4` | `0x800315A0` | 8 B | leaf, return `0` |
@@ -27018,14 +27018,6 @@ pub unsafe fn spawn_cmnspark_effect_8003d200(this: usize) {
 // `TABLE_ANGLE_LIMITS`, `F32_SDA2_7BA8_B`, `S_KURIBO_NAME_D265`,
 // `S_G3D_KURIBO_BRRES_D265`, `STATE_803534EC_D265`, `STATE_8035352C_D265`) are
 // reused rather than redefined.
-
-/// `r13 - 0x7DF8` = `0x80427888`: the inline `.sdata` string `"dead"`, the clip
-/// name resolved twice by [`build_kuribo_model_80031370`] (once through `0x8023A0B0`, once
-/// through `0x8023A200`).
-///
-/// observed: the four bytes `64 65 61 64 00 00 00 00` at `0x80427888`, directly
-/// before the `"kuribo"` word reused as [`S_KURIBO_NAME_D265`].
-pub(crate) const S_DEAD_NAME_B266: usize = SDA_BASE - 0x7DF8;
 
 /// Constant-`1` vtable leaf.
 ///
@@ -27261,7 +27253,7 @@ pub unsafe fn reset_name_buffer_virtuals_800312e0(this: usize) {
     platform::call1(FN_800690E0, p32(this + 0x524));
 }
 
-/// Builds the `kuribo` model and its two `"dead"` clip records.
+/// Builds the `kuribo` model and its two `"walk"` clip records.
 ///
 /// Sequence (observed):
 /// 1. (no buffer initialise: `+0x524` is used as already set up);
@@ -27269,9 +27261,9 @@ pub unsafe fn reset_name_buffer_virtuals_800312e0(this: usize) {
 /// 3. resolve the `"kuribo"` model through `0x80239E30`, bind it with
 ///    `0x80169D90(+0x544, &model, +0x524, 0x23, 1, 0)`, then finalise the
 ///    model record with `0x80064BD0`;
-/// 4. resolve the `"dead"` clip through `0x8023A0B0` and bind it with
+/// 4. resolve the `"walk"` clip through `0x8023A0B0` and bind it with
 ///    `0x801650D0(+0x584, &model, &clip, +0x524, 0)`;
-/// 5. resolve `"dead"` a second time through `0x8023A200`, store it at
+/// 5. resolve `"walk"` a second time through `0x8023A200`, store it at
 ///    `+0x5BC` and bind it with
 ///    `0x80166830(+0x5C0, &model, &clip, +0x524, 0, 1)`.
 ///
@@ -27290,7 +27282,7 @@ pub unsafe fn reset_name_buffer_virtuals_800312e0(this: usize) {
 ///   `addi r3,r30,0x544` / `addi r4,r1,0x18` / `addi r5,r30,0x524` /
 ///   `li r6,0x23` / `li r7,1` / `li r8,0` / `bl 0x80169D90`;
 ///   `addi r3,r30,0x544` / `bl 0x80064BD0`;
-///   `addi r3,r30,0x540` / `addi r4,r13,-32232` (`"dead"`) /
+///   `addi r3,r30,0x540` / `addi r4,r13,-32232` (`"walk"`) /
 ///   `bl 0x8023A0B0` / `stw r3,0x10(r1)`;
 ///   `addi r3,r30,0x584` / `addi r4,r1,0x14` / `stw r31,0x14(r1)` /
 ///   `addi r5,r1,0x10` / `addi r6,r30,0x524` / `li r7,0` /
@@ -27320,7 +27312,7 @@ pub unsafe fn reset_name_buffer_virtuals_800312e0(this: usize) {
 /// # Confidence
 /// high - every call, offset, string and binding operand is literal; the
 /// sibling `da_en_big_pile_create_mdl` at `0x8001FA70` has the same shape with
-/// `"daikonbou"`/`"bros"` in place of `"kuribo"`/`"dead"`.
+/// `"daikonbou"`/`"bros"` in place of `"kuribo"`/`"walk"`.
 pub unsafe fn build_kuribo_model_80031370(this: usize) {
     let kuribo_actor = HudKuriboActor::at(this);
     // observed: `lwz r6,-22088(r13)` then `addi r3,r6,4` - the archive root is
@@ -28339,7 +28331,7 @@ pub unsafe fn build_collision_area_record_80027420(this: usize, kind: u32) -> u3
 /// Chooses one of two landing-smoke effects and spawns it at the actor.
 ///
 /// Both cell probes `0x80070BA0` and `0x80070BF0` run on
-/// `(this + 0xAC, 0.0, this[+0x38F])`. The short
+/// `(this[+0xAC], this[+0xB0] - 8.0, this[+0x38F])`. The short
 /// `"Wm_en_sndlandsmk_s"` is chosen when `0x80070720(this + 0x1EC)` reports
 /// id `12`, or when the first probe has bit `0x8000` set and the second
 /// reports kind `3` in bits `16..23`. Otherwise the regular
@@ -28384,8 +28376,10 @@ pub unsafe fn spawn_landing_smoke_effect_80031fa0(this: usize) {
         read_f32(W266_F32_EFFECT_Z),
     ]);
 
-    let first = call_2f_1u(FN_80070BA0, position[0], 0.0, surface as u32);
-    let second = call_2f_1u(FN_80070BF0, position[0], 0.0, surface as u32);
+    // observed: both probes run at `y - 8.0f` (0x8042B4F8; `fsubs` at
+    // 0x80031FD0 and 0x80031FF4).
+    let first = call_2f_1u(FN_80070BA0, position[0], position[1] - 8.0, surface as u32);
+    let second = call_2f_1u(FN_80070BF0, position[0], position[1] - 8.0, surface as u32);
     let id = platform::call1(FN_80070720, p32(this + 0x1EC)) as u16;
 
     let name = if id == 12 || (first & 0x8000 != 0 && ((second >> 16) & 0xFF) == 3) {

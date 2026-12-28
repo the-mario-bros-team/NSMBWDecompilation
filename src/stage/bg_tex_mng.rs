@@ -620,7 +620,7 @@ pub unsafe fn stage_tex_anim_apply_all(owner: usize) {
 /// high - both special cases and the fallback call are explicit.
 pub unsafe fn stage_tex_anim_apply_entry(entry: usize, scene: u32) {
     let s_stage_anim_entry_s = SStageAnimEntryS::at(entry);
-    let id = s_stage_anim_entry_s.id() as i16;
+    let id = s_stage_anim_entry_s.id();
     if id == 0x1e || id == 0x3e {
         let resource = stage_env_subobject(read_u32(G_STAGE_ENV) as usize, 0);
         platform::call4(

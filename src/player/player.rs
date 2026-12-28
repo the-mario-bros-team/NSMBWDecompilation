@@ -968,7 +968,7 @@ pub unsafe fn wm_wallkick_effect(actor: usize) {
             let name = platform::read_u32(WM_WALLKICK_TABLE + index as usize * 4) as usize;
             platform::call6(
                 FUN_8008FB60,
-                (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+                crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
                 name as u32,
                 0,
                 spawn.as_ptr() as u32,
@@ -1027,7 +1027,7 @@ pub unsafe fn wm_halfspin_effect(actor: usize, force: i32) {
             if force == 1 {
                 platform::call7(
                     FUN_8008FBF0,
-                    (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+                    crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
                     (actor + crate::game::layouts::DAcPy::OFFSET_UNK_264C) as u32,
                     WM_NAME_HALFSPIN as u32,
                     0,
@@ -1098,7 +1098,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
         position[8..12].copy_from_slice(&crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits().to_be_bytes());
         platform::call7(
             FUN_8008FBA0,
-            (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+            crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
             (actor + 0x1A28) as u32,
             WM_NAME_WATERSWIM as u32,
             0,
@@ -1108,7 +1108,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
         );
         platform::call7(
             FUN_8008FBA0,
-            (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+            crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
             (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1B50) as u32,
             WM_NAME_EN_CMNWATER02 as u32,
             0,
@@ -1128,7 +1128,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
         let name = platform::read_u32(WM_PENGUIN_TABLE + mode * 4) as usize;
         platform::call7(
             FUN_8008FBA0,
-            (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+            crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
             (actor + 0x1A28) as u32,
             name as u32,
             0,
@@ -1139,7 +1139,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
         if crate::game::layouts::DaPlBase::at(actor as usize).state() == 1 {
             platform::call7(
                 FUN_8008FBA0,
-                (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+                crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
                 (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1B50) as u32,
                 WM_NAME_P_SNOWSLIP as u32,
                 0,
@@ -1150,7 +1150,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
         } else if crate::game::layouts::DaPlBase::at(actor as usize).state() == 3 {
             platform::call7(
                 FUN_8008FBA0,
-                (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+                crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
                 (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1B50) as u32,
                 WM_NAME_P_ICESLIP as u32,
                 0,
@@ -1254,7 +1254,7 @@ pub unsafe fn wm_land_effect(actor: usize) {
         rotation[2..4].copy_from_slice(&angle.to_be_bytes());
         platform::call6(
             FUN_8008FB60,
-            (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+            crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
             WM_NAME_WFLOATSPLASH as u32,
             0,
             (actor + 0x114C) as u32,
@@ -1717,7 +1717,7 @@ pub unsafe fn wm_spindepart_effect(actor: usize) {
     }
     platform::call6(
         FUN_8008FB60,
-        (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+        crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
         WM_NAME_SPINDEPART as u32,
         0,
         position.as_ptr() as u32,
@@ -1783,7 +1783,7 @@ pub unsafe fn wm_spinjump_effect(actor: usize) -> u32 {
             if crate::game::layouts::DAcPy::at(actor as usize).unk_1a10() == 1 {
                 platform::call7(
                     FUN_8008FBF0,
-                    (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+                    crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
                     (actor + crate::game::layouts::DAcPy::OFFSET_UNK_18FC) as u32,
                     WM_NAME_SPINJUMP as u32,
                     0,
@@ -1870,7 +1870,7 @@ pub unsafe fn wm_magmawave_transition(actor: usize) {
             };
             platform::call6(
                 FUN_8008FB60,
-                (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+                crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
                 name as u32,
                 0,
                 position.as_ptr() as u32,
@@ -1893,7 +1893,7 @@ pub unsafe fn wm_magmawave_transition(actor: usize) {
     platform::call5(
         FUN_800D8BB0,
         platform::read_u32(SDA_5678_WORD),
-        (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+        crate::game::layouts::DActor::at(actor as usize).owner_player() as i8 as i32 as u32,
         4,
         0,
         0,
@@ -12199,7 +12199,9 @@ pub unsafe fn d_ac_py_execute_state_balloon(this: usize) {
         }
     } else if state == 4 {
         platform::call1(W93_FUN_800D70E0, (this + crate::game::layouts::DAcPy::OFFSET_UNK_2CE8) as u32);
-        let bit = 1u32 << (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as u32;
+        // `extsb` then `slw`: a shift of 32 or more (player -1) gives no bit.
+        let shift = crate::game::layouts::DActor::at(this as usize).owner_player() as i8 as u32 & 0x3F;
+        let bit = 1u32.checked_shl(shift).unwrap_or(0);
         platform::write_u32(
             W93_SDA_59B0_WORD,
             platform::read_u32(W93_SDA_59B0_WORD) & !bit,

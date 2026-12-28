@@ -392,6 +392,48 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` second batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The rest of the "pass with suspects" bodies of `diff-test` that had an argument or call-count difference
+  (312 in the v27 report; all read now: 73 real errors, 225 artifacts of the test, 12 adapter items). Each
+  fix was written from the revision 1 listing and then checked by a second reader, hunk by hunk
+  (0 wrong, 0 unproven); nothing was compiled, so the first build may still find a slip.
+  - Can change behaviour: `0x8005C410` (castle goal demo: the world is one byte at `0x80315B9C`, read as
+    a word before, so the first-clear branch `0x8005C56C..0x8005C630` was almost never taken; needs a live
+    test: finish a castle for the first time), `0x80219070` (own channel to `0x8021CDA0`), `0x801F0020`
+    and `0x801F09A0` (the power-mode byte, not its address), `0x801F36F0` (`!= 0`), `0x80257F80` (bit for
+    index 0), `0x802D66B0` and `0x802D6740` (the callback's two arguments), `0x802EC0E4`/`0x802EC0EC` (the
+    tail call's result; their adapters are still `Kind::Void`), `0x8060C400` (archive name `0x807D386C`),
+    `0x806E0DC0` (the actor search continues from the previous actor), `0x806F64B0` (`"wait"` and
+    `"wait_2"` were swapped), `0x807A1FC0`, `0x80A03B10`, `0x80ADD570` (name and path of `0x800DF180`).
+  - NaN input only: `0x8005B8A0`, `0x8008D460`, `0x800A2870`. Rounding order: `0x80254EC0`, `0x80255BC0`,
+    `0x802654F0`.
+  - Harmless or debug-log text: the Bluetooth bodies in `src/runtime/bt.rs` (log masks, missing print
+    values, the signed channel-id check and 32-bit index of the RFCOMM lookup), `0x80233EF0`, `0x80263F50`,
+    `0x800DF440`, `0x80117C10`, `0x80173880`, `0x801742E0`, `0x801DCA70` (with `0x801DC8B0`, `0x801DC990`),
+    `0x801DB140`, `0x801F4620`, `0x80207674`, `0x80250E70`, `0x806A4110`, `0x80ACC8F0`, `0x80B00FC0`,
+    `0x807675A0`, `0x80A564A0`.
+  - Seen by the readers and NOT changed: `0x8021A23C`, `0x8021AAD8` and `0x80174300` compute a slot address
+    in 64 bits where the original wraps at 32; `0x801F44C0` runs a second compare the original skips;
+    `0x80213C14` and `0x80213FDC` read a callback after `0x80217DE4` that the original loads at entry.
+- **2026-12-27, Claude (mothy), branch `mothy/staging`, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  This PC could not build the `nsmbw` crate tonight (it needs about 8 GB, its user was working), so nothing
+  here was compiled, diff-tested or gated: TRI-BEAST offered to do that. A second reader checked every
+  behaviour change against the revision 1 listing (46 functions, 0 wrong, 0 unproven).
+  - Six listing fixes: `0x80031FA0` (both landing-smoke probes at `y - 8.0`), `0x8014B670` (`>> 16`, and
+    `+0x320 = 0.0`, `+0x324 = 20.0`, `+0x1030 = 31.0`, `+0xD4 = 15.5`; it has no adapter yet), `0x80052900`
+    (mask `0x18000000`), `0x80047F10` (probe point `x, y + 4.0, z` at `sp+0xC`, compare false on NaN),
+    `0x807BF930`/`0x807BFE20` (`0x3D4CCCCC`). The first commit's title says eight; the two ice-ball ones
+    were already in `874ed6b6`.
+  - `0x800C9F90` calls `0x80006780` first. `0x801AF5D0` is `OSFatal`, not a `blr` (Ghidra split its first
+    instruction off); its body `0x801AF5D4` compares the deadline signed. The adapter still calls the empty
+    placeholder.
+  - "pass" with suspect states in `diff-test` can hide real errors. Lane s1 (71 `main.dol` bodies,
+    `0x80031370`..`0x80213A3C`): 19 fixes here, among them the missing `extsb` on the player number after
+    `lbz 0x38D` (`0x8011A800`, `0x80129220`, `0x80128B00`, `0x8012BBA0`, `0x8012FCF0`, `0x8013D140`,
+    `0x8013D230`, `0x8013E000`, `0x80138A90`), `0x80033310` (`"walk"`), `0x80194C50` (argument of `0x802667D0`),
+    `0x8020FE8C` (calls `0x80212648`), `0x801D97D0` (context in `r4`), `fctiwz` of NaN in `0x8006E720` and
+    `0x800C18B0`. Several hunks only pass a leftover register so the test's argument compare matches.
+  - To check after the build: `--only` on the addresses above with 40 seeds, then the 1-1 gate.
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 39:**
   - `0x80096D60`: `0x8016C890` sets only r3..r7 and passes r9/r10 on to `0x8016CAB0`; in the original r8..r10 are what
     the second `0x800582F0` left. The body now forwards `call_registers(..).r5_r10[3..6]`, the same pattern as

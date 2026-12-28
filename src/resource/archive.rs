@@ -26837,13 +26837,19 @@ pub unsafe fn nw4r_snd_detail_ax_voice_set_remote_filter(this: usize, source: us
     if source == 0 {
         let mut block = crate::platform::GuestLocal::new( [0u16; 10]);
         block[0] = 0;
-        platform::call3(
-            FN_80004364,
-            (handle + 0x13C) as u32,
-            block.as_ptr() as u32,
-            0x14,
-        );
-        Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x1000_0000);
+        // 0x80263F9C: a second, nested interrupt lock, and the handle read again.
+        let inner = call0_u32(IRQ_DISABLE);
+        let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
+        if handle != 0 {
+            platform::call3(
+                FN_80004364,
+                (handle + 0x13C) as u32,
+                block.as_ptr() as u32,
+                0x14,
+            );
+            Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x1000_0000);
+        }
+        platform::call1(IRQ_RESTORE, inner);
     } else if Nw4rSndDetailAxVoiceHandle::at(handle).unk_13c() == 2 {
         let mut values = crate::platform::GuestLocal::new( [0u16; 5]);
         let base = values.as_mut_ptr() as u32;
@@ -26879,13 +26885,19 @@ pub unsafe fn nw4r_snd_detail_ax_voice_set_remote_filter(this: usize, source: us
             base + 16,
             base + 18,
         );
-        platform::call3(
-            FN_80004364,
-            (handle + 0x13C) as u32,
-            block.as_ptr() as u32,
-            0x14,
-        );
-        Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x1000_0000);
+        // 0x8026407C: a second, nested interrupt lock, and the handle read again.
+        let inner = call0_u32(IRQ_DISABLE);
+        let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
+        if handle != 0 {
+            platform::call3(
+                FN_80004364,
+                (handle + 0x13C) as u32,
+                block.as_ptr() as u32,
+                0x14,
+            );
+            Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x1000_0000);
+        }
+        platform::call1(IRQ_RESTORE, inner);
     }
     platform::call1(IRQ_RESTORE, mask);
 }
@@ -27116,7 +27128,8 @@ pub unsafe fn nw4r_snd_detail_bank_note_on(this: usize, descriptor: usize) -> i3
     Nw4rSndDetailBankTarget::at(target as usize).set_unk_a8(Nw4rSndDetailBankDescriptor::at(descriptor).unk_4());
     Nw4rSndDetailBankTarget::at(target as usize).set_unk_ac(ArcUnk802654f0BlockPtrArr::at(block_ptr).unk_15() as u32);
     let time = platform::read_f32(SDA2_102_F32_4868);
-    let pitch = ((Nw4rSndDetailBankDescriptor::at(descriptor).unk_8()) as i32 as f64 / time as f64) as f32;
+    // observed 0x802655C8/0x802655DC: `fsubs` rounds the integer first, then `fdivs`.
+    let pitch = (Nw4rSndDetailBankDescriptor::at(descriptor).unk_8() as i32) as f32 / time;
     let amplitude = ArcUnk802654f0BlockPtrArr::at(block_ptr).unk_17() as f32 / time;
     Nw4rSndDetailBankTarget::at(target as usize).set_unk_90(pitch * pitch * amplitude);
     Nw4rSndDetailBankTarget::at(target as usize).set_unk_9c(ArcUnk802654f0BlockPtrArr::at(block_ptr).unk_18());

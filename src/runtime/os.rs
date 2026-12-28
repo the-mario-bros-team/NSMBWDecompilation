@@ -20667,7 +20667,7 @@ pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_maya_cpp_make_tex_srt_mtx_srt(out:
     crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_10( -y * sin);
     crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_14( y * cos);
     crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_18( zero);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_1c( one + y * (crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtSrc::at(src as usize).unk_10() + scaled_cos + scaled_sin), );
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_1c( one + y * (crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dMayaCppMakeTexSrtMtxSrtSrc::at(src as usize).unk_10() + (scaled_cos + scaled_sin)), ); // 0x80254F30, then 0x80254F44
 }
 
 /// Selects one of seven gather-format kernels and finishes the matrix tail.
@@ -21122,7 +21122,7 @@ pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_srt(out: 
     crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_4( -scaled_sin);
     crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_c( (scaled_sin - scaled_cos * c3) - scaled_sin * c4);
     crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_18( zero);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_1c( base + (-y_cos - y_sin * c3) + y_cos * c4);
+    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxSrtOut::at(out as usize).set_unk_1c( base + ((-y_cos - y_sin * c3) + y_cos * c4)); // 0x80255C44, then 0x80255C58
 }
 
 /// Visits the children of a node, honouring the two "traversal suppressed"
@@ -34131,7 +34131,8 @@ pub unsafe fn nw4r_g3d_calc_world(matrices: u32, state_words: u32, commands: usi
             }
             write_u32(words + target * 4, format);
             let merge = if *node == 0 { 0 } else { read_u32(*node + 0x18) };
-            write_u32(words + target * 4, (format & 0xffff_ff00) | (merge & 0xff));
+            // observed 0x80251290/0x80251294: only the format is masked.
+            write_u32(words + target * 4, (format & 0xffff_ff00) | merge);
             if hooks != 0 && key == hook_key && read_u8(hooks + 4) & 2 != 0 {
                 let args = crate::platform::GuestLocal::new( [target_matrix as u32, target_vector as u32, (words + target * 4) as u32, ]);
                 let first = crate::platform::GuestLocal::new( read_u32(root) as u32);

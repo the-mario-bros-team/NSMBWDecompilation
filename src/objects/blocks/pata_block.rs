@@ -355,6 +355,7 @@ pub unsafe fn bind_pata_model_80add570(this: usize) {
     let model = call3(
         W130_FN_800DF180,
         platform::read_u32(W130_PTR_8042A038) + 4,
+        // observed 0x80ADD5B4 / 0x80ADD5BC: r4 is the name, r5 the path.
         crate::platform::rel(W130_STR_BLOCK_PATA),
         crate::platform::rel(W130_STR_BLOCK_PATA_BRRES),
     );
