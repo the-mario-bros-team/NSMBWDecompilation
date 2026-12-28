@@ -37017,6 +37017,18 @@ unsafe fn nx_80171590(
     })
 }
 
+/// `wm_player_enter` (`0x8014b670`).
+unsafe fn nx_8014b670(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::wm_player_enter(gprs[3] as usize) as u32
+    })
+}
+
 /// What a function returns, so the checker compares the right register.
 #[derive(Clone, Copy)]
 pub enum Kind {
@@ -39955,6 +39967,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8017_1A60, nx_80171a60, Kind::Word),
     (0x8017_0940, nx_80170940, Kind::Word),
     (0x8017_1590, nx_80171590, Kind::Word),
+    (0x8014_B670, nx_8014b670, Kind::Word),
 ];
 
 /// REL bodies: placeholder address, module id, text offset, adapter, return kind.

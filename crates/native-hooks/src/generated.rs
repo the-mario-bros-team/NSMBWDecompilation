@@ -4964,19 +4964,6 @@ unsafe fn n_801af5d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::ax::os_fatal();
-        0
-    })
-}
-
-/// `` (`0x801af5d4`).
-unsafe fn n_801af5d4(
-    runtime: &mut (dyn GuestRuntime + 'static),
-    gprs: &[u32; 32],
-    fprs: &[[f64; 2]; 32],
-) -> u32 {
-    let _ = (gprs, fprs);
-    nsmbw::platform::with_guest_runtime(runtime, || {
         nsmbw::audio::ax::reset_video_di_and_wait_disc_801af5d4(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
@@ -249734,7 +249721,15 @@ unsafe fn n_8018cc80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::ui::lyt::text_writer_base_printf(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as f64);
+        hle_os::set_native_f1(
+            nsmbw::ui::lyt::text_writer_base_printf_8018cc80_with_registers(
+                gprs[3] as usize,
+                gprs[4] as usize,
+                &gprs[5..11],
+                // `bc 4,6` skips the `stfd f1..f8` homing unless cr1 bit 6 is set.
+                if hle_os::hook_entry_cr() & 0x0200_0000 != 0 { &fprs[1..9] } else { &[] },
+            ) as f64,
+        );
         0
     })
 }
@@ -258148,7 +258143,6 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x801A_F180, n_801af180, Kind::Void),
     (0x801A_F4B0, n_801af4b0, Kind::Void),
     (0x801A_F5D0, n_801af5d0, Kind::Void),
-    (0x801A_F5D4, n_801af5d4, Kind::Void),
     (0x801A_F7C0, n_801af7c0, Kind::Void),
     (0x801A_FDB0, n_801afdb0, Kind::Word),
     (0x801A_FEF0, n_801afef0, Kind::Void),

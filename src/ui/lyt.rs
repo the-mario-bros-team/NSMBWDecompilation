@@ -9768,6 +9768,65 @@ pub unsafe fn text_writer_base_printf(writer: usize, format: usize, args: usize)
     width
 }
 
+/// Supply r5..r10 and the saved f1..f8 for the variadic `0x8018CC80` EABI entry.
+///
+/// # Safety
+/// The writer, format and variadic arguments must satisfy the same contract as
+/// [`text_writer_base_printf`]. Pass an empty float slice when CR1 skips the stores.
+pub unsafe fn text_writer_base_printf_8018cc80_with_registers(
+    writer: usize,
+    format: usize,
+    words: &[u32],
+    floats: &[[f64; 2]],
+) -> f32 {
+    let saved = platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x60]);
+    let start = saved.as_mut_ptr() as usize;
+    platform::write_u32(start, p32(writer));
+    platform::write_u32(start + 4, p32(format));
+    for (i, &word) in words.iter().take(6).enumerate() {
+        platform::write_u32(start + 8 + i * 4, word);
+    }
+    for (i, pair) in floats.iter().take(8).enumerate() {
+        let bits = pair[0].to_bits();
+        platform::write_u32(start + 0x20 + i * 8, (bits >> 32) as u32);
+        platform::write_u32(start + 0x24 + i * 8, bits as u32);
+    }
+    let args = platform::GuestLocal::at_frame(0x68, [0x0200_0000, p32(start + 0x110), p32(start)]);
+    let size = read_u32(0x8032_C938);
+    let stack_buffer = platform::GuestLocal::at_frame_unwritten(
+        8u32.wrapping_sub(size.wrapping_add(7) & !7),
+        [0u8; TEXT_FORMAT_BUFFER],
+    );
+    let global_buffer = read_u32(0x8037_8060) as usize;
+    let buffer = if global_buffer != 0 {
+        global_buffer
+    } else {
+        stack_buffer.as_mut_ptr() as usize
+    };
+    let stack_size = if global_buffer == 0 { size } else { 0 };
+    let length: u32 = text_buffer_call(
+        FN_802E15DC_VSNPRINTF,
+        [p32(buffer), size, p32(format), args.as_ptr() as u32],
+        p32(buffer),
+        stack_size,
+    );
+
+    let copy = platform::GuestLocal::at_frame_unwritten(0x78, [0u8; 0x60]);
+    let copy_ptr = copy.as_mut_ptr() as usize;
+    copy_text_state(copy_ptr, writer);
+    let width = text_buffer_call(
+        0x8018_DA40,
+        [p32(copy_ptr), p32(buffer), length, 0],
+        p32(buffer),
+        stack_size,
+    );
+    let y = platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(copy_ptr);
+    let x = platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(copy_ptr);
+    platform::guest_fn!(0x8018_9E00usize, fn(usize, f64, f64))(writer, x, y);
+    platform::call2(0x8018_8D90, p32(copy_ptr), 0);
+    width
+}
+
 /// Formats a `printf`-style wide string and prints it with the wide writer.
 ///
 /// The wide twin of [`text_writer_base_printf`]: the scratch pointer is `0x80378068`, the
