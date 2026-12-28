@@ -17207,7 +17207,7 @@ pub unsafe fn nw4r_db_query_symbol_to_map_file(
                         platform::write_u8(out, 0);
                         return 1;
                     }
-                    let mut c = script_read_char(text) & 0xFF;
+                    let c = script_read_char(text) & 0xFF;
                     if c != SCRIPT_SECTION_MARK {
                         // observed: the copy loop the export printed after its
                         // `return`; it starts at the fifth token and stops at a
@@ -17216,6 +17216,8 @@ pub unsafe fn nw4r_db_query_symbol_to_map_file(
                         let mut at = text;
                         let mut stored = 0u32;
                         loop {
+                            // 0x80235D20..0x80235D30: the first character is read again here.
+                            let c = script_read_char(at) & 0xFF;
                             if c == 10 || c == 0 {
                                 platform::write_u8(dst, 0);
                                 break;
@@ -17228,7 +17230,6 @@ pub unsafe fn nw4r_db_query_symbol_to_map_file(
                                 platform::write_u8(dst, 0);
                                 break;
                             }
-                            c = script_read_char(at) & 0xFF;
                         }
                         return 1;
                     }

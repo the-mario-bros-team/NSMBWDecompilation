@@ -24433,7 +24433,7 @@ pub unsafe fn sdpu_extract_uid_seq(input: usize, size: u32, entries: usize) -> u
     if size <= length {
         return 0;
     }
-    let end = cursor + length as usize;
+    let end = (cursor as u32).wrapping_add(length) as usize;
 
     loop {
         if end <= cursor {
@@ -24565,7 +24565,7 @@ pub unsafe fn sdpu_extract_attr_seq(input: usize, size: u32, entries: usize) -> 
     if size < length {
         return cursor;
     }
-    let end = cursor + length as usize;
+    let end = (cursor as u32).wrapping_add(length) as usize;
 
     loop {
         if end <= cursor {
@@ -29249,6 +29249,8 @@ pub unsafe fn hidh_sec_check_complete_orig(_tag: u32, record: usize, status: u32
                 if intr != 0 {
                     platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(intr as u32));
                 }
+                // The listing loads the control id again after that call.
+                let ctrl = bte_hh_dev_cb.ctrl_cid();
                 if ctrl != 0 {
                     platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(ctrl as u32));
                 }
@@ -29274,6 +29276,8 @@ pub unsafe fn hidh_sec_check_complete_orig(_tag: u32, record: usize, status: u32
             if intr != 0 {
                 platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(intr as u32));
             }
+            // The listing loads the control id again after that call.
+            let ctrl = bte_hh_dev_cb.ctrl_cid();
             if ctrl != 0 {
                 platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(ctrl as u32));
             }
@@ -33942,13 +33946,15 @@ pub unsafe fn btm_sec_encrypt_change(handle: u32, status: u32) {
         BteBtmDevRec::at(record).set_dev_flags(BteBtmDevRec::at(record).dev_flags() | 6);
         if BteBtmDevRec::at(record).sec_state() == 2 {
             BteBtmDevRec::at(record).set_sec_state(0);
-            let next = platform::call1(BTM_SEC_EXECUTE_8020A0B0, record as u32) as u32;
+            // 0x802092B8: only the low byte, also the callback's third argument.
+            let next = platform::call1(BTM_SEC_EXECUTE_8020A0B0, record as u32) as u32 & 0xFF;
             let pending = BteBtmDevRec::at(record).unk_4();
             if next != 1 && pending != 0 {
-                platform::call2(
+                platform::call3(
                     pending as usize,
                     (record + BTM_DEV_BDADDR) as u32,
                     BteBtmDevRec::at(record).unk_8(),
+                    next,
                 );
                 BteBtmDevRec::at(record).set_unk_4(0);
             }
@@ -44603,7 +44609,7 @@ pub unsafe fn add_attr(
                 crate::game::layouts::BteSdpDiscAttr::at(node as usize)
                     .set_unk_8_u16(sdp_read_be16(payload));
             } else if *payload_len == 0x10 {
-                if platform::call1(0x8022_3e60, payload as u32) == 0 {
+                if platform::call1(0x8022_3e60, payload as u32) & 0xFF == 0 {
                     sdp_copy_bytes(node + BteSdpDiscAttr::OFFSET_UNK_8, payload, 0x10);
                 } else if platform::read_u8(payload) == 0
                     && crate::game::layouts::RecAddAttrPayload::at(payload as usize).unk_1() == 0
@@ -44612,13 +44618,13 @@ pub unsafe fn add_attr(
                     let old = platform::read_u16(at);
                     // observed: the mask is the 32-bit `& 0xFFFF0000`, so the
                     // halfword's type nibble is cleared, not preserved.
-                    platform::write_u16(at, (old as u32 & 0xFFFF_0000) as u16 | 2);
+                    platform::write_u16(at, (old & 0xF000) | 2);
                     crate::game::layouts::BteSdpDiscAttr::at(node as usize)
                         .set_unk_8_u16(sdp_read_be16(payload + 2));
                 } else {
                     let at = node + BteSdpDiscAttr::OFFSET_UNK_6;
                     let old = platform::read_u16(at);
-                    platform::write_u16(at, (old as u32 & 0xFFFF_0000) as u16 | 4);
+                    platform::write_u16(at, (old & 0xF000) | 4);
                     BteSdpDiscAttr::at(node).set_unk_8(sdp_read_be32(payload));
                 }
             } else {
@@ -46726,6 +46732,9 @@ pub unsafe fn btm_process_inq_results(results: usize, flag: u32) {
     src += 1;
 
     let mut index = 0u8;
+    // 0x80205590: set once before the loop. A known record with another count
+    // (0x802056F0) keeps the value of the response before it.
+    let mut fresh = true;
     while index < count {
         let address = src;
         let sub_class = crate::game::layouts::RecBtmProcessInqResultsSrc::at(src as usize).unk_6();
@@ -46799,9 +46808,9 @@ pub unsafe fn btm_process_inq_results(results: usize, flag: u32) {
             slot += BTM_INQ_DB_STRIDE;
         }
 
-        let mut fresh = true;
         if record == 0 {
             record = platform::call1(0x8020_5168, bd_addr.as_ptr() as u32) as usize;
+            fresh = true;
         } else if BteBtmInqInfo::at(record).unk_4() == platform::read_u32(BTM_INQ_COUNT_3238) {
             fresh = false;
         }
@@ -48494,6 +48503,8 @@ pub unsafe fn hidh_search_callback(status: u32) {
         0,
     ));
     if record == 0 {
+        // 0x8020F9FC, 0x8020FAA0, 0x8020FD98: the callback is loaded again.
+        let callback = platform::read_u32(HID_SDP_CALLBACK);
         platform::call3(callback as usize, 0x0C, 0, 0);
         return;
     }
@@ -48524,6 +48535,7 @@ pub unsafe fn hidh_search_callback(status: u32) {
         }
     };
 
+    let callback = platform::read_u32(HID_SDP_CALLBACK);
     if valid == 0 {
         platform::call3(callback as usize, 0x0D, 0, 0);
         return;
@@ -48632,6 +48644,7 @@ pub unsafe fn hidh_search_callback(status: u32) {
         flags |= 0x40;
     }
 
+    let callback = platform::read_u32(HID_SDP_CALLBACK);
     crate::game::layouts::GlbHidSdpBlockAt803d4bc4::at(HID_SDP_BLOCK as usize).set_unk_70( record as u32);
     platform::call3(callback as usize, 0, flags, HID_SDP_BLOCK as u32);
 }

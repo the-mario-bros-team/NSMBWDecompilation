@@ -5547,8 +5547,9 @@ pub unsafe fn nw4r_snd_dvd_sound_archive_open(this: usize, path: usize) -> u32 {
         return 0;
     }
     Nw4rSndDvdSoundArchive::at(this).set_unk_188(1);
-    let mut header = crate::platform::GuestLocal::new( [0u8; 80]);
-    let header_addr = header.as_mut_ptr() as usize;
+    // 0x80269120..0x80269128: the buffer is rounded up to 32 bytes for the DVD read.
+    let mut header = crate::platform::GuestLocal::new( [0u8; 96]);
+    let header_addr = (header.as_mut_ptr() as usize + 31) & !31;
     let read = platform::call5(DVD_READ, (this + ARCHIVE_FILE) as u32, header_addr as u32, 0x40, 0, 2);
     if read != 0x40 {
         return 0;
@@ -17042,9 +17043,8 @@ pub unsafe fn nw4r_snd_detail_frame_heap_destroy(this: usize) {
         }
         platform::call2(FN_80229190, (this + 0x04) as u32, descriptor as u32);
     }
-    let handle = Nw4rSndDetailFrameHeap::at(this).unk_0();
-    platform::call2(FN_801D4D60, handle, 3);
-    platform::call1(FN_801D4C10, handle);
+    platform::call2(FN_801D4D60, Nw4rSndDetailFrameHeap::at(this).unk_0(), 3);
+    platform::call1(FN_801D4C10, Nw4rSndDetailFrameHeap::at(this).unk_0());
     Nw4rSndDetailFrameHeap::at(this).set_unk_0(0);
 }
 
@@ -19643,9 +19643,9 @@ pub unsafe fn nw4r_snd_detail_frame_heap_dtor(this: usize, free_flag: i32) {
         while Nw4rSndDetailFrameHeap::at(this).unk_4() != 0 {
             let inner = Nw4rSndDetailFrameHeap::at(this).unk_c() as usize;
             if inner != 0 {
-                let head = Nw4rSndDetailFrameHeapInner::at(inner).unk_c() as usize;
                 let mut link = inner + 0x0C;
-                while link != head {
+                // 0x80269F7C: the list head is loaded again on every pass.
+                while link != Nw4rSndDetailFrameHeapInner::at(inner).unk_c() as usize {
                     link = Nw4rSndDetailFrameHeapLink::at(link as usize).unk_4() as usize;
                     if link != 0 {
                         let slot = Nw4rSndDetailFrameHeapLink::at(link as usize).unk_10() as usize;
@@ -19663,8 +19663,8 @@ pub unsafe fn nw4r_snd_detail_frame_heap_dtor(this: usize, free_flag: i32) {
             }
             platform::call2(FN_80229190, (this + 4) as u32, inner as u32);
         }
-        platform::call2(FN_801D4D60, heap as u32, 3);
-        platform::call1(FN_801D4C10, heap as u32);
+        platform::call2(FN_801D4D60, Nw4rSndDetailFrameHeap::at(this).unk_0(), 3);
+        platform::call1(FN_801D4C10, Nw4rSndDetailFrameHeap::at(this).unk_0());
         Nw4rSndDetailFrameHeap::at(this).set_unk_0(0);
     }
     platform::call2(FN_80229030, (this + 4) as u32, 0);
@@ -19712,9 +19712,9 @@ pub unsafe fn nw4r_snd_detail_frame_heap_create(this: usize, base: u32, extra: u
         while Nw4rSndDetailFrameHeap::at(this).unk_4() != 0 {
             let inner = Nw4rSndDetailFrameHeap::at(this).unk_c() as usize;
             if inner != 0 {
-                let head = Nw4rSndDetailFrameHeapInner::at(inner).unk_c() as usize;
                 let mut link = inner + 0x0C;
-                while link != head {
+                // 0x8026A094: the list head is loaded again on every pass.
+                while link != Nw4rSndDetailFrameHeapInner::at(inner).unk_c() as usize {
                     link = ArcUnk8026a010LinkArr::at(link).unk_4() as usize;
                     if link != 0 {
                         let slot = ArcUnk8026a010LinkArr::at(link).unk_10() as usize;
@@ -19732,8 +19732,8 @@ pub unsafe fn nw4r_snd_detail_frame_heap_create(this: usize, base: u32, extra: u
             }
             platform::call2(FN_80229190, (this + 4) as u32, inner as u32);
         }
-        platform::call2(FN_801D4D60, heap as u32, 3);
-        platform::call1(FN_801D4C10, heap as u32);
+        platform::call2(FN_801D4D60, Nw4rSndDetailFrameHeap::at(this).unk_0(), 3);
+        platform::call1(FN_801D4C10, Nw4rSndDetailFrameHeap::at(this).unk_0());
         Nw4rSndDetailFrameHeap::at(this).set_unk_0(0);
     }
     let end = base.wrapping_add(extra);
@@ -47858,7 +47858,8 @@ pub unsafe fn egg_post_effect_mask_dof_set_up_gradation(this: usize) {
             let x = i & 0xFFFF;
             egg_cpu_texture_set_color(pane, x, 0, (first.as_mut_ptr() as *mut u32) as u32);
             egg_cpu_texture_set_color(pane, x, 1, (first.as_mut_ptr() as *mut u32) as u32);
-            let mirror = (last.wrapping_sub(x)) & 0xFFFF;
+            // 0x802CFD70 and 0x802CFE4C: mirrored over the whole width, not the half.
+            let mirror = (count.wrapping_sub(1).wrapping_sub(x)) & 0xFFFF;
             egg_cpu_texture_set_color(pane, mirror, 0, (second.as_mut_ptr() as *mut u32) as u32);
             egg_cpu_texture_set_color(pane, mirror, 1, (second.as_mut_ptr() as *mut u32) as u32);
 
