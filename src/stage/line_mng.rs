@@ -5128,6 +5128,8 @@ pub unsafe fn d_line_mng_check_term(this: usize) -> u32 {
     let step = read_f32(W93_F_6848);
     let origin_x = line_mng.unk_40();
     let origin_y = line_mng.unk_44();
+    // `fctiwz` gives the integer minimum for NaN; Rust casts NaN to zero.
+    let truncate = |v: f32| if v.is_nan() { i32::MIN } else { v as i32 };
     let mut cursor = this;
     loop {
         // observed 0x800C18F4..0x800C1918: `fadds` origin+node, `fdivs` by the
@@ -5135,8 +5137,8 @@ pub unsafe fn d_line_mng_check_term(this: usize) -> u32 {
         // `xoris 0x8000` + `0x4330000080000000` bias and multiply back by the step.
         let xq = crate::platform::fadds(origin_x as f64, DLineMng::at(cursor).unk_0() as f64) as f32 / step;
         let yq = crate::platform::fadds(origin_y as f64, crate::game::layouts::RecDLineMngCheckTermCursor::at(cursor as usize).unk_4() as f64) as f32 / step;
-        let x = crate::platform::fmuls(step as f64, (xq as i32 as f32) as f64) as f64;
-        let y = crate::platform::fmuls(step as f64, (yq as i32 as f32) as f64) as f64;
+        let x = crate::platform::fmuls(step as f64, (truncate(xq) as f32) as f64) as f64;
+        let y = crate::platform::fmuls(step as f64, (truncate(yq) as f32) as f64) as f64;
         if crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(x, y)) == 0x22 {
             if line_mng.unk_69() == 0 {
                 d_line_mng_change_dir(this);

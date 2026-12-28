@@ -416,7 +416,7 @@ pub unsafe fn da_fire_ball_player_check_init_vanish(object: usize) -> u32 {
     if platform::call2(FUN_8006FA40, (object + 0x1EC) as u32, 0) != 0 {
         return 1;
     }
-    let player = platform::call1(FUN_8005F900, (DActor::at(object).owner_player()) as u8 as u32) as usize;
+    let player = platform::call1(FUN_8005F900, DActor::at(object).owner_player() as i8 as i32 as u32) as usize;
     let mut first = crate::platform::GuestLocal::new( [0f32; 3]);
     first[0] = DBaseActor::at(player).pos().x();
     first[1] = DBaseActor::at(object).pos().y();

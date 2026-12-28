@@ -29,7 +29,7 @@ use crate::game::layouts::{AgBoyoRecord, DBaseActor, DEn, DaEnLkuriboBase, Goomb
 ///    inline `.sdata` copy, not a name-table pointer).
 /// 6. `0x801650D0(+0x584, &model, &clip, +0x524, 0)` binds model and clip into
 ///    the first animation record.
-/// 7. `0x8023A200(+0x540, "kuriboBig")` resolves the second animation and its
+/// 7. `0x8023A200(+0x540, "walk")` resolves the second animation and its
 ///    handle is stored to `+0x5BC`.
 /// 8. `0x80166830(+0x5C0, &model, &second, +0x524, 0, 1)` binds it.
 /// 9. `0x80166BD0(+0x5C0, +0x544, &*(+0x5BC), 0, 0)` starts the animation
@@ -108,7 +108,7 @@ pub unsafe fn da_en_lkuribo_base_create_mdl(this: usize) {
         0,
     );
 
-    let mut second = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + DaEnLkuriboBase::OFFSET_UNK_540), p32(S_KURIBO_BIG_D)));
+    let mut second = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + DaEnLkuriboBase::OFFSET_UNK_540), p32(S_KURIBO_ANIM_WALK_D)));
     crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_5bc(*second);
     platform::call6(
         ANM_TEX_PAT_CREATE,

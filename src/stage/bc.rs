@@ -7237,6 +7237,8 @@ pub unsafe fn d_bc_check_foot_saka_type(x: f32, y: f32, this: usize, out_a: usiz
 pub unsafe fn d_bc_check_foot_saka(this: usize, flags: u32) -> u32 {
     crate::game::layouts::DBc::at(this as usize).set_unk_e4(0);
 
+    // `fctiwz` gives the integer minimum for NaN; Rust casts NaN to zero.
+    let truncate = |v: f32| if v.is_nan() { i32::MIN } else { v as i32 };
     let record = crate::game::layouts::DBc::at(this as usize).unk_8() as usize;
     let saved_state_bits = crate::game::layouts::DBc::at(this as usize).unk_88() & 0x6000;
     let scale = platform::read_f32(F32_SCALE_4096_8042BC74_E);
@@ -7278,7 +7280,7 @@ pub unsafe fn d_bc_check_foot_saka(this: usize, flags: u32) -> u32 {
     if mode == 0 {
         // observed: `rlwinm r6,r0,0,0,27` / `addi r0,r6,16`, then an unsigned
         // conversion (`0x4330000000000000` at `0x8042BC80`, no `xoris`).
-        candidate = (((py as i32) & !0x0F).wrapping_add(16) as u32) as f32;
+        candidate = ((truncate(py) & !0x0F).wrapping_add(16) as u32) as f32;
         crate::platform::in_frame(0x8006_E620, || d_bc_check_foot_saka_type(px, candidate, this, a2_addr, b2_addr));
         a2 = platform::read_u32(a2_addr);
         b2 = platform::read_u32(b2_addr);
@@ -7300,7 +7302,7 @@ pub unsafe fn d_bc_check_foot_saka(this: usize, flags: u32) -> u32 {
         // (`lfs f0,-0x7408(r2)` = `0x8042BC78`, `fsubs f28,f2,f0`): the
         // probe is just above the tile, not inside it.
         candidate = platform::fsubs(
-            (((py as i32) & !0x0F) as u32) as f32 as f64,
+            ((truncate(py) & !0x0F) as u32) as f32 as f64,
             read_f32(F32_TENTH_8042BC78_E) as f64,
         );
         crate::platform::in_frame(0x8006_E620, || d_bc_check_foot_saka_type(px, candidate, this, a2_addr, b2_addr));
@@ -7329,7 +7331,7 @@ pub unsafe fn d_bc_check_foot_saka(this: usize, flags: u32) -> u32 {
     // observed: `fmuls f2,f2,f1` / `fadds f1,f1,f2` / `fadds f28,f2,f1`: the
     // tile's top (unsigned conversion) plus (`table.0` + fmod * `table.1`).
     let plane = platform::fadds(
-        (((py as i32) & !0x0F) as u32) as f32 as f64,
+        ((truncate(py) & !0x0F) as u32) as f32 as f64,
         platform::fadds(
             platform::read_f32(pair) as f64,
             platform::fmuls(fmod_period_E(px) as f64, crate::game::layouts::RecDBcCheckFootSakaPair::at(pair as usize).unk_4() as f64) as f64,
@@ -7410,12 +7412,12 @@ pub unsafe fn d_bc_check_foot_saka(this: usize, flags: u32) -> u32 {
         if point[1] < -(read_f32(F32_SIXTEEN_8042BC58_E) + plane) {
             return 0;
         }
-        let here = (crate::game::layouts::RecDBcCheckFootSakaProbeOrigin::at(probe_origin as usize).unk_4() + offset) as i32;
-        let floor_here = point[1] as i32;
+        let here = truncate(crate::game::layouts::RecDBcCheckFootSakaProbeOrigin::at(probe_origin as usize).unk_4() + offset);
+        let floor_here = truncate(point[1]);
         if here < floor_here {
             return 0;
         }
-        if here > (point[1] + read_f32(F32_SIXTEEN_8042BC58_E)) as i32 {
+        if here > truncate(point[1] + read_f32(F32_SIXTEEN_8042BC58_E)) {
             return 0;
         }
     }
