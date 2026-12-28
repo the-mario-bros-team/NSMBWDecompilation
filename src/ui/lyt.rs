@@ -13569,7 +13569,8 @@ pub unsafe fn hbmseq_run_event(message: usize, command: usize) {
             let result = read_f32(WND_F32_5F7C)
                 * (read_f32(WND_F32_5F80)
                     / ((read_f32(WND_F32_5F84) / value) / signed));
-            track.set_unk_1c(result as i32 as u32);
+            // observed 0x801941A8: the unsigned conversion `0x802DCC4C`.
+            track.set_unk_1c(crate::runtime::cpp::cvt_fp2unsigned(result as f64) as u32);
         } else {
             let mut byte = UirLytCursor::at(cursor as usize).unk_0();
             let mut length = (byte & 0x7F) as u32;

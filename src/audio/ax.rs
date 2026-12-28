@@ -3949,7 +3949,8 @@ pub unsafe fn axfx_reverb_hi_exp_init(voice: u32) -> u32 {
     let limit = read_f32(SDA2_VOICE_START_LIMIT);
     AXFXReverbHiExp::at(v).set_unk_10c(1);
 
-    if limit <= AXFXReverbHiExp::at(v).delay_time_max() {
+    // observed 0x801A3524, 0x801A3528: `bge`, so a NaN goes on.
+    if !(AXFXReverbHiExp::at(v).delay_time_max() < limit) {
         let scale = read_f32(SDA2_VOICE_START_SCALE);
         AXFXReverbHiExp::at(v).set_delay_length(read_u32(DAT_8033145C));
         let samples = wave5_f32_to_i32(scale * AXFXReverbHiExp::at(v).delay_time_max());

@@ -17868,11 +17868,14 @@ pub unsafe fn hidh_conn_initiate(index: u32) -> u32 {
         if platform::read_u8(BTM_POOL_FLAG) > 1 {
             platform::call2(LOG_1, 0x001E_0001, S_HID_POOL_ORIGINATE_FAILED);
         }
-        // observed: `(*DAT_803d4b78)(index & 0xff, 1, 0xe, 0)`; the index
-        // expression in the export is the compiler's signed-division idiom.
+        // observed 0x802125EC..0x80212614: the record offset is divided by 52
+        // (`mulhw` by 0x4EC4EC4F, `srawi 4`, sign add), and the result is then
+        // multiplied by the same constant again (`mulhwu`) and shifted right
+        // by 4 before the byte mask: a second division by 52, so every valid
+        // index gives 0.
         let owner = platform::read_u32(HID_OWNER_CALLBACK) as usize;
-        // observed 0x80212614: only the low byte of the index is passed.
-        platform::call4(owner, index & 0xFF, 1, 0x0E, 0);
+        let twice = (((0x4EC4_EC4Fu64 * (index as u32 as u64)) >> 32) as u32 >> 4) & 0xFF;
+        platform::call4(owner, twice, 1, 0x0E, 0);
     } else {
         BteHhDevCb::at(base).set_state(1);
     }
