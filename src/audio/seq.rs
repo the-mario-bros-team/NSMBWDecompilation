@@ -17749,14 +17749,16 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pan_dpl2(
     let neg_high = -high;
     let neg_low = -low;
 
-    if neg_high <= value {
+    // observed: `fcmpo` + `bge` at all six steps (`0x8027475C` and on), so a NaN
+    // angle goes through to the last arm.
+    if !(value < neg_high) {
         let edge = platform::read_f32(SDA2_EA6C) as f64;
-        if edge <= value {
-            if neg_low <= value {
-                if low <= value {
+        if !(value < edge) {
+            if !(value < neg_low) {
+                if !(value < low) {
                     let split = platform::read_f32(SDA2_EA78) as f64;
-                    if split <= value {
-                        if high <= value {
+                    if !(value < split) {
+                        if !(value < high) {
                             let end = platform::read_f32(SDA2_EA68) as f64;
                             if high == end {
                                 slope = platform::read_f32(SDA2_EA74) as f64;

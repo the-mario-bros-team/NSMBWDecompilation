@@ -3083,15 +3083,15 @@ pub unsafe fn arc_object_read_entry(
 
     if offset != 0 {
         // observed: the original probe buffer is a 32-byte stack block passed
-        // to both the DVD read and the cache invalidate; keep its alignment.
-        #[repr(align(32))]
-        struct Probe([u8; 0x20]);
-        let mut probe = Probe([0u8; 0x20]);
+        // to both the DVD read and the cache invalidate; keep its alignment
+        // (`0x802B8058`: `addi r0,r1,71`, then the low five bits cleared).
+        let probe_storage = crate::platform::GuestLocal::new([0u8; 0x40]);
+        let probe = (probe_storage.as_mut_ptr() as u32).wrapping_add(0x1F) & 0xFFFF_FFE0;
         loop {
             let read = platform::call5(
                 DVD_READ,
                 (this + ARC_OBJECT_FILE) as u32,
-                probe.0.as_mut_ptr() as u32,
+                probe,
                 0x20,
                 offset,
                 2,
@@ -3107,7 +3107,7 @@ pub unsafe fn arc_object_read_entry(
             }
             platform::call0(VI_WAIT_FOR_RETRACE);
         }
-        platform::call2(CACHE_INVALIDATE, probe.0.as_mut_ptr() as u32, 0x20);
+        platform::call2(CACHE_INVALIDATE, probe, 0x20);
     }
 
     let length = aligned.wrapping_sub(offset);

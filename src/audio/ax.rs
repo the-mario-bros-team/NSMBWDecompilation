@@ -24123,15 +24123,20 @@ pub unsafe fn snd_scene_mgr_move_miss_fin(param_1: u32) {
             let high = read_f32(SDA2_LEVEL_5280) as f64;
             let low_first = read_f32(SDA2_CURVE_LO_5254) as f64;
             let low_second = read_f32(SDA2_LEVEL_5250) as f64;
-            let out_first = if first <= high {
-                if first < low_first { low_first } else { first }
-            } else {
+            // observed: `ble`, then `bge` (`0x8019C428`, `0x8019C438`): a NaN is kept.
+            let out_first = if first > high {
                 high
+            } else if first < low_first {
+                low_first
+            } else {
+                first
             };
-            let out_second = if second <= high {
-                if second < low_second { low_second } else { second }
-            } else {
+            let out_second = if second > high {
                 high
+            } else if second < low_second {
+                low_second
+            } else {
+                second
             };
             platform::in_frame(0x8019_62D0, || snd_audio_mgr_set_stream_pitch(out_first as f32, read_u32(SDA_SOUND_SYSTEM)));
             platform::in_frame(0x8019_E9A0, || snd_bgm_mgr_set_base_bgm_volume(out_second as f32, read_u32(SDA_SOUND_SEQ_HANDLE), 10));

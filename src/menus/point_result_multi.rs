@@ -1156,17 +1156,19 @@ pub unsafe fn point_result_multi_initialize_state_ranking_window_on_stage_end_wa
 pub unsafe fn point_result_multi_execute_state_ranking_window_on_stage_end_wait(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     let floor = platform::read_f32(crate::platform::rel(0x807C_8058));
-    let step = point_result_multi.unk_954();
-    let table = point_result_multi.unk_244() as usize;
     let mut landed = 0i32;
     let mut offset = 0usize;
     let mut groups = 2;
     loop {
         for slot_offset in [0x7E0usize, 0x81C] {
+            // observed: +0x244 (0x8063CE74, 0x8063CEC0) and +0x954 (0x8063CEA4,
+            // 0x8063CEF4) are loaded again for each record.
+            let table = point_result_multi.unk_244() as usize;
             let record =
                 screen + platform::read_i32(table + offset + slot_offset) as usize * 4;
                 let record_view = PointResultMultiRecord::at(record);
             if record_view.unk_92c() == 0 {
+                let step = point_result_multi.unk_954();
                 let next = record_view.unk_940() - step;
                 record_view.set_unk_940(next);
                 if next < floor {

@@ -720,6 +720,8 @@ pub unsafe fn d_multi_course_select_execute_state_succession_key_wait(screen: us
                     cursor as u32,
                     pad0_obj.unk_14() & 0xF
                 ) as i32;
+                // observed: +0x4F4 is loaded again after the call (0x8062DC14).
+                let cursor = select.unk_4f4();
                 if moved == cursor {
                     vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_60C8)); // StateID_keyWait
                 } else {

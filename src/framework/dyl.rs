@@ -137,23 +137,26 @@ pub unsafe fn ddyl_resource_table_build(count: u32, entries: usize, extra: u32, 
     write_u32(G_DDYL_TABLE_EXTRA, extra);
     // observed: the outer loop bound is the *extra* count (`r13-0x57CC`), not
     // the id-table size (`r13-0x57C4`); the shipped call passes 1 descriptor.
+    // observed: the entry table, both counts and the id table are loaded from
+    // their globals on every use (`0x8008F4E4`, `0x8008F504`, `0x8008F55C`,
+    // `0x8008F5B4`), and the descriptor's fields after each call.
     let mut index = 0i32;
-    let extra_count = extra as i32;
-    while index < extra_count {
-        let descriptor = entries + index as usize * 8;
+    while index < read_u32(G_DDYL_TABLE_EXTRA) as i32 {
+        let descriptor = read_u32(G_DDYL_TABLE_ENTRIES) as usize + index as usize * 8;
         let entry = DDylDynamicNameT::at(descriptor);
-        let id = entry.profile() as usize;
-        let name = entry.name();
-        if name != 0 {
+        if entry.name() != 0 {
             let mut probe = 0i32;
-            while probe < count as i32 {
+            while probe < read_u32(G_DDYL_TABLE_COUNT) as i32 {
+                let ids = read_u32(G_DDYL_TABLE_IDS);
                 let existing = RecDdylResourceTableBuildIds::at(ids as usize).unk_0_by_4(probe as usize) as usize;
                 let existing_view = RecDdylResourceTableBuild::at(existing);
                 if existing != 0 {
                     let vtable = existing_view.unk_c() as usize;
                     let getter = read_u32(vtable + crate::game::vslot::DYNAMIC_MODULE_CONTROL_GET_MODULE_NAME) as usize;
                     let existing_name = platform::call1(getter, existing as u32);
-                    if platform::call2(STRCMP, name, existing_name) == 0 {
+                    if platform::call2(STRCMP, entry.name(), existing_name) == 0 {
+                        let id = entry.profile() as usize;
+                        let ids = read_u32(G_DDYL_TABLE_IDS);
                         let value = RecDdylResourceTableBuildIds::at(ids as usize).unk_0_by_4(probe as usize);
                         RecDdylResourceTableBuildIds::at(ids as usize).set_unk_0_by_4(id, value);
                         break;
@@ -161,17 +164,21 @@ pub unsafe fn ddyl_resource_table_build(count: u32, entries: usize, extra: u32, 
                 }
                 probe += 1;
             }
-            if RecDdylResourceTableBuildIds::at(ids as usize).unk_0_by_4(id) == 0 {
+            let id = entry.profile() as usize;
+            if RecDdylResourceTableBuildIds::at(read_u32(G_DDYL_TABLE_IDS) as usize).unk_0_by_4(id) == 0 {
                 let object = platform::call1(NEW_DEFAULT, 0x48) as usize;
                 let mut handle = 0u32;
                 if object != 0 {
-                    handle = platform::call3(DDYL_BASE_CONSTRUCT, object as u32, name, 0);
+                    handle = platform::call3(DDYL_BASE_CONSTRUCT, object as u32, entry.name(), 0);
                 }
+                let id = entry.profile() as usize;
+                let ids = read_u32(G_DDYL_TABLE_IDS);
                 RecDdylResourceTableBuildIds::at(ids as usize).set_unk_0_by_4(id, handle);
             }
         }
         index += 1;
     }
+    let table = read_u32(G_DDYL_TABLE);
     let vtable = read_u32(table as usize) as usize;
     let finish = read_u32(vtable + 0x2c) as usize;
     platform::call1(finish, table);

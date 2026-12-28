@@ -6196,7 +6196,8 @@ pub unsafe fn os_load_font(buf: usize, len: u32) -> i32 {
         if first != 0 {
             let base0 = read_u32(sda(WAVE38_FONT_BASE0));
             write_u32(sda(WAVE38_FONT_BASE1), base0.wrapping_add(first as u32));
-            let second = call3(0x801b_0170, len, 1, 0) as i32;
+            // observed `0x801B0560`: r5 still holds the second base at the call.
+            let second = call3(0x801b_0170, len, 1, base0.wrapping_add(first as u32)) as i32;
             return first.wrapping_add(second);
         }
     } else if mode == 0 {
@@ -16362,7 +16363,8 @@ pub unsafe fn os_shutdown_devices(reason: u32) {
 /// bytes are written by `0x801B7560` and never read here, so their roles stay
 /// `// unknown:`.
 pub unsafe fn os_reboot_system() {
-    let mut record = crate::platform::GuestLocal::new( [0u8; 8]);
+    // observed: 0x801B7560 fills 32 bytes at r1+0x10 and 0x801B7470 saves them.
+    let mut record = crate::platform::GuestLocal::new( [0u8; 0x20]);
     let mut sram_word = crate::platform::GuestLocal::new( [0u32; 2]);
     call0(0x801b_7280);
     call0(0x801b_6b40);
@@ -16424,7 +16426,8 @@ pub unsafe fn os_reboot_system() {
 pub unsafe fn os_shutdown_system() {
     let mut status = crate::platform::GuestLocal::new( [0u8; 8]);
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 8]);
-    let mut record = crate::platform::GuestLocal::new( [0u8; 8]);
+    // observed: 0x801B7560 fills 32 bytes at r1+0x18 and 0x801B7470 saves them.
+    let mut record = crate::platform::GuestLocal::new( [0u8; 0x20]);
     status[0] = 0;
     status[1] = 0;
     call0(0x801d_b840);
@@ -23625,7 +23628,7 @@ pub unsafe fn si_get_type(_arg0: u32, _arg1: u32) -> u32 {
 /// - `_arg0`, `_arg1`: the incoming `r3`/`r4` handoff pair (`r3` first).
 ///
 /// # Returns
-/// Nothing.
+/// `1` when done, `0` to be called again.
 ///
 /// # Side effects
 /// Up to four SDA word updates, one table fill, one interrupt-mask round-trip
@@ -23637,15 +23640,17 @@ pub unsafe fn si_get_type(_arg0: u32, _arg1: u32) -> u32 {
 /// # Confidence
 /// medium - the channel split, the bit drain and the five SDA updates are
 /// literal; the `0x802DCD74` pair's high half is the channel here.
-pub unsafe fn on_shutdown_801bba30(_arg0: u32, _arg1: u32) {
+pub unsafe fn on_shutdown_801bba30(_arg0: u32, _arg1: u32) -> u32 {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let channel = pair as u32;
+    // observed: r3 is 1 when done and 0 to be called again; an event above 6
+    // leaves the zero argument in r3 (`0x801BBA74`).
     if (pair >> 32) != 0 {
-        return;
+        return 1;
     }
     if channel.wrapping_sub(1) < 3 {
         if read_u32(sda(OS_SHUTDOWN_LATCH_SDA)) == 0 {
-            let _ = if read_u32(sda(VI_RETRACE_COUNT_SNAPSHOT_SDA)) != read_u32(sda(VI_RETRACE_COUNT_SDA)) {
+            return if read_u32(sda(VI_RETRACE_COUNT_SNAPSHOT_SDA)) != read_u32(sda(VI_RETRACE_COUNT_SDA)) {
                 1
             } else {
                 0
@@ -23679,8 +23684,12 @@ pub unsafe fn on_shutdown_801bba30(_arg0: u32, _arg1: u32) {
             write_u32(sda(VI_RETRACE_COUNT_SNAPSHOT_SDA), read_u32(sda(VI_RETRACE_COUNT_SDA)));
             write_u32(sda(OS_SHUTDOWN_LATCH_SDA), 0);
         }
+        0
     } else if channel.wrapping_sub(4) < 3 || channel == 0 {
         call0(0x801b_fea0);
+        1
+    } else {
+        0
     }
 }
 
