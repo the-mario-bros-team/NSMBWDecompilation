@@ -391,6 +391,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   registers with `System::register_native_rel`; they switch in when the module
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
+- **SMNE01 rev 1 `main.dol` two-word AP-patch note (2026-12-27):**
+  Unpatched Nintendo SMNE01 rev 1 `main.dol` (SHA-256 `166eb6b7cca21418e316a6cfbf1bfbf0a213eb8f6396d42126a1482bb764a955`)
+  has `0x800C9FC8 = 0x4BF3C7B9` (`bl 0x80006780`, disc BCA check) and `0x801AF5D0 = 0x9421FFD0` (`stwu r1, -0x30(r1)`,
+  the first instruction of `OSFatal`). The classic AP-patched SMNE01 rev 1 `main.dol` (SHA-256
+  `6d755ec24c395fee600a856a85785e0e99c0b7ecb680d573a6cdd1aa6f7beee7`) replaces only those two words with `nop`
+  (`0x60000000`) and `blr` (`0x4E800020`). Both Rust bodies (`0x800C9F90` and `0x801AF5D0`) intentionally match
+  the **unpatched** retail disc; both addresses stay in `EXCLUDED` so live runs pass on either DOL, and `diff-test`
+  against the AP-patched DOL will always flag those two addresses (`0x800C9F90` `suspect`, `0x801AF5D0` `FAIL`).
+  Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
+
 ## Handoff log (newest first)
 - **2026-12-27, Claude (mothy), `mothy/staging` fifth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The first 109 of the 436 "pass" rows of `diff-test` whose different call target is a nested call

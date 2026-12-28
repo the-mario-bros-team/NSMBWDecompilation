@@ -32169,26 +32169,28 @@ pub unsafe fn nand_on_shutdown(arg0: u32, arg1: u32) -> u32 {
 /// formatter call, the two small-data stores and the open arguments are
 /// literal; the variadic tail cannot be represented in a Rust signature and is
 /// documented rather than invented.
-pub unsafe fn nand_logging_add_message_async(callback: u32, format: u32) -> u32 {
+/// [`nand_logging_add_message_async`] with an already-built PowerPC EABI `va_list`.
+///
+/// Called by the `0x801DB2B0` hook adapter via `lane_p107_with_full_va_list(gprs, fprs, 2, ...)`
+/// so `r5..r10`, `f1..f8`, and caller stack overflow arguments reach `VSNPRINTF`.
+///
+/// # Safety
+/// `va_ptr` must point to a valid guest `__va_list_struct` and the format/flash state must be live.
+pub unsafe fn nand_logging_add_message_async_with_va(
+    callback: u32,
+    format: u32,
+    va_ptr: u32,
+) -> u32 {
     if platform::in_frame(0x801D_B250, || reserve_file_descriptor()) == 0 {
         return 0;
     }
 
-    // observed: sp+8..sp+0x28 are r3..r10 and sp+0x28..sp+0x68 are f1..f8.
-    // The va_list word 0x0200_0000 means "next integer argument is r5".
-    let mut save_area = crate::platform::GuestLocal::new( [0u32; 24]);
-    save_area[0] = callback;
-    save_area[1] = format;
-    let mut va = crate::platform::GuestLocal::new( [0u32; 3]);
-    va[0] = 0x0200_0000;
-    va[1] = 0; // overflow area: no caller passes stack arguments
-    va[2] = save_area.as_mut_ptr() as u32;
     platform::call4(
         VSNPRINTF,
         NAND_LOG_MESSAGE as u32,
         0x100,
         format,
-        va.as_mut_ptr() as u32,
+        va_ptr,
     );
 
     platform::write_u32(NAND_ERROR_CALLBACK, callback);
@@ -32198,6 +32200,19 @@ pub unsafe fn nand_logging_add_message_async(callback: u32, format: u32) -> u32 
     } else {
         0
     }
+}
+
+pub unsafe fn nand_logging_add_message_async(callback: u32, format: u32) -> u32 {
+    // observed: sp+8..sp+0x28 are r3..r10 and sp+0x28..sp+0x68 are f1..f8.
+    // The va_list word 0x0200_0000 means "next integer argument is r5".
+    let mut save_area = crate::platform::GuestLocal::new( [0u32; 24]);
+    save_area[0] = callback;
+    save_area[1] = format;
+    let mut va = crate::platform::GuestLocal::new( [0u32; 3]);
+    va[0] = 0x0200_0000;
+    va[1] = 0; // overflow area: no caller passes stack arguments
+    va[2] = save_area.as_mut_ptr() as u32;
+    nand_logging_add_message_async_with_va(callback, format, va.as_mut_ptr() as u32)
 }
 
 /// Calls the NAND error-log completion when the caller supplied one.

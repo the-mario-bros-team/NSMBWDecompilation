@@ -201917,7 +201917,7 @@ unsafe fn n_802319b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::bres::nw4r_ut_text_writer_base_printf_mutable(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::subsystems::r80180_801c0::lane_p107_with_full_va_list(gprs, fprs, 2, |args| nsmbw::resource::bres::nw4r_ut_text_writer_base_printf_mutable(gprs[3] as usize, gprs[4] as u32, args));
         0
     })
 }
@@ -202436,7 +202436,7 @@ unsafe fn n_80236230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::bres::nw4r_db_dbg_print_base_registerf(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::subsystems::r80180_801c0::lane_p107_with_full_va_list(gprs, fprs, 5, |args| nsmbw::resource::bres::nw4r_db_dbg_print_base_registerf(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as u32, args));
         0
     })
 }
@@ -202475,7 +202475,7 @@ unsafe fn n_802365e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::bres::nw4r_db_dbg_print_base_registf(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::subsystems::r80180_801c0::lane_p107_with_full_va_list(gprs, fprs, 5, |args| nsmbw::resource::bres::nw4r_db_dbg_print_base_registf(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as u32, args));
         0
     })
 }
@@ -202552,7 +202552,7 @@ unsafe fn n_80236fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::bres::nw4r_db_dbg_print_base_registerf_80236fc0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::subsystems::r80180_801c0::lane_p107_with_full_va_list(gprs, fprs, 5, |args| nsmbw::resource::bres::nw4r_db_dbg_print_base_registerf_80236fc0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as u32, args));
         0
     })
 }
@@ -202591,7 +202591,7 @@ unsafe fn n_80237370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::bres::nw4r_db_dbg_print_base_registf_80237370(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::subsystems::r80180_801c0::lane_p107_with_full_va_list(gprs, fprs, 5, |args| nsmbw::resource::bres::nw4r_db_dbg_print_base_registf_80237370(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as u32, args));
         0
     })
 }
@@ -228881,7 +228881,7 @@ unsafe fn n_801db2b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::dvd::nand_logging_add_message_async(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::subsystems::r80180_801c0::lane_p107_with_full_va_list(gprs, fprs, 2, |args| nsmbw::runtime::dvd::nand_logging_add_message_async_with_va(gprs[3] as u32, gprs[4] as u32, args)) as u32
     })
 }
 

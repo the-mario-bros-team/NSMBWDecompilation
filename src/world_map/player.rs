@@ -4405,15 +4405,17 @@ pub unsafe fn compute_xz_cosine_8079b7c0(owner: usize) -> f32 {
     }
 
     let manager = platform::read_u32(0x8042_A18C) as usize;
+    // observed: 0x8079B828 fetches `node` into `a` (r5 still holds +0x22C from 0x8079B7F4),
+    // 0x8079B83C fetches *(0x80832EB0) into `b`, and 0x8079B858 computes `c = b - a`.
     let mut a = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    abi_call3!(0x8010_0200, a.as_mut_ptr() as u32, manager, node);
+    let mut b = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call3!(
         0x8010_0200,
-        a.as_mut_ptr() as u32,
+        b.as_mut_ptr() as u32,
         manager,
         platform::read_u32(crate::platform::rel(0x8083_2EB0))
     );
-    let mut b = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    abi_call3!(0x8010_0200, b.as_mut_ptr() as u32, manager, node);
 
     let mut c = crate::platform::GuestLocal::new( [b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
 
