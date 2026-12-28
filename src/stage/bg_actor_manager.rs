@@ -123,16 +123,17 @@ pub unsafe fn d_bg_actor_manager_destruct(this: usize, flag: i32) -> usize {
     let bg_actor_manager = DBgActorManager::at(this);
     if this != 0 {
         bg_actor_manager.set_unk_0(W70_ACTOR_VTABLE as u32);
-        let count = crate::game::layouts::RecDBgActorManagerDestructThis::at(this as usize).unk_3c();
-        let base = bg_actor_manager.unk_38() as usize;
-        for index in 0..count.max(0) as usize {
-            let entry = base + index * 0xc;
+        // observed: count and table are read again for every entry.
+        let mut index = 0i32;
+        while index < crate::game::layouts::RecDBgActorManagerDestructThis::at(this as usize).unk_3c() as i32 {
+            let entry = bg_actor_manager.unk_38() as usize + index as usize * 0xc;
             if DBgActorManagerCBgObj::at(entry).unk_0() != 0xffff {
                 if DBgActorManagerCBgObj::at(entry as usize).actor_handle() != 0 {
                     crate::platform::in_frame(0x8007_EB70, || d_bg_actor_manager_bg_obj_delete_actor(entry));
                 }
                 d_bg_actor_manager_bg_obj_init(entry);
             }
+            index += 1;
         }
         let context = call0_ret(TILEMAP_HEAP_ID);
         if bg_actor_manager.unk_18() != context {

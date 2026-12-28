@@ -1184,20 +1184,16 @@ pub unsafe fn resolve_landing_8077e760(actor: usize) {
 
     // observed: `bl 0x807811C0` (loads +0x200/+0x204, then `b 0x80781880`);
     // 0x80781180 is the tail of the previous function.
-    let aligned = abi_call3!(
-        crate::platform::rel(0x8078_11C0),
-        actor,
-        (sub_player.unk_200() as u32),
-        sub_player.unk_204()
-    );
+    // Called once at 0x8077E7C0 and again at 0x8077E7E8, each only when the
+    // tests before it get there.
     let rebind = sub_player.unk_210() == 0
-        && (sub_player.unk_20c() == 0 || aligned != 0);
+        && (sub_player.unk_20c() == 0 || abi_call1!(crate::platform::rel(0x8078_11C0), actor) != 0);
     if rebind {
         crate::platform::in_frame(crate::platform::rel(0x8077_FB20u32), || enter_sub_player_state_five_8077fb20(actor));
         return;
     }
 
-    if sub_player.unk_20c() == 1 && aligned == 0 {
+    if sub_player.unk_20c() == 1 && abi_call1!(crate::platform::rel(0x8078_11C0), actor) == 0 {
         let branch = sub_player.unk_26c();
         if branch == 0 {
             crate::platform::in_frame(crate::platform::rel(0x8077_E9D0u32), || start_respawn_sequence_8077e9d0(actor));

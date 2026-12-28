@@ -1717,12 +1717,14 @@ pub unsafe fn execute_806d09b0(this: usize) {
             } else if state == 1 {
                 abi_call2!(crate::platform::rel(0x806D_0410), this, 0);
                 let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+                let sound_object = platform::read_u32(0x8042_9D60);
+                let sound_actor_id = ActUnk806cfb30::at(this).unk_0();
                 abi_call2!(0x8006_A4B0, position.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
                 abi_call5!(
                     0x8019_9390,
-                    platform::read_u32(0x8042_9D60),
+                    sound_object,
                     0x2B0,
-                    ActUnk806cfb30::at(this).unk_0(),
+                    sound_actor_id,
                     position.as_mut_ptr(),
                     0
                 );
@@ -1738,12 +1740,14 @@ pub unsafe fn execute_806d09b0(this: usize) {
                         .wrapping_add(angle)) as i16);
                 advance_sway(this, 0x40, 0x180);
                 let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+                let sound_object = platform::read_u32(0x8042_9D60);
+                let sound_actor_id = ActUnk806cfb30::at(this).unk_0();
                 abi_call2!(0x8006_A4B0, position.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
                 abi_call5!(
                     0x8019_9390,
-                    platform::read_u32(0x8042_9D60),
+                    sound_object,
                     0x2B0,
-                    ActUnk806cfb30::at(this).unk_0(),
+                    sound_actor_id,
                     position.as_mut_ptr(),
                     0
                 );
@@ -1820,13 +1824,15 @@ pub unsafe fn execute_806d09b0(this: usize) {
         DBaseActor::at(this).pos().set_x(new_x);
         if moving && new_x != DBaseActor::at(this).prev_pos().x() {
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+            let sound_object = platform::read_u32(0x8042_9D60);
+            let sound_actor_id = ActUnk806cfb30::at(this).unk_0();
             abi_call2!(0x8006_A4B0, position.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
             let scaled = (platform::read_f32(crate::platform::rel(0x807C_B4C0)) * lean) as i32 as i16;
             abi_call6!(
                 0x8019_95A0,
-                platform::read_u32(0x8042_9D60),
+                sound_object,
                 0x2B1,
-                ActUnk806cfb30::at(this).unk_0(),
+                sound_actor_id,
                 position.as_mut_ptr(),
                 scaled as i32 as u32,
                 0

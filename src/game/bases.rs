@@ -4727,19 +4727,24 @@ pub(crate) unsafe fn worldmap_create(obj: usize, name: u32, vec: &[f32; 3]) {
 /// `0x8071D948`/`0x8071D960`).
 #[inline]
 pub(crate) unsafe fn play_worldmap_sound(this: usize, id: u32) {
-    let mut source = crate::platform::GuestLocal::new( [call_f32_0(0x800B_30C0), call_f32_0(0x800B_30E0)]);
+    // observed at all four sites (e.g. 0x8071E0BC): y is asked before x, and the
+    // sound object and the actor id are read before the conversion.
+    let centre_y = call_f32_0(0x800B_30E0);
+    let centre_x = call_f32_0(0x800B_30C0);
+    let mut source = crate::platform::GuestLocal::new( [centre_x, centre_y]);
+    let sound = platform::read_u32(0x8042_9D60);
+    let actor_id = platform::read_u32(this);
     let mut normalised = crate::platform::GuestLocal::new( [0.0f32; 2]);
     abi_call2!(
         0x8006_A3F0,
         normalised.as_mut_ptr() as u32,
         source.as_mut_ptr() as u32
     );
-    let sound = platform::read_u32(0x8042_9D60);
     abi_call5!(
         0x8019_9390,
         sound,
         id,
-        platform::read_u32(this),
+        actor_id,
         normalised.as_ptr() as u32,
         0
     );

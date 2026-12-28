@@ -790,6 +790,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_disappear(actor: usize) {
                 scale.as_mut_ptr() as u32,
             );
             let mut sound_position = GuestLocal::new([0u32; 5]);
+            let sound_object = platform::read_u32(ENEMY_SOUND);
             call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
                 sound_position.as_mut_ptr() as u32,
@@ -797,7 +798,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_disappear(actor: usize) {
             );
             call4(
                 SND_OBJCT_CMN_EMY_START_SOUND,
-                platform::read_u32(ENEMY_SOUND),
+                sound_object,
                 0x221,
                 sound_position.as_mut_ptr() as u32,
                 0,

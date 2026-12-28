@@ -206,10 +206,11 @@ pub unsafe fn da_en_killer_execute_state_move(this: usize) {
                     0,
                 );
                 let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+                let sound_object = platform::read_u32(W107_SOUND_MANAGER);
                 call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
                 call4(
                     SND_OBJCT_CMN_EMY_START_SOUND,
-                    platform::read_u32(W107_SOUND_MANAGER),
+                    sound_object,
                     0x1BF,
                     position.as_mut_ptr() as u32,
                     0,

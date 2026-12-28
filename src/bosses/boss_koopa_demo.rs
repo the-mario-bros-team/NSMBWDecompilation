@@ -1201,12 +1201,14 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
                 && (DBaseActor::at(actor).unk_778().to_bits() as i32) < 4;
             let pair = crate::platform::GuestLocal::at_frame(0x28, [across, along]);
             let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 8]);
+            let sound_object = platform::read_u32(0x8042_9D60);
+            let sound_actor_id = platform::read_u32(this);
             abi_call2!(0x8006_A3F0, record.as_mut_ptr(), pair.as_ptr());
             abi_call6!(
                 0x8019_95A0,
-                platform::read_u32(0x8042_9D60),
+                sound_object,
                 0x5D6,
-                platform::read_u32(this),
+                sound_actor_id,
                 record.as_ptr(),
                 flagged as u32,
                 0

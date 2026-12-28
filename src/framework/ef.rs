@@ -41,7 +41,7 @@ pub unsafe fn stage_effect_entry_destroy(entry: usize, size: i32) -> usize {
     if entry != 0 {
         platform::call2(0x802D_7B20, entry as u32, 0);
         if size > 0 {
-            platform::call1(DELETE, entry as u32);
+            platform::call1(0x802B_9280, entry as u32);
         }
     }
     entry

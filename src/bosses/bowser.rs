@@ -62,6 +62,8 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
     let a = actor as u32;
     let model = actor + DaEnBossKoopa::OFFSET_MODEL;
 
+    // observed 0x80C22CF8: the lookup comes before the array is constructed.
+    let related_actor = platform::call2(0x8016_2D50, 0x17, 0) as usize;
     // observed: ten spawn positions (3 floats each) and their animation handles.
     let mut positions = crate::platform::GuestLocal::new( [0f32; 30]);
     let mut handles = [0u32; 10];
@@ -74,15 +76,14 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
         10,
     );
 
-    let related_actor = platform::call2(0x8016_2D50, 0x17, 0) as usize;
     let table = crate::platform::rel(0x80C6_13D8usize);
     let count = platform::read_i32(crate::platform::rel(0x80C6_17F8));
     // inferred: table[1] is a scalar compared with actor +0xB4 in one branch.
     let table_scalar = platform::read_f32(crate::platform::rel(0x80C5_7CE8) + 4);
     let mut spawn_count: usize = 0;
-    // observed: the loop writes this register each test; it survives with the
-    // value from 0x80C61D9C when no spawn branch runs.
-    let mut hit_count = platform::read_u32(crate::platform::rel(0x80C6_1D9C));
+    // observed 0x80C231BC: `lwz r25,0x9c4(r3)` after the loop; the found count of
+    // the spawn branch lives in r24 and does not reach the trail part.
+    let hit_count = platform::read_u32(crate::platform::rel(0x80C6_1D9C));
 
     let mut slot = actor;
     let mut index = 0;
@@ -125,9 +126,8 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
                     10,
                     hits.as_mut_ptr() as u32,
                 );
-                hit_count = found;
                 let mut k = 0usize;
-                while k < found as usize && k < 10 {
+                while (k as i32) < found as i32 && k < 10 {
                     let out = if spawn_count > 9 {
                         platform::call1(0x800B_2ED0, 10) as usize
                     } else {
@@ -165,7 +165,7 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
                         // observed: `fmuls`/`fadds` in single precision, then
                         // `bl 0x802E8868` (sqrt, `f64`) and `frsp`; not 0x801C14C0.
                         let dist = call_f64_ret(0x802E_8868, (dx * dx + dy * dy) as f64);
-                        if (dist as f32) as f64 <= radius64 {
+                        if !((dist as f32) as f64 > radius64) {
                             let state = vcall1(other + DActor::OFFSET_VPTR, 0x3D4, other as u32);
                             if state == 0 {
                                 vcall3(other + DActor::OFFSET_VPTR, 0x3F4, other as u32, a, 1);
@@ -188,16 +188,14 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
                 let dy = origin[1] - p1[1];
                 // observed: as above, `bl 0x802E8868` on `dx*dx + dy*dy`.
                 let dist = call_f64_ret(0x802E_8868, (dx * dx + dy * dy) as f64);
-                if (dist as f32) as f64 <= radius64 {
+                if !((dist as f32) as f64 > radius64) {
                     let kind = (FBase::at(other).profile_name() as i16);
-                    // observed 0x80C2300C/0x80C23058/0x80C23080/0x80C230CC/
-                    // 0x80C230F4/0x80C23140/0x80C23168: every slot-0x14/0x18
-                    // argument is `addi r4,r28|r29|r30|r31,0` on a register the
-                    // prologue cleared with `lis rX,0` (0x80C22D48..0x80C22D54),
-                    // i.e. a null tag, not a data pointer.
+                    // observed 0x80C22D48..0x80C22D54: `lis` with a relocation against
+                    // d_basesNP; the arguments are the state ids 0x808290F4,
+                    // 0x8082C83C, 0x8082D8E8 and 0x8082D710.
                     if kind == 0x113 {
                         if table_scalar as f64 == DBaseActor::at(other).pos().z() as f64 {
-                            vcall2(other + DBaseActor::OFFSET_UNK_394, 0x18, (other + DBaseActor::OFFSET_UNK_394) as u32, 0);
+                            vcall2(other + DBaseActor::OFFSET_UNK_394, 0x18, (other + DBaseActor::OFFSET_UNK_394) as u32, crate::platform::rel(0x8082_90F4));
                         }
                     } else if kind == 0x105 {
                         if DBaseActor::at(other).pos().x()
@@ -206,13 +204,13 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
                         {
                             let list = vcall1(other + DBaseActor::OFFSET_UNK_394, 0x28, (other + DBaseActor::OFFSET_UNK_394) as u32)
                                 as usize;
-                            let tag = vcall2(list, 0x14, list as u32, 0);
+                            let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x8082_C83C));
                             if tag == 0 {
                                 vcall2(
                                     other + DBaseActor::OFFSET_UNK_394,
                                     0x18,
                                     (other + DBaseActor::OFFSET_UNK_394) as u32,
-                                    0,
+                                    crate::platform::rel(0x8082_C83C),
                                 );
                             }
                         }
@@ -223,13 +221,13 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
                         {
                             let list = vcall1(other + DBaseActor::OFFSET_UNK_394, 0x28, (other + DBaseActor::OFFSET_UNK_394) as u32)
                                 as usize;
-                            let tag = vcall2(list, 0x14, list as u32, 0);
+                            let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x8082_D8E8));
                             if tag == 0 {
                                 vcall2(
                                     other + DBaseActor::OFFSET_UNK_394,
                                     0x18,
                                     (other + DBaseActor::OFFSET_UNK_394) as u32,
-                                    0,
+                                    crate::platform::rel(0x8082_D8E8),
                                 );
                             }
                         }
@@ -240,9 +238,9 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
                     {
                         let list =
                             vcall1(other + DBaseActor::OFFSET_UNK_394, 0x28, (other + DBaseActor::OFFSET_UNK_394) as u32) as usize;
-                        let tag = vcall2(list, 0x14, list as u32, 0);
+                        let tag = vcall2(list, 0x14, list as u32, crate::platform::rel(0x8082_D710));
                         if tag == 0 {
-                            vcall2(other + DBaseActor::OFFSET_UNK_394, 0x18, (other + DBaseActor::OFFSET_UNK_394) as u32, 0);
+                            vcall2(other + DBaseActor::OFFSET_UNK_394, 0x18, (other + DBaseActor::OFFSET_UNK_394) as u32, crate::platform::rel(0x8082_D710));
                         }
                     }
                 }
@@ -324,7 +322,7 @@ pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
                 let dy = positions[consumed * 3 + 1] - trail[record * 3 + 1];
                 let mut delta = crate::platform::GuestLocal::new( [dx, dy, table_z]);
                 let dist = call_f32_1(0x801C_14C0, delta.as_mut_ptr() as u32) as f64;
-                if dist <= distance_limit {
+                if !(dist > distance_limit) {
                     let rec = actor + record * 0x140;
                     if platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10D4) < max_index {
                         if platform::read_u8(crate::platform::rel(0x80C6_1DAC)) == 0 {

@@ -674,10 +674,11 @@ pub unsafe fn da_gabon_rock_execute_state_roll(actor: usize) {
             platform::in_frame(rel(0x8068_C720u32), || gabon_rock_spawn_landing_smoke_8068c720(actor));
             let volume = gabon_rock_sound_volume_from_speed_8068c400(actor);
             let mut sample = GuestLocal::new([0u32; 2]);
+            let sound_object = platform::read_u32(0x8042_9D60);
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, body.pos().addr as usize);
             abi_call5!(
                 0x8019_8FC0,
-                platform::read_u32(0x8042_9D60),
+                sound_object,
                 0x2D8,
                 sample.as_ptr() as u32,
                 volume as i16,
@@ -693,10 +694,11 @@ pub unsafe fn da_gabon_rock_execute_state_roll(actor: usize) {
             let volume = gabon_rock_sound_volume_from_speed_8068c400(actor);
             let handle = fbase.id();
             let mut sample = GuestLocal::new([0u32; 2]);
+            let sound_object = platform::read_u32(0x8042_9D60);
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, body.pos().addr as usize);
             abi_call6!(
                 0x8019_95A0,
-                platform::read_u32(0x8042_9D60),
+                sound_object,
                 0x2D7,
                 handle,
                 sample.as_ptr() as u32,
@@ -1223,10 +1225,11 @@ pub unsafe fn gabon_rock_play_sound_2d8_and_set_mode_2_8068c140(actor: usize, ar
     if state == 0 {
         let volume = gabon_rock_sound_volume_from_speed_8068c400(actor);
         let mut sample = GuestLocal::new([0u32; 2]);
+        let sound_object = platform::read_u32(0x8042_9D60);
         abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, body.pos().addr as usize);
         abi_call5!(
             0x8019_8FC0,
-            platform::read_u32(0x8042_9D60),
+            sound_object,
             0x2D8,
             sample.as_ptr() as u32,
             volume as i16,

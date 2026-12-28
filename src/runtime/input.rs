@@ -5463,7 +5463,7 @@ pub unsafe fn bta_hh_sdp_cback(status: u32, result: u16, event: usize) {
             0x8020_013C,
             control as u32,
             BtaHhEventMsg801f6480::at(event).unk_64() as u32,
-        ) == 0
+        ) & 0xFF == 0
         {
             message[0] = 0xFF;
         } else if BTAHHDeviceCB::at(control).unk_16() == 0xFF {
@@ -5640,12 +5640,11 @@ pub unsafe fn bta_hh_start_sdp(control: usize, event: usize) {
 /// high - the branch conditions and callback payload layout are explicit.
 pub unsafe fn bta_hh_sdp_cmpl(control: usize, status: usize) {
     if bta_trace_level() > 4 {
-        platform::call4(
-            BTA_TRACE_2,
+        platform::call3(
+            BTA_TRACE_1,
             0x504,
             0x8034_7850, // "bta_hh_sdp_cmpl: status 0x%02X"
             platform::read_u8(status) as u32,
-            0,
         );
     }
 
@@ -5670,7 +5669,7 @@ pub unsafe fn bta_hh_sdp_cmpl(control: usize, status: usize) {
             if failed != 0 {
                 if bta_trace_level() > 4 {
                     platform::call3(
-                        BTA_TRACE_0,
+                        BTA_TRACE_1,
                         0x504,
                         0x8034_7870,
                         failed as u32, // "bta_hh_sdp_cmpl: HID_HostOpenDev"
@@ -14018,7 +14017,8 @@ pub unsafe fn wu_di_register_device(bd_addr: u32) {
         WUD_NAME_RVL_CNT as u32,
         0x10,
     ) == 0;
-    let is_board = platform::call3(
+    // observed 0x801F453C: the second name is compared only when the first differs.
+    let is_board = !is_remote && platform::call3(
         BTA_MEMCMP,
         record as u32,
         WUD_NAME_RVL_WBC as u32,
@@ -16228,7 +16228,7 @@ pub unsafe fn bta_dm_discover(request: usize) {
             BTM_READ_REMOTE_NAME,
             BTA_DM_LOCAL_BDADDR as u32,
             0x801F_BFB0usize as u32,
-        ) != 1
+        ) & 0xFF != 1
         {
             bta_sys_stop_timer(BTA_DM_TIMER_NODE);
             let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
@@ -16309,7 +16309,7 @@ pub unsafe fn bta_dm_inq_cmpl(record: usize) {
                         BTM_READ_REMOTE_NAME,
                         (cur + 2) as u32,
                         0x801F_BF24usize as u32,
-                    ) != 1
+                    ) & 0xFF != 1
                     {
                         bta_sys_stop_timer(BTA_DM_TIMER_NODE);
                         let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
@@ -16874,8 +16874,9 @@ pub unsafe fn bta_dm_inq_results_cb(record: usize) {
         platform::write_u8(base + 10, 0);
     }
     platform::call2(bta_dm_app_callback(), 0, base as u32);
+    // observed 0x801FBE7C: the flag the callback left in the payload is stored.
     if inquiry != 0 {
-        BtaDmInqRecord801fb1d8::at(inquiry).set_unk_10(0);
+        BtaDmInqRecord801fb1d8::at(inquiry).set_unk_10(platform::read_u8(base + 10));
     }
 }
 
@@ -22795,7 +22796,7 @@ pub unsafe fn uusb_register(arg: u32) {
             platform::write_u8(HID_STATE_MODE, 2);
             platform::write_u8(HID_TX_TAG, 0x82);
             platform::write_u8(HID_RX_TAG, 0x81);
-            platform::write_u8(HID_RX_ARMED, 0);
+            platform::write_u8(HID_STATE_TAIL, 0);
             gki_init_q(HID_TX_QUEUE);
             platform::write_u8(HID_TX_INFLIGHT, 0);
             gki_init_q(HID_RX_QUEUE);
@@ -22804,7 +22805,8 @@ pub unsafe fn uusb_register(arg: u32) {
             platform::write_u8(HID_POOL_A, tx_pool as u8);
             let rx_pool = platform::in_frame(0x801F_7AA0, || gki_create_pool(0x708, 0x1E, 1, 0));
             platform::write_u8(HID_POOL_B, rx_pool as u8);
-            if tx_pool != u32::MAX && rx_pool != u32::MAX {
+            // observed 0x801F9650/0x801F965C: the stored bytes are compared with 0xFF.
+            if tx_pool as u8 != 0xFF && rx_pool as u8 != 0xFF {
                 platform::in_frame(0x801F_8760, || gki_disable());
                 platform::write_u8(HID_STATE_STATUS, 4);
                 gki_enable();

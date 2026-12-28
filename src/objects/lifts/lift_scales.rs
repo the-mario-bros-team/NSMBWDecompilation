@@ -326,12 +326,14 @@ pub unsafe fn execute_state_hold_move(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
         ]);
+        let sound_object = platform::read_u32(0x8042_9D60);
+        let sound_actor_id = FBase::at(this).id();
         abi_call2!(0x8006_A4B0, out.as_mut_ptr(), cue.as_mut_ptr());
         abi_call5!(
             0x8019_9390,
-            platform::read_u32(0x8042_9D60),
+            sound_object,
             0x2B5u32,
-            FBase::at(this).id(),
+            sound_actor_id,
             out.as_mut_ptr(),
             0u32
         );
@@ -432,6 +434,7 @@ pub unsafe fn load_lift_scales_resources_806d96a0(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3F0);
 
+    let kassha = abi_call2!(0x8023_9E30, actor + DaLiftScales::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x807F_B758u32));
     let mut kassha_b = crate::platform::GuestLocal::new( [kassha]);
     abi_call6!(
         0x8016_9D90,
@@ -455,6 +458,7 @@ pub unsafe fn load_lift_scales_resources_806d96a0(actor: usize) {
         1,
         0
     );
+    let line_a = abi_call2!(0x8023_9E30, actor + DaLiftScales::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x807F_B76Cu32));
     let mut line_a_second = crate::platform::GuestLocal::new( [line_a]);
     abi_call6!(
         0x8016_9D90,

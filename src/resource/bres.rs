@@ -12186,6 +12186,7 @@ pub unsafe fn nw4r_db_print_context(kind: u32, context: usize, dsisr: u32, dar: 
         platform::in_frame(0x8023_4F40, || nw4r_db_show_main_info(kind, context, dsisr, dar));
     }
 
+    let mask = platform::read_u16(CONSOLE_FRAME_MODE);
     if (mask & 2) != 0 {
         platform::call1(REPORT, EXC_FMT_GPR);
         platform::call1(REPORT, EXC_FMT_RULE);
@@ -12212,6 +12213,7 @@ pub unsafe fn nw4r_db_print_context(kind: u32, context: usize, dsisr: u32, dar: 
         );
     }
 
+    let mask = platform::read_u16(CONSOLE_FRAME_MODE);
     if (mask & 8) != 0 {
         platform::call1(REPORT, EXC_FMT_SRR0_MAP);
         platform::call1(REPORT, EXC_FMT_SRR0_RULE);
@@ -12232,11 +12234,13 @@ pub unsafe fn nw4r_db_print_context(kind: u32, context: usize, dsisr: u32, dar: 
         }
     }
 
+    let mask = platform::read_u16(CONSOLE_FRAME_MODE);
     if (mask & 4) != 0 {
         platform::call1(REPORT, EXC_FMT_GPR_MAP);
         platform::in_frame(0x8023_5180, || nw4r_db_show_gprmap(context));
     }
 
+    let mask = platform::read_u16(CONSOLE_FRAME_MODE);
     if (mask & 0x10) != 0 {
         platform::call1(REPORT, EXC_FMT_FPR);
         platform::in_frame(0x8023_52A0, || nw4r_db_show_float(context));
@@ -12250,6 +12254,7 @@ pub unsafe fn nw4r_db_print_context(kind: u32, context: usize, dsisr: u32, dar: 
         );
     }
 
+    let mask = platform::read_u16(CONSOLE_FRAME_MODE);
     if (mask & 0x20) != 0 {
         platform::call1(REPORT, EXC_FMT_TRACE);
         platform::call1(REPORT, EXC_FMT_TRACE_RULE);

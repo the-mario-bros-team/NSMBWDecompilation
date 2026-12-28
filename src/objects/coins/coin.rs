@@ -656,6 +656,7 @@ pub unsafe fn execute_state_down(this: usize) {
             DaEnCoin::at(this).set_bounce_phase(phase + 1);
             if phase + 1 == 1 {
                 let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+                let sound_object = platform::read_u32(W117_DAT_80429D60);
                 call2(
                     W117_FN_8006A4B0,
                     position.as_mut_ptr() as u32,
@@ -663,7 +664,7 @@ pub unsafe fn execute_state_down(this: usize) {
                 );
                 call4(
                     W117_FN_80198C30,
-                    platform::read_u32(W117_DAT_80429D60),
+                    sound_object,
                     0x23A,
                     position.as_mut_ptr() as u32,
                     0,

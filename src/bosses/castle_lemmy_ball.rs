@@ -544,10 +544,11 @@ pub unsafe fn da_castle_lemmy_ball_initialize_state_fill_air(this: usize) {
     call_f32_u32(0x8016_8FE0, frame, (this + DaCastleLemmyBall::OFFSET_CHR_ANIM) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+    let sound_object = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, position.as_mut_ptr() as usize, this + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
-        platform::read_u32(0x8042_9D60),
+        sound_object,
         0x54B,
         position.as_ptr() as usize,
         0

@@ -81,6 +81,7 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
         if togetekkyu.unk_560() == 0 {
             let volume = big_togetekkyu_scaled_max_abs_speed_80a14de0(this);
             let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 16]);
+            let sound_object = platform::read_u32(DAT_80429D60);
             call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
                 position.as_mut_ptr() as u32,
@@ -88,7 +89,7 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
             );
             call5(
                 FN_80198FC0,
-                platform::read_u32(DAT_80429D60),
+                sound_object,
                 0x2D6,
                 position.as_mut_ptr() as u32,
                 // observed: `extsh r6,r30` at 0x80A14F7C - the volume is a `s16` argument.
@@ -140,6 +141,8 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
     if read_f32(crate::platform::rel(DAT_80B2B0EC)) != crate::game::layouts::DBaseActor::at(this as usize).speed().x() {
         let volume = big_togetekkyu_scaled_max_abs_speed_80a14de0(this);
         let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
+        let sound_object = platform::read_u32(DAT_80429D60);
+        let sound_actor_id = platform::read_u32(this);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
@@ -147,9 +150,9 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
         );
         call6(
             FN_801995A0,
-            platform::read_u32(DAT_80429D60),
+            sound_object,
             0x2D5,
-            platform::read_u32(this),
+            sound_actor_id,
             position.as_mut_ptr() as u32,
             // observed: `extsh r7,r30` at 0x80A1508C - the volume is a `s16` argument.
             (volume as i16) as i32 as u32,
@@ -758,6 +761,7 @@ pub unsafe fn big_togetekkyu_reverse_facing_and_turn_sound_80a15310(this: usize)
 
     let volume = big_togetekkyu_scaled_max_abs_speed_80a14de0(this);
     let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
+    let sound_object = platform::read_u32(DAT_80429D60);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
@@ -765,7 +769,7 @@ pub unsafe fn big_togetekkyu_reverse_facing_and_turn_sound_80a15310(this: usize)
     );
     call5(
         FN_80198FC0,
-        platform::read_u32(DAT_80429D60),
+        sound_object,
         0x2D6,
         position.as_mut_ptr() as u32,
         volume as u32,
