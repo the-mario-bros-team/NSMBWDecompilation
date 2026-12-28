@@ -129,10 +129,10 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
     let koopa_jr = DaWmKoopaJr::at(this);
     let body = DBaseActor::at(this);
     // observed: the entry loads; the r3 receiver survives the f31 spill.
-    let player = platform::read_u32(0x8042_A1A0) as usize;
-    let wm_player = DaWmPlayer::at(player);
-    let world = platform::read_u32(0x8042_A27C) as usize;
-    let manager = platform::read_u32(0x8042_A26C) as usize;
+    // Every arm loads the manager pointers right before the call that uses them.
+    let player = || platform::read_u32(0x8042_A1A0) as usize;
+    let world = || platform::read_u32(0x8042_A27C) as usize;
+    let manager = || platform::read_u32(0x8042_A26C) as usize;
     let state = koopa_jr.unk_340();
 
     // observed: `vcall(+0x60, 0x68)(this)` closes most states.
@@ -145,7 +145,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                 0x8010_0200,
                 target.as_mut_ptr() as u32,
                 platform::read_u32(0x8042_A18C),
-                wm_player.unk_22c()
+                DaWmPlayer::at(player()).unk_22c()
             );
             koopa_jr.set_unk_344(target[0]);
             koopa_jr.set_unk_348(target[1]);
@@ -173,11 +173,11 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
             koopa_jr.set_unk_350(timer);
             if timer == 0 {
                 call_f32x2(crate::platform::rel(0x8075_F9E0), 1.0, 0.0);
-                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x3F, body.pos().addr, 1);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world(), 0x3F, body.pos().addr, 1);
             }
             if abi_call1!(D_WM_DEMO_ACTOR_PROC_DEMO_JUMP_BASE, this) != 0 {
-                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x40, body.pos().addr, 1);
-                abi_call5!(D_WM_EFFECT_MANAGER_PLAY_EFFECT, manager, 0xC, body.pos().addr, 0, 0);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world(), 0x40, body.pos().addr, 1);
+                abi_call5!(D_WM_EFFECT_MANAGER_PLAY_EFFECT, manager(), 0xC, body.pos().addr, 0, 0);
                 crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 0.5, 0.0, this as u32, 4);
                 koopa_jr.set_unk_340(2);
             }
@@ -191,7 +191,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                 abi_call2!(0x800F_6410, this, up.as_ptr() as u32);
                 koopa_jr.set_unk_35c((abi_call6!(
                         0x8010_3410,
-                        manager,
+                        manager(),
                         2,
                         this + 0x1A8,
                         crate::platform::rel(STR_KOOPAJR_ALL_ROOT),
@@ -210,7 +210,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                     abi_call1!(exit(), this);
                 } else {
                     if koopa_jr.unk_35c() >= 0 {
-                        abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager, (koopa_jr.unk_35c() as u32));
+                        abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager(), (koopa_jr.unk_35c() as u32));
                         koopa_jr.set_unk_35c(-1);
                     }
                     // observed: the `0x43300000` ladder converts the literal 10,
@@ -218,7 +218,8 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                     let step = platform::read_f32(crate::platform::rel(0x807C_F258))
                         / 10.0f32
                         * platform::read_f32(0x8042_DCDC);
-                    koopa_jr.set_unk_350(timer - 1);
+                    // observed: loaded again after the call (0x8076DD50).
+                    koopa_jr.set_unk_350(koopa_jr.unk_350() - 1);
                     abi_call3!(0x800F_64C0, this, step as i32 as i16 as u32, 1);
                     body.set_forward_speed(0.0);
                 }
@@ -235,9 +236,10 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                             (this + 0x220) as u32,
                         ) != 0)
                 {
-                    abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x41, body.pos().addr, 1);
+                    abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world(), 0x41, body.pos().addr, 1);
                 }
-                koopa_jr.set_unk_350(timer - 1);
+                // observed: loaded again after the calls (0x8076DCB0).
+                koopa_jr.set_unk_350(koopa_jr.unk_350() - 1);
                 abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
                 abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
                 let probe = crate::platform::GuestLocal::new( [
@@ -258,7 +260,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
             if koopa_jr.unk_35c() < 0 {
                 koopa_jr.set_unk_35c((abi_call6!(
                         0x8010_3410,
-                        manager,
+                        manager(),
                         2,
                         this + 0x1A8,
                         crate::platform::rel(STR_KOOPAJR_ALL_ROOT),
@@ -280,7 +282,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
             // observed: `dVar7` is 200.0 here, so this is `200.0 < distance`.
             if f32_of_f32(0x802B_E470, squared) > platform::read_f32(crate::platform::rel(0x807C_F1DC)) {
                 if koopa_jr.unk_35c() >= 0 {
-                    abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager, (koopa_jr.unk_35c() as u32));
+                    abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager(), (koopa_jr.unk_35c() as u32));
                     koopa_jr.set_unk_35c(-1);
                 }
                 abi_call1!(exit(), this);
@@ -303,14 +305,15 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                 let tilt = crate::platform::GuestLocal::new( [-1.0f32, 0.0, 0.0]);
                 abi_call2!(0x800F_6410, this, tilt.as_ptr() as u32);
                 abi_call1!(exit(), this);
-                koopa_jr.set_unk_350(timer + 1);
+                // observed: loaded again after the virtual call (0x8076DF60).
+                koopa_jr.set_unk_350(koopa_jr.unk_350() + 1);
             }
             koopa_jr.set_unk_350(koopa_jr.unk_350() - 1);
         }
         7 => {
             crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 5);
-            abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x42, body.pos().addr, 1);
-            abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x43, body.pos().addr, 1);
+            abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world(), 0x42, body.pos().addr, 1);
+            abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world(), 0x43, body.pos().addr, 1);
             koopa_jr.set_unk_344(body.pos().x());
             koopa_jr.set_unk_348(body.pos().y());
             koopa_jr.set_unk_34c(body.pos().z());
@@ -330,8 +333,8 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                     (this + 0x300) as u32,
                 ) != 0
             {
-                abi_call5!(D_WM_EFFECT_MANAGER_PLAY_EFFECT, manager, 0xC, body.pos().addr, 0, 0);
-                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x40, body.pos().addr, 1);
+                abi_call5!(D_WM_EFFECT_MANAGER_PLAY_EFFECT, manager(), 0xC, body.pos().addr, 0, 0);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world(), 0x40, body.pos().addr, 1);
             }
             if abi_call1!(FANM_IS_STOP, this + 0x300) != 0 {
                 koopa_jr.set_unk_340(9);
@@ -345,7 +348,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                 if koopa_jr.unk_35c() < 0 {
                     koopa_jr.set_unk_35c((abi_call6!(
                             0x8010_3410,
-                            manager,
+                            manager(),
                             2,
                             this + 0x1A8,
                             crate::platform::rel(STR_KOOPAJR_ALL_ROOT),
@@ -372,6 +375,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                     probe.as_ptr() as u32,
                     5
                 );
+                let player = player();
                 let done = ptr_at(ptr_at(player + 0x60) + 0x64);
                 if abi_call1!(done, player) != 0 {
                     abi_call1!(exit(), this);
@@ -408,7 +412,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                         (this + 0x220) as u32,
                     ) != 0)
             {
-                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x41, body.pos().addr, 1);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world(), 0x41, body.pos().addr, 1);
             }
             abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
             abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
@@ -425,7 +429,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                 body.set_forward_speed(0.0);
                 koopa_jr.set_unk_340(0xC);
                 if koopa_jr.unk_35c() >= 0 {
-                    abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager, (koopa_jr.unk_35c() as u32));
+                    abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager(), (koopa_jr.unk_35c() as u32));
                     koopa_jr.set_unk_35c(-1);
                 }
             }
@@ -448,7 +452,8 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                     t_obj3.unk_b0(),
                     t_obj3.unk_b4(),
                 ]);
-                let tilt = crate::platform::GuestLocal::new( [-1.0f32, 0.0, 0.0]);
+                // observed: 0.0, 0.0, -1.0 (0x8076E3E8..0x8076E3F0).
+                let tilt = crate::platform::GuestLocal::new( [0.0f32, 0.0, -1.0]);
                 call_f32x3_u32x5(
                     0x800F_69F0,
                     platform::read_f32(crate::platform::rel(0x807C_F1FC)),
@@ -461,8 +466,8 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                     tilt.as_ptr() as u32,
                 );
                 koopa_jr.set_unk_340(0xE);
-                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x44, body.pos().addr, 1);
-                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x45, body.pos().addr, 1);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world(), 0x44, body.pos().addr, 1);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world(), 0x45, body.pos().addr, 1);
             }
         }
         0xE => {
