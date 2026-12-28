@@ -121,9 +121,12 @@ def progress():
         raise ValueError("Contributor shares don't match their commit counts")
     replay = plain(next(block for block in SECTION.split("\n\n") if "[gate]" in block)).replace("\n", " ")
     next_step = plain(SECTION.split("**Next milestone** — ")[1].split("\n\n")[0]).replace("\n", " ")
+    recent_block = next((block for block in SECTION.split("\n\n") if block.startswith("Since ")), "")
+    recent_update = plain(recent_block).replace("\n", " ") if recent_block else ""
     return dict(as_of=str(DAY), rust_commit=SNAPSHOT, overall_estimate_percent=overall,
                 phases=phases, verification=verification, engine=engine, hooks=hooks, hook_totals=totals,
-                replay=replay, next=next_step, contributors=people, history=history(overall), sources=REFS)
+                replay=replay, next=next_step, recent_update=recent_update,
+                contributors=people, history=history(overall), sources=REFS)
 
 
 def findings():
@@ -267,7 +270,7 @@ def phase_table(info, compact=False):
         bar = meter(p["percent"], p["estimated"], colors[i])
         note = p["checkpoint"]
         if compact:
-            note = note.split(". ")[0].split(" across ")[0].rstrip(".") + "."
+            note = re.split(r"\.\s|;\s|\sacross\s", note, maxsplit=1)[0].rstrip(".") + "."
         body.append(f'<tr><th scope="row"><span class="rowname">{name}</span></th>'
                     f'<td>{bar}</td><td>{escape(note)}</td></tr>')
     return ('<div class="frame"><table class="phases" aria-label="Port milestones">'
@@ -336,6 +339,7 @@ def progress_page(info):
                     f'<td>{meter(row["percent"], precision=2)}</td>'
                     f'<td>{row["matched"]:,} / {row["translated"]:,}</td></tr>'
                     for row in info["hooks"] + [info["hook_totals"]])
+    recent = f'<p class="note">{escape(info["recent_update"])}</p>\n' if info.get("recent_update") else ""
     page("progress/", "Project progress", "Phase estimates, engine tests, Rust hooks and checkpoint history.", f"""
 <div class="wrap inner">
 <div class="heading"><h1>Project progress</h1><span>{icon('calendar')}{DATE}</span></div>
@@ -343,14 +347,14 @@ def progress_page(info):
 {phase_table(info)}
 <p class="note">≈ marks an estimate. The overall figure weights phases by
 <a href="{REFS['plan']}">planned sessions</a>. Phase 2 measures functions reached in its own sweep.</p>
-<h2>Verification checkpoints</h2>
+{recent}<h2>Verification checkpoints</h2>
 <div class="frame"><table class="phases" aria-label="Verification checkpoints">
 <colgroup><col><col><col></colgroup><tbody>{verification}</tbody></table></div>
 <p class="note">Changes are relative to the <a href="{REFS['previous']}">previous replay</a>.
 Compare the <a href="{REFS['baseline']}">original main-program list</a> with the
 <a href="{REFS['main-left']}">remaining cases</a>.</p>
 <h2>Engine systems</h2>
-<p class="intro">The next step is to {escape(info['next'])} <a href="{REFS['engine']}">Integration plan</a></p>
+<p class="intro"><strong>Next milestone:</strong> {escape(info['next'])} <a href="{REFS['engine']}">Integration plan</a></p>
 <div class="frame"><table class="systems"><thead><tr><th>System</th><th>Verified offline</th>
 <th>Next gameplay check</th></tr></thead><tbody>{systems}</tbody></table></div>
 <h2>Rust hooks by system</h2>
