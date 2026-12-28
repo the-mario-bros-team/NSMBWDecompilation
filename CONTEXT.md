@@ -392,6 +392,24 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (mothy), `mothy/staging` thirteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The 48 REL bodies and 1 `main.dol` body that pass `diff-test` with fewer than half of their branch outcomes
+  seen and are in `docs/rust-plan/phase2-unvalidated-link.txt` (`0x8062DF50`..`0x80C50C30`): 37 match, 12
+  errors written. A second reader read all 12 changed bodies in full (every hunk matches) and re-read 5
+  "match" bodies arm by arm (5 confirmed, no literal 0 hiding a relocated address).
+  - Can change behaviour: `0x8063CA70` (the pane pointer is loaded from the table before the flag byte at
+    `+0xBB` is written; the body used the table's address as the pane), `0x8076DA30` (state `0xD`: the last
+    vector to `0x800F69F0` is `(0, 0, -1)`, `0x8076E3E8`), `0x80792A20` (the rate vtable slot `+0xB4`
+    returns in f1 goes on to `0x801680E0`, `0x80792D00`).
+  - Reloads: `0x8062DF50`, `0x80642A20`, `0x80643040`, `0x806F2710`, `0x80705C60`, `0x807740D0`, `0x80AFB670`,
+    `0x80AFBFF0`. Harmless: `0x806DC660` (NaN gives 0), `0x8075BD20` (digit sign-extended before `- 48`).
+  - Seen, not changed (matters only if a callee changes the word): `0x80792A20` reads the three manager
+    pointers once at entry, the listing at each use (`0x80792AE4`, `B1C`, `B5C`, `BF0`, `CD4`, `D70`, `DEC`,
+    `E60`; in state 6 the sound pointer is loaded before the `+0xD0` call, `0x80792C90`); `0x807740D0` reads
+    `+0x3388` once before `0x800FCA50` (listing: `0x807743EC`, `0x80774450`, `0x80774494`), computes the table
+    once per node (listing: before every `0x800F57A0` call) and reads `name[0]` before `0x800F53A0` (listing:
+    after, `0x807741B0`); six other bodies in `src/enemies/pokey.rs` read the live mask once up front and
+    were not compared.
 - **2026-12-27, Claude (mothy), `mothy/staging` twelfth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   Second half of the low-coverage lane (91 `main.dol` bodies, `0x80205570`..`0x802EBE90`): 66 match, 25 errors
   written. A second reader confirmed every hunk and re-read 8 "match" bodies in full: 7 confirmed, 1 was
