@@ -1496,7 +1496,8 @@ pub unsafe fn cd_file_ctor_8008eb90(this: usize) -> u32 {
 pub unsafe fn cd_set_course_arc_name_8008ec90(world: u32, course: u32, name: usize) -> u32 {
     const SPRINTF: usize = 0x802E_17DC;
     const FORMAT: u32 = 0x8031_0E14;
-    call4(SPRINTF, name as u32, FORMAT, world.wrapping_add(1), course.wrapping_add(1))
+    // `r7` still holds the untouched world number; the format reads two values.
+    crate::platform::call5(SPRINTF, name as u32, FORMAT, world.wrapping_add(1), course.wrapping_add(1), world)
 }
 
 /// Empties all 16 curtain records.

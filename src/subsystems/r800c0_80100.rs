@@ -5959,7 +5959,7 @@ pub unsafe fn init_record_table_800f2d40(this: u32, source: u32, arg: u32) {
 pub unsafe fn find_course_no_800f31e0(this: u32, name: u32) -> u32 {
     let mut record = this.wrapping_add(4);
     for index in 0..192u32 {
-        if platform::call2(0x802E_1AB4, name, record.wrapping_add(4)) == 0 {
+        if platform::call2(0x802E_1AB4, record.wrapping_add(4), name) == 0 {
             return platform::read_u32((this + index * 0x54 + 0x4C) as usize);
         }
         record = record.wrapping_add(0x54);
@@ -5996,7 +5996,7 @@ pub unsafe fn find_course_no_800f31e0(this: u32, name: u32) -> u32 {
 pub unsafe fn find_point_by_name_and_get_link_800f3270(this: u32, name: u32, arg: u32) -> u32 {
     let mut record = this.wrapping_add(4);
     for index in 0..192u32 {
-        if platform::call2(0x802E_1AB4, name, record.wrapping_add(4)) == 0 {
+        if platform::call2(0x802E_1AB4, record.wrapping_add(4), name) == 0 {
             return platform::call2(0x800F_33C0, this + index * 0x54 + 4, arg);
         }
         record = record.wrapping_add(0x54);

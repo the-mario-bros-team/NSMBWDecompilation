@@ -4954,7 +4954,8 @@ pub unsafe fn homebutton_init_ax_sound(sound: usize, manager: usize, size: u32) 
         home_button.set_unk_14340(0);
         home_button.set_unk_14348(0);
 
-        if platform::call2(FN_8019F660, sound as u32, p32(manager + 0x1434C)) != 0 {
+        // `r5` and `r6` still hold what the clearing stores used.
+        if platform::call4(FN_8019F660, sound as u32, p32(manager + 0x1434C), p32(manager + 0x5C58), 0) != 0 {
             let mut wt_handle = crate::platform::GuestLocal::new( [0u32; 4]);
             if platform::call3(
                 FN_8019F700,

@@ -5,7 +5,7 @@
 //! and the static-array destructors of those files. Calls go to the original
 //! addresses.
 
-use crate::platform::{self, call0, call1, call2, call3, call4, call5, call6, call7, read_f32, read_u16, read_u32, read_u8, write_f32, write_u16, write_u32, write_u8};
+use crate::platform::{self, call0, call1, call2, call3, call4, call5, read_f32, read_u16, read_u32, read_u8, write_f32, write_u16, write_u32, write_u8};
 
 /// Constants in `.sdata2`.
 const FLOAT_ZERO_COUNTER: usize = 0x8042_CD50;
@@ -1562,6 +1562,9 @@ pub unsafe fn sc_stage_create_replay_path_801024a0(buffer: u32, root: u32, kind:
     const KIND_LETTERS: usize = 0x8042_D140;
     const VARIANT_LETTERS: usize = 0x8042_D13C;
     let name_slot = STRINGS.wrapping_add(36).wrapping_add(kind.wrapping_mul(4)) as usize;
+    // `number` (and the string base in the last form) stay in the argument
+    // registers behind the values the format reads.
+    let print8 = platform::guest_fn!(SNPRINTF, fn(u32, u32, u32, u32, u32, u32, u32, u32) -> u32);
     if kind == 1 {
         const BOOT: usize = 0x8031_5B90;
         let special = read_u8(BOOT + 0xC) == 2
@@ -1569,14 +1572,14 @@ pub unsafe fn sc_stage_create_replay_path_801024a0(buffer: u32, root: u32, kind:
             && read_u8(read_u32(SAVE_MANAGER) as usize + 0x380) != 0;
         let letter = read_u8(KIND_LETTERS + usize::from(special));
         let name = read_u32(name_slot);
-        call7(SNPRINTF, buffer, 29, STRINGS + 56, name, root, letter as i8 as u32, number.wrapping_add(1))
+        print8(buffer, 29, STRINGS + 56, name, root, letter as i8 as u32, number.wrapping_add(1), number)
     } else if kind == 4 {
         let letter = read_u8(VARIANT_LETTERS.wrapping_add(variant as usize));
         let name = read_u32(name_slot);
-        call7(SNPRINTF, buffer, 29, STRINGS + 56, name, root, letter as i8 as u32, number.wrapping_add(1))
+        print8(buffer, 29, STRINGS + 56, name, root, letter as i8 as u32, number.wrapping_add(1), number)
     } else {
         let name = read_u32(name_slot);
-        call6(SNPRINTF, buffer, 29, STRINGS + 80, name, root, number.wrapping_add(1))
+        print8(buffer, 29, STRINGS + 80, name, root, number.wrapping_add(1), STRINGS, number)
     }
 }
 

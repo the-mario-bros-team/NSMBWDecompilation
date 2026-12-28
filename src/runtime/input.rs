@@ -5557,10 +5557,11 @@ pub unsafe fn bta_hh_start_sdp(control: usize, event: usize) {
             ) as u8;
             if message[0] != 0 {
                 if bta_trace_level() > 4 {
-                    platform::call2(
-                        BTA_TRACE_0,
+                    platform::call3(
+                        BTA_TRACE_1,
                         0x504,
                         0x8034_7800, // "bta_hh_start_sdp: HID_HostGetSDP..."
+                        message[0] as u32,
                     );
                 }
                 message[0] = 7;
@@ -18100,7 +18101,7 @@ pub unsafe fn bta_hh_cback(handle: u32, event: u32, word0: u32, word1: u32) {
             let mut index = 0usize;
             while index < 16 {
                 let slot = HID_DEVICE_EVENT_SLOTS + index * 0x20;
-                if HidDeviceEventSlot801ff308::at(slot as usize).unk_e() == handle as u8 {
+                if HidDeviceEventSlot801ff308::at(slot as usize).unk_e() as u32 == handle {
                     HidDeviceEventSlot801ff308::at(slot as usize).set_unk_f(1);
                     break;
                 }

@@ -524,7 +524,7 @@
 use crate::game::layouts::{GXProjectionParams, GXStageState, GXViewportParams, MVec3, Mtx34, Mtx44, Quaternion};
 use crate::game::layouts::SettingsRecord801dc280;
 use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDCommandBlock, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDFileInfo, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, DVDQueueHead801cfa70, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, NANDBannerHeader801dafa0, NANDFile801d9320, NANDRequestBlock801d86e0, NANDStatusBlock801d91c0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WPADControlBlock, WpadPositionRecord801de010, WpadRingHeader801e4a40};
-use crate::platform::{self, call4, call6, call7};
+use crate::platform::{self, call4, call5, call6, call7};
 use crate::runtime::os::{
     call0_ret, disable_interrupts, enable_interrupts, restore_interrupts, sda2, SDA_BASE,
 };
@@ -1318,12 +1318,14 @@ pub unsafe fn dvd_change_disk_801cae90() {
     // the values captured for the ring record.
     let size_for_read = platform::read_u32(G_DISC_FST_SIZE_ADDR).wrapping_shl((!shift) & 2);
     let offset_for_read = platform::read_u32(G_DISC_FST_OFFSET_ADDR).wrapping_shr(shift);
-    call4(
+    // `r7` still holds the command block; the callee never uses it.
+    call5(
         DVD_LOW_READ_FST,
         DVDCommandBlock::at(command).unk_38(),
         (size_for_read.wrapping_add(0x1F)) & !0x1F,
         offset_for_read,
         DVD_FST_READ_CALLBACK,
+        command as u32,
     );
 }
 
@@ -7666,7 +7668,8 @@ unsafe fn dvd_state_step_read(state: usize, callback: u32, unencrypted: bool) {
     } else {
         0x801D_2F20
     };
-    platform::call4(read, dst, block.unk_1c(), position, callback);
+    // `r7` still holds the destination base; the callee never uses it.
+    platform::call5(read, dst, block.unk_1c(), position, callback, block.unk_18());
 }
 
 /// Handles one completion status for the DVD state machine.
@@ -25957,8 +25960,8 @@ pub unsafe fn nand_open_callback(result: i32, context: usize) {
         platform::write_u32(file, result as u32);
         NANDFile801d9320::at(file).set_unk_89(2);
         NANDFile801d9320::at(file).set_unk_8a(1);
-        let func = crate::platform::guest_fn!(callback, fn(u32));
-        func(0);
+        let func = crate::platform::guest_fn!(callback, fn(u32, u32));
+        func(0, context as u32);
     }
 }
 

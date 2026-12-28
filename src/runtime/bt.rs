@@ -22544,7 +22544,7 @@ pub unsafe fn hid_host_deregister() -> u32 {
         index += 1;
     }
 
-    platform::call0(L2CAP_DEREGISTER);
+    platform::in_frame(0x8021_2648, || hidh_conn_dereg());
     platform::write_u8(BTM_POOL_ENABLED, 0);
 
     0
@@ -27673,8 +27673,8 @@ pub unsafe fn btm_inq_find_bdaddr(bd_addr: u32) -> u32 {
     let mut record = buffer;
     let mut index = 0u32;
     while index < used {
-        if platform::read_u32(record) == platform::read_u32(BTM_INQ_COUNT_3238)
-            && platform::call3(COMPARE_BYTES, (record + 4) as u32, bd_addr, 6) == 0
+        if platform::call3(COMPARE_BYTES, (record + 4) as u32, bd_addr, 6) == 0
+            && platform::read_u32(record) == platform::read_u32(BTM_INQ_COUNT_3238)
         {
             return 1;
         }
@@ -28591,7 +28591,7 @@ pub unsafe fn gap_find_addr_name_cb(status_block: u32) {
             if record == 0 {
                 platform::write_u16(GAP_NAME_RESULT, 0x102);
             } else {
-                if platform::call2(0x8020_4A0C, record + 2, 0x8020_C800) == 1 {
+                if platform::call2(0x8020_4A0C, record + 2, 0x8020_C800) as u8 == 1 {
                     return;
                 }
                 // observed: `switch (*param_1 & 0xff)` - status is zero here.
@@ -28600,7 +28600,7 @@ pub unsafe fn gap_find_addr_name_cb(status_block: u32) {
         }
     } else {
         if platform::read_u8(GAP_LOG_LEVEL) > 3 {
-            platform::call2(LOG_2, 0x000E_0003, MSG_GAP_FIND_NAME_BAD);
+            platform::call3(LOG_2, 0x000E_0003, MSG_GAP_FIND_NAME_BAD, status as u32);
         }
         let mapped = match status as u8 {
             0 => 0u32,
@@ -42393,7 +42393,7 @@ pub unsafe fn l2_ca_connect_rsp(
     status: u16,
 ) -> u32 {
     if platform::read_u8(L2CAP_CONTEXT) > 2 {
-        platform::call2(LOG_5, 0x0008_0002, S_L2CA_CONN_RSP);
+        platform::call5(LOG_5, 0x0008_0002, S_L2CA_CONN_RSP, cid, result as u32, status as u32);
     }
     if platform::read_u8(L2CAP_CONTEXT) > 2 {
         call8(
