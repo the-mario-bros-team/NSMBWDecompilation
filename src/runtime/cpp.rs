@@ -10455,7 +10455,8 @@ pub unsafe fn egg_audio_rmt_speaker_mgr_setup_callback(pad: u32, mode: i32) {
         let head = platform::read_u32(AX_TASK_HEAD) as usize;
         let callback = crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).unk_8(head) as usize;
         if callback != 0 {
-            platform::call0(callback);
+            // observed 0x802D66E8: `bctrl` with r3 and r4 still the two arguments.
+            platform::call2(callback, pad, mode as u32);
         }
         platform::write_u8(AX_PAD_PENDING, platform::call1(0x801E_3420, 0) as u8);
     } else {
@@ -10500,7 +10501,8 @@ pub unsafe fn egg_audio_rmt_speaker_mgr_shutdown_callback(pad: u32, state: i32) 
         let head = platform::read_u32(AX_TASK_HEAD) as usize;
         let callback = crate::game::layouts::GlbAxTaskTableAt80424be8::at(AX_TASK_TABLE as usize).unk_8(head) as usize;
         if callback != 0 {
-            platform::call0(callback);
+            // observed 0x802D677C: `bctrl` with r3 and r4 still the two arguments.
+            platform::call2(callback, pad, state as u32);
         }
     } else {
         let head = platform::read_u32(AX_TASK_HEAD) as usize;

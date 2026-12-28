@@ -7812,7 +7812,7 @@ pub unsafe fn handle_position_file_support_request(
 /// * `a`..`d` - `param_1`..`param_4`; forwarded unchanged.
 ///
 /// # Returns
-/// Nothing.
+/// Whatever `0x802EC0F4` returns (`0`, `1` or `2`).
 ///
 /// # Side effects
 /// Whatever `0x802EC0F4` does; it is still untranslated (its fifth argument is
@@ -7824,9 +7824,10 @@ pub unsafe fn handle_position_file_support_request(
 /// # Confidence
 /// medium - the export shows only the forward; that the arguments pass through
 /// is `// inferred:` from the caller `read_console`, which supplies four.
-pub unsafe fn read_file(a: u32, b: u32, c: u32, d: u32) {
+pub unsafe fn read_file(a: u32, b: u32, c: u32, d: u32) -> u32 {
     // observed: `li r7,0xD1` before the branch; 0x802EC0F4 reads r7.
-    platform::call5(FN_802EC0F4, a, b, c, d, 0xD1);
+    // The branch is a tail call, so the caller gets its result in r3.
+    platform::call5(FN_802EC0F4, a, b, c, d, 0xD1)
 }
 
 /// Flush the cache range prepared by the caller (second entry point).
@@ -7842,7 +7843,7 @@ pub unsafe fn read_file(a: u32, b: u32, c: u32, d: u32) {
 /// * `a`..`d` - `param_1`..`param_4`; forwarded unchanged.
 ///
 /// # Returns
-/// Nothing.
+/// Whatever `0x802EC0F4` returns (`0`, `1` or `2`).
 ///
 /// # Side effects
 /// Same as [`read_file`].
@@ -7852,9 +7853,10 @@ pub unsafe fn read_file(a: u32, b: u32, c: u32, d: u32) {
 ///
 /// # Confidence
 /// medium - the body is the same eight-byte forward as `0x802EC0E4`.
-pub unsafe fn write_file(a: u32, b: u32, c: u32, d: u32) {
+pub unsafe fn write_file(a: u32, b: u32, c: u32, d: u32) -> u32 {
     // observed: `li r7,0xD0` before the branch; 0x802EC0F4 reads r7.
-    platform::call5(FN_802EC0F4, a, b, c, d, 0xD0);
+    // The branch is a tail call, so the caller gets its result in r3.
+    platform::call5(FN_802EC0F4, a, b, c, d, 0xD0)
 }
 
 // ---------------------------------------------------------------------------
