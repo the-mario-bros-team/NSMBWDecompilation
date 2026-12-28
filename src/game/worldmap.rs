@@ -16023,8 +16023,9 @@ pub unsafe fn d_ac_py_set_eat_spit_out(this: usize, other: usize) -> u32 {
         0,
         0,
     );
-    act.set_facing(RecDAcPySetEatSpitOutOther::at(other).unk_348());
-    body.angle().set_y((vcall60_0(this, 0x444)) as i16);
+    let facing = RecDAcPySetEatSpitOutOther::at(other).unk_348();
+    act.set_facing(facing);
+    body.angle().set_y((vcall60_1(this, 0x444, facing as u32)) as i16);
 
     let row = act.facing() as usize;
     let scale = GlobC233Table8042b840::at(C233_TABLE_8042B840).unk_0(row);
