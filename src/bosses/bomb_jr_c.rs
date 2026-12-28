@@ -630,6 +630,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_fall(actor: usize) {
             emit_landsmoke_puff_80657bb0(actor)
         });
         let mut position = crate::platform::GuestLocal::new([0u32; 2]);
+        let sound_object = platform::read_u32(0x8042_9D60);
         abi_call2!(
             0x8006_A4B0,
             position.as_mut_ptr() as u32,
@@ -637,7 +638,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_fall(actor: usize) {
         );
         abi_call4!(
             0x8019_8C30,
-            platform::read_u32(0x8042_9D60),
+            sound_object,
             0x5BD,
             position.as_ptr() as u32,
             0

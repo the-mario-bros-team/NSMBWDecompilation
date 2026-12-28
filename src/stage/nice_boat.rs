@@ -2436,10 +2436,11 @@ pub unsafe fn nice_boat_claim_colour_record(owner: usize, player: u32) {
     }
 
     let mut event = crate::platform::GuestLocal::new( [0u32; 2]);
+    let sound_object = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, event.as_mut_ptr() as u32, owner + 0xAC);
     abi_call4!(
         0x8019_8C30,
-        platform::read_u32(0x8042_9D60),
+        sound_object,
         0x2AA,
         event.as_mut_ptr() as u32,
         0

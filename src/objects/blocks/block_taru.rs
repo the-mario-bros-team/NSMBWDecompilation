@@ -371,10 +371,11 @@ pub unsafe fn execute_state_throw_806556b0(actor: usize) {
         DaBlockTaru::at(actor).set_frame_counter(frames as u16);
 
         let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
+        let sound_object = platform::read_u32(0x8042_9D60);
         abi_call2!(0x8006_A4B0, record.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call5!(
             0x8019_9390,
-            platform::read_u32(0x8042_9D60),
+            sound_object,
             0x2CE,
             identity,
             record.as_mut_ptr() as u32,
@@ -383,10 +384,11 @@ pub unsafe fn execute_state_throw_806556b0(actor: usize) {
 
         if DaBlockTaru::at(actor).effect_latch() == 0 {
             let mut other = crate::platform::GuestLocal::new( [0u32; 2]);
+            let sound_object = platform::read_u32(0x8042_9D60);
             abi_call2!(0x8006_A4B0, other.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
-                platform::read_u32(0x8042_9D60),
+                sound_object,
                 0x2D0,
                 other.as_mut_ptr() as u32,
                 0

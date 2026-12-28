@@ -991,7 +991,8 @@ pub unsafe fn execute_state_carry_80727720(this: usize) {
         if !thrown {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(0.0);
         }
-        if flags & 2 == 0 {
+        // observed 0x80727814: `+0x12C` is read again after the state change.
+        if crate::game::layouts::DActor::at(this as usize).unk_12c() & 2 == 0 {
             abi_call2!(0x800D_8510, this + 0x5C4, 0);
         }
     }
