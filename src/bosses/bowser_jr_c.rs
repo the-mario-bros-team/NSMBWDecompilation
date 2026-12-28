@@ -988,6 +988,8 @@ pub unsafe fn spawn_two_owned_actors_80c32680(actor: usize) {
         let value = vcall_f32_arg1(guard + DBaseActor::OFFSET_UNK_60, 0x314, guard as u32);
         // observed: `fmuls f1,f2,f1` at 0x80C32714 - single precision.
         let scale = platform::read_f32(crate::platform::rel(0x80C5_81EC));
+        // 0x80C32718: `+0xC74` is loaded again after the call.
+        let guard = DaEnBossKoopaJrC::at(actor).effect_c74() as usize;
         DBaseActor::at(guard).pos().set_y(DaEnBossKoopaJrC::at(actor).unk_7a0() + scale * value);
     }
 
@@ -1007,6 +1009,8 @@ pub unsafe fn spawn_two_owned_actors_80c32680(actor: usize) {
     let value = vcall_f32_arg1(owner + DActor::OFFSET_VPTR, 0x314, owner as u32);
     // observed: `fmuls f1,f2,f1` at 0x80C3279C - single precision.
     let scale = platform::read_f32(crate::platform::rel(0x80C5_81F4));
+    // 0x80C327A0: `+0x7A8` is loaded again after the calls.
+    let partner = DEnBossKoopaJrBase::at(actor).partner() as usize;
     DBaseActor::at(partner).pos().set_y(DaEnBossKoopaJrC::at(actor).unk_7a0() + scale * value);
 }
 

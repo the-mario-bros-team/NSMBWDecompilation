@@ -902,9 +902,11 @@ pub unsafe fn pokey_el_update_model_matrix_80afced0(actor: usize) {
     } else {
         platform::in_frame(rel(0x80AF_D060u32), || pokey_el_build_pose_matrix_offset_80afd060(actor));
     }
-    let slot = (segment.model_index() as i32) as isize;
-    let holder = (actor as isize + slot * 0x40 + 0x544) as usize;
-    call2(SCN_LEAF_SET_LOCAL_MTX, holder as u32, body.matrix_addr());
+    // 0x80AFCF0C, 0x80AFCF58, 0x80AFCF6C: the index is loaded again for each call.
+    let holder = || {
+        (actor as u32).wrapping_add(segment.model_index() << 6).wrapping_add(0x544)
+    };
+    call2(SCN_LEAF_SET_LOCAL_MTX, holder(), body.matrix_addr());
 
     let velocity = GuestLocal::new([
         body.scale().x() + segment.scale_ramp_x(),
@@ -913,10 +915,10 @@ pub unsafe fn pokey_el_update_model_matrix_80afced0(actor: usize) {
     ]);
     call2(
         SCN_LEAF_SET_SCALE,
-        holder as u32,
+        holder(),
         velocity.as_ptr() as u32,
     );
-    call2(SCN_LEAF_CALC, holder as u32, 0);
+    call2(SCN_LEAF_CALC, holder(), 0);
 }
 
 /// Builds the pose matrix from the segment's position and angles: translation, then the y, x and z

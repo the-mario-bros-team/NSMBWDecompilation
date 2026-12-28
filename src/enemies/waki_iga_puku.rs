@@ -519,6 +519,8 @@ pub unsafe fn waki_iga_puku_spawn_projectile_80b193a0(this: usize) -> u32 {
     } else {
         1
     };
+    // 0x80B193E4: this call comes before the loads below.
+    let center = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X);
     let signed_offset = platform::read_u8(DAT_8042C1A0 + table_index) as i8 as f32;
     let scale = read_f32(crate::platform::rel(DAT_80B32424))
         // `lwz r4,0x80429E00` then `lfs f1,0x40(r4)`: a field of the object.
@@ -527,7 +529,7 @@ pub unsafe fn waki_iga_puku_spawn_projectile_80b193a0(this: usize) -> u32 {
 
     // `addi r5,r1,8`: `0x80064610` keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
-    position[0] = (call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X) + signed_offset * scale).to_bits();
+    position[0] = (center + signed_offset * scale).to_bits();
     position[1] = puku.unk_b0();
     position[2] = platform::read_u32(crate::platform::rel(DAT_80B3242C));
 
