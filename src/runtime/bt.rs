@@ -48062,9 +48062,11 @@ pub unsafe fn btu_hcif_process_event(packet: usize) {
         0x07 => {
             copy_bd_addr(address.as_mut_ptr() as usize, payload + 1);
             let status = event_u8(payload, 0);
-            let length = crate::game::layouts::RecBtuHcifProcessEventHeader::at(header as usize)
-                .unk_9()
-                .wrapping_sub(7);
+            // observed 0x8020A8E0, 0x8020A8EC: `addi r0,r4,-7` then a 16-bit mask.
+            let length = (crate::game::layouts::RecBtuHcifProcessEventHeader::at(header as usize)
+                .unk_9() as u32)
+                .wrapping_sub(7)
+                & 0xFFFF;
             // observed: the export passes a stack address the callee never reads.
             platform::in_frame(0x8020_5A3C, || {
                 btm_process_remote_name(0, payload + 7, length as u32, status as u32)
@@ -48191,7 +48193,7 @@ pub unsafe fn btu_hcif_process_event(packet: usize) {
                 // observed: r4 still holds the length byte of 0x8020A6F4.
                 btm_vendor_specific_evt(
                     payload as u32,
-                    game::layouts::RecBtuHcifProcessEventHeader::at(header as usize).unk_9() as u32,
+                    crate::game::layouts::RecBtuHcifProcessEventHeader::at(header as usize).unk_9() as u32,
                 )
             })
         }

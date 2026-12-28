@@ -36269,7 +36269,7 @@ pub unsafe fn create_anim_transform_bind_groups_802ad1f0(
                 1,
             ) as usize;
 
-            let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
+            let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 10]);
             let local = record.as_mut_ptr() as usize;
             call1(D278_FN_802B5AF0, local as u32);
             call1(D278_FN_802B5E10, local as u32);

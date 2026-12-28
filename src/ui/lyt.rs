@@ -11089,7 +11089,8 @@ pub unsafe fn text_writer_base_print_impl_80190420(writer: usize, text: usize, l
                     let x = crate::platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(writer)
                         as f32;
                     let diff = x - f32::from_bits(tag_state[2]);
-                    if !(width >= diff) {
+                    // observed 0x80190848, 0x8019084C: `bge` keeps the width, also for a NaN.
+                    if width < diff {
                         width = diff;
                     }
                     crate::platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(
