@@ -309,7 +309,6 @@ pub unsafe fn da_en_sanbo_initialize_state_critical_die(actor: usize) {
         }
     }
 
-    let mask = sanbo.live_mask();
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93
@@ -320,7 +319,8 @@ pub unsafe fn da_en_sanbo_initialize_state_critical_die(actor: usize) {
             let mut bit = 1u32;
             let mut remaining = slot;
             while remaining > 0 {
-                if mask & bit != 0 {
+                // observed: `+0x528` is loaded on every pass (`0x80AFC0B0`).
+                if sanbo.live_mask() & bit != 0 {
                     live += 1;
                 }
                 bit <<= 1;
