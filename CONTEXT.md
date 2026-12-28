@@ -392,6 +392,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-28, Claude (mothy), `mothy/staging` seventeenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The last 67 unvalidated bodies with 50 to 75% of their branch outcomes seen (`0x80115100`..`0x80C56C90`, 38
+  `main.dol`, 29 REL): 56 match, 11 errors written, plus two siblings outside the lane. A second reader
+  confirmed every hunk and re-read 17 "match" bodies in full (17 confirmed, 7 of them REL). That class (317
+  bodies in batches 14 to 17) is now read completely.
+  - Can change behaviour: `0x80115100` (the matrix buffer is 48 bytes, the callee `0x801C0500` stores
+    `0x00..0x2F`; the body gave 32), `0x802293B0`, `0x80229860`, `0x80229990` (the step is converted signed:
+    `xoris` + the `0x4330000080000000` constant at `0x80229488`, `0x80229938`, `0x80229AD4`), `0x802433B0`
+    (the virtual call at `0x802433E0` gets the object in r3).
+  - Reloads: `0x80272A90`, `0x802BA870`, `0x802EAD40`, `0x80775540`. Harmless: `0x802741E0` and `0x80638820`
+    (`fctiwz` of a NaN), `0x806385A0` (signed count compare), `0x80742470` (plain shift by 12).
+  - Seen, not changed (callee-dependent or NaN only): in `0x80229990` the offset is loaded before
+    `0x802308D0` (`0x802299E8`), context[0] is loaded again for `0x8022D4A0` (`0x80229A10`), the three
+    rectangle words of kind 9 are loaded after that call (`0x80229B08`..`B18`), and the `fsel` pairs take the
+    second value for a NaN (`0x80229A34`..`44`, `0x80229B24`..`34`); the sibling `0x802294E0` has all four
+    right. `0x80775660` keeps the map index `+0x338C` across its calls (`0x807756A8`, `C8`, `E8`).
 - **2026-12-27, Claude (mothy), `mothy/staging` sixteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   70 more unvalidated bodies with 50 to 75% of their branch outcomes seen (3 to 5 never seen;
   `0x80017BB0`..`0x80C23DB0`, 41 `main.dol`, 29 REL): 55 match, 15 errors written. A second reader found one
