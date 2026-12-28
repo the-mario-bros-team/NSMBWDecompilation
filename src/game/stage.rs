@@ -27535,8 +27535,8 @@ pub unsafe fn actor_full_per_frame_step(this: usize) {
     }
 
     if crate::platform::in_frame(0x8006_EF40, || crate::game::player::d_bc_check_head(this + DActor::OFFSET_BC, 0)) != 0 {
-        if base_actor.speed().y() > read_f32(crate::boot::entry::SDA2_BASE - 0x7440) {
-            base_actor.speed().set_y(read_f32(crate::boot::entry::SDA2_BASE - 0x7440));
+        if base_actor.speed().y() > read_f32(crate::boot::entry::SDA2_BASE - 0x6D44) {
+            base_actor.speed().set_y(read_f32(crate::boot::entry::SDA2_BASE - 0x6D44));
         }
     }
     let _ = crate::game::player::d_bc_check_wall(this + DActor::OFFSET_BC, 0);

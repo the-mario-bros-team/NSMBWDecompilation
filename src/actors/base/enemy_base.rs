@@ -1227,8 +1227,9 @@ pub unsafe fn d_en_fireball_invalid(_a: u32, _b: u32, event: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  5]);
     let source = (DCc::at(event).owner() as usize) + 0xAC;
-    platform::call2(0x8006_A4B0, point.as_mut_ptr() as u32, source as u32);
+    // 0x80097E68: the manager is loaded before the call.
     let manager = read_u32(W23_G_EFFECT_MANAGER);
+    platform::call2(0x8006_A4B0, point.as_mut_ptr() as u32, source as u32);
     platform::call4(0x8019_8C30, manager, 0x266, point.as_mut_ptr() as u32, 0);
 }
 
