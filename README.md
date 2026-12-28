@@ -15,7 +15,7 @@ are on `main`. Reconstruction is in progress. Bring your own game dump.
 
 ## Progress
 
-**Decompilation and native Rust port** `█████████▊` **≈97.5%**
+**Decompilation and native Rust port** `███████▊░░` **≈78%**
 
 Rust checkpoint [December 27, 2026 · `rust-nested-bodies`][snapshot]
 
@@ -68,10 +68,19 @@ bodies executed, only `10` boot fields > `16.7 ms`, `0` panics, `0` audio dropou
 | 1 · Names and types | `██████████` **100.00%** | **20,646 / 20,646** chosen names (**0 unproven, 0 conflicts**), **100% REL ownership** (`7,649 / 7,649`), 9,926 DOL 3-source index, 39,233 active Rust hooks, and complete 23 partial + 2 deferred closure specs. |
 | 2 · Game verification | `██████▎░░░` **63.3%** | **24,847 / 39,233** unique functions live-validated across 2,067 lockstep logs (**`+6,148` this session**: ALL **68/68 official Nintendo Hint Movies (`+339`, `0` timeouts)**, ALL **69/69 Nintendo Super Guide full playthroughs (`+641`, `0` timeouts)**, all **114 unvisited boss/castle/tower/airship/sub-zones (`+586`)**, **42 Power-Up combat sweeps**, all **261/261 retail areas** w/ `--snap-*`, 16 split Tier 3B showcase rooms, boot/menus/Coin-Battle/FFA/4P/worldmap, plus `--course :title` unlocked for all 15 4P Nintendo Title-Screen Attract Demos!); **World 1-1 `NSMBW_RUST_LOCKSTEP_REPLAY=1` achieved LITERAL `0` FAILED (`EXIT=0`, `98/98` RAM hashes, `7,462` clean bodies, `75,460 / 79,151` = `95.34%` validated calls!)** on `bin-v35` (`0e067484`) with byte-exact GX gather-pipe lockstep; pure-Rust nested direct-mode 1-1 runs at **211.8–220.7 FPS game-thread CPU** (`0` panics, `0` audio dropouts). |
 | **3 · Native engine** | `██████████` **≈99.9%** | **ALL THREE GPU BACKENDS (VULKAN, D3D11, D3D12) PASS `112 / 112` STANDALONE GX FIXTURES (`0` FAILURES, `0` SKIPS, `0` STRICT CLIPPY WARNINGS)** + **VULKAN `copy_spares` POOL (`13%` FASTER STEADY-STATE CASTLE)** + **ALL `13 / 13` LIVE SCENES (`424 / 424` CHECKPOINTS) BIT-EXACT ACROSS VULKAN, D3D11, AND D3D12** + **`LivePane` RAM pane-state & multi-clip `AnimTransform` auto-discovery (`176/176` `gx`, `0` Clippy)**; **LIVE USA REV-1 E1 SDK ACCOUNTED RUN PASS (`108 / 108` = `100.00%` called hooks, `23,430` validated, `0` failed, `98/98` RAM hashes)**; **live HOME Change Order IR-pointer PCM16/ADPCM/Fixed-SRC1 AX parity byte-exact**; **`372/372` `hle-os`** (byte-exact GX gather-pipe lockstep + cross-slice `mftb` + depth-8 stack + `REPLAY_CYCLES=512` + `fifo_diff`/`fifo_writer` + `GuestCallResult` `r5..r10`), **`320/320` frontend/input/launcher**, **`46/46` `guest-cpu`**, **`265/265` `hw`/`hle-ios` (`0` Clippy)**, **`50/50` zero-unsafe `netplay`**; bit-exact WAV (`5,176,128` frames), native AX Cubic SRC (`287,214` blocks), byte-identical `wiimj2d.sav`. |
-| 4 · Native data & engine | `█████████▊` **≈98.5%** | **100% retail disc typed parser coverage (`1,184 / 1,184` files, `6,296 / 6,296` resource sections, `251/251` `game-files` tests, `0` Clippy warnings, `cargo fmt` clean — 24,004 animation tracks, 147 stages, 9 worlds, 67 tilesets, 1,485 messages)**; **zero-Wii-RAM standalone `native-nsmbw.exe` (`#![forbid(unsafe_code)]`) SHATTERED `1,041 / 1,041` tests** (`366` engine, `389` runtime, `144` audio, `142` UI, `0` warnings, `cargo fmt` clean) AND **LIVE RETAIL `--audit-retail` PASSED ALL `147` ARCHIVES, `261` COURSES, & `9` WORLD MAPS (`14,592` actors, `76,743` tile objects, `0` errors, `0` panics!)**: **`1,108 FPS` 720p / `856 FPS` 1080p** software rasterizer, **`29.34M frames/sec`** 48 kHz stereo mixer, deterministic 2–4P rollback netplay, Coin Battle/FFA, 4P same-tick demo takeover, ghost races, `.press` macros & quick-save slots, PNG/PPM/WAV export, 9-round Boss Rush, shiny 5-star badges; **`--phase4-native-check --json` 100% PASS on USA rev 1**. |
+| 4 · Native data & engine | `███▌░░░░░░` **≈35%** | **Counted by the [plan's definition][data]: the game's own objects move off big-endian guest memory into native Rust structs. The native file readers are complete; the object move has not started for the game's own code (its 39,233 hooked bodies still read and write guest memory), so this stays at the last figure set under that definition.** Done so far: **100% retail disc typed parser coverage (`1,184 / 1,184` files, `6,296 / 6,296` resource sections, `251/251` `game-files` tests, `0` Clippy warnings, `cargo fmt` clean — 24,004 animation tracks, 147 stages, 9 worlds, 67 tilesets, 1,485 messages)**; **zero-Wii-RAM standalone `native-nsmbw.exe` (`#![forbid(unsafe_code)]`) SHATTERED `1,041 / 1,041` tests** (`366` engine, `389` runtime, `144` audio, `142` UI, `0` warnings, `cargo fmt` clean) AND **LIVE RETAIL `--audit-retail` PASSED ALL `147` ARCHIVES, `261` COURSES, & `9` WORLD MAPS (`14,592` actors, `76,743` tile objects, `0` errors, `0` panics!)**: **`1,108 FPS` 720p / `856 FPS` 1080p** software rasterizer, **`29.34M frames/sec`** 48 kHz stereo mixer, deterministic 2–4P rollback netplay, Coin Battle/FFA, 4P same-tick demo takeover, ghost races, `.press` macros & quick-save slots, PNG/PPM/WAV export, 9-round Boss Rush, shiny 5-star badges; **`--phase4-native-check --json` 100% PASS on USA rev 1**. |
 
-≈ marks an estimate. The overall figure weights phases by [planned sessions][plan].
+≈ marks an estimate. The overall figure weights phases by [planned sessions][plan]
+(the middle of each range: 3, 86.5, 27.5, 70 and 70 sessions for phases 0 to 4).
 Phase 2 uses the function count from its own course and scene sweep.
+
+Since `bin-v35`: `bin-v36` (`6bbf1aa5`) passed the full function test with no regressions
+(39,094 / 39,291; the two rows that moved, `0x801AF5D0` and `0x800C9F90`, differ only on a
+`main.dol` with two patched words), the World 1-1 gate (98/98 RAM hashes, 39,228 switched,
+52,966 validated, 0 failed) and the E1 SDK run (98/98). A reading audit of all 1,001 rows
+that pass the function test with suspect states found 242 real errors (about 37 can change
+behaviour): the first 77 fixes are in `bin-v36`, the rest are on `mothy/staging`. A pass in
+the function test is strong evidence, not proof; Phase 2 is what proves a body in the game.
 
 ### Verification checkpoints
 
@@ -162,8 +171,8 @@ returns and one is a label inside another function. The [sweep checkpoint][closu
 added 1,155 addresses in total, including 37 pointer-table leaves and three
 candidate-list functions.
 
-The [session ranges][plan] imply roughly 58–144 sessions remaining, or about
-1–5 months at one or two sessions a day. The later phases are the least certain.
+The [session ranges][plan] imply roughly 32–80 sessions remaining, or about
+1–3 months at one or two sessions a day. The later phases are the least certain.
 
 </details>
 
