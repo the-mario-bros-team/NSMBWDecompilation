@@ -17871,7 +17871,8 @@ pub unsafe fn hidh_conn_initiate(index: u32) -> u32 {
         // observed: `(*DAT_803d4b78)(index & 0xff, 1, 0xe, 0)`; the index
         // expression in the export is the compiler's signed-division idiom.
         let owner = platform::read_u32(HID_OWNER_CALLBACK) as usize;
-        platform::call4(owner, index, 1, 0x0E, 0);
+        // observed 0x80212614: only the low byte of the index is passed.
+        platform::call4(owner, index & 0xFF, 1, 0x0E, 0);
     } else {
         BteHhDevCb::at(base).set_state(1);
     }

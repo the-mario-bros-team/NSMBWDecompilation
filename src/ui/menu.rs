@@ -7516,10 +7516,18 @@ pub unsafe fn anim_transform_basic_bind(this: usize, target: usize) {
     let document = bind_view.unk_c() as usize;
     let document_view = HbmAnimDocument::at(document);
     let table = document + document_view.unk_10() as usize;
-    let count = document_view.unk_e() as usize;
 
-    for index in 0..count {
-        let record = document + MenuTableArray::at(table).unk_0(index as usize) as usize;
+    let mut index = 0usize;
+    loop {
+        // observed 0x8017DAA8..0x8017DAB4: the document and its count are
+        // loaded again for every record; only the table address is kept.
+        let document = bind_view.unk_c() as usize;
+        if index >= HbmAnimDocument::at(document).unk_e() as usize {
+            break;
+        }
+        let record = document + MenuTableArray::at(table).unk_0(index) as usize;
+        let slot_index = index;
+        index += 1;
         let record_fields = UirMenuRecord6::at(record);
         if record_fields.unk_15() != 1 {
             continue;
@@ -7528,10 +7536,10 @@ pub unsafe fn anim_transform_basic_bind(this: usize, target: usize) {
             continue;
         }
 
-        let slot = bind_view.unk_18() as usize + index * 0x10;
+        let slot = bind_view.unk_18() as usize + slot_index * 0x10;
         let slot_view = HbmAnimSlot::at(slot);
         slot_view.set_unk_8(p32(this));
-        slot_view.set_unk_c(index as u16);
+        slot_view.set_unk_c(slot_index as u16);
         platform::call2(FN_80183500, p32(target), p32(slot));
     }
 }

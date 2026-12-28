@@ -570,7 +570,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_net_noko_ud_super_id(node: usize) -> us
         if call1(probe, child as u32) != 0 {
             return current;
         }
-        current = child;
+        // observed 0x80ACF630: the owner link is loaded again after the call.
+        current = AgOwnerChainNode::at(current).owner() as usize;
     }
 }
 

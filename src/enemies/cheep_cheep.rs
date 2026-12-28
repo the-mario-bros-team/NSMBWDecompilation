@@ -2451,7 +2451,8 @@ pub unsafe fn walk_child_links(node: usize) -> usize {
         if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
             return current;
         }
-        current = child;
+        // observed 0x80AEA740: the owner link is loaded again after the call.
+        current = AgOwnerChainNode::at(current).owner() as usize;
     }
     platform::in_frame(crate::platform::rel(0x80AE_A710u32), || walk_child_links(current))
 }

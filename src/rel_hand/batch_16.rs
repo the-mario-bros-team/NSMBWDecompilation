@@ -1997,7 +1997,8 @@ pub unsafe fn reset_positions_80b05c50(this: usize) {
     let step = read_u32(this + 0x2B20) as usize;
     let mut segment = this + 0x8B8;
     let zero = read_f32(platform::rel(0x80B3_1A58usize));
-    let direction = read_u8(path.wrapping_add(step)) as i8 as i32 as u32;
+    // observed 0x80B05D6C: `lbzx`, so the sum wraps at 32 bits.
+    let direction = read_u8((path as u32).wrapping_add(step as u32) as usize) as i8 as i32 as u32;
     write_f32(this + 0x5F8, zero);
     let entry = (table as u32).wrapping_add(direction << 3) as usize;
     let x = read_f32(entry);

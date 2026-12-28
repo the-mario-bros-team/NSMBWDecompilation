@@ -35800,9 +35800,10 @@ pub unsafe fn os_get_font_texel(source: usize, dest: usize, x_base: u32, dest_st
     let cell_row = divw(rest, grid_w);
     let cell_col = rest - cell_row.wrapping_mul(grid_w);
     let page_offset = ((page.wrapping_mul(page_size) as u32) >> 1) as i32;
-    // `param_4 << 2 | param_4 >> 30`: the rotate that turns the byte stride
-    // into the bit count whose eight-pixel blocks tile a destination row.
-    let row_bits = (dest_stride << 2) | (dest_stride >> 0x1e);
+    // observed 0x801B08F0: `rlwinm r0,r17,2,0,29`, a plain shift that turns
+    // the byte stride into the bit count whose eight-pixel blocks tile a
+    // destination row.
+    let row_bits = dest_stride << 2;
     let blocks_per_row = w110_ceil8(row_bits as i32);
     let mut py = 0i32;
     while py < cell_h {

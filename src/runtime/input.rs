@@ -23452,7 +23452,12 @@ pub unsafe fn bta_dm_l2cap_server_compress_cback(bd_addr: usize) -> u32 {
             crate::game::layouts::BtaDmDiscoveryDbRecord::at(BTA_DM_DISCOVERY_DB).arr_6(index) as u32,
         );
     }
-    result = call0_ret(0x801F_6A60);
+    // observed 0x801FC9FC: the slot's service byte is the argument (the two
+    // stack-passed ones are not known here); the callee is a `return 0` stub.
+    result = platform::call1(
+        0x801F_6A60,
+        crate::game::layouts::BtaDmDiscoveryDbRecord::at(BTA_DM_DISCOVERY_DB).arr_6(index) as u32,
+    );
 
     result
 }

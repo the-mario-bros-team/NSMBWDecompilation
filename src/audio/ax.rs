@@ -5545,10 +5545,11 @@ pub unsafe fn axfx_reverb_hi_exp_init_dpl2(voice: u32) -> u32 {
 
     AXFXReverbHiExpDpl2::at(v).set_unk_13c(1);
 
-    if read_f32(SDA2_VOICE_AUX_LOW) <= AXFXReverbHiExpDpl2::at(v).delay_time_max() {
+    // observed 0x801A4594: `bge` after the compare, so a NaN goes on.
+    if !(AXFXReverbHiExpDpl2::at(v).delay_time_max() < read_f32(SDA2_VOICE_AUX_LOW)) {
         let scale = read_f32(SDA2_VOICE_AUX_SCALE);
         AXFXReverbHiExpDpl2::at(v).set_unk_20(read_u32(DAT_803315FC));
-        AXFXReverbHiExpDpl2::at(v).set_unk_48((scale * AXFXReverbHiExpDpl2::at(v).delay_time_max()) as i32 as u32);
+        AXFXReverbHiExpDpl2::at(v).set_unk_48(wave5_f32_to_i32(scale * AXFXReverbHiExpDpl2::at(v).delay_time_max()) as u32);
         AXFXReverbHiExpDpl2::at(v).set_unk_94(read_u32(DAT_80331738));
         AXFXReverbHiExpDpl2::at(v).set_unk_98(read_u32(DAT_8033173C));
         AXFXReverbHiExpDpl2::at(v).set_unk_9c(read_u32(DAT_80331740));
@@ -6125,10 +6126,11 @@ pub unsafe fn axfx_reverb_std_exp_init_dpl2(voice: u32) -> u32 {
 
     AXFXReverbStdExpDpl2::at(v).set_unk_cc(1);
 
-    if read_f32(SDA2_VOICE_SEQ_LOW) <= AXFXReverbStdExpDpl2::at(v).delay_time_max() {
+    // observed 0x801A7744: `bge` after the compare, so a NaN goes on.
+    if !(AXFXReverbStdExpDpl2::at(v).delay_time_max() < read_f32(SDA2_VOICE_SEQ_LOW)) {
         let scale = read_f32(SDA2_VOICE_SEQ_SCALE);
         AXFXReverbStdExpDpl2::at(v).set_unk_18(read_u32(DAT_8033180C));
-        AXFXReverbStdExpDpl2::at(v).set_unk_38((scale * AXFXReverbStdExpDpl2::at(v).delay_time_max()) as i32 as u32);
+        AXFXReverbStdExpDpl2::at(v).set_unk_38(wave5_f32_to_i32(scale * AXFXReverbStdExpDpl2::at(v).delay_time_max()) as u32);
         AXFXReverbStdExpDpl2::at(v).set_unk_6c(read_u32(DAT_80331870));
         AXFXReverbStdExpDpl2::at(v).set_unk_70(read_u32(DAT_80331874));
         AXFXReverbStdExpDpl2::at(v).set_unk_ac(read_u32(DAT_80331878));

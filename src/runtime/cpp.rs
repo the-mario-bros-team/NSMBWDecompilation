@@ -1016,7 +1016,8 @@ pub fn cvt_fp2unsigned(value: f64) -> i32 {
     if value < 0.0 {
         return 0;
     }
-    if value >= 4_294_967_296.0 {
+    // observed 0x802DCC78: `bge` after the compare, so a NaN gives -1 too.
+    if value.is_nan() || value >= 4_294_967_296.0 {
         return -1;
     }
     let mut scaled = value;
