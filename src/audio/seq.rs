@@ -2284,9 +2284,11 @@ pub unsafe fn nw4r_snd_seq_player_invalidate_data(this: usize, low: u32, high: u
                             platform::call1(FUN_80273100, current);
 
                             let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
+                            // observed 0x80271B08: the track is loaded again after 0x80273100.
+                            let track = Nw4rSndDetailSeqPlayerTrackSlot::at(base as usize).track();
                             let vtable = platform::read_u32(manager) as usize;
                             let destroy = Nw4rSndDetailSeqTrackAllocatorUnk0::at(vtable).free_track() as usize;
-                            platform::call2(destroy, manager as u32, current);
+                            platform::call2(destroy, manager as u32, track);
 
                             Nw4rSndDetailSeqPlayerTrackSlot::at(base as usize).set_track(0);
                             unlock_seq_manager();

@@ -24990,14 +24990,16 @@ pub unsafe fn cx_init_uncomp_context_lrc(state: usize, tag: u32) {
 /// beside [`cx_init_uncomp_context_lrc`].
 pub unsafe fn c_xi_lh_verify_table(table: usize, depth: u32) -> u32 {
     let count = platform::read_u16(table) as u32;
-    let step = 1u32.wrapping_shl(depth.wrapping_sub(2));
+    // observed 0x801D82F4, 0x801D82F8, 0x801D83C4: `slw` takes six bits of the count and gives 0
+    // for 32..63 (a Rust wrapping shift takes five).
+    let step = 1u32.checked_shl(depth.wrapping_sub(2) & 63).unwrap_or(0);
     // observed 0x801D8324: `add r3,r3,r9` with r3 = the table base and r9 = 2*count,
     // so `end = table + 2*count` (not `first + 2*count`).
     let first = table + 2;
     let end = table + count as usize * 2;
     let mut visited = [0u8; 0x8C];
 
-    if 1u32.wrapping_shl(depth.wrapping_add(1)) < count {
+    if 1u32.checked_shl(depth.wrapping_add(1) & 63).unwrap_or(0) < count {
         return 0;
     }
 
@@ -25016,7 +25018,7 @@ pub unsafe fn c_xi_lh_verify_table(table: usize, depth: u32) -> u32 {
                 if end <= bound {
                     return 0;
                 }
-                if (1u32.wrapping_shl(depth.wrapping_sub(1)) & 0xFFFF & value) != 0 {
+                if (1u32.checked_shl(depth.wrapping_sub(1) & 63).unwrap_or(0) & 0xFFFF & value) != 0 {
                     let bit = (index & 0xFFFF_FFFE).wrapping_add(child_step);
                     visited[(bit >> 3) as usize] |= 1u8 << (bit & 7);
                 }

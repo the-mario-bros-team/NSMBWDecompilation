@@ -392,6 +392,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-29, Claude (mothy), `mothy/staging` eighteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  Four fixes from a first trial with a second kind of reader (a Gemini agent read 20 unvalidated bodies with
+  unseen branch outcomes; 16 "match", 4 findings). Each of the four was checked against the listing here
+  before it was written; the 16 "match" verdicts were not re-read.
+  - `0x801D82E0` (`c_xi_lh_verify_table`): `slw` at `0x801D82F4`, `0x801D82F8`, `0x801D83C4` takes six bits
+    of the count and gives 0 for 32..63; the body used `wrapping_shl` (five bits). Differs for a depth of 31
+    and more only.
+  - Reloads after a call (only if the callee changes the value): `0x80613680` (state word `+0x27C` at
+    `0x80613800`), `0x8020C610` (state halfword at `0x8020C7B0`), `0x802719D0` (track at `0x80271B08`).
 - **2026-12-28, Claude (mothy), `mothy/staging` seventeenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   The last 67 unvalidated bodies with 50 to 75% of their branch outcomes seen (`0x80115100`..`0x80C56C90`, 38
   `main.dol`, 29 REL): 56 match, 11 errors written, plus two siblings outside the lane. A second reader

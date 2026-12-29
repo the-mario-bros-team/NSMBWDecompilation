@@ -28553,7 +28553,12 @@ pub unsafe fn btm_cback(index: u32, value: u32) {
 
     let callback = BteGapDisc::at(base).disc_callback();
     if callback != 0 {
-        platform::call2(callback as usize, state as u32, value_ptr);
+        // observed 0x8020C7B0: the state halfword is loaded again after the log calls.
+        platform::call2(
+            callback as usize,
+            BteGapDisc::at(base).disc_state() as u32,
+            value_ptr,
+        );
     }
 
     // observed: `if ((param_1 & 0xffff) != 0x7fc2bcc)` - always true for the
