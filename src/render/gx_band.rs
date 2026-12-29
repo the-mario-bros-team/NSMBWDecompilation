@@ -26325,8 +26325,9 @@ unsafe fn segment_lerp(from: usize, to: usize, t: f32, out: usize) {
 #[inline]
 unsafe fn sample_axis_accepts(state: usize, y: f32) -> bool {
     match Nw4rEfPostFieldInfo::at(state).unk_2a() {
-        1 => read_f32(F32_NEG_1_1921E_7_AT_8042EC44) <= y,
-        2 => y <= read_f32(F32_1_1921ENEG_7_AT_8042EC30),
+        // observed 0x8028F9C4..0x8028F9E0: `blt` and `bgt` reject, so a NaN is accepted.
+        1 => !(y < read_f32(F32_NEG_1_1921E_7_AT_8042EC44)),
+        2 => !(y > read_f32(F32_1_1921ENEG_7_AT_8042EC30)),
         _ => true,
     }
 }
@@ -26441,7 +26442,9 @@ pub unsafe fn nw4r_ef_cross_check_sphere(
         platform::fmadds(px as f64, dx as f64, platform::fmuls(py as f64, dy as f64) as f64) as f64,
         platform::fmuls(pz as f64, dz as f64) as f64,
     );
-    let cc = square_length(&[pz, px, py]) - one;
+    // observed 0x8028F8C8, 0x8028F8F0: |P|^2 stays in f31 for the scale choice at 0x8028FDD4.
+    let point_from_sq = square_length(&[pz, px, py]);
+    let cc = point_from_sq - one;
     let disc = four * bb * bb - four * aa * cc;
     if disc < zero {
         return two;
@@ -26487,8 +26490,8 @@ pub unsafe fn nw4r_ef_cross_check_sphere(
     // being parallel to that plane.
     let axis = Nw4rEfPostFieldInfo::at(state).unk_2a();
     if axis.wrapping_sub(1) < 2
-        && (Nw4rMathVEC3::at(point_from).unk_4().abs() >= eps
-            || Nw4rMathVEC3::at(point_to).unk_4().abs() >= eps)
+        && (!(Nw4rMathVEC3::at(point_from).unk_4().abs() < eps)
+            || !(Nw4rMathVEC3::at(point_to).unk_4().abs() < eps))
     {
         let from_y = Nw4rMathVEC3::at(point_from).unk_4();
         let to_y = Nw4rMathVEC3::at(point_to).unk_4();
@@ -26504,7 +26507,8 @@ pub unsafe fn nw4r_ef_cross_check_sphere(
                 t,
                 candidate.as_mut_ptr() as usize,
             );
-            if t < two && candidate[0] * candidate[0] + candidate[2] * candidate[2] < one_2eps {
+            // observed 0x8028FAFC / 0x8028FBE0: `fcmpo f30,f29`, the hit must beat the best so far.
+            if t < best && candidate[0] * candidate[0] + candidate[2] * candidate[2] < one_2eps {
                 Nw4rMathVEC3::at(sample).set_unk_0(candidate[0]);
                 Nw4rMathVEC3::at(sample).set_unk_4(candidate[1]);
                 Nw4rMathVEC3::at(sample).set_unk_8(candidate[2]);
@@ -26523,7 +26527,8 @@ pub unsafe fn nw4r_ef_cross_check_sphere(
                 t,
                 candidate.as_mut_ptr() as usize,
             );
-            if t < two && candidate[0] * candidate[0] + candidate[2] * candidate[2] < one_2eps {
+            // observed 0x8028FAFC / 0x8028FBE0: `fcmpo f30,f29`, the hit must beat the best so far.
+            if t < best && candidate[0] * candidate[0] + candidate[2] * candidate[2] < one_2eps {
                 Nw4rMathVEC3::at(sample).set_unk_0(candidate[0]);
                 Nw4rMathVEC3::at(sample).set_unk_4(candidate[1]);
                 Nw4rMathVEC3::at(sample).set_unk_8(candidate[2]);
@@ -26615,7 +26620,8 @@ pub unsafe fn nw4r_ef_cross_check_sphere(
                 pass += 1;
             }
 
-            let scale = if best <= one { low_scale } else { high_scale };
+            // observed 0x8028FDD4, 0x8028FE0C: `fcmpo f31,one; ble` picks 0.99999 unless |P|^2 > 1.
+            let scale = if !(point_from_sq > one) { low_scale } else { high_scale };
             Nw4rMathVEC3::at(sample).set_unk_0(sx * scale);
             Nw4rMathVEC3::at(sample).set_unk_4(sy * scale);
             Nw4rMathVEC3::at(sample).set_unk_8(sz * scale);

@@ -392,6 +392,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-29, Claude (mothy), `mothy/staging` nineteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  Five bodies from a second part of the same outside reading (20 unvalidated bodies with the most unseen branch
+  outcomes; 15 "match", 5 with findings). Every finding was checked against the listing here before it was
+  written. Three of the 15 "match" verdicts were re-read in full by a second reader: all three hold.
+  - Can change behaviour: `0x8028F860` (`nw4r_ef_cross_check_sphere`: both `y = 0` plane arms compare the hit
+    with the best so far, `fcmpo f30,f29` at `0x8028FAFC` / `0x8028FBE0`, the body compared with 2.0; the final
+    scale is chosen from |P|^2 kept in f31, `0x8028FDD4` / `0x8028FE0C`, the body used the hit distance; NaN
+    arms of the half-space rule and of the `y = 0` gate), `0x801DB3B0` (`async_routine`: a signed truncating
+    remainder by 63 at `0x801DB578`..`0x801DB5E0`, the body used `rem_euclid`; a signed compare of the
+    `snprintf` result at `0x801DB5FC`), `0x8020933C` (`btm_sec_connected`: the low byte of the result of
+    `0x8020A0B0` is tested, `0x8020973C`).
+  - Reloads (only if a callee changes the value): `0x80203000` (every feature byte is loaded at its use,
+    `0x802030D0`..`0x80203488`; the AFH cache bytes and the log level in the listing's order), `0x801DB3B0`
+    (callback and latch words right before each call), `0x8020933C` (mode byte after the log call, `+4` after
+    the result test), `0x8027D960` (the stream's table after the first virtual call, `0x8027DA64`).
+  - Seen, not changed (the callees were read and cannot change the value): `0x8074C540` keeps the camera
+    pointer across `0x800B2EE0` (reloaded at `0x8074C6F0` / `0x8074C74C`); `0x8024FEF0` keeps the root and
+    table words across loop 1 (reloaded at `0x8024FFEC` / `0x80250094`). `0x80249740` reads its vtable once
+    where the listing loads it before each of nine virtual calls; its only caller passes the object at
+    `+0x2888`, for which no store other than 0 was found, so it does not seem to run.
 - **2026-12-29, Claude (mothy), `mothy/staging` eighteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   Four fixes from a first trial with a second kind of reader (a Gemini agent read 20 unvalidated bodies with
   unseen branch outcomes; 16 "match", 4 findings). Each of the four was checked against the listing here

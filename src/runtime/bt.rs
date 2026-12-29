@@ -8161,34 +8161,36 @@ pub unsafe fn btm_read_local_features_complete(features: usize) {
         crate::game::layouts::GlbGBtFeaturesAt803d21b8::at(G_BT_FEATURES as usize).set_unk_0(i, crate::game::layouts::RecBtmReadLocalFeaturesCompleteFeatures::at(features as usize).unk_1(i));
     }
 
-    let f0 = platform::read_u8(G_BT_FEATURES);
-    let f1 = crate::game::layouts::GlbGBtFeaturesAt803d21b8::at(G_BT_FEATURES as usize).unk_1();
-    let f3 = crate::game::layouts::GlbGBtFeaturesAt803d21b8::at(G_BT_FEATURES as usize).unk_3();
-    let f4 = crate::game::layouts::GlbGBtFeaturesAt803d21b8::at(G_BT_FEATURES as usize).unk_4();
-    let f5 = crate::game::layouts::GlbGBtFeaturesAt803d21b8::at(G_BT_FEATURES as usize).unk_5();
+    // observed 0x802030D0..0x80203488: every use loads its feature byte anew, also
+    // after the log and AFH calls; none is kept in a register across a call.
+    let f0 = || platform::read_u8(G_BT_FEATURES);
+    let f1 = || crate::game::layouts::GlbGBtFeaturesAt803d21b8::at(G_BT_FEATURES as usize).unk_1();
+    let f3 = || crate::game::layouts::GlbGBtFeaturesAt803d21b8::at(G_BT_FEATURES as usize).unk_3();
+    let f4 = || crate::game::layouts::GlbGBtFeaturesAt803d21b8::at(G_BT_FEATURES as usize).unk_4();
+    let f5 = || crate::game::layouts::GlbGBtFeaturesAt803d21b8::at(G_BT_FEATURES as usize).unk_5();
 
     // observed: `DAT_803d21cc = 0x18;` then the conditional ORs below.
     let mut mask: u16 = 0x18;
-    if f0 & 1 != 0 {
+    if f0() & 1 != 0 {
         mask = 0x0C18;
     }
-    if f0 & 2 != 0 {
+    if f0() & 2 != 0 {
         mask |= 0xC000;
     }
     // observed: `if (2 < DAT_803d21ae)` - HCI version above 2 unlocks the
     // EDR/3-slot and 5-slot packet types.
     if platform::read_u8(BTM_LOCAL_VERSION) > 2 {
-        if f3 & 2 == 0 {
+        if f3() & 2 == 0 {
             mask |= 0x1102;
         }
-        if f3 & 4 == 0 {
+        if f3() & 4 == 0 {
             mask |= 0x2204;
         }
-        if f3 & 2 != 0 || f3 & 4 != 0 {
-            if f4 & 0x80 == 0 {
+        if f3() & 2 != 0 || f3() & 4 != 0 {
+            if f4() & 0x80 == 0 {
                 mask |= 0x0300;
             }
-            if f5 & 1 == 0 {
+            if f5() & 1 == 0 {
                 mask |= 0x3000;
             }
         }
@@ -8203,34 +8205,34 @@ pub unsafe fn btm_read_local_features_complete(features: usize) {
     // the ACL mask, with the SCO/HV packet bits.
     let mut sco: u16 = 0;
     platform::write_u8(G_AFH_AVAILABLE, 0);
-    if f1 & 8 != 0 {
+    if f1() & 8 != 0 {
         sco = 1;
-        if f1 & 0x10 != 0 {
+        if f1() & 0x10 != 0 {
             sco = 3;
         }
-        if f1 & 0x20 != 0 {
+        if f1() & 0x20 != 0 {
             sco |= 4;
         }
     }
-    if f3 & 0x80 != 0 {
+    if f3() & 0x80 != 0 {
         sco |= 8;
     }
-    if f4 & 1 != 0 {
+    if f4() & 1 != 0 {
         sco |= 0x10;
     }
-    if f4 & 2 != 0 {
+    if f4() & 2 != 0 {
         sco |= 0x20;
     }
     if sco & 0x38 != 0 {
         platform::write_u8(G_AFH_AVAILABLE, 1);
-        if f5 & 0x20 == 0 {
+        if f5() & 0x20 == 0 {
             sco |= 0x140;
-        } else if f5 & 0x80 == 0 {
+        } else if f5() & 0x80 == 0 {
             sco |= 0x100;
         }
-        if f5 & 0x40 == 0 {
+        if f5() & 0x40 == 0 {
             sco |= 0x280;
-        } else if f5 & 0x80 == 0 {
+        } else if f5() & 0x80 == 0 {
             sco |= 0x200;
         }
     }
@@ -8243,26 +8245,29 @@ pub unsafe fn btm_read_local_features_complete(features: usize) {
     // observed: four set/clear pairs on the `u16` at `0x803D203C`, one per
     // role/security capability bit.
     let mut flags = platform::read_u16(G_803D203C);
-    flags = if f0 & 0x20 != 0 { flags | 1 } else { flags & 0xFFFE };
-    flags = if f0 & 0x40 != 0 { flags | 2 } else { flags & 0xFFFD };
-    flags = if f0 & 0x80 != 0 { flags | 4 } else { flags & 0xFFFB };
-    flags = if f1 & 1 != 0 { flags | 8 } else { flags & 0xFFF7 };
+    flags = if f0() & 0x20 != 0 { flags | 1 } else { flags & 0xFFFE };
+    flags = if f0() & 0x40 != 0 { flags | 2 } else { flags & 0xFFFD };
+    flags = if f0() & 0x80 != 0 { flags | 4 } else { flags & 0xFFFB };
+    flags = if f1() & 1 != 0 { flags | 8 } else { flags & 0xFFF7 };
     platform::write_u16(G_803D203C, flags);
 
     platform::call0(BTM_AFH_REFRESH);
 
     // observed: `cVar3 = DAT_803d4336; cVar2 = DAT_803d4335;` then both are
     // re-stored unchanged.
-    let saved_a = platform::read_u8(BTM_AFH_CHANNEL_A);
     let saved_b = platform::read_u8(BTM_AFH_CHANNEL_B);
 
     // observed: `if (DAT_803d4336 != -1)` - the cache is "all channels" when
     // the second byte is 0xFF.
     if saved_b != 0xFF {
+        // observed 0x802033E0..0x802033F4: log level and the first byte are read here,
+        // before both bytes are set to 0xFF.
+        let log_level = platform::read_u8(G_BTM_LOG_LEVEL);
+        let saved_a = platform::read_u8(BTM_AFH_CHANNEL_A);
         platform::write_u8(BTM_AFH_CHANNEL_B, 0xFF);
         platform::write_u8(BTM_AFH_CHANNEL_A, 0xFF);
 
-        if platform::read_u8(G_BTM_LOG_LEVEL) > 2 {
+        if log_level > 2 {
             platform::call6(
                 LOG_6,
                 0xD0002,
@@ -8274,11 +8279,15 @@ pub unsafe fn btm_read_local_features_complete(features: usize) {
             );
         }
 
-        let afh_supported = f5 & 8 != 0 || f4 & 0x10 != 0 || f5 & 0x10 != 0;
-        let unchanged = platform::read_u8(BTM_AFH_CHANNEL_A) == saved_a
-            && platform::read_u8(BTM_AFH_CHANNEL_B) == saved_b;
+        // observed 0x80203424..0x80203460: one load of byte 5, byte 4 only when its first
+        // bit test fails, and the two cache bytes only when AFH is supported.
+        let f5_now = f5();
+        let afh_supported = f5_now & 8 != 0 || f4() & 0x10 != 0 || f5_now & 0x10 != 0;
 
-        if afh_supported && !unchanged {
+        if afh_supported
+            && !(platform::read_u8(BTM_AFH_CHANNEL_A) == saved_a
+                && platform::read_u8(BTM_AFH_CHANNEL_B) == saved_b)
+        {
             if platform::call2(AFH_SET_CHANNELS, saved_a as u32, saved_b as u32) as u8 != 0 {
                 platform::write_u8(BTM_AFH_CHANNEL_A, saved_a);
                 platform::write_u8(BTM_AFH_CHANNEL_B, saved_b);
@@ -8286,7 +8295,7 @@ pub unsafe fn btm_read_local_features_complete(features: usize) {
         }
     }
 
-    if f3 & 0x40 != 0 {
+    if f3() & 0x40 != 0 {
         platform::call1(BTM_POLICY_C, 1);
     }
     platform::call1(BTM_POLICY_A, 1);
@@ -34081,15 +34090,19 @@ pub unsafe fn btm_sec_connected(bd_addr: usize, handle: u32, status: u32, authen
 
     if BteBtmDevRec::at(record).dev_sec_flags() & 0x40 != 0 {
         if platform::read_u8(BTM_SEC_RESTORE_AUTH) != 0 {
+            // observed 0x80209408..0x80209448: the log level is read before the flag is
+            // cleared, and the mode byte is loaded again after the log call.
+            let log_level = platform::read_u8(BTM_SEC_LOG_LEVEL);
             platform::write_u8(BTM_SEC_RESTORE_AUTH, 0);
+            if log_level > 4 {
+                let logged = (platform::read_u8(BTM_SEC_MODE_803D34F0) == 3) as u32;
+                platform::call3(LOG_2, 0x000D_0004, S_BTM_SEC_RESTORE_AUTH, logged);
+            }
             let enable = if platform::read_u8(BTM_SEC_MODE_803D34F0) == 3 {
                 1u8
             } else {
                 0u8
             };
-            if platform::read_u8(BTM_SEC_LOG_LEVEL) > 4 {
-                platform::call3(LOG_2, 0x000D_0004, S_BTM_SEC_RESTORE_AUTH, enable as u32);
-            }
             platform::in_frame(0x8020_E83C, || btsnd_hcic_write_auth_enable(enable));
         }
         if platform::read_u8(BTM_SEC_RESTORE_SNIFF) != 0 {
@@ -34117,11 +34130,12 @@ pub unsafe fn btm_sec_connected(bd_addr: usize, handle: u32, status: u32, authen
                 || BteBtmDevRec::at(record).dev_origin() != 0
             {
                 let next = platform::call1(BTM_SEC_EXECUTE_8020A0B0, record as u32) as u32;
-                let pending = BteBtmDevRec::at(record).unk_4();
-                if next != 1 && pending != 0 {
+                // observed 0x8020973C..0x80209754: the low byte of the result is tested first,
+                // and `+4` is only loaded when it is not 1; 0x80209784 loads it again for the call.
+                if (next & 0xFF) != 1 && BteBtmDevRec::at(record).unk_4() != 0 {
                     clear_owner(record);
                     platform::call3(
-                        pending as usize,
+                        BteBtmDevRec::at(record).unk_4() as usize,
                         (record + BTM_DEV_BDADDR) as u32,
                         BteBtmDevRec::at(record).unk_8(),
                         // observed: `rlwinm r5,r4,0,24,31` at 0x80209788.

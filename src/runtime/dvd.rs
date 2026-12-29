@@ -32259,19 +32259,21 @@ unsafe fn nand_log_callback(callback: u32, value: u32) {
 pub unsafe fn async_routine(status: i32) {
     let step = platform::read_i32(NAND_ERROR_STEP).wrapping_add(1);
     platform::write_i32(NAND_ERROR_STEP, step);
-    let callback = platform::read_u32(NAND_ERROR_CALLBACK);
-    let fd = platform::read_u32(SDA_NAND_ERROR_LATCH);
+    // observed 0x801DB410..0x801DB804: both words are loaded right before each call
+    // that takes them, after the calls in front of it; nothing is loaded before the switch.
+    let callback = || platform::read_u32(NAND_ERROR_CALLBACK);
+    let fd = || platform::read_u32(SDA_NAND_ERROR_LATCH);
 
     match step {
         2 => {
             if status < 0 {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             } else {
                 platform::write_u32(SDA_NAND_ERROR_LATCH, status as u32);
                 let result =
                     platform::call5(ISFS_OP_27810, status as u32, 0, 0, NAND_LOG_COMPLETION, 0);
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             }
         }
@@ -32279,27 +32281,27 @@ pub unsafe fn async_routine(status: i32) {
             if status == 0 {
                 let result = platform::call5(
                     ISFS_OP_278C0,
-                    fd,
+                    fd(),
                     NAND_LOG_IMAGE as u32,
                     0x100,
                     NAND_LOG_COMPLETION,
                     0,
                 );
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         4 => {
             if status == 0x100 {
-                let result = platform::call5(ISFS_OP_27810, fd, 0, 0, NAND_LOG_COMPLETION, 0);
+                let result = platform::call5(ISFS_OP_27810, fd(), 0, 0, NAND_LOG_COMPLETION, 0);
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         5 => {
@@ -32323,9 +32325,10 @@ pub unsafe fn async_routine(status: i32) {
                 name[8] = b'-';
                 name[0x11] = 0;
 
-                // observed: year = parsed rem_euclid(63) + 1; the rest is the
-                // six-word calendar block, printed from second back to year.
-                let year = parsed.rem_euclid(63) as u32 + 1;
+                // observed 0x801DB578..0x801DB5E0: a signed, truncating remainder by 63
+                // (mulhw 0x82082083, srawi 5, sign add, mulli 63, subf), then + 1; the rest is
+                // the six-word calendar block, printed from second back to year.
+                let year = parsed.wrapping_rem(63).wrapping_add(1) as u32;
                 let written = dvd_call12(
                     SNPRINTF_ENTRY,
                     NAND_LOG_LINE as u32,
@@ -32341,8 +32344,9 @@ pub unsafe fn async_routine(status: i32) {
                     name.as_ptr() as u32,
                     NAND_LOG_MESSAGE as u32,
                 );
-                if written < 0x100 {
-                    platform::write_u8(NAND_LOG_LINE + written as usize, 0x20);
+                // observed 0x801DB5FC..0x801DB60C: a signed compare, then `stbx`.
+                if (written as i32) < 0x100 {
+                    platform::write_u8((NAND_LOG_LINE as u32).wrapping_add(written) as usize, 0x20);
                 }
                 // 0x8039613E/0x8039613F are the last two bytes of this buffer.
                 crate::game::layouts::NandLogLineRecord::at(NAND_LOG_LINE).set_unk_fe(0x0D);
@@ -32350,17 +32354,17 @@ pub unsafe fn async_routine(status: i32) {
 
                 let result = platform::call5(
                     ISFS_OP_27990,
-                    fd,
+                    fd(),
                     NAND_LOG_LINE as u32,
                     0x100,
                     NAND_LOG_COMPLETION,
                     0,
                 );
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         6 => {
@@ -32368,17 +32372,17 @@ pub unsafe fn async_routine(status: i32) {
                 let parsed = platform::call1(ATOI, NAND_LOG_IMAGE as u32) as i32;
                 let result = platform::call5(
                     ISFS_OP_27810,
-                    fd,
+                    fd(),
                     (parsed << 8) as u32,
                     0,
                     NAND_LOG_COMPLETION,
                     0,
                 );
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         7 => {
@@ -32386,35 +32390,35 @@ pub unsafe fn async_routine(status: i32) {
             if status == parsed << 8 {
                 let result = platform::call5(
                     ISFS_OP_27990,
-                    fd,
+                    fd(),
                     NAND_LOG_LINE as u32,
                     0x100,
                     NAND_LOG_COMPLETION,
                     0,
                 );
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         8 => {
             if status == 0x100 {
-                let result = platform::call3(ISFS_READ_DIR_ASYNC, fd, NAND_LOG_COMPLETION, 0);
+                let result = platform::call3(ISFS_READ_DIR_ASYNC, fd(), NAND_LOG_COMPLETION, 0);
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         9 => {
             if status == 0 {
                 platform::write_u32(SDA_NAND_ERROR_LATCH, 0xFFFF_FF01);
-                nand_log_callback(callback, 1);
+                nand_log_callback(callback(), 1);
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         _ => {}

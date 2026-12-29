@@ -16348,6 +16348,8 @@ pub unsafe fn nw4r_snd_strm_player_load_stream_data(
             position,
             0,
         );
+        // observed 0x8027DA64: the table is loaded again after the first virtual call.
+        let vtable = Nw4rUtFileStream::at(source).unk_0() as usize;
         let read = platform::call3(
             Nw4rUtFileStreamUnk0::at(vtable).read() as usize,
             source as u32,
