@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: measuring repeated direct dispatch lookups in
+- Codex, since 2026-12-30: nested integer register snapshots in
   `crates/hle-os` on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -102,6 +102,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   The installed Linux build shares the bank table with range lookups.
   Median emulation time was 47.71 s over three full runs (2.22x the
   initial throughput, 2.02x against the rerun). All checkpoints matched.
+  The single-lookup experiment split the full comparisons. The
+  installed release still uses the original dispatcher.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -470,6 +472,37 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, direct dispatch.**
+  - The same registered address was resolved twice in the field loop
+    and twice when resuming a nested guest call. A filter hit for a
+    special address can short-circuit the first nested check. Counted
+    both lookups at a normal address with a test-only counter.
+  - Passing the selection to the dispatcher cut both counts from two
+    to one. Replacing the function between calls changed its result
+    from 42 to 43 as expected. Lockstep still checks for a body after
+    returning from a pending call. No selection survives a block.
+  - The focused test failed on the old path and passed on the new one.
+    Rust suites passed 10,867 with eight ignored. All 13 adapter and
+    batch tests passed. Both training sections matched their 13 and
+    73 hash pairs. Counted 19,313,177 calls across 4,054 adapters.
+  - In four alternating pairs per section with hashing off, the
+    median from field 3600 was 1278.59 ms for the installed build
+    and 1278.55 ms for the candidate. From 7600 it was 1264.05
+    and 1258.87 ms. The candidate won five of eight and saved
+    0.20% in total. The full replay ran in both orders.
+    The candidate took 47.597 and 47.303 seconds against 47.473
+    and 47.824 for the installed version. All 98 RAM and GX pairs,
+    423 player samples, instruction totals and work counts matched.
+    Each build won one pair. The candidate saved 0.42% in aggregate
+    but the timing ranges overlapped, so kept the simpler dispatcher.
+  - Isolated just the register copy in a standalone Rust benchmark.
+    Varied the order of four implementations across 16 rounds of
+    1,048,576 calls each. Two runs checked 73,728 entry and restore
+    cases each for arities zero through eight. Mixed medians in ns
+    were 12.26 and 12.25 for taking a snapshot after writing the
+    arguments. Staging the whole register file took 16.29 and 16.32.
+    Writing the arguments separately to the live and entry arrays
+    took 9.24 and 9.29. These timings exclude the rest of dispatch.
 - **2026-12-30, Codex, RAM ranges and nested bindings.**
   - Tested each change alone and together against `132ec6ed`.
     Reusing the bank table for variable lengths matched 4,179,774
