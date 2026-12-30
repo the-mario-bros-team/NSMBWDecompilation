@@ -76,6 +76,14 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
+- **Cached 1-1 transition (2026-12-30)** — interpreted string comparisons
+  dominate the guest samples at field 7905. The faster existing shortcut
+  changed RAM and GX hashes. Keep the current launcher settings.
+
+- **Linux local game cache (2026-12-30)** — optional launcher helper in
+  `scripts/cache-game.sh`. Refresh explicitly after changing the source
+  disc. The executable and its default paths are unchanged.
+
 - **Local v38 integration (2026-12-29)** — `6a382529` plus the source changes
   from `06478071..ee4b6fec`, four word-return adapters and the BP command
   fixes found during the Linux build, plus direct nested calls and the
@@ -431,6 +439,43 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, field 7905 profile on Linux.**
+  - Replayed `scripts/1-1.press` from field 7600 in direct nested mode
+    with the local cache and `--no-audio --headless --unpaced --frames 360
+    --watch-player --hash-every 5 --hash-gx --perf times.csv`. Two controls
+    matched 73 RAM/GX pairs and 31 player positions. Emulation at 7905
+    took 259.5 and 259.9 ms with under 0.1 ms GX wait. Field 7912 took
+    124.2 and 117.8 ms and needs separate attention.
+  - Saved just before 7905 and replayed with `--frames 0 --profile-guest`.
+    PCs in strcmp (0x802E1AB4 to 0x802E1BCF) accounted for about 80% of
+    49,209 guest slice samples. These are not host time percentages.
+    gprofng showed call_in_place, resume_in_place and Cpu::run_block
+    on the hot path. The IOS trace counted 52 disc reads. Disc::read
+    rounded to 0.000 s in the I/O profile. At 7912 the isolated replay
+    made 564,107 direct nested calls out of 615,716 requests.
+  - BREFF and BREFT name searches in src/render/gx_band.rs call strcmp
+    per candidate. System::direct_allowed excludes this special address.
+    System::before also suppresses the shortcut for a registered body
+    outside lockstep, so direct mode runs the original instructions.
+  - Diagnostic only. Omitting that registration in a disposable launcher
+    enabled the existing Rust comparison and reduced field 7905 to 86.8
+    and 92.9 ms. Starting at 7905 with identical RAM, both RAM and GX
+    diverged at 7906. Prioritize a comparison path preserving guest cycles,
+    register effects and slice boundaries. No runtime changes shipped.
+- **2026-12-30, Codex, Linux loading stalls.**
+  - Install `scripts/cache-game.sh` beside the executable. From that folder
+    run `./cache-game.sh --refresh` with the original extraction at `game`.
+    It compares a staged copy byte for byte and uses GNU mv's atomic
+    exchange on subsequent refreshes. The local launcher holds a shared
+    flock on the cache directory during play and passes the helper's
+    `--path` output to `--game`. Set `NSMBW_GAME_CACHE=0` for the original.
+  - Four muted headless runs per source, alternating order, same binary
+    and saves. Median host time for 976 startup fields fell from 7.975 s
+    to 7.315 s. In the 361-field replay from field 7600 it fell from
+    5.08 s to 4.87 s. Field 7905 still took 261.6 ms locally (424.1 ms
+    on the mount). A separate offline comparison matched all 22 RAM/GX
+    pairs, 31 player positions, instruction counts and native counters.
+    These timings exclude presentation and audio playback.
 - **2026-12-29, Codex, nested Rust calls on CachyOS.**
   - With nesting enabled, eligible same-thread function adapters now call
     the Rust body without entering the guest run loop. The caller saves
