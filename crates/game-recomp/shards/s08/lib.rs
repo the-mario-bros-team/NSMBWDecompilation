@@ -7,6 +7,10 @@ mod code;
 
 pub use code::*;
 
+#[cfg(direct_blocks)]
+#[path = "../../gen/direct/s08.rs"]
+pub mod direct;
+
 #[path = "../../gen/e2/s08.rs"]
 pub mod e2;
 #[path = "../../gen/p1/s08.rs"]

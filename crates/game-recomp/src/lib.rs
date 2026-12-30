@@ -15,6 +15,26 @@
 use game_version::Version;
 pub use guest_cpu::recomp::FnInfo;
 
+#[cfg(direct_blocks)]
+#[path = "../gen/direct/mod.rs"]
+mod direct;
+
+/// Direct dispatch requires an exact version and checks each block's
+/// live words. No generated code is shipped with the project.
+///
+/// # Original
+/// Host lookup for the private tables emitted by `ppc-recomp`.
+/// # Confidence
+/// Versions without a matching module get an empty table.
+pub fn direct_code(version: Version) -> &'static [&'static [guest_cpu::direct::Entry]] {
+    #[cfg(direct_blocks)]
+    if version.name() == direct::VERSION {
+        return direct::SHARDS;
+    }
+    let _ = version;
+    &[]
+}
+
 #[path = "../gen/mod.rs"]
 mod e1;
 #[path = "../gen/e2/mod.rs"]

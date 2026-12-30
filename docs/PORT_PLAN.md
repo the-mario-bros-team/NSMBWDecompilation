@@ -1649,6 +1649,54 @@ written inside `guest_cpu::guest_fn!`, which adds the target's), so one
    thread for about a fifth of its time in the 1-1 script: the vertex
    transform on the GPU (11.6) is the next step there.
 
+### Checked blocks for direct Rust calls (2026-12-30)
+
+The direct path can compile the instructions still reached after the Rust
+hooks run. It keeps the normal hook, thread and interrupt checks between
+blocks. It works with nested calls and the optional native memcpy path.
+The earlier whole-function dispatcher stays off during these runs, including
+when the launcher passes `--interpreter`. Without the switches below, the
+launcher and the whole-function dispatcher keep their previous behavior.
+
+Use a private directory for profiles. They contain instruction words from
+your own game. Keep profiles, generated code and builds containing that code
+local. Use the same game revision, initial saves, launch options and inputs
+for recording and replay. These examples use the E1 revision and a shell
+with `GAME` pointing at the extracted disc. Start in the repository root.
+
+```sh
+export NSMBW_RUST_BODIES=direct NSMBW_RUST_BODIES_NEST=1
+cargo build --release -p frontend -p ppc-recomp
+NSMBW_DIRECT_PROFILE=run.ppc-direct target/release/nsmbw-port \
+  --game "$GAME" --no-audio --headless --unpaced --press-file scripts/1-1.press \
+  --frames 9700 --hash-every 100 --hash-gx
+target/release/ppc-recomp --version E1 --direct-profile run.ppc-direct
+cargo build --release -p frontend
+NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
+  --game "$GAME" --no-audio --headless --unpaced --press-file scripts/1-1.press \
+  --frames 9700 --hash-every 100 --hash-gx
+```
+
+- `NSMBW_DIRECT_PROFILE` creates a new file and records only interpreted
+  instructions. Each row contains the starting PC, execution count and
+  sequential instruction words. Single steps and changed words at the same
+  PC have their own rows. A fault counts only the completed prefix.
+- Repeat `--direct-profile` to merge several runs of the same version.
+  `--max` selects the blocks covering the most executed instructions.
+  Regeneration replaces the direct set in `crates/game-recomp/gen/direct/`.
+  Include previous profiles when adding new coverage.
+- `NSMBW_DIRECT_AOT=1` uses compiled blocks where the PC, words and block
+  length match. A write to a code page or a new hook forces a fresh check.
+  With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
+- `NSMBW_NO_INTERPRETER=1` enables compiled dispatch and stops before
+  interpreting the first missing block or single step. The run reports its
+  PC even if a nested caller catches the error. A clean replay establishes
+  coverage of that input only. The compiled code still models CPU registers,
+  guest memory and device timing.
+- The standalone `--boot` diagnostic also honors the switches. It observes
+  each instruction separately, so record it separately if you want to run it
+  in strict mode. A longer compiled block cannot replace a single step.
+
 ### Second pass: engine speed and the build-test loop (2026-11-19)
 
 Work in its own worktree (branch `claude/engine-speed-aa0f93`), under the

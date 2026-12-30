@@ -360,6 +360,7 @@ pub fn at(r: R, pc: u32) -> R {
 #[inline(never)]
 fn failed(e: Stop, pc: u32) -> Stop {
     match e {
+        Stop::Interpreter { .. } => e,
         Stop::Unimplemented { word, .. } => Stop::Unimplemented { pc, word },
         Stop::Fault { fault, .. } => Stop::Fault { pc, fault },
         Stop::Trap { .. } => Stop::Trap { pc },

@@ -117,6 +117,7 @@ pub fn run(game: &Path, max_steps: u64) -> bool {
 fn boot(game: &Path, max_steps: u64) -> Result<bool, String> {
     let names = load_names(Path::new("."));
     let mut sys = System::boot(game, "saves/nand".into())?;
+    let direct = crate::emu::DirectExecution::start(sys.version)?;
     native_hooks::install(&mut sys);
     {
         let mut hw = sys.hw.borrow_mut();
@@ -188,6 +189,11 @@ fn boot(game: &Path, max_steps: u64) -> Result<bool, String> {
         }
     }
     let secs = started.elapsed().as_secs_f64();
+    if let Some(direct) = direct {
+        let status = direct.check();
+        direct.finish(sys.version)?;
+        status?;
+    }
     println!(
         "ran {} instructions in {secs:.2}s ({:.1} M/s); guest time {:.2}s, {:.0}% of it idle-skipped",
         sys.steps,

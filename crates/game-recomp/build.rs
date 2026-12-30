@@ -18,5 +18,9 @@ fn main() {
             .unwrap();
         }
     }
+    println!("cargo:rustc-check-cfg=cfg(direct_blocks)");
+    if gen.join("direct/mod.rs").is_file() {
+        println!("cargo:rustc-cfg=direct_blocks");
+    }
     println!("cargo:rerun-if-changed=gen");
 }

@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: direct-mode fallback profiling, checked compiled blocks and strict execution on `local/v38-verification` (`guest-cpu`, `ppc-recomp`, `game-recomp` and the frontend run loop).
+- Codex, since 2026-12-30: checked direct-mode blocks and native SDK helpers on `local/v38-verification`. Holding the CPU and generator integration, `hle-os` direct SDK modules and tools for reporting direct profiles. No changes to game bodies or other branches.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -76,6 +76,16 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   (they may not need one).
 
 ## Current state (keep this true)
+
+- **Direct-mode compiled blocks (2026-12-30)** — opt in with
+  `NSMBW_DIRECT_PROFILE`, `NSMBW_DIRECT_AOT` or `NSMBW_NO_INTERPRETER`.
+  See [the recording and rebuild steps](docs/PORT_PLAN.md#checked-blocks-for-direct-rust-calls-2026-12-30).
+  A muted direct 1-1 replay through field 9700 reached 100,622 distinct
+  instruction addresses and retired 1,853,135,924 interpreter instructions.
+  The delay callback range accounted for 367,811,669 of these.
+  With that recording compiled, strict mode completed this input with
+  no interpreter fallback. Other inputs can need additional recordings.
+  Profiles contain local instruction words. Keep them out of git.
 
 - **Direct runtime throughput (2026-12-30)** — the baseline is the installed
   Linux release at `6a19621a`. Its muted direct 1-1 run took 105.71 s of
@@ -513,6 +523,25 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, checked direct-mode dispatch.**
+  - Added per-thread recording and strict stops at the common block
+    and single-step paths. A compiled binding expires on code writes,
+    new hook boundaries and session changes. Nested calls use the same
+    guards. Existing whole-function generation remains separate.
+  - Recording and the installed build matched on 98 RAM and GX pairs,
+    423 player samples, 2,103,819,601 guest steps and the direct nested
+    counts. With empty tables strict mode stopped at `0x80004050` with
+    no interpreted instructions. Both normally ignored OS tests passed.
+    The ignored CPU speed test hit the disabled FPU vector on both
+    `6763ea56` and this tree. Its fixture and the CPU defaults are unchanged.
+  - Recompiled all 16,359 variants. Strict 1-1 matched the same checks
+    with 1,853,135,924 compiled instructions and zero interpreter fallbacks.
+    Compiled blocks still use guest registers and shared instruction helpers.
+    Standalone `--boot` with these tables retired one compiled instruction
+    and stopped at its first missing single step, `0x800041C0`.
+  - A single release binary took 89.68 s strict and 82.26 s without
+    direct compilation in consecutive runs with other host work active.
+    Keep this opt-in. Neither run establishes a speedup.
 - **2026-12-30, Codex, graphics gather queue experiment.**
   - Added a test that starts each width at every byte offset in a
     burst. It checks both address forms, the unflushed tail, byte

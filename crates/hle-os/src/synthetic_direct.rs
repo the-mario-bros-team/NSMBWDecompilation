@@ -114,6 +114,44 @@ fn delayed_rel_frame_stops_at_control_flow() {
     assert_eq!(original_frame(&system.mem, BODY, 0x8040_0000), Some(0));
 }
 
+#[test]
+fn nested_compiled_call_keeps_stack_effects_and_rejects_replaced_code() {
+    use guest_cpu::direct::{instruction, Entry, Session};
+    use guest_cpu::fast;
+
+    static STORE: &[Entry] = &[Entry {
+        pc: STORE_SP,
+        words: &[0x9023_0000, 0x4e80_0020],
+        run: |c, m| {
+            instruction::<false>(c, m, 0x9023_0000, fast::stw)?;
+            instruction::<false>(c, m, 0x4e80_0020, fast::bclr)
+        },
+    }];
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "direct-compiled", |_, g, _| g[3]);
+    s.slices.borrow_mut().end = s.cpu.cycles + SLICE;
+    let caller = (s.cpu.gpr, s.cpu.pc, s.cpu.lr);
+    let start = (s.cpu.cycles, s.steps);
+    let guard = Session::start(&[STORE], false, true).unwrap();
+    let result = s
+        .call_in_place(STORE_SP, &[STATE], &[], STATE + 128)
+        .unwrap();
+    assert_eq!(result.r3, STATE);
+    assert_eq!(s.mem.read_u32(STATE), Ok(STATE + 128));
+    assert_eq!(caller, (s.cpu.gpr, s.cpu.pc, s.cpu.lr));
+    assert_eq!((s.cpu.cycles - start.0, s.steps - start.1), (2, 2));
+    assert_eq!(guard.totals().compiled, 2);
+
+    s.mem.write_u32(STORE_SP, 0x9023_0004).unwrap();
+    s.mem.write_u32(STATE + 4, 42).unwrap();
+    assert!(s
+        .call_in_place(STORE_SP, &[STATE], &[], STATE + 128)
+        .is_err());
+    assert_eq!(s.mem.read_u32(STATE + 4), Ok(42));
+    assert_eq!(guard.totals().first_miss, Some(STORE_SP));
+    assert_eq!(guard.totals().interpreted, 0);
+}
+
 /// What `OSDisableInterrupts` as a Rust body needs: its `mtmsr` must last.
 #[test]
 fn guest_calls_keep_machine_state_and_the_live_stack() {

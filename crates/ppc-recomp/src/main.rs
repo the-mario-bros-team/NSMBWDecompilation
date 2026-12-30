@@ -5,6 +5,7 @@
 //! ```text
 //! ppc-recomp [--version <V>] --ram <image> --map <MAP.txt> --profile <file>... [--p1-character] [--out <dir>]
 //! ppc-recomp [--version <V>] --empty [--out <dir>]
+//! ppc-recomp [--version <V>] --direct-profile <file>... [--max <blocks>] [--out <dir>]
 //! ```
 //!
 //! `--max <n>` keeps only the first n functions (for quick test builds).
@@ -37,6 +38,8 @@
 //! one into another shard goes through the function table by index. Instructions call the interpreter's handlers with
 //! constant words (`guest_cpu::fast`, `guest_cpu::interp`); branches,
 //! calls and returns are native. See `guest_cpu::recomp` for the contract.
+
+mod direct;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -561,12 +564,14 @@ fn run() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
     let (mut ram, mut map, mut profiles, mut out, mut empty, mut max, mut p1) = (None, None, Vec::new(), None, false, usize::MAX, false);
     let mut version = game_version::Version::E1;
+    let mut direct_profiles = Vec::new();
     while let Some(a) = args.next() {
         let mut val = |n: &str| args.next().ok_or(format!("{n} needs a value"));
         match a.as_str() {
             "--ram" => ram = Some(PathBuf::from(val("--ram")?)),
             "--map" => map = Some(PathBuf::from(val("--map")?)),
             "--profile" => profiles.push(PathBuf::from(val("--profile")?)),
+            "--direct-profile" => direct_profiles.push(PathBuf::from(val("--direct-profile")?)),
             "--out" => out = Some(PathBuf::from(val("--out")?)),
             "--empty" => empty = true,
             "--p1-character" => p1 = true,
@@ -577,6 +582,13 @@ fn run() -> Result<(), String> {
             }
             _ => return Err(format!("unknown argument {a}")),
         }
+    }
+    if !direct_profiles.is_empty() {
+        if empty || ram.is_some() || map.is_some() || !profiles.is_empty() || p1 {
+            return Err("--direct-profile cannot be mixed with whole-function inputs".into());
+        }
+        let out = out.unwrap_or_else(|| PathBuf::from("crates/game-recomp/gen/direct"));
+        return direct::generate(&direct_profiles, version, max, &out);
     }
     let out = out.unwrap_or_else(|| {
         let gen = PathBuf::from("crates/game-recomp/gen");

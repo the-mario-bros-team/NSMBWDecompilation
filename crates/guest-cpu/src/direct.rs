@@ -1,0 +1,407 @@
+//! Checked, profile-guided blocks for the direct Rust execution path.
+//!
+//! Scoped to the emulation thread so temporary CPUs and nested calls share
+//! the same policy. This is host state, never part of a guest snapshot.
+//! No borrow of the session survives a call to a memory device or a hook.
+
+use crate::{Cpu, Stop};
+use guest_mem::Mem;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::io::{self, Write};
+use std::marker::PhantomData;
+use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+/// Generated code for one complete decoded block, or one single step.
+pub type Run = fn(&mut Cpu, &mut Mem) -> Result<(), Stop>;
+
+/// Matched by exact start, length and words, including relocated code.
+pub struct Entry {
+    pub pc: u32,
+    pub words: &'static [u32],
+    pub run: Run,
+}
+
+/// Instruction counts exclude the failing instruction on a fault.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct Totals {
+    pub compiled: u64,
+    pub interpreted: u64,
+    pub first_miss: Option<u32>,
+}
+
+#[derive(Default)]
+struct State {
+    id: u64,
+    code: HashMap<u32, Vec<&'static Entry>>,
+    counts: Option<HashMap<u32, Vec<(Box<[u32]>, u64)>>>,
+    strict: bool,
+    totals: Totals,
+}
+
+/// Side table for decoded slots. Only allocated when a build has generated
+/// code. Reusing a CPU or a block cache in a new session invalidates it.
+#[derive(Default)]
+pub(crate) struct Bindings {
+    session: u64,
+    runs: Vec<Option<Run>>,
+}
+
+impl Bindings {
+    /// Called whenever the decoder replaces a slot, including after a clear.
+    #[inline]
+    pub(crate) fn invalidate(&mut self, slot: usize) {
+        if let Some(run) = self.runs.get_mut(slot) {
+            *run = None;
+        }
+    }
+
+    fn slot(&mut self, id: u64, slot: usize) -> &mut Option<Run> {
+        if self.session != id {
+            self.runs = vec![None; crate::blocks::SLOTS];
+            self.session = id;
+        }
+        &mut self.runs[slot]
+    }
+}
+
+thread_local! {
+    static ACTIVE: Cell<bool> = const { Cell::new(false) };
+    static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
+}
+
+/// The guard cannot be moved to another thread or cloned.
+#[must_use]
+pub struct Session(PhantomData<Rc<()>>);
+
+impl Session {
+    /// Install the version's generated shards. Empty code is useful for
+    /// collecting a baseline, and must still reject execution in strict mode.
+    ///
+    /// # Original
+    /// Host policy shared by `Cpu::run_block` and `Cpu::step`.
+    /// # Confidence
+    /// The strict tests cover re-entry, scope exit and changed code.
+    pub fn start(shards: &[&'static [Entry]], profile: bool, strict: bool) -> Result<Self, String> {
+        if enabled() {
+            return Err("direct CPU session already active".into());
+        }
+        static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+        let mut state = State {
+            id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
+            counts: profile.then(HashMap::new),
+            strict,
+            ..State::default()
+        };
+        for entry in shards.iter().flat_map(|s| s.iter()) {
+            state.code.entry(entry.pc).or_default().push(entry);
+        }
+        STATE.set(Some(state));
+        ACTIVE.set(true);
+        Ok(Self(PhantomData))
+    }
+
+    /// Includes nested misses even if a higher-level body caught the stop.
+    ///
+    /// # Original
+    /// Host counters for this thread's direct dispatch.
+    /// # Confidence
+    /// The stop address is latched before a fallback can run.
+    pub fn totals(&self) -> Totals {
+        STATE.with_borrow(|s| s.as_ref().unwrap().totals)
+    }
+
+    /// A private, versioned input for ppc-recomp. Rows contain only the
+    /// interpreted part. Expand a row at pc + 4*i to count individual PCs.
+    ///
+    /// # Original
+    /// Input to `ppc-recomp --direct-profile`.
+    /// # Confidence
+    /// The split-block test checks a mixed profile byte for byte.
+    pub fn write_profile(&self, version: &str, mut out: impl Write) -> io::Result<()> {
+        STATE.with_borrow(|s| {
+            let state = s.as_ref().unwrap();
+            let Some(counts) = &state.counts else {
+                return Err(io::Error::other("direct profiling is disabled"));
+            };
+            writeln!(out, "ppc-direct-v1\t{version}")?;
+            let mut rows: Vec<_> = counts
+                .iter()
+                .flat_map(|(&pc, variants)| {
+                    variants.iter().map(move |(words, hits)| (pc, words, hits))
+                })
+                .collect();
+            rows.sort_unstable();
+            for (pc, words, hits) in rows {
+                write!(out, "{pc:08x}\t{hits}")?;
+                for w in words {
+                    write!(out, "\t{w:08x}")?;
+                }
+                writeln!(out)?;
+            }
+            out.flush()
+        })
+    }
+}
+
+impl Drop for Session {
+    fn drop(&mut self) {
+        ACTIVE.set(false);
+        STATE.set(None);
+    }
+}
+
+/// The default interpreter does not allocate a table or copy instructions.
+#[inline]
+pub(crate) fn enabled() -> bool {
+    ACTIVE.get()
+}
+
+/// Resolve only after the ordinary cache, stop and FPU checks. A patched
+/// instruction or a shorter block at a new hook must get a new decision.
+pub(crate) fn dispatch(
+    cpu: &mut Cpu,
+    mem: &mut Mem,
+    cache: Option<(&mut Bindings, usize)>,
+    words: impl ExactSizeIterator<Item = u32> + Clone,
+    fallback: impl FnOnce(&mut Cpu, &mut Mem) -> Result<(), Stop>,
+) -> Result<(), Stop> {
+    let pc = cpu.pc;
+    let run = STATE.with_borrow_mut(|s| {
+        let state = s.as_mut().unwrap();
+        if let Some(miss) = state.totals.first_miss {
+            return Err(Stop::Interpreter { pc: miss });
+        }
+        let binding = if state.code.is_empty() {
+            None
+        } else {
+            cache.map(|(bindings, slot)| bindings.slot(state.id, slot))
+        };
+        if let Some(&Some(run)) = binding.as_deref() {
+            return Ok(Some(run));
+        }
+        if let Some(entries) = state.code.get(&pc) {
+            for entry in entries {
+                if entry.words.len() == words.len() && words.clone().eq(entry.words.iter().copied())
+                {
+                    if let Some(binding) = binding {
+                        *binding = Some(entry.run);
+                    }
+                    return Ok(Some(entry.run));
+                }
+            }
+        }
+        if state.strict {
+            state.totals.first_miss = Some(pc);
+            return Err(Stop::Interpreter { pc });
+        }
+        Ok(None)
+    })?;
+    let result = match run {
+        Some(run) => run(cpu, mem),
+        None => fallback(cpu, mem),
+    };
+    let len = match result {
+        Ok(()) => words.len(),
+        Err(stop) => (stop.pc().wrapping_sub(pc) as usize / 4).min(words.len()),
+    };
+    STATE.with_borrow_mut(|s| {
+        let state = s.as_mut().unwrap();
+        if run.is_some() {
+            state.totals.compiled += len as u64;
+        } else if len != 0 {
+            state.totals.interpreted += len as u64;
+            if let Some(counts) = &mut state.counts {
+                let variants = counts.entry(pc).or_default();
+                for (seq, hits) in variants.iter_mut() {
+                    if seq.len() == len && words.clone().take(len).eq(seq.iter().copied()) {
+                        *hits += 1;
+                        return;
+                    }
+                }
+                variants.push((words.take(len).collect(), 1));
+            }
+        }
+    });
+    result
+}
+
+/// Inline the same checked operation as a single step, with the handler
+/// and instruction fixed by ppc-recomp. Longer blocks have passed the
+/// existing FPU gate. A single step can itself take an FPU exception.
+///
+/// # Original
+/// The PC, cycle and exception rules of `Cpu::step` and `Cpu::run_block`.
+/// # Confidence
+/// Tests check the FPU exception and a fault in the middle of a block.
+#[inline(always)]
+pub fn instruction<const SINGLE: bool>(
+    cpu: &mut Cpu,
+    mem: &mut Mem,
+    word: u32,
+    handler: crate::fast::Handler,
+) -> Result<(), Stop> {
+    let pc = cpu.pc;
+    cpu.cia = pc;
+    cpu.pc = pc.wrapping_add(4);
+    cpu.cycles += 1;
+    if SINGLE && cpu.msr & (crate::MSR_FP | crate::MSR_FP_FORCE) == 0 && crate::is_fp(word) {
+        cpu.exception(0x800, pc);
+        return Ok(());
+    }
+    let result = handler(cpu, mem, word);
+    if result.is_err() {
+        cpu.pc = pc;
+    }
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{blocks::Blocks, fast};
+    use guest_mem::NullMmio;
+
+    const PC: u32 = 0x8000_4000;
+    const ADD: u32 = 0x3863_0001;
+    const BLR: u32 = 0x4e80_0020;
+    static CODE: &[Entry] = &[Entry {
+        pc: PC,
+        words: &[ADD, BLR],
+        run: |c, m| {
+            instruction::<false>(c, m, ADD, fast::addi)?;
+            instruction::<false>(c, m, BLR, fast::bclr)
+        },
+    }];
+
+    fn fixture() -> (Cpu, Mem, Blocks) {
+        let mut c = Cpu::new();
+        c.pc = PC;
+        c.lr = PC + 24;
+        let mut m = Mem::new(Box::new(NullMmio));
+        m.write_u32(PC, ADD).unwrap();
+        m.write_u32(PC + 4, BLR).unwrap();
+        (c, m, Blocks::new(&[]))
+    }
+
+    #[test]
+    fn strict_checks_mutated_words_before_retirement_and_latches_miss() {
+        let (mut c, mut m, mut blocks) = fixture();
+        let session = Session::start(&[CODE], false, true).unwrap();
+        assert!(Session::start(&[], false, false).is_err());
+        assert_eq!(c.run_block(&mut m, &mut blocks), Ok((2, true)));
+        assert_eq!((c.gpr[3], c.pc, c.cycles), (1, c.lr, 2));
+        m.write_u32(0xc000_4000, ADD + 1).unwrap();
+        c.pc = PC;
+        let miss = Stop::Interpreter { pc: PC };
+        assert_eq!(c.run_block(&mut m, &mut blocks), Err(miss));
+        assert_eq!((c.pc, c.cycles, c.gpr[3]), (PC, 2, 1));
+        c.pc = PC + 4;
+        assert_eq!(c.step(&mut m), Err(miss));
+        assert_eq!(
+            session.totals(),
+            Totals {
+                compiled: 2,
+                interpreted: 0,
+                first_miss: Some(PC)
+            }
+        );
+        drop(session);
+        c.step(&mut m).unwrap();
+        assert_eq!(c.pc, c.lr);
+    }
+
+    #[test]
+    fn a_new_session_never_inherits_a_cached_binding() {
+        let (mut c, mut m, mut blocks) = fixture();
+        let session = Session::start(&[CODE], false, true).unwrap();
+        c.run_block(&mut m, &mut blocks).unwrap();
+        c.pc = PC;
+        c.run_block(&mut m, &mut blocks).unwrap();
+        assert_eq!(blocks.built, 1);
+        assert_eq!(session.totals().compiled, 4);
+        drop(session);
+        c.pc = PC;
+        let different = Session::start(
+            &[&[Entry {
+                pc: PC + 4,
+                words: &[BLR],
+                run: |c, m| instruction::<true>(c, m, BLR, fast::bclr),
+            }]],
+            false,
+            true,
+        )
+        .unwrap();
+        assert_eq!(
+            c.run_block(&mut m, &mut blocks),
+            Err(Stop::Interpreter { pc: PC })
+        );
+        assert_eq!(different.totals().compiled, 0);
+    }
+
+    #[test]
+    fn new_stop_splits_blocks_and_counts_only_uncompiled_instructions() {
+        let (mut c, mut m, mut blocks) = fixture();
+        let session = Session::start(&[CODE], true, false).unwrap();
+        c.run_block(&mut m, &mut blocks).unwrap();
+        blocks.add_stops(&[PC + 4]);
+        for _ in 0..2 {
+            c.pc = PC;
+            assert_eq!(c.run_block(&mut m, &mut blocks), Ok((1, false)));
+            c.step(&mut m).unwrap();
+        }
+        let mut buf = Vec::new();
+        session.write_profile("E1", &mut buf).unwrap();
+        assert_eq!(
+            buf,
+            b"ppc-direct-v1\tE1\n80004000\t2\t38630001\n80004004\t2\t4e800020\n"
+        );
+        assert_eq!(session.totals().interpreted, 4);
+        assert_eq!(session.totals().compiled, 2);
+    }
+
+    #[test]
+    fn compiled_single_step_honors_fpu_disable() {
+        let (mut c, mut m, mut blocks) = fixture();
+        const FADD: u32 = 0xfc22_10ee;
+        static FP: &[Entry] = &[Entry {
+            pc: PC,
+            words: &[FADD],
+            run: |c, m| instruction::<true>(c, m, FADD, |c, _, w| crate::interp::fp_double(c, w)),
+        }];
+        m.write_u32(PC, FADD).unwrap();
+        let session = Session::start(&[FP], false, true).unwrap();
+        assert_eq!(c.run_block(&mut m, &mut blocks), Ok((1, false)));
+        assert_eq!((c.pc, c.cycles, c.exceptions), (0x800, 1, 1));
+        assert_eq!(session.totals().compiled, 1);
+    }
+
+    #[test]
+    fn fault_preserves_pc_and_only_counts_completed_prefix() {
+        const LOAD: u32 = 0x8064_0000;
+        static FAULT: &[Entry] = &[Entry {
+            pc: PC,
+            words: &[ADD, LOAD, BLR],
+            run: |c, m| {
+                instruction::<false>(c, m, ADD, fast::addi)?;
+                instruction::<false>(c, m, LOAD, fast::lwz)?;
+                instruction::<false>(c, m, BLR, fast::bclr)
+            },
+        }];
+        for compiled in [false, true] {
+            let (mut c, mut m, mut blocks) = fixture();
+            c.gpr[4] = 0x7777_0000;
+            m.write_u32(PC + 4, LOAD).unwrap();
+            m.write_u32(PC + 8, BLR).unwrap();
+            let session =
+                Session::start(&[if compiled { FAULT } else { CODE }], true, compiled).unwrap();
+            assert!(
+                matches!(c.run_block(&mut m, &mut blocks), Err(Stop::Fault { pc, .. }) if pc == PC+4)
+            );
+            assert_eq!((c.pc, c.cycles, c.gpr[3]), (PC + 4, 2, 1));
+            assert_eq!(session.totals().compiled, u64::from(compiled));
+            assert_eq!(session.totals().interpreted, u64::from(!compiled));
+        }
+    }
+}

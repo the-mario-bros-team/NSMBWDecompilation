@@ -356,6 +356,81 @@ pub struct Emu {
     thread: Option<JoinHandle<Totals>>,
 }
 
+/// Optional checked blocks, distinct from the legacy whole-function runtime.
+/// Profile files contain code from the local disc. Never overwrite one.
+pub(crate) struct DirectExecution {
+    cpu: guest_cpu::direct::Session,
+    profile: Option<std::fs::File>,
+}
+
+impl DirectExecution {
+    /// Fail closed on invalid switches, even on a build with empty tables.
+    pub(crate) fn start(version: game_version::Version) -> Result<Option<Self>, String> {
+        let flag = |name: &str| match std::env::var(name) {
+            Err(std::env::VarError::NotPresent) => Ok(false),
+            Ok(s) if s == "0" || s == "1" => Ok(s == "1"),
+            _ => Err(format!("{name} expects 0 or 1")),
+        };
+        let strict = flag("NSMBW_NO_INTERPRETER")?;
+        let compiled = flag("NSMBW_DIRECT_AOT")? || strict;
+        let path = std::env::var_os("NSMBW_DIRECT_PROFILE");
+        if !compiled && path.is_none() {
+            return Ok(None);
+        }
+        let shards = if compiled {
+            game_recomp::direct_code(version)
+        } else {
+            &[]
+        };
+        let cpu = guest_cpu::direct::Session::start(shards, path.is_some(), strict)?;
+        let profile = path
+            .map(|path| {
+                let mut options = std::fs::OpenOptions::new();
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::OpenOptionsExt;
+                    options.mode(0o600);
+                }
+                options
+                    .write(true)
+                    .create_new(true)
+                    .open(path)
+                    .map_err(|e| format!("NSMBW_DIRECT_PROFILE: {e}"))
+            })
+            .transpose()?;
+        let entries: usize = shards.iter().map(|s| s.len()).sum();
+        println!(
+            "direct CPU: {} blocks={entries} strict={strict}",
+            version.name()
+        );
+        Ok(Some(Self { cpu, profile }))
+    }
+
+    /// A nested call may have caught a failed guest call to roll back its
+    /// registers. The outer run must still fail at the original address.
+    pub(crate) fn check(&self) -> Result<(), String> {
+        if let Some(pc) = self.cpu.totals().first_miss {
+            return Err(format!("strict CPU: no compiled block at {pc:#010x}"));
+        }
+        Ok(())
+    }
+
+    /// Include nested CPU work, even for a partial replay.
+    pub(crate) fn finish(self, version: game_version::Version) -> Result<(), String> {
+        let t = self.cpu.totals();
+        println!(
+            "direct CPU: compiled={} interpreted={}",
+            t.compiled, t.interpreted
+        );
+        if let Some(file) = self.profile {
+            self.cpu
+                .write_profile(version.name(), std::io::BufWriter::new(file))
+                .map_err(|e| format!("NSMBW_DIRECT_PROFILE: {e}"))?;
+        }
+        Ok(())
+    }
+}
+
 /// Runs the guest until the next VI retrace (at most four fields' time).
 fn run_field(sys: &mut System) -> Result<(), String> {
     let limit = sys.cpu.cycles + 4 * FIELD_CYCLES;
@@ -781,6 +856,13 @@ fn run(
             return totals;
         }
     };
+    let direct = match DirectExecution::start(sys.version) {
+        Ok(direct) => direct,
+        Err(e) => {
+            let _ = frames.send(Err(e));
+            return totals;
+        }
+    };
     if snap_to_sprites && sys.version != game_version::Version::E1 {
         let _ = frames.send(Err("--snap-to-sprites requires USA revision 1 (E1)".into()));
         return totals;
@@ -842,8 +924,18 @@ fn run(
         sys.slices.borrow_mut().samples = Some(Default::default());
     }
     let (functions, generated_special) = game_recomp::code(sys.version);
-    if !interpreter && sdk_hooks.is_none() && !sys.memcpy_uses_interpreter() && !functions.is_empty() {
-        match guest_cpu::recomp::Rt::new(functions, &mut sys.mem, &hle_os::special(), generated_special) {
+    if direct.is_none()
+        && !interpreter
+        && sdk_hooks.is_none()
+        && !sys.memcpy_uses_interpreter()
+        && !functions.is_empty()
+    {
+        match guest_cpu::recomp::Rt::new(
+            functions,
+            &mut sys.mem,
+            &hle_os::special(),
+            generated_special,
+        ) {
             Ok(rt) => {
                 println!("recompiled code: {} functions ({})", rt.functions(), sys.version.describe());
                 sys.set_recomp(rt);
@@ -1195,6 +1287,10 @@ fn run(
             sys.hw.borrow_mut().begin_gx_trace_field(index, sys.cpu.cycles);
         }
         let r = run_field(&mut sys);
+        let r = direct
+            .as_ref()
+            .map_or(Ok(()), DirectExecution::check)
+            .and(r);
         let shut_down = sys.shutdown_requested();
         let trace_result = if let Some(trace) = trace_field {
             sys.hw
@@ -1417,6 +1513,11 @@ fn run(
             let _ = window.send_event(());
         }
         index += 1;
+    }
+    if let Some(direct) = direct {
+        if let Err(e) = direct.finish(sys.version) {
+            let _ = frames.send(Err(e));
+        }
     }
     // Lines from the loop first.
     crate::say::flush();

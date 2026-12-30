@@ -15,7 +15,7 @@ const MAX_LEN: usize = 32;
 const PAGE_SIZE: u32 = 1 << guest_mem::CODE_PAGE_SHIFT;
 const _: () = assert!(MAX_LEN <= u8::MAX as usize && MAX_LEN * 4 <= PAGE_SIZE as usize);
 /// Direct-mapped block table, indexed by start address.
-const SLOTS: usize = 1 << 16;
+pub(crate) const SLOTS: usize = 1 << 16;
 /// Decoded instructions kept before the whole cache is dropped.
 const MAX_OPS: usize = 1 << 21;
 
@@ -49,6 +49,7 @@ struct Op(Handler, u32);
 
 pub struct Blocks {
     slots: Vec<Slot>,
+    bindings: crate::direct::Bindings,
     /// Only read for blocks that cross a page. Keeping this out of Slot
     /// fits four common lookups in a 64-byte cache line.
     next_generation: Vec<u32>,
@@ -90,6 +91,7 @@ impl Blocks {
         stops.dedup();
         Self {
             slots: vec![EMPTY; SLOTS],
+            bindings: crate::direct::Bindings::default(),
             next_generation: vec![0; SLOTS],
             ops: Vec::new(),
             stops,
@@ -164,6 +166,7 @@ impl Blocks {
         if pages.0 != pages.1 {
             self.next_generation[slot] = mem.code_gen(pages.1);
         }
+        self.bindings.invalidate(slot);
         self.slots[slot] = Slot {
             start: pc,
             first: first as u32,
@@ -197,11 +200,29 @@ impl Cpu {
             self.step(mem)?;
             return Ok((1, branch));
         }
-        let mut pc = start;
+        let ops = &blocks.ops[first..first + len];
+        if crate::direct::enabled() {
+            crate::direct::dispatch(
+                self,
+                mem,
+                Some((&mut blocks.bindings, slot)),
+                ops.iter().map(|op| op.1),
+                |cpu, mem| cpu.run_decoded(mem, ops),
+            )?;
+        } else {
+            self.run_decoded(mem, ops)?;
+        }
+        Ok((len as u32, crate::is_branch(ops[len - 1].1)))
+    }
+
+    /// Interpret a complete block only after direct dispatch has declined it.
+    #[inline]
+    fn run_decoded(&mut self, mem: &mut Mem, ops: &[Op]) -> Result<(), Stop> {
+        let mut pc = self.pc;
         // Every instruction that can redirect the PC ends the block.
         // Keep the different branch targets out of the common dispatch
         // site, but still retire each instruction at its own PC and cycle.
-        let (&Op(handler, word), prefix) = blocks.ops[first..first + len].split_last().unwrap();
+        let (&Op(handler, word), prefix) = ops.split_last().unwrap();
         for &Op(handler, word) in prefix {
             let next = pc.wrapping_add(4);
             self.cia = pc;
@@ -235,7 +256,7 @@ impl Cpu {
             self.pc = pc;
             return Err(e);
         }
-        Ok((len as u32, crate::is_branch(word)))
+        Ok(())
     }
 }
 

@@ -6,6 +6,7 @@
 
 pub mod blocks;
 mod context;
+pub mod direct;
 pub mod fast;
 pub mod fp;
 pub mod interp;
@@ -187,6 +188,8 @@ pub const CYCLES_PER_TICK: u64 = 12;
 /// Why execution stopped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stop {
+    /// Strict execution found no matching compiled block or single step.
+    Interpreter { pc: u32 },
     /// An instruction word this interpreter does not implement.
     Unimplemented { pc: u32, word: u32 },
     /// A load, store or fetch from an unmapped address.
@@ -199,6 +202,7 @@ impl Stop {
     /// The instruction it stopped at.
     pub fn pc(&self) -> u32 {
         match *self {
+            Stop::Interpreter { pc } => pc,
             Stop::Unimplemented { pc, .. } | Stop::Fault { pc, .. } | Stop::Trap { pc } => pc,
         }
     }
@@ -470,18 +474,13 @@ impl Cpu {
     pub fn step(&mut self, mem: &mut Mem) -> Result<(), Stop> {
         let pc = self.pc;
         let word = mem.read_u32(pc).map_err(|fault| Stop::Fault { pc, fault })?;
-        self.cia = pc;
-        self.pc = pc.wrapping_add(4);
-        self.cycles += 1;
-        if self.msr & (MSR_FP | MSR_FP_FORCE) == 0 && is_fp(word) {
-            self.exception(0x800, pc);
-            return Ok(());
+        let interpret = |cpu: &mut Cpu, mem: &mut Mem| {
+            direct::instruction::<true>(cpu, mem, word, interp::execute)
+        };
+        if direct::enabled() {
+            return direct::dispatch(self, mem, None, std::iter::once(word), interpret);
         }
-        let r = interp::execute(self, mem, word);
-        if r.is_err() {
-            self.pc = pc;
-        }
-        r
+        interpret(self, mem)
     }
 
     /// Takes an exception: SRR0 = `srr0`, SRR1 = MSR, MSR enters supervisor
