@@ -392,6 +392,23 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-29, Claude (mothy), `mothy/staging` at `ee4b6fec` (19 batches on `0e067484`): BUILT AND TESTED, no source change.**
+  The "NOT BUILT" in the batch entries below no longer holds for this tip.
+  - `cargo build --profile quick -p frontend -p diff-test` passes (12 min 18 s at one job, one rustc peaks at 8.0 GB).
+  - `diff-test`, USA rev 1, all 39,291 addresses: 39,064 pass, 174 untested, 49 FAIL, 2 alias, 1 suspect, 1 crash. Of the
+    1,782 addresses these batches changed: 1,562 pass, 174 untested, 46 FAIL; 44 of the 46 failed the same way before the
+    batches (NaN bits, "requires native PowerPC support").
+  - 1-1 gate, rev 1, budget 8, 39,229 switched, with our own save: all 98 RAM hashes and the instruction count equal an
+    interpreter-only run of that save; validated 28,633, failed 0, inconclusive 15,150. `rust-gate.ps1` itself prints 0/98
+    for it, because `rust-gate-baseline.txt` comes from another save. 1-1 calls only 284 of the 1,782 changed addresses
+    (108 with a validated call), so `diff-test` is the only proof for the rest.
+  - Worse than on an `e57cc709` build: `0x801B82F0` (FAIL) and `0x806DEFD0` (crash at seed 103). Both are answered on
+    `local/v38-verification` (`bcb18fd1`): `diff-test` passes the caller's r1 to the frame decoder, and the lift seat
+    counter bounds its writes. Also `0x80250710`, `0x80288C50`, `0x802A4F70`, `0x802A9E10` (pass to FAIL), in bodies these
+    batches did not touch. NOT SETTLED here whether earlier commits or our changed callees cause those four: a check build
+    of `0e067484` did not finish on this PC. Three of them reach known NaN-sign rows (`0x80242A40`, `0x801C07A0`,
+    `0x801C1530`); that is a reading, not proven per seed.
+  - Not checked: any level but 1-1, rev 2, the 174 untested rows.
 - **2026-12-29, Claude (mothy), `mothy/staging` nineteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   Five bodies from a second part of the same outside reading (20 unvalidated bodies with the most unseen branch
   outcomes; 15 "match", 5 with findings). Every finding was checked against the listing here before it was
