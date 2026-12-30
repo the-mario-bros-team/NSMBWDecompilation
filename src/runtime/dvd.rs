@@ -8911,9 +8911,18 @@ const HEAP_TAG_UNTH: u32 = 0x554E_5448;
 pub unsafe fn find_contain_heap(head: usize, key: u32) -> usize {
     // Ghidra hides the link helper call as `FUN_801d56c0`; the loop below is
     // a direct transcription of the three nested scans.
+    let candidate = |list: usize, prev: usize| {
+        platform::list_candidate(
+            HEAP_NEXT,
+            list as u32,
+            prev as u32,
+            HeapBlock801d3880::OFFSET_UNK_18,
+            |[lo, hi]| key < lo || hi <= key,
+        ) as usize
+    };
     let mut node1 = 0usize;
     loop {
-        node1 = platform::call2(HEAP_NEXT, head as u32, node1 as u32) as usize;
+        node1 = candidate(head, node1);
         if node1 == 0 {
             return 0;
         }
@@ -8927,7 +8936,7 @@ pub unsafe fn find_contain_heap(head: usize, key: u32) -> usize {
 
     let mut node2 = 0usize;
     loop {
-        node2 = platform::call2(HEAP_NEXT, (node1 + HeapBlock801d3880::OFFSET_UNK_C) as u32, node2 as u32) as usize;
+        node2 = candidate(node1 + HeapBlock801d3880::OFFSET_UNK_C, node2);
         if node2 == 0 {
             // observed: a miss here returns `node1` (LAB_801d3970 fallthrough).
             node2 = 0;
@@ -8945,7 +8954,7 @@ pub unsafe fn find_contain_heap(head: usize, key: u32) -> usize {
 
     let mut node3 = 0usize;
     loop {
-        node3 = platform::call2(HEAP_NEXT, (node2 + HeapBlock801d3880::OFFSET_UNK_C) as u32, node3 as u32) as usize;
+        node3 = candidate(node2 + HeapBlock801d3880::OFFSET_UNK_C, node3);
         if node3 == 0 {
             // observed: a miss here returns `node2` (LAB_801d3940 fallthrough).
             if node2 != 0 {

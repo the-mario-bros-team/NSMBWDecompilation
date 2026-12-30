@@ -3766,7 +3766,13 @@ pub unsafe fn arc_heap_find_by_user(user: u32) -> u32 {
     if platform::read_u32(G_ARC_HEAP_LIST_READY) != 0 {
         let mut node = 0u32;
         loop {
-            node = platform::call2(FN_80228FF0, G_ARC_HEAP_LIST as u32, node);
+            node = platform::list_candidate(
+                FN_80228FF0,
+                G_ARC_HEAP_LIST as u32,
+                node,
+                EGGHeapNode::OFFSET_UNK_10,
+                |[id]| id != user,
+            );
             found = 0;
             if node == 0 {
                 break;

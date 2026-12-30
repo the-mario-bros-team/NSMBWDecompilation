@@ -3892,30 +3892,10 @@ impl System {
     #[inline]
     fn nested_list_next(&mut self, pc: u32, args: &[u32], fprs: &[f64]) -> Option<GuestCallResult> {
         let &[list, previous] = args else { return None };
-        if !fprs.is_empty()
-            || !self.direct.list_next.contains(&pc)
-            || self.direct.access_cycles != 0
-            || self.cpu.cycles >= self.slices.borrow().end
-        {
+        if !fprs.is_empty() {
             return None;
         }
-        self.nested_function(pc)?;
-        let link = if previous == 0 {
-            list
-        } else {
-            let offset = self.mem.ram(list.checked_add(10)?, 2)?;
-            let stride = u16::from_be_bytes(offset.try_into().ok()?);
-            previous.checked_add(u32::from(stride) + 4)?
-        };
-        let r3 = ram_alarm_cancel::word(&self.mem, link)?;
-        // Match run_native and execute_direct on a word return. The second
-        // argument stays in r4, and r5-r10 and f1 keep their caller values.
-        let _ = take_native_f1();
-        let _ = take_native_r4();
-        self.direct.guest_calls += 1;
-        self.direct.calls += 1;
-        self.direct.nested_calls += 1;
-        self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
+        let (r3, _) = self.scan_list(pc, list, previous, 0, &|_, _| false)?;
         Some(GuestCallResult {
             r3,
             r4: previous,
@@ -6333,6 +6313,55 @@ impl GuestRuntime for System {
 
     fn resolve_rel_address(&self, address: RelAddress, len: usize, executable: bool) -> Option<u32> {
         System::resolve_rel_address(self, address, len, executable)
+    }
+
+    #[inline]
+    fn scan_list(
+        &mut self,
+        pc: u32,
+        list: u32,
+        mut previous: u32,
+        max_skip: u32,
+        skip: &dyn Fn(&Mem, u32) -> bool,
+    ) -> Option<(u32, u32)> {
+        if !self.direct.list_next.contains(&pc)
+            || self.direct.access_cycles != 0
+            || self.cpu.cycles >= self.slices.borrow().end
+        {
+            return None;
+        }
+        self.nested_function(pc)?;
+        // Bind the offset only when following a non-null node. No writes,
+        // interrupts or guest calls can change it during this bounded walk.
+        let mut offset = 0;
+        let mut skipped = 0;
+        let node = loop {
+            let link = if previous == 0 {
+                list
+            } else {
+                if offset == 0 {
+                    let bytes = self.mem.ram(list.checked_add(10)?, 2)?;
+                    offset = u32::from(u16::from_be_bytes(bytes.try_into().ok()?)) + 4;
+                }
+                previous.checked_add(offset)?
+            };
+            let node = ram_alarm_cancel::word(&self.mem, link)?;
+            if node == 0 || skipped == max_skip.min(1023) || !skip(&self.mem, node) {
+                break node;
+            }
+            skipped += 1;
+            previous = node;
+        };
+        // Only commit after every link read succeeds. A failed speculative
+        // read leaves the normal adapter free to handle the first call.
+        let _ = take_native_f1();
+        let _ = take_native_r4();
+        let calls = u64::from(skipped) + 1;
+        self.direct.guest_calls += calls;
+        self.direct.calls += calls;
+        self.direct.nested_calls += calls;
+        self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
+        Some((node, skipped))
     }
 
     fn call_registers(

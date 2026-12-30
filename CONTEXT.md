@@ -79,8 +79,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
   a timed Rust strcmp when the whole call fits before the next slice.
   The median pause at field 7905 fell from 263.6 to 121.0 ms. Reducing
-  nested call overhead and specializing two list iterators then cut the
-  field 7912 median from 120.6 to 71.9 ms. No launcher changes are needed.
+  nested call overhead and batching two heap searches then cut the
+  field 7912 median from 128.8 to 61.4 ms in the three-build comparison.
+  Field 7905 remains the largest pause in the 7600–7960 segment.
 
 - **Linux local game cache (2026-12-30)** — optional launcher helper in
   `scripts/cache-game.sh`. Refresh explicitly after changing the source
@@ -441,6 +442,34 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, bounded heap list searches on Linux.**
+  - The archive owner search and the MEM heap containment search can
+    now reject several nonmatching nodes per Rust runtime call. Only
+    registered direct-mode iterators can batch, and the original loops
+    still check every returned candidate. An unsupported runtime takes
+    the normal single-step path. No list contents persist across calls.
+  - Each batch is capped at 1,024 links and respects the caller's
+    remaining access budget. Non-RAM links abort speculative reads before
+    committing any counters. A synthetic comparison using both searches
+    matched single-step results and iterator counts in 7,740 cases,
+    including duplicates, boundaries and six child levels.
+  - The CPU, HLE, hook and guest-memory library suites passed 10,350
+    tests with three ignored. All eight adapter checks passed. The
+    standalone build without `guest-memory` still reports the same 26
+    missing `platform::call_registers` errors as `31a75f42`. The full
+    documentation linter returned identical output on both revisions.
+  - Rotated all six run orders twice from the same cached field 7912
+    (`--frames 0 --no-audio --headless --unpaced --perf times.csv`).
+    Median emulation times across all 12 runs per build were 128.8 ms
+    at `79450416`, 74.4 ms at `31a75f42` and 61.4 ms with batching.
+    A separate set during concurrent compilation gave 210.6, 99.7 and
+    90.0 ms respectively. All runs kept the same guest and native counts.
+  - Muted direct 1-1 through field 9700 matched `79450416` at 98/98 RAM
+    and GX pairs, 423 player samples, all native counters and 2,103,819,601
+    instructions. All 23 consecutive pairs from 7912 matched. The installed
+    release matched 73 pairs and 31 positions from 7600. Median emulation
+    time was 11.4 ms across these 361 fields, with eight over 16.7 ms.
+    Fields 7905 and 7912 took 123.5 and 60.3 ms respectively.
 - **2026-12-30, Codex, direct list traversal and call overhead on Linux.**
   - A disposable build counted 225,195 calls to NW4R List_GetNext
     and 145,778 to MEMGetNextListObject in field 7912 alone. Both were

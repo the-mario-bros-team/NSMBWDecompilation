@@ -61,6 +61,20 @@ pub trait GuestRuntime {
         fprs: &[f64],
     ) -> Result<GuestCallResult, String>;
 
+    /// Optional read-only batch of list iterator calls. Return the first
+    /// unskipped node and the number of proven misses, or decline without
+    /// consuming any calls. The caller still checks the returned node.
+    fn scan_list(
+        &mut self,
+        _next: u32,
+        _list: u32,
+        _previous: u32,
+        _max_skip: u32,
+        _skip: &dyn Fn(&Mem, u32) -> bool,
+    ) -> Option<(u32, u32)> {
+        None
+    }
+
     /// Call a guest callback with an explicit guest stack. Unsupported on
     /// runtimes that cannot isolate and restore the caller's registers.
     fn call_on_stack(&mut self, _addr: u32, _gprs: &[u32], _sp: u32) -> Result<(), String> {

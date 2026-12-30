@@ -245,6 +245,44 @@ fn nested_list_next_preserves_registers_and_reads_live_links() {
 }
 
 #[test]
+fn list_scan_stops_at_first_match_budget_or_tail() {
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "list-scan", |_, _, _| 0);
+    s.cpu.gpr[3] = 1;
+    s.record_link(HEADER);
+    s.set_native_direct_nest(true);
+    s.cpu.msr = guest_cpu::MSR_FP;
+    s.in_native = true;
+    s.direct.thread = s.mem.read_u32(CURRENT_THREAD).unwrap();
+    s.slices.borrow_mut().end = s.cpu.cycles + SLICE;
+    s.register_native_list_next(BODY, |_, _, _| panic!("unexpected full adapter"));
+    let [a, b, c] = [STATE + 64, STATE + 128, STATE + 192];
+    s.mem.write_u16(STATE + 10, 8).unwrap();
+    s.mem.write_u32(STATE, a).unwrap();
+    for (node, next, id) in [(a, b, 5), (b, c, 7), (c, 0, 7)] {
+        s.mem.write_u32(node + 12, next).unwrap();
+        s.mem.write_u32(node + 16, id).unwrap();
+    }
+    let miss = |m: &Mem, node| ram_alarm_cancel::word(m, node + 16) != Some(7);
+    assert_eq!(s.scan_list(BODY, STATE, 0, 10, &miss), Some((b, 1)));
+    assert_eq!(s.scan_list(BODY, STATE, 0, 0, &miss), Some((a, 0)));
+    assert_eq!(s.scan_list(BODY, STATE, b, 10, &miss), Some((c, 0)));
+    let all = |_: &Mem, _: u32| true;
+    assert_eq!(s.scan_list(BODY, STATE, 0, 10, &all), Some((0, 3)));
+    assert_eq!(s.native_direct_report(), Some(([8, 8, 0, 0], vec![])));
+    assert_eq!(s.native_nested_calls(), 8);
+
+    // A malformed later link cannot commit even the first call. A cycle
+    // must still return to the caller and its runaway-access counter.
+    s.mem.write_u32(b + 12, 0xcc00_0000).unwrap();
+    assert_eq!(s.scan_list(BODY, STATE, 0, 10, &all), None);
+    assert_eq!(s.native_nested_calls(), 8);
+    s.mem.write_u32(b + 12, a).unwrap();
+    assert_eq!(s.scan_list(BODY, STATE, 0, u32::MAX, &all), Some((b, 1023)));
+    assert_eq!(s.native_nested_calls(), 1032);
+}
+
+#[test]
 fn nested_list_next_declines_non_ram_observed_and_rebound_calls() {
     let fixture = DiscFixture::new();
     let mut s = direct(&fixture, "list-fallback", |_, _, _| 1);

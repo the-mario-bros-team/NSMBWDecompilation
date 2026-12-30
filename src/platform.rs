@@ -1029,6 +1029,66 @@ pub unsafe fn call2(addr: usize, a: u32, b: u32) -> u32 {
     }
 }
 
+/// A list iterator call that may pass over nodes rejected by a pure test
+/// of N consecutive words. Always check the returned node in the caller.
+///
+/// # Original
+/// Host-side helper for the MEM and NW4R heap searches.
+///
+/// # Safety
+/// Same as calling `call2(next, list, previous)` for each visited node.
+/// The test must reject exactly the nodes the caller would pass over.
+///
+/// # Confidence
+/// Only the direct runtime can batch registered, read-only list operations.
+#[inline]
+pub(crate) unsafe fn list_candidate<const N: usize>(
+    next: usize,
+    list: u32,
+    previous: u32,
+    offset: usize,
+    miss: impl Fn([u32; N]) -> bool,
+) -> u32 {
+    #[cfg(feature = "guest-memory")]
+    {
+        let next = u32::try_from(next).expect("guest address is wider than 32 bits");
+        let offset = u32::try_from(offset).expect("list field offset exceeds 32 bits");
+        let skip = |mem: &Mem, node: u32| {
+            let Some(start) = node.checked_add(offset) else {
+                return false;
+            };
+            let Some(bytes) = mem.ram(start, N * 4) else {
+                return false;
+            };
+            let (words, _) = bytes.as_chunks::<4>();
+            miss(core::array::from_fn(|i| u32::from_be_bytes(words[i])))
+        };
+        access_guest_runtime(|runtime| {
+            // The scope already charged one iterator call. Each additional
+            // miss replaces N reads and the following iterator call.
+            let cost = N as u64 + 1;
+            let limit = RUNAWAY_LIMIT.saturating_sub(ACCESSES.get()) / cost;
+            if let Some((node, skipped)) =
+                runtime.scan_list(next, list, previous, limit as u32, &skip)
+            {
+                let extra = u64::from(skipped) * cost;
+                ACCESSES.set(ACCESSES.get() + extra);
+                GUEST_EPOCH.set(guest_epoch().wrapping_add(extra));
+                return Ok(node);
+            }
+            runtime
+                .call_registers(next, &[list, previous], &[])
+                .map(|r| r.r3)
+        })
+        .expect("guest call failed")
+    }
+    #[cfg(not(feature = "guest-memory"))]
+    {
+        let _ = (offset, miss);
+        call2(next, list, previous)
+    }
+}
+
 /// Calls a PowerPC function with three integer arguments.
 ///
 /// # Original
