@@ -36,8 +36,8 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: scalar device access in `crates/guest-mem/src/lib.rs`
-  and gather-buffer handling in `crates/hw/src/lib.rs` on `local/v38-verification` only.
+- Codex, since 2026-12-30: gather-buffer handling and its tests in
+  `crates/hw/src/{lib,register_tests}.rs` on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -137,6 +137,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   time was 45.517 s (2.322x the initial throughput, 2.120x
   against the rerun). All 98 RAM and GX pairs matched with no
   skips. The paired median improvement was small at 0.27%.
+  The installed build now checks the RAM bank only once per scalar
+  access. Median emulation time was 45.485 s (2.324x the initial
+  throughput, 2.122x against the rerun). All 98 checkpoint pairs
+  matched. The change was smaller than the run-to-run spread.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -505,6 +509,36 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, scalar access to devices and locked cache.**
+  - A failed fixed-width RAM lookup already rules out a valid bank
+    access. Share the remaining checks with range translation.
+    Confirmed in the release disassembly that all three scalar
+    write widths lost their second bank lookup. Word stores
+    dropped from 274 to 262 instructions in the compiled function.
+  - The new port test passed on both versions, including mirrors,
+    byte ordering, locked cache, unsupported widths and faults.
+    All 30 guest memory tests and 10,876 tests in the wider Rust
+    suites passed (eight ignored). All 13 Node tests, source
+    integrity and `cargo check -p ppc-recomp` passed. No new
+    rustfmt or documentation diagnostics.
+  - Both training sections matched all 13 and 73 checkpoint pairs.
+    Counted the same 19,313,177 calls across 4,054 adapters and
+    208,307,885 scalar platform accesses. Both builds made
+    14,628,352 hardware writes. Of these, 14,551,097 went to the
+    gather pipe and completed 1,305,724 bursts.
+  - Short runs without hashes split three wins to five, combined
+    time down 0.012%. Muted direct 1-1 to field 9700 in both
+    orders. Control 45.605, 45.662, 46.164 s. Candidate 47.156,
+    45.475, 45.485 s. The median fell 0.39% with overlapping
+    ranges. Median field time fell from 5.094 to 5.081 ms,
+    p99 rose from 7.504 to 7.683 ms and both medians had 32
+    fields over 16.67 ms. Median GX wait fell from 0.922 to
+    0.799 s. Kept the smaller path. Timing benefit uncertain.
+  - All six matched 98 RAM and GX pairs, 423 player samples,
+    2,103,819,601 instructions, native counters, 52,800,233
+    draws and 368,748,564 vertices with no skips. Installed
+    the tested file and matched 73 more pairs and 31 player
+    samples. Both launch scripts stayed unchanged.
 - **2026-12-30, Codex, decoded operation storage.**
   - A separate diagnostic run matched all 98 RAM and GX pairs.
     Of 333,216,594 block lookups, 909,569 rebuilt blocks, including

@@ -49,7 +49,7 @@ const MEM2_BASE: usize = MEM1_SIZE;
 const LOCKED_BASE: usize = MEM1_SIZE + MEM2_SIZE;
 
 /// Size of the RAM bank at each high nibble, including physical and
-/// uncached mirrors. Zero leaves devices, locked cache and holes to `locate`.
+/// uncached mirrors. Zero leaves devices, locked cache and holes to `locate_special`.
 const BANK_BYTES: [u32; 16] = {
     let mut sizes = [0; 16];
     sizes[0x0] = MEM1_SIZE as u32;
@@ -74,13 +74,20 @@ fn is_mmio_phys(p: u32) -> bool {
 /// Where `len` bytes at `addr` live; `None` if unmapped or straddling a boundary.
 fn locate(addr: u32, len: usize) -> Option<Loc> {
     let prefix = (addr >> 28) as usize;
-    let low = addr & 0x0FFF_FFFF;
-    let off = low as usize;
+    let off = (addr & 0x0FFF_FFFF) as usize;
     let size = BANK_BYTES[prefix] as usize;
     if off < size {
         return (len <= size - off).then_some(Loc::Ram(off + (prefix & 1) * MEM2_BASE));
     }
-    match prefix {
+    locate_special(addr, len)
+}
+
+/// Both range lookups and scalar accesses have already checked MEM1 and
+/// MEM2. Neither device window overlaps either bank, even at its last byte.
+fn locate_special(addr: u32, len: usize) -> Option<Loc> {
+    let low = addr & 0x0FFF_FFFF;
+    let off = low as usize;
+    match addr >> 28 {
         0xC | 0x0 if is_mmio_phys(low) => Some(Loc::Mmio),
         0xE if off < LOCKED_CACHE_SIZE && len <= LOCKED_CACHE_SIZE - off => {
             Some(Loc::Ram(LOCKED_BASE + off))
@@ -670,7 +677,7 @@ impl Mem {
     #[cold]
     #[inline(never)]
     fn read_slow<const N: usize>(&mut self, addr: u32) -> Result<[u8; N], Fault> {
-        match locate(addr, N) {
+        match locate_special(addr, N) {
             Some(Loc::Ram(off)) => Ok(self.ram[off..off + N].try_into().unwrap()),
             Some(Loc::Mmio) if N <= 4 => {
                 let v = self.mmio.read(addr, N as u32);
@@ -697,7 +704,7 @@ impl Mem {
     #[cold]
     #[inline(never)]
     fn write_slow<const N: usize>(&mut self, addr: u32, bytes: [u8; N]) -> Result<(), Fault> {
-        match locate(addr, N) {
+        match locate_special(addr, N) {
             Some(Loc::Ram(off)) => {
                 self.ram[off..off + N].copy_from_slice(&bytes);
                 self.wrote(off, N);
@@ -1114,6 +1121,62 @@ mod tests {
         assert_eq!(m.read_u32(0x0D00_0000), Ok(0x0D00_0004));
         m.write_u16(0xCD00_0004, 0xBEEF).unwrap();
         assert!(m.ram(0xCC00_0000, 4).is_none());
+    }
+
+    #[test]
+    fn scalar_accesses_only_forward_device_addresses_and_supported_widths() {
+        use std::cell::RefCell;
+        use std::rc::Rc;
+
+        #[derive(Default)]
+        struct Trace {
+            reads: Vec<(u32, u32)>,
+            writes: Vec<(u32, u32, u32)>,
+        }
+        struct Port(Rc<RefCell<Trace>>);
+        impl Mmio for Port {
+            fn read(&mut self, addr: u32, size: u32) -> u32 {
+                self.0.borrow_mut().reads.push((addr, size));
+                0xabcd_1234
+            }
+            fn write(&mut self, addr: u32, size: u32, value: u32) {
+                self.0.borrow_mut().writes.push((addr, size, value));
+            }
+        }
+        let trace = Rc::new(RefCell::new(Trace::default()));
+        let mut mem = Mem::new(Box::new(Port(trace.clone())));
+        for base in [0x0800_0000, 0x0c00_8000, 0xc800_0000, 0xcc00_8000] {
+            mem.write_u8(base, 0xab).unwrap();
+            mem.write_u16(base, 0x1234).unwrap();
+            mem.write_u32(base, 0xabcd_1234).unwrap();
+            assert_eq!(mem.read_u8(base), Ok(0x34));
+            assert_eq!(mem.read_u16(base), Ok(0x1234));
+            assert_eq!(mem.read_u32(base), Ok(0xabcd_1234));
+            assert!(mem.write_u64(base, 1).is_err());
+            assert!(mem.read_u64(base).is_err());
+            let mut log = trace.borrow_mut();
+            assert_eq!(log.reads, [(base, 1), (base, 2), (base, 4)]);
+            assert_eq!(
+                log.writes,
+                [(base, 1, 0xab), (base, 2, 0x1234), (base, 4, 0xabcd_1234)]
+            );
+            log.reads.clear();
+            log.writes.clear();
+        }
+        for addr in [
+            0x017f_fffe,
+            0x93ff_fffe,
+            0x8800_0000,
+            0x8c00_8000,
+            0xe000_3ffe,
+        ] {
+            assert_eq!(mem.read_u32(addr), Err(Fault { addr, write: false }));
+            assert_eq!(mem.write_u32(addr, 7), Err(Fault { addr, write: true }));
+        }
+        mem.write_u32(0xe000_3ffc, 7).unwrap();
+        assert_eq!(mem.read_u32(0xe000_3ffc), Ok(7));
+        assert!(trace.borrow().reads.is_empty());
+        assert!(trace.borrow().writes.is_empty());
     }
 
     #[test]
