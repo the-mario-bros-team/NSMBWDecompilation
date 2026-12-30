@@ -36,8 +36,8 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: native lookup and direct binding cache
-  profiling in `crates/hle-os` on `local/v38-verification` only.
+- Codex, since 2026-12-30: fixed-width cached RAM access timing
+  in `crates/guest-mem` on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -111,6 +111,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   Direct dispatch for word stores and immediate adds is installed
   on Linux. The median of three full replays was 47.484 s (2.23x
   the original throughput). All 98 RAM and GX pairs matched.
+  Quadrupling the two lookup tables saved only 0.24% at the median
+  with overlapping ranges. Kept the original tables and release.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -479,6 +481,34 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, native lookup cache size.**
+  - A temporary meter recorded 1,519,575 slow lookups out of
+    138,486,853 successful table searches. Among 268,977,327
+    successful nested resolutions, 1,373,579 missed the binding
+    cache. The meter matched all 98 RAM and GX pairs.
+  - Replayed the observed keys in shadow tables. At 32,768 slots
+    the estimates were 348,350 and 292,581 misses. The model uses
+    the resolved index or disabled count as a tag. It excludes
+    explicit invalidations and cannot model changes in calls from
+    one lookup to the other. At the original 8,192 slots it missed
+    the actual counts by zero and 198.
+  - Timed a release with 32,768 slots, costing up to 960 KiB more
+    per system on x86-64. On both training sections combined the
+    measured successful nested cache fills fell from 107,037 to
+    28,161. Both collision tests and the wider 10,868 Rust tests
+    passed, with eight ignored. The 13 Node checks and source
+    integrity passed. The 13 and 73 pairs matched, with identical
+    counts on 4,054 adapters.
+  - Four alternating pairs from each of fields 3600 and 7600
+    without hashes gave medians of 1277.04 to 1268.50 ms and
+    1255.32 to 1246.53 ms. Larger tables won six of eight. Total
+    emulation time fell from 10.121 to 10.064 s (0.56%).
+  - Full direct times were 47.375, 47.005 and 47.329 s against
+    the control's 47.441, 47.484, 47.488, 47.314 and 47.432 s.
+    All 98 RAM and GX pairs, 423 player samples, instructions,
+    native counters and draw and vertex totals matched without skips.
+    The 0.112 s median difference is within the observed variation.
+    Dropped the larger tables and kept the installed dispatch build.
 - **2026-12-30, Codex, decoded immediate adds and word stores.**
   - Timed the guest audio callback at `0x801A5C10` in a temporary
     diagnostic build. Its 47,724 calls spanned 369,037,077 guest steps
