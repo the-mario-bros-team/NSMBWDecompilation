@@ -249,9 +249,9 @@ pub unsafe fn da_en_hanachan_execute_state_down(actor: usize) {
     let en = DEn::at(actor);
     let act = DActor::at(actor);
     let mut segment = wiggler.head_addr() as usize;
-    let count = wiggler.extra_segment_count();
     let mut index = 0i32;
-    while index < count + 1 {
+    // observed: 0x80A72254 loads the segment count again on every pass.
+    while index < wiggler.extra_segment_count() + 1 {
         let sub = segment + 8;
         call1(vmethod(sub, 0, 0x1C), sub as u32);
 
@@ -275,7 +275,8 @@ pub unsafe fn da_en_hanachan_execute_state_down(actor: usize) {
             }
             call1(vmethod(segment, 0, 0x34), segment as u32);
 
-            let next = target_index + 1;
+            // observed: 0x80A72334 loads the index again after the call.
+            let next = wiggler.attack_index() + 1;
             wiggler.set_attack_index(next);
             if next < wiggler.extra_segment_count() + 1 {
                 en.set_timer_0(10);

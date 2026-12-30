@@ -1554,9 +1554,10 @@ pub unsafe fn point_result_date_file_execute_state_star_coin_anime_end_wait(this
         }
     }
 
-    let count = point_result_date_file.unk_8c4() + 1;
+    let count = point_result_date_file.unk_8c4().wrapping_add(1);
     point_result_date_file.set_unk_8c4(count);
-    if count < 4 {
+    // 806385F8 is a signed compare.
+    if (count as i32) < 4 {
         point_result_date_file.set_unk_8c8(0x1E);
         vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6C20));
     } else {
@@ -2293,8 +2294,8 @@ pub unsafe fn point_result_date_file_initialize_state_rank_change(this: usize) {
         let other_record = PointResultDateFileRow4::at(this + other * 4).unk_6ec() as usize;
         let other_record_fields = UirPointResultDateFileOtherRecord::at(other_record);
         // observed: `fadds` then `fctiwz` - single-precision add, truncating cast.
-        let left = (bias + height) as i32;
-        let right = (bias + other_record_fields.unk_30()) as i32;
+        let left = crate::rel_fill::fctiwz(bias + height) as i32;
+        let right = crate::rel_fill::fctiwz(bias + other_record_fields.unk_30()) as i32;
 
         if left < right {
             PointResultDateFileRow60::at(this + index * 0x3C).set_unk_7ec(-point_result_date_file.unk_8dc());

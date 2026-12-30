@@ -93279,8 +93279,8 @@ impl DVDBootInfo801cad30 {
     #[inline] pub unsafe fn unk_5(&self) -> u8 { platform::read_u8(ea(self.addr, Self::OFFSET_UNK_5)) }
     #[inline] pub unsafe fn set_unk_5(&self, v: u8) { platform::write_u8(ea(self.addr, Self::OFFSET_UNK_5), v) }
     pub const OFFSET_UNK_18: usize = 0x18;
-    #[inline] pub unsafe fn unk_18(&self) -> u8 { platform::read_u8(ea(self.addr, Self::OFFSET_UNK_18)) }
-    #[inline] pub unsafe fn set_unk_18(&self, v: u8) { platform::write_u8(ea(self.addr, Self::OFFSET_UNK_18), v) }
+    #[inline] pub unsafe fn unk_18(&self) -> u32 { platform::read_u32(ea(self.addr, Self::OFFSET_UNK_18)) }
+    #[inline] pub unsafe fn set_unk_18(&self, v: u32) { platform::write_u32(ea(self.addr, Self::OFFSET_UNK_18), v) }
 }
 
 /// `DVDCaseTableRoot`
@@ -105397,7 +105397,7 @@ impl Nw4rLytAnimShareInfo {
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    pub const OFFSET_COUNT: usize = 0x1a;
+    pub const OFFSET_COUNT: usize = 0x12;
     #[inline] pub unsafe fn count(&self) -> u16 { platform::read_u16(ea(self.addr, Self::OFFSET_COUNT)) }
     #[inline] pub unsafe fn set_count(&self, v: u16) { platform::write_u16(ea(self.addr, Self::OFFSET_COUNT), v) }
 }
@@ -260228,7 +260228,7 @@ mod tests {
 
     #[test]
     fn nw4r_lyt_anim_share_info_layout() {
-        assert_eq!(Nw4rLytAnimShareInfo::OFFSET_COUNT, 0x1a);
+        assert_eq!(Nw4rLytAnimShareInfo::OFFSET_COUNT, 0x12);
     }
 
     #[test]

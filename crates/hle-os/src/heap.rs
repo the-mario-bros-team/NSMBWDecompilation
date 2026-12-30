@@ -519,7 +519,14 @@ impl HeapCall {
                 (EXP_RECYCLE_BYTES, bounds, stores, result, None)
             }
             HeapOperation::ExpAlloc(direction) => {
-                let e1_tail = direction == ExpAllocDirection::Tail && entry == EXP_ALLOC_TAIL_ENTRY;
+                // The 32-byte wrapper shares the address but uses the
+                // generic unlocked selector. Keep exact code validation
+                // for the E1 selector, including its locked-heap path.
+                let e1_tail = direction == ExpAllocDirection::Tail
+                    && entry == EXP_ALLOC_TAIL_ENTRY
+                    && !(word(mem, entry)? == 0x9421_ffe0
+                        && word(mem, entry + 4)? == 0x7c08_02a6
+                        && word(mem, entry + 8)? == 0x9001_0024);
                 if e1_tail
                     && !mem
                         .ram(entry, EXP_ALLOC_TAIL_BYTES as usize)?

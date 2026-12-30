@@ -13227,10 +13227,10 @@ pub unsafe fn init_record_cursor_for_current_index_800d0010(this: u32, a: u32, b
 pub unsafe fn marshal_object_to_save_800e0c20(source: usize) -> u32 {
     let source_view = Obj800e0c20Source::at(source);
     let image = platform::call1(0x800C_FBB0, source as u32) as usize;
-    // stwux leaves the runtime's fixed-frame base at the incoming r1.
-    // The buffer starts at (r1 & !31) - 0x3FE0 + 0x20.
+    // The runtime already applied the aligned stwux. Padding lets the
+    // host fallback align the same 0x3FA0-byte buffer without a guest frame.
     let buffer = crate::platform::GuestLocal::at_frame_unwritten(
-        0u32.wrapping_sub(0x3FC0 + 31),
+        0x20,
         [0u8; 0x3FA0 + 31],
     );
     let dest = (buffer.as_ptr() as usize + 31) & !31;

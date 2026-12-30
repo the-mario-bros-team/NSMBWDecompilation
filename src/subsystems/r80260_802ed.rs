@@ -6865,8 +6865,10 @@ pub unsafe fn run_child_and_report_80272a90(this: u32) -> u32 {
         obj80272a90.unk_14(),
     );
     let value = platform::call1(0x8027_0D90, parsed.as_ptr() as u32);
+    // 80272B54, 80272B64 load both words after the two calls.
+    let callback = obj80272a90.callback();
     if callback != 0 {
-        return platform::call3(callback as usize, 1, value, context);
+        return platform::call3(callback as usize, 1, value, obj80272a90.context());
     }
     value
 }
@@ -6953,7 +6955,7 @@ unsafe fn build_effect_matrix(this: usize) {
     obj_build_effect_matrix.set_unk_34(0.0);
     obj_build_effect_matrix.set_unk_38(0.0);
     obj_build_effect_matrix.set_unk_40(0.0);
-    obj_build_effect_matrix.set_unk_18((two * p48) * inv_d);
+    obj_build_effect_matrix.set_unk_18(crate::platform::fmuls((two * p48) as f64, inv_d as f64));
     obj_build_effect_matrix.set_unk_2c(if p48.is_nan() { quiet(-p48) } else { -p48 * inv_dx });
     obj_build_effect_matrix.set_unk_30(if inv_dx.is_nan() { inv_dx } else { inv_dx * -p48x4c });
 }
@@ -9234,6 +9236,7 @@ pub unsafe fn draw_material_nodes_802a2940(this: u32, arg4: u32, arg5: u32) {
 
     let mask = (node_record_view.flags() & 0x0800) as u32;
     let first_callback = vcall1(this, 0x10, mask);
+    let mask = (node_record_view.flags() & 0x0800) as u32;
     let next_callback = vcall1(this, 0x14, mask);
     let mut node = platform::call1(first_callback as usize, arg5);
     let mut last = 0u32;
@@ -9251,7 +9254,8 @@ pub unsafe fn draw_material_nodes_802a2940(this: u32, arg4: u32, arg5: u32) {
         let f1 = platform::fmuls(f1 as f64, source_view.scale_x() as f64);
         write_f32(frame_ptr as usize + 0x08, f1);
 
-        if f1 >= epsilon {
+        // 0x802A2C40: `blt` skips, so a NaN goes on.
+        if !(f1 < epsilon) {
             let clamped = if f1 < limit { f1 } else { limit };
             let quantised = platform::fmuls(6.0, clamped as f64) as i32 as u32;
             let byte = quantised & 0xFF;

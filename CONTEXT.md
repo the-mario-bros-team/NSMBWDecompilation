@@ -76,6 +76,14 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
+- **Local v38 integration (2026-12-29)** — `6a382529` plus the source changes
+  from `06478071..ee4b6fec`, four word-return adapters and the BP command
+  fixes found during the Linux build, plus direct nested calls and the
+  dispatch and guest-local optimizations below. See the latest local
+  handoff entries for verification and remaining differences. The coverage
+  tool counts 39,228 default hooks from the registration tables. The
+  historical sweep denominator stays at 39,233 for comparisons.
+
 - **Phase 2 coverage tools (2026-12-27)** — `NSMBW_RUST_BODIES_SKIP_FILE` reads live
   hexadecimal PCs once at hook installation (UTF-8, comma or newline separated).
   REL entries are checked after relocation, including on checkpoint load. Use a list
@@ -251,18 +259,39 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Running the gate
 
+For a batch of local changes on Windows, finish all edits first. Give
+`tools/rust-batch.mjs` the link addresses from each group, including affected
+callers of changed helpers. The command below covers batches 18 and 19.
+Quote each list so PowerShell preserves the hexadecimal addresses.
+
+```powershell
+node tools/rust-batch.mjs --game $Game --rels $Rels --seed $Seed --out $Out `
+  --only '0x801d82e0,0x80613680,0x8020c610,0x802719d0' `
+  --only '0x8028f860,0x801db3b0,0x8020933c,0x80203000,0x8027d960'
+```
+
+The runner builds `frontend` and `diff-test` together, runs one 40-seed
+differential test over the unique addresses, then reuses that build for
+one unfiltered 1-1 gate at budget 16. Each run writes a fresh directory
+under `$Out` with the address list, `diff.tsv` and the replay. The address
+list limits only the differential test. A successful result requires a
+passing row with a positive comparison count for every requested address
+and a successful replay. The replay may never call some requested bodies.
+Use a full differential run for shared runtime or registration changes
+with unknown callers. Use focused scenes for behavior outside 1-1.
+
+To run only the replay, use the existing gate directly.
+
 ```powershell
 scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save folder> -Out <runs folder>
 ```
 
 - Needs `cargo` on PATH. The seed save comes from your own game: never commit
   it.
-- The instruction count depends on the seed save, so each PC passes its own
-  with `-Instructions` (default 13,194,609,027, Jett's seed). Record yours
-  here: Ryan's seed gives 13,195,076,750.
-- `NSMBW_RUST_BODIES_ALL=1` runs every generated body (use `-Budget 16` for
-  that discovery run); `-Set '0x...,0x...'` (quoted, or PowerShell splits it)
-  checks only those; `NSMBW_RUST_BODIES_SKIP` leaves addresses out.
+- The standard seed uses 13,216,297,630 instructions. For a different seed,
+  pass its measured count to the gate with `-Instructions`.
+- The default replay registers all eligible hooks. For a focused rerun
+  use `-Set '0x...,0x...'`. `NSMBW_RUST_BODIES_SKIP` leaves addresses out.
 - With one body set, a whole run takes about 2 minutes, so bisecting is
   cheap. A temporary `panic!("...{:#x}", value)` inside a body shows up in
   `run.err` as that call's failure, which is a quick way to print state.
@@ -402,6 +431,464 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-29, Codex, nested Rust calls on CachyOS.**
+  - With nesting enabled, eligible same-thread function adapters now call
+    the Rust body without entering the guest run loop. The caller saves
+    SP, r3 through r10, LR and PC. The callee still gets the full entry
+    snapshot. A completed call that crossed a slice resumes after its
+    return branch. A panicking adapter is disabled before guest fallback.
+  - The new `native nested` total is a subset of the existing guest call
+    count. In muted headless comparisons against the previous release,
+    12,340,175 of 15,604,962 calls at startup and 12,109,634 of 14,374,945
+    in the 361-field 1-1 sample used the shortcut. The two runs matched
+    all 22 RAM/GX checkpoint pairs, 31 player positions, instruction
+    counts and fallback counters. This sample used a new checkpoint at
+    field 7600. Compare against the same checkpoint within each batch.
+  - Four new synthetic tests cover return registers, rejected entries,
+    panic fallback and a slice crossing. The hle-os suite passed 378
+    tests with two ignored. The frontend suite passed 182 with three
+    ignored. No new live validation claimed.
+  - Timed the first 241 fields from that checkpoint before respawn with
+    `--frames 240 --perf sample.csv`, muted, unpaced and headless. Four
+    runs per release build in alternating order, retaining runs with at
+    least 70% average system idle time, yielded 13.90 to 12.90 ms mean
+    emulation time and 64 to 52 late fields out of 964. The installed
+    build matched the full 361-field replay again, including a remaining
+    438 ms stall at field 7905. The short timing sample excludes that stall.
+- **2026-12-29, Codex, direct-mode performance on CachyOS.**
+  - `BodyFilter` caches 8,192 table positions. It compares the current
+    address before using a hint, so a collision or an insertion during
+    module linking cannot substitute another body. A replacement at the
+    same address uses the new binding. The direct-mode guards still run.
+  - A thread-local flag skips the dirty-local list when it is empty.
+    Partial flushes update the flag before writing through the platform.
+  - Both the quick build and a thin-LTO release with panic unwinding
+    matched the previous quick build on 10 boot and 12 in-course RAM
+    and GX digest pairs. The course replay loaded field 7600 of
+    `scripts/1-1.press` and matched all 37 sampled player positions.
+    The two replays retained the same instruction and dispatch counts.
+    The hle-os and guest-memory library tests passed (10,178, two ignored).
+  - For timing, use `--no-audio --headless --unpaced --frames 360`
+    with that checkpoint and press file, without hashing. In two passes
+    in opposite order on one Linux machine, 361 fields averaged 7.23 s
+    before, 5.335 s with the changes in quick, and 5.22 s with
+    `CARGO_PROFILE_RELEASE_PANIC=unwind cargo build --locked --release -p frontend`.
+    All three used x86-64-v3 and nested direct mode. The last build missed
+    16.7 ms on 57 of 722 fields, down from 560. These headless runs
+    cover a short section of 1-1. Windowed pacing and audio remain untested.
+- **2026-12-29, Codex, CachyOS test build.** Build with
+  `cargo build --locked --profile quick -p frontend`. SDL now accepts an
+  input-only Unix build. The window still uses winit.
+  - During a fresh E1 boot, the AXFX allocator at `0x802653D0` discarded the
+    heap pointer. The first buffer clear used the length as the destination.
+    The Rust function and generated adapter now return the pointer in r3.
+  - After dismissing the save prompt, nested `LoadResTev` caused a GPU wait
+    at `GXDrawDone`. Each BP payload needs its own `0x61` opcode. Restored
+    both bytes at `0x8024BCB0`, `0x8024BEC0`, `0x8024BF70`, `0x8024C020`
+    and `0x8024C0E0` after checking the five original store sequences.
+  - The final build passed a 40-seed snapshot differential run for these
+    six addresses (761 comparisons, 79 invalid inputs, zero failures or
+    suspects). Five functions still had uncovered branches. The snapshot
+    came from field 2070 with nested `0x8024BCB0` bypassed for diagnosis.
+  - With no extra exclusions, the E1 Vulkan run reached the opening
+    sequence through file and player selection. It presented 4,125 of
+    4,150 frames with 39,151 bodies switched and 95,317,307 direct calls.
+    The interpreter still handled guest code, including thread and FPU
+    fallbacks. The log reported 87 audio dropouts and 1,627 fields over
+    16.7 ms. Use `--no-audio` for subsequent tests.
+  - With an existing QA save, the muted headless `scripts/1-1.press` run
+    finished 9,701 fields with 312,556,906 direct calls. Player 1 moved
+    and jumped in 1-1, then respawned. At field 8880 this run was at
+    x 1414.0 instead of the documented flagpole position of 6704.0.
+    The replay did not clear the course.
+  - Passed 49 input, 21 differential harness and 182 frontend unit tests,
+    two additional Vulkan tests and the windowed startup test. The
+    PowerShell saved-log GPU comparison was not run. The adapter and batch
+    tests passed 13 checks, and the Python tooling passed 18.
+- **2026-12-29, Codex, isolated adapter probes.**
+  [The 173 addresses](docs/rust-plan/phase2-probe-173.tsv) reproduce the
+  untested set from the 40-seed run below. The SHA-256 of the sorted,
+  comma-joined lowercase addresses including `0x`, with no newline, is
+  `122ba6f392103ff3ddbb9b18192f3879087c73bfa4e9155829eb6e74ca14616b`.
+  - A separate temporary Rust harness compiled the selected generated
+    adapter functions against recording stand-ins using the Rust bodies'
+    signatures. Target names were checked against the Phase 1 name table
+    or the address suffix. All 173 called the selected target once and
+    forwarded the expected arguments and return channel. Changing one
+    input register at a time triggered all 282 negative controls. The
+    hardware ID at `0x802E9300` arrives in r5. These are adapter-level
+    checks, including logical arguments for interior labels.
+  - To repeat the real-body probe, extract the first column of the TSV
+    without its header as `focus.txt`. Run the quick `diff-test` binary with
+    `--dol <main.dol> --rels <ELF directory> --filter-file focus.txt --probe --timeout 2 --jobs 6 --out probe.tsv`.
+    The probe always attempts the registered Rust adapter, including when
+    the interpreter cannot finish. It uses zeroed argument buffers, a
+    free DVD request record and parent frames for the switch arms.
+    The call fraction gives the matching prefix over the number of Rust
+    calls, checking the target, explicitly supplied registers and memory
+    digest at each call. A prefix alone cannot establish a return value.
+  - Two consecutive runs produced identical sorted rows.
+    The repeat took 2.38 seconds after compilation. Of 95 returns, 63
+    matched the reference on this fixture, 17 passed a local variable
+    to a stubbed callee and 15 lacked a reference return. Of the rest,
+    32 agreed on at least one outgoing call before stopping, 42 stopped
+    without that evidence and four timed out. No process crashed.
+    The initial zero-filled inputs produced five guest faults where the
+    reference returned. With appropriate setup, the animation group and
+    thread exit matched. Boot and rail returned but need a real callee.
+    HOME creation still faulted on both sides after 17 matching calls.
+    These results do not change the ordinary differential or live totals.
+- **2026-12-29, Codex, differential and multiplayer investigation.**
+  Reproduced the 40-seed result after batches 18 and 19 with the patched
+  input described above. Across 39,291 rows, 39,066 passed, 49 failed,
+  two were aliases, one was suspect and 173 were untested.
+  - The final `diff-test --seeds 40` covered 39,291 unique addresses.
+    39,116 passed, 173 remained untested and there were no aliases,
+    crashes or timeouts. All 48 non-patch failures and both earlier
+    aliases moved to pass. The failure at `0x801AF5D0` and suspect
+    at `0x800C9F90` match the two-word patch note above. The test
+    inputs on both PCs had the patched hash. Neither reference nor
+    the Rust implementations of those two functions were changed.
+  - The same quick build passed the unfiltered 1-1 gate at budget 16.
+    All 98 hashes and 13,216,297,630 instructions matched.
+    Across 39,228 switched bodies, 52,966 checks validated, zero
+    failed and 26,185 were inconclusive.
+  - The CPU and differential suites passed 64 tests with one ignored.
+    The library and HLE suites passed 10,176 with two ignored. A
+    release-mode float cast can turn a constant negative NaN into
+    `0x7FC00000`. Load the fixture bits with `single_to_double`
+    and preserve the first NaN payload when narrowing fused results.
+  - Sixteen failures panicked in PowerPC-only host stubs. The isolated
+    differential machine now exposes its own CPU for the register writes,
+    locked-cache transfers and FPU context restore. The comparator checks
+    the corresponding register state and the stack pointer at alternate
+    stack callbacks. The live registration exclusions are unchanged.
+  - The callback at `0x8019F420` used an alternate stack without writing a
+    back chain. In state 0 the original retained r4, passed the address of
+    the stack global in r5 and wrote the saved r1 to `0x8042A4E8`.
+    The two OS fiber callbacks have a separate back-chain convention.
+  - State 4 of `0x801C07A0` wrote `0xFFFFFFFF` at the first result word,
+    while the Rust path wrote `0x7FFFFFFF`. The floating-point trace
+    showed the negative NaN surviving the fused subtraction at
+    `0x801C07D4`. Keep memory and FIFO comparisons bit-exact.
+  - With only `0x80060DB0` selected, replay and stats enabled and budget
+    16, both ground-pound cases reproduced three failures each. A temporary
+    watch on the two differing addresses traced both writes to the block
+    at `0x802DA804`, inside the effect parameter copy called from
+    `0x8016C890`. Both sides had r1 = `0x8043F788` at the copy. The next
+    request reused stack bytes left by the previous slot. The caller
+    loads the effect height into f31 at `0x80060DDC` and passes r1 + 8
+    to both effect calls. Scoping f31 and reserving the two frames
+    fixed the first eight bytes. Both cases then differed eight bytes
+    later, at `0x80DFE17C` and `0x80DFE3EC`. The missing `0x8043F9D8`
+    was the stack back chain (entry r1 minus 0x50 and 0x20). Calling
+    `0x800D8B00` through its guest ABI writes the nested frames.
+  - On the updated build, `t6-4p-pound-pair` validated all three calls.
+    `t6-4p-pound-all` validated eight with one interrupt (`extend_irq`).
+    Both had zero failures. These fresh-save runs retired 10,451,796,014
+    and 10,569,049,255 instructions respectively. The two runs cover
+    [one distinct address](docs/rust-plan/phase2-multiplayer-validated.txt).
+    Append that file with `--validated-list` to the three lists below for
+    25,180/39,233 (64.18%) on the published basis. Keep the old failing
+    logs excluded. These scene runs preceded the three overlap corrections
+    and the final change to fused NaN narrowing.
+  - `t6-4p-bubble-all` at `0x80139180` was inconclusive on a thread
+    switch. A temporary replay with all four A presses moved from
+    field 6500 to 6506 crossed an interrupt. Neither contributes live
+    coverage. The differential test passed 40 comparisons with both
+    branch outcomes covered.
+  - For overlapping inputs, `0x8000AE50` loads all 12 floats before
+    writing, but `0x801C0DA0` interleaves first-row stores and eye
+    loads. At `0x8028FEA0` the direction of crossing selects the sign
+    of the cap adjustment. Both crossings from below subtract epsilon
+    (`0x80290244`, `0x8029043C`), even though the constant is positive.
+
+- **2026-12-29, Codex, local v38 batches 18 and 19.** Applied both
+  `mothy/staging` source updates (`d8050754..ee4b6fec`) together on top
+  of the previous local integration. All nine changed functions match
+  `ee4b6fec`. Existing changes elsewhere in `src/runtime/dvd.rs` remain.
+  - Ran the [batch command](#running-the-gate) once for both groups.
+    The quick build took 11m 33s. The focused differential test took
+    about one second. All nine rows passed at 40 seeds, with 1,085
+    passing comparisons, 355 invalid inputs, zero failures or suspects
+    and 364/442 branch outcomes covered. These results apply to the
+    nine addresses only. The prior full differential results and extended
+    multiplayer failures below remain separate.
+  - The same build passed the unfiltered 1-1 gate at budget 16. All
+    98 RAM hashes and 13,216,297,630 instructions matched. Across 39,228
+    switched entries, there were 52,966 validations, zero failures and
+    26,185 inconclusive checks. The build, differential test and replay
+    took 18m 17s together. No live coverage increase claimed.
+  - All 32 gate and sweep tests passed. Rustfmt flagged the same five
+    source files on the candidate and on unmodified `6a382529`.
+
+- **2026-12-28, Codex, local v38 verification.** Integrated audit batches
+  11–17 on the v38 staging base. The frame heap destructor returns its guest
+  address. The adapters at `0x8020074C`, `0x80269F00` and `0x801BBA30`
+  propagate r3. With 100 seeds, the three rows passed 400, 101 and 400
+  comparisons respectively, with 299 invalid inputs and zero failures or
+  suspects. The 1-1 run did not reach these three entries.
+  - Before the harness and safety fixes, the combined quick build passed
+    `rust-gate.ps1 -Budget 256` with 98/98 hashes, 13,216,297,630 instructions,
+    39,228 switched, 637,927 validated, zero failed and 267,986 inconclusive.
+    Used the two-word patched DOL described above.
+  - On the final build, the unfiltered `rust-gate.ps1 -Budget 16` matched
+    all 98 RAM hashes and 13,216,297,630 instructions. Of 39,228 switched
+    entries, 5,502 recorded a positive count. There were 52,966 validations,
+    zero failures and 26,185 inconclusive checks. Every positive address
+    was already in the v37 list.
+  - The differential tester now passes the caller's r1 to the same frame
+    decoder as live execution, including nested calls. At 40 seeds,
+    `0x801B82F0` went from 9 differences to 153 passing comparisons and
+    `0x801B84C0` passed 160. The lift seat counter bounds both writes to
+    its four host slots after a crash in `0x806DEFD0` at seed 103.
+    Replaying through seeds 102 and 103 yielded 11 passes each, with
+    92 and 93 invalid states respectively. Seed 103 no longer crashes
+    but remains invalid. The full focused run had 16 passes and 144 invalid.
+  - Three SDK tests failed on unmodified `6a382529` and passed after routing
+    alternate receive and tail allocator wrappers through checked replay
+    and avoiding empty stats entries on dispatch probes. The short receive
+    path checks all three call targets, protects the two frames and caller
+    linkage against aliases, and limits shadow execution to the returning
+    path with the existing observer and MMIO checks.
+  - The final quick build passed the separate 1-1 SDK replay with
+    `-Mode off -SdkHooks scripts/phase3-sdk-e1.txt -Budget 256`.
+    All 98 RAM hashes and 13,216,297,630 instructions matched. Of 122
+    SDK entries, 108 recorded a positive count. There were 23,430
+    validations, zero failures and 146,045 inconclusive checks.
+    `0x801B24C0` and `0x801D4140` each validated 256 times, and
+    `0x801ACFB0` validated six times. These counts do not distinguish
+    wrapper layouts or contribute to the Phase 2 game-body total.
+  - The final `diff-test --seeds 40` and clean `6a382529` runs used matching
+    DOL and REL inputs with Rust 1.99.1. Of 39,291 distinct addresses,
+    39,066 passed, 49 failed, one was suspect, two were alias cases and
+    173 remained untested. There were no crashes or timeouts. The only
+    status change from the clean build was `0x806DEFD0` (crash to pass).
+    Sixteen failures require native PowerPC operations. The patched DOL
+    accounts for the `0x801AF5D0` failure and `0x800C9F90` suspect above.
+    Check the other differences against the same seed count before
+    comparing with older published totals.
+  - Retried only the 173 untested addresses with `--seeds 200 --timeout 60`.
+    Five passed with partial branch coverage. `0x80087510`, `0x800E6090`,
+    `0x80260FA0`, `0x80642540` and `0x80C1D550` passed 2, 9, 15, 2 and
+    3 comparisons respectively. Two were suspect with zero passes.
+    `0x80164460` exceeded 600 Rust calls at search state 327 and
+    `0x80174E10` faulted on a guest write at state 197. A focused replay
+    of each state hit the original's 600-call limit with callees enabled
+    (words 162 and 95 respectively). The standard 1-1 replay validated
+    `0x80164460` 11 times but had only an inconclusive call for `0x80174E10`.
+    The remaining 166 had no valid comparisons. Keep this retry separate from the 40-seed
+    comparison. Of the original 173, 67 had live evidence in the v37 and
+    Tier 6 union, which does not resolve their differential status.
+  - The aligned-frame comparison exposed a second subtraction of 0x3FE0
+    in `0x800E0540`, `0x800E0C20`, `0x800E0D20` and `0x800E11D0`.
+    Their three buffer declarations now use offset 0x20 within the frame
+    already established by the runtime. All four passed 40 comparisons each
+    with `diff-test --seeds 40`, covering 18/18, 4/4, 10/10 and 10/10 branch
+    outcomes respectively.
+    None of the four appeared in the 1-1 gate's per-body report.
+  - After the receive guard changes, `cargo test --locked -p nsmbw -p native-hooks
+    -p diff-test -p frontend -p hle-os --no-fail-fast` passed 10,483 tests
+    with six ignored. All 38 script tests and 18 Python tests passed.
+    Formatting the first 58 changed Rust files in scratch copies flagged the
+    same 55 files in both trees. The receive guard and its new regression
+    in `synthetic_sdk_e1.rs` passed their focused format checks. The source
+    documentation linter reported 12,833 findings in both trees.
+  - `tools/phase_coverage_report.py` counts all 9,926 DOL names from
+    `proven_name` and still reads older `chosenName` tables. It now counts
+    39,228 default hooks, including hand registrations and untabled RELs.
+    Use complete per-body records from UTF-8 or BOM-marked UTF-16 logs.
+    To reproduce the cumulative count, export the validated list at
+    `d03de9cd` as `base.txt` and run `python -I tools/phase_coverage_report.py
+    --validated-list base.txt --validated-list docs/rust-plan/phase2-tier6-validated.txt
+    --validated-list docs/rust-plan/phase2-replay-validated.txt`.
+    Use lists with matching live REL bases. Repeated PCs count once, even
+    if the address also appears in a log supplied with `--sweep-dirs`.
+  - The ten `scripts/scenes/tier6-*.txt` cases ran on the first quick build
+    with `rust-sweep.ps1 -Budget 16` and the `d03de9cd` validated list as
+    `NSMBW_RUST_BODIES_SKIP_FILE`. Across 14,247 remaining hooks, 1,368
+    calls validated, zero failed and 10,722 were inconclusive. Append the
+    [136 new live PCs](docs/rust-plan/phase2-tier6-validated.txt) to that
+    list for the same REL bases. This gives 25,119/39,233 (64.03%) on the
+    historical basis, 383 short of exceeding 65%. With the observed bases
+    and current registration tables, 25,117/39,228 match. The two older
+    SDK entries `0x801ACDB0` and `0x801ACE30` are outside the default set.
+    The cannon case added no clean PCs. The two multiplayer targets remain
+    open. Clear the skip file before any full gate.
+  - On the final build with `NSMBW_RUST_LOCKSTEP_REPLAY=1`, budget 16
+    and the same v37 skip file, 1-1 matched 98/98 hashes and 13,216,297,630
+    instructions. The 19 positive PCs (32 validations, zero failed, 1,281
+    inconclusive) all appeared in the eight clean Tier 6 reruns as well.
+    Those eight runs validated 1,681 calls at 196 distinct PCs, with
+    7,691 inconclusive. All 136 earlier PCs appeared again. These
+    [60 more live PCs](docs/rust-plan/phase2-replay-validated.txt) bring
+    the total to 25,179/39,233 (64.18%), 323 short of exceeding 65%.
+    The default registration basis gives 25,177/39,228.
+  - **Open replay mismatch at `0x80060DB0`.** Exclude the complete
+    `t6-4p-pound-pair` and `t6-4p-pound-all` logs from that union.
+    They recorded 0 and 5 validations respectively at that address,
+    with three failed calls each. The first differing RAM addresses were
+    `0x80DFE174` and `0x80DFE3E4` respectively. Both showed Rust bytes
+    `0000000100000014` versus original `40ADB00000000000` with no FIFO
+    difference. This is a void adapter. The 40-seed differential test
+    passed 138 comparisons but covered only 5/12 branch outcomes.
+    With replay disabled on the same build, the pair and all-player
+    runs left all 3 and 9 calls respectively inconclusive. The bubble
+    run had one inconclusive call at `0x80139180` in both modes.
+    Reproduced all three pair failures with only `-Set 0x80060DB0`,
+    `NSMBW_RUST_LOCKSTEP_REPLAY=1` and `NSMBW_RUST_LOCKSTEP_STATS=1`.
+    The nested frame trace contained `0x800D8BB0`. In a throwaway build,
+    wrapping its parent in `platform::in_frame(0x800D_8B00, ...)` added
+    that frame to the trace and changed the first eight Rust bytes to
+    zero. All three failures persisted at the same first difference.
+    The experiment was discarded. Identify the writer of `0x80DFE174`
+    on each side before changing stack placement or the comparator.
+
+- **2026-12-28, Claude (mothy), `mothy/staging` seventeenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The last 67 unvalidated bodies with 50 to 75% of their branch outcomes seen (`0x80115100`..`0x80C56C90`, 38
+  `main.dol`, 29 REL): 56 match, 11 errors written, plus two siblings outside the lane. A second reader
+  confirmed every hunk and re-read 17 "match" bodies in full (17 confirmed, 7 of them REL). That class (317
+  bodies in batches 14 to 17) is now read completely.
+  - Can change behaviour: `0x80115100` (the matrix buffer is 48 bytes, the callee `0x801C0500` stores
+    `0x00..0x2F`; the body gave 32), `0x802293B0`, `0x80229860`, `0x80229990` (the step is converted signed:
+    `xoris` + the `0x4330000080000000` constant at `0x80229488`, `0x80229938`, `0x80229AD4`), `0x802433B0`
+    (the virtual call at `0x802433E0` gets the object in r3).
+  - Reloads: `0x80272A90`, `0x802BA870`, `0x802EAD40`, `0x80775540`. Harmless: `0x802741E0` and `0x80638820`
+    (`fctiwz` of a NaN), `0x806385A0` (signed count compare), `0x80742470` (plain shift by 12).
+  - Seen, not changed (callee-dependent or NaN only): in `0x80229990` the offset is loaded before
+    `0x802308D0` (`0x802299E8`), context[0] is loaded again for `0x8022D4A0` (`0x80229A10`), the three
+    rectangle words of kind 9 are loaded after that call (`0x80229B08`..`B18`), and the `fsel` pairs take the
+    second value for a NaN (`0x80229A34`..`44`, `0x80229B24`..`34`); the sibling `0x802294E0` has all four
+    right. `0x80775660` keeps the map index `+0x338C` across its calls (`0x807756A8`, `C8`, `E8`).
+- **2026-12-27, Claude (mothy), `mothy/staging` sixteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  70 more unvalidated bodies with 50 to 75% of their branch outcomes seen (3 to 5 never seen;
+  `0x80017BB0`..`0x80C23DB0`, 41 `main.dol`, 29 REL): 55 match, 15 errors written. A second reader found one
+  of the 15 fixes wrong (corrected, below), confirmed the rest, and re-read 19 "match" bodies arm by arm
+  (19 confirmed).
+  - **Shared helper changed:** `cvt_fp2unsigned` (`src/runtime/cpp.rs`, `0x802DCC4C`) gives `0xFFFFFFFF` for
+    a NaN (`bge` at `0x802DCC78`), it gave 0. The reader worked out the original for every input class
+    (negative and -inf 0; up to below 2^32 truncated; 2^32 and above, +inf and NaN all ones) and matched
+    every Rust caller to a `bl 0x802DCC4C` in its own listing (about 50 callers). If `diff-test` shows new
+    FAILs on audio or model-animation bodies with NaN inputs, look here first.
+  - Can change behaviour: `0x801BE350` (three of the six VI dimming timeouts were `0x10000` too large:
+    45000, 36000, 54000 from `lis 1` plus a negative `addi`), `0x8021254C` (the owner callback gets the
+    record index divided by 52 twice, so 0 for every valid index; `0x802125EC`..`0x80212614`), `0x80193FF0`
+    (stores the unsigned conversion of the result, `0x801941A8`; was `as i32`).
+  - Reloads: `0x800DE970`, `0x800FB7F0` (kept in r30, was reloaded), `0x8017DA20`, `0x80635D00`, `0x80A20900`,
+    `0x80A52780`, `0x80ACF600`, `0x80AEA710` (link `+0x30` after each virtual call). Harmless: `0x801A4540`,
+    `0x801A76F0`, `0x801A34F0` (a NaN delay goes on), `0x801B0860` (shift, not rotate), `0x801FC958`,
+    `0x80B05C50` (32-bit wrap of the `lbzx` address).
+  - Seen, not changed: `0x801A5E90` and `0x801A67A0` use the unsigned conversion where the listing has plain
+    `fctiwz` (inputs are range-checked first); `0x8028DC70` / `0x8028DFC0` use `as u32` instead of the
+    helper (differs only for a NaN); other bodies built from the owner-chain template may keep the link
+    `+0x30` across the virtual call like the three fixed here.
+- **2026-12-27, Claude (mothy), `mothy/staging` fifteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The next 90 unvalidated bodies with 50 to 75% of their branch outcomes seen (5 to 8 never seen;
+  `0x80032930`..`0x80C12C00`, 61 `main.dol`, 29 REL): 77 match, 13 errors written. A second reader confirmed
+  all 13 and re-read 10 "match" bodies arm by arm (10 confirmed, 5 of them REL).
+  - Can change behaviour: `0x801B0480` (text modes 3 to 5: the second `0x801B0170` call gets the second
+    font base, not 0; `0x801B0560`), `0x801B3590` and `0x801B3670` (32-byte state flag record, not 8),
+    `0x801BBA30` (returns 1 or 0 in r3; `on_shutdown_801bba30` now returns `u32`), `0x802B7F80` (the 32-byte
+    probe is a guest local aligned to 32, not a host address cut to 32 bits).
+  - Reloads: `0x8008F460`, `0x800BD970`, `0x8062DB40`, `0x806A5EE0`, `0x807839D0` (state 6), `0x8063CE40`.
+    Harmless: `0x8019C370` (a NaN is kept), `0x802746D0` (a NaN angle goes to the last arm).
+  - **For the `native-hooks` owner:** `n_801bba30` must return the body's value and its table row must be
+    `Kind::Word` (`0x801BBB74`..`0x801BBBAC`); with `Kind::Void` the fix has no effect and the caller gets 0
+    where the original gives 1. `generated.rs` is generated by `tools/gen-native-adapters.mjs`: regenerate
+    rather than hand-edit if the tool derives the kind from the `u32` return.
+  - Seen, not changed (matters only if a callee changes the word): `0x8062D8F0` keeps `+0x4F4` where the
+    listing loads it again (`0x8062D9B0`, `0x8062D9C0`); `0x806990B0` keeps the link `+0x30` (`0x806990E0`);
+    `0x801B8020` hands over a buffer the original aligns to 32 bytes.
+- **2026-12-27, Claude (mothy), `mothy/staging` fourteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  90 bodies that pass `diff-test` with 50 to 75% of their branch outcomes seen (8 or more never seen) and are
+  in `docs/rust-plan/phase2-unvalidated-link.txt` (`0x80050540`..`0x80C331C0`, 66 `main.dol`, 24 REL): 60
+  match, 30 errors written. A second reader checked all 30 (logic matches everywhere), found one line that
+  would not compile (fixed) and four slips next to the changes (fixed), and re-read 6 "match" bodies arm by
+  arm (6 confirmed).
+  - Can change behaviour: `0x801B0170` (glyph `0x54` pixels from `r2-0x4F70`), `0x801B3870` (three 32-byte
+    flag records, not 8), `0x801E4A40` (send lengths 7, 1, 1, 1), `0x801F0B10` (state `0x10` arms for kinds
+    3, 4, 5; state `0x19` stores once; signed byte compare), `0x801F2650` (address compared with sixteen zero
+    bytes; call to `0x801DD500`), `0x8020A6C0` (events `0xEF` / `0xFF` pass the length byte in r4; event
+    `0x07` length is `(len - 7) & 0xFFFF`), `0x802AD1F0` (count at record `+0x12`; `Nw4rLytAnimShareInfo::
+    OFFSET_COUNT` changed, one user; local record is 40 bytes), `0x802E3208` (length check from the buffer
+    start; halfword compare; record and scratch are one local as on the original's stack).
+  - Reloads: `0x80050540`, `0x8006BBA0` / `0x8006BDB0` (shared helper), `0x8017CCA0`, `0x801CC3E0`, `0x801E8A30`,
+    `0x80200310`, `0x80207D90`, `0x80225A80` (target `0x802260B0`), `0x80234F40`, `0x8064A820`, `0x806FCFF0`,
+    `0x80772BD0`, `0x807BFFA0`, `0x80A721F0`, `0x80C331C0` (state reloaded and stored plus one; the jump loop
+    goes on for a NaN). Harmless: `0x8018DA40` and its wide twin `0x80190420` (NaN keeps the width),
+    `0x801A60C0`, `0x801A8F30`, `0x801A9780`, `0x801B0AF0`, `0x801BAB00` (`wave98_si_timeout` divides by the
+    `0x431BDE83` reciprocal; also used by `0x801BB680`).
+  - No signature changed. Look first if the build fails: `src/engine/main_loop.rs` (`0x802E3208`),
+    `src/runtime/bt.rs`, `src/game/layouts.rs` (`OFFSET_COUNT` and its test assertion).
+  - Seen, not changed: `0x802AD1F0` passes the kept pane to `0x802B60B0` where the listing loads it from
+    link `+8` again (`0x802AD440`); `os_return_to_menu` reads byte `+6` after `0x801CF4B0`, the original
+    before (`0x801B38A8`); `wpad_control_blc` leaves out an inner interrupt off/on pair; in `0x802E3208` a
+    text longer than 555 characters panics where the original writes on below its record.
+- **2026-12-27, Claude (mothy), `mothy/staging` thirteenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  The 48 REL bodies and 1 `main.dol` body that pass `diff-test` with fewer than half of their branch outcomes
+  seen and are in `docs/rust-plan/phase2-unvalidated-link.txt` (`0x8062DF50`..`0x80C50C30`): 37 match, 12
+  errors written. A second reader read all 12 changed bodies in full (every hunk matches) and re-read 5
+  "match" bodies arm by arm (5 confirmed, no literal 0 hiding a relocated address).
+  - Can change behaviour: `0x8063CA70` (the pane pointer is loaded from the table before the flag byte at
+    `+0xBB` is written; the body used the table's address as the pane), `0x8076DA30` (state `0xD`: the last
+    vector to `0x800F69F0` is `(0, 0, -1)`, `0x8076E3E8`), `0x80792A20` (the rate vtable slot `+0xB4`
+    returns in f1 goes on to `0x801680E0`, `0x80792D00`).
+  - Reloads: `0x8062DF50`, `0x80642A20`, `0x80643040`, `0x806F2710`, `0x80705C60`, `0x807740D0`, `0x80AFB670`,
+    `0x80AFBFF0`. Harmless: `0x806DC660` (NaN gives 0), `0x8075BD20` (digit sign-extended before `- 48`).
+  - Seen, not changed (matters only if a callee changes the word): `0x80792A20` reads the three manager
+    pointers once at entry, the listing at each use (`0x80792AE4`, `B1C`, `B5C`, `BF0`, `CD4`, `D70`, `DEC`,
+    `E60`; in state 6 the sound pointer is loaded before the `+0xD0` call, `0x80792C90`); `0x807740D0` reads
+    `+0x3388` once before `0x800FCA50` (listing: `0x807743EC`, `0x80774450`, `0x80774494`), computes the table
+    once per node (listing: before every `0x800F57A0` call) and reads `name[0]` before `0x800F53A0` (listing:
+    after, `0x807741B0`); six other bodies in `src/enemies/pokey.rs` read the live mask once up front and
+    were not compared.
+- **2026-12-27, Claude (mothy), `mothy/staging` twelfth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  Second half of the low-coverage lane (91 `main.dol` bodies, `0x80205570`..`0x802EBE90`): 66 match, 25 errors
+  written. A second reader confirmed every hunk and re-read 8 "match" bodies in full: 7 confirmed, 1 was
+  wrong (`0x8027C210`), which led to a pattern search (below).
+  - Can change behaviour: `0x80205570` (state set once before the loop), `0x802091C0` (low byte compared;
+    third callback argument), `0x80221440` (type nibble `0xF000` kept), `0x8025FE30` (per-mesh record cleared
+    from `+8`), `0x802CFD00` (mirrored column is `width-1-i`), `0x802D4F60` / `0x802D4F00` (guest address
+    `0x802D4C00`, not a host function pointer), `0x802D71F0` (pad buffer of 184 bytes), `0x802DFF64`
+    (precision word is 1), `0x802E3998` (wide printf: `%c` low byte, `mbtowc` target, empty string address).
+  - **File version tests** (`subfic rX,rV,K; li; orc; srwi 1; subf; srwi 31` is the unsigned `version <= K`,
+    after a `bge` on `0x100`): `0x80284210` (RWSD reader) accepted only `version > 0x103`, the listing accepts
+    `0x100..=0x103` (`0x8028423C..0x80284260`): **inverted for every real file**; `0x8027C210` (twice) and
+    `0x80270D20` accept exactly `0x100`; `0x80275D70` accepts `0x100..=0x104`. All eight sites of the idiom in
+    `main.dol` are now checked (`0x8019BA00`, `0x8026572C`, `0x80283AC8` were already literal). If lockstep has
+    `0x80284210` as validated on a real file, say so: that would contradict this reading.
+  - Reloads: `0x8020F97C`, `0x80210D04`, `0x80269F00`, `0x8026A010`, `0x8026A1B0`, `0x802770D0`, `0x80295400`,
+    `0x802E9A74`. Harmless: `0x802237F0`, `0x80223B40`, `0x80235AE0`, `0x802690D0` (32-byte aligned read
+    buffer), `0x8027C600`, `0x802A2940`, `0x802DDE04`, `0x802E624C`.
+  - For the `native-hooks` owner: `0x80269F00` returns `this` in r3 (`0x80269FF0`); the body returns nothing
+    and `n_80269f00` is `Kind::Void`. Change together: body returns `this as u32`, adapter returns it,
+    `Kind::Word`.
+  - Seen, not changed: `0x8027C600` and `0x8027C210` read into buffers the original aligns to 32 bytes;
+    `0x802A2940` uses `GuestLocal::at_frame(0, [0u8; 0x100])` where the frame is `0xF0`; the stale comment
+    above the mask in `add_attr` (`0x80221440`); `%#s` as the first conversion in `0x802E3998` reads the
+    caller's r25 in the original (no such format exists in `main.dol`).
+- **2026-12-27, Claude (mothy), `mothy/staging` eleventh batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
+  First half of a new lane: `main.dol` bodies that pass `diff-test` with fewer than half of their branch
+  outcomes seen and that are in the Phase 2 unvalidated list (91 bodies, `0x80060DB0`..`0x80204750`).
+  61 match, 30 errors written. A second reader confirmed every hunk, found one more error in a changed
+  body (fixed: `0x801B7280` reads the raw time base `0x801B5F80`, not `OSGetTime`), and re-read 6 of the
+  "match" bodies in full (6 confirmed).
+  - Can change behaviour: `0x8006B330`, `0x8006B6C0` (shared helper tests the complement of the
+    `0x80196660` answer, `0x8006B57C`; fade word read as an integer), `0x8017AF70` (mode 1 starts with
+    `(5, 0x14)`), `0x801B7280` (signed 64-bit `>` timeout; raw time base), `0x801B82F0`, `0x801B84C0` (slots at
+    the original's 32-byte aligned stack offsets, or `0x801D6780` / `0x801D64A0` refuse them), `0x801DA990`
+    (shutdown wait while the quotient is below 500), `0x801E65F0` (extension kind byte stored),
+    `0x801FE844` (status and handle at bytes 0 and 1), `0x8020074C` (link modes 0 to 2; returns the status),
+    `0x801CFD80` (word store), `0x801D9950` (store of 4 at `+0x89`; calls `0x80227800`).
+  - Reloads: `0x80100390`, `0x80172840`, `0x80179E60`, `0x801DC280`. Harmless: seven `fctiwz` casts in
+    `src/audio/ax.rs` (NaN gives `0x80000000`), `0x801B8F50`, `0x801CFE80`, `0x801E3680`, `0x801E60B0`,
+    `0x801E7BE0`, `0x801F8820`, `0x801F9120`, `0x801FD83C`, `0x80204750`.
+  - Changed signatures: `btm_switch_role` returns `u32`; `DVDBootInfo801cad30::unk_18` is `u32`.
+  - For the `native-hooks` owner: `n_8020074c` should return
+    `nsmbw::runtime::bt::btm_switch_role(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32)` with `Kind::Word`.
+  - Watch: `os_relaunch_title` (`0x801B8760`) calls `os_get_play_time` as a plain Rust call, so the fixed
+    slots land in the caller's frame (also 32-byte aligned, so it works); a call by address
+    (`call3(0x801B_82F0, ...)`) would be cleaner. Do not wrap it in `in_frame`.
 - **2026-12-27, Claude (mothy), `mothy/staging` tenth batch, on `0e067484`: READ AGAINST THE LISTING, NOT BUILT.**
   Second half of the `untested` rows (89 bodies, `0x80274CE0`..`0x80C4F3A0`): 67 match, 15 errors written,
   6 host replacements by design, 1 adapter item. A second reader confirmed every hunk (0 wrong) and

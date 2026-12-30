@@ -62,6 +62,7 @@ impl End {
 
 pub struct Call {
     pub target: u32,
+    pub sp: u32,
     /// r3..r10 and f1..f8 as the callee would see them.
     pub gpr: [u32; 8],
     pub fpr: [u64; 8],
@@ -351,7 +352,7 @@ impl Machine {
         let digest = self.digest();
         let cr1_fp = cr & 0x0200_0000 != 0;
         let written = self.record_writes.then(|| self.written());
-        self.calls.push(Call { target, gpr, fpr, passed, cr1_fp, behind, digest, written });
+        self.calls.push(Call { target, sp: cpu_gpr[1], gpr, fpr, passed, cr1_fp, behind, digest, written });
         let h = splitmix(self.seed.wrapping_mul(0x1000_0001) ^ index as u64);
         // Zero, small and pointer results agree on every width a caller tests.
         let word = |h: u64| match h % 10 {
@@ -450,15 +451,16 @@ impl Machine {
 
     /// The size of the frame the function at `addr` makes, read from its
     /// first eight instructions as the live runtime reads it (`stwu r1,-N(r1)`,
-    /// or a `stwux r1,r1,rX` whose size the straight-line setup fixes).
-    fn frame(&self, addr: u32) -> u32 {
-        hle_os::prologue::frame_size((0..8).map_while(|i| self.image.word(addr + i * 4)))
+    /// or a `stwux r1,r1,rX` that can align the incoming stack pointer).
+    fn frame(&self, addr: u32, entry_r1: u32) -> u32 {
+        let words = (0..8).map_while(|i| self.image.word(addr + i * 4));
+        hle_os::prologue::frame_size_with_sp(words, entry_r1)
     }
 
     /// Runs a Rust body as the lockstep checker's shadow does: its guest
     /// calls start below the original's frame, from the entry registers.
     pub fn run_rust(&mut self, entry: u32, body: hle_os::NativeBody) -> Result<(u32, Option<f64>, Option<u32>), End> {
-        self.stack_top = SP0 - self.frame(entry);
+        self.stack_top = SP0 - self.frame(entry, SP0);
         let (gprs, fprs) = (self.entry.gpr, self.entry.fpr);
         let _ = hle_os::take_native_f1();
         let _ = hle_os::take_native_r4();
@@ -467,6 +469,7 @@ impl Machine {
         // LR is `RETURN`, as `run_original` enters the original with it.
         let mut regs = self.entry.hook_entry_regs();
         regs.lr = RETURN;
+        self.cpu.lr = RETURN;
         let outer = hle_os::set_hook_entry(regs);
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe { body(self, &gprs, &fprs) }));
         hle_os::set_hook_entry(outer);
@@ -519,6 +522,10 @@ impl Machine {
 }
 
 impl GuestRuntime for Machine {
+    fn isolated_cpu(&mut self) -> Option<(&mut Cpu, &mut Mem)> {
+        Some((&mut self.cpu, &mut self.mem))
+    }
+
     fn memory(&mut self) -> &mut Mem {
         &mut self.mem
     }
@@ -538,6 +545,13 @@ impl GuestRuntime for Machine {
         }
         let top = self.stack_top;
         self.call_from_rust(addr, gprs, fprs, top).map_err(|e| self.failed(e))
+    }
+
+    fn call_on_stack(&mut self, addr: u32, gprs: &[u32], sp: u32) -> Result<(), String> {
+        if gprs.len() > 8 {
+            return Err("call exceeds the argument registers".into());
+        }
+        self.call_from_rust(addr, gprs, &[], sp).map(|_| ()).map_err(|e| self.failed(e))
     }
 
     fn call_frame_with_scratch(
@@ -571,10 +585,14 @@ impl GuestRuntime for Machine {
         result
     }
 
+    fn replace_f31(&mut self, value: [f64; 2]) -> Option<[f64; 2]> {
+        Some(std::mem::replace(&mut self.entry.fpr[31], value))
+    }
+
     fn enter_frame(&mut self, addr: u32) -> u32 {
         let saved = self.stack_top;
         if let Some(real) = self.image.real(addr) {
-            self.stack_top -= self.frame(real);
+            self.stack_top -= self.frame(real, saved);
         }
         saved
     }
@@ -586,4 +604,85 @@ impl GuestRuntime for Machine {
     fn frame_base(&mut self) -> u32 {
         self.stack_top
     }
+}
+
+#[test]
+fn nested_frame_uses_the_callers_stack_alignment() {
+    // Subtract 64 bytes plus the low four bits of the incoming r1.
+    let pc = MEM1 + 0x4000;
+    let words = [0x542b_073e, 0x216b_ffc0, 0x7c21_596e];
+    let mut machine = Machine::new(Rc::new(Image::program(pc, &words)));
+    machine.stack_top = SP0 - 8;
+    let saved = machine.enter_frame(pc);
+    assert_eq!(machine.frame_base(), SP0 - 0x50);
+    machine.leave_frame(saved);
+    assert_eq!(machine.frame_base(), SP0 - 8);
+}
+
+#[test]
+fn isolated_register_writes_and_dma_are_observable() {
+    use nsmbw::audio::ax;
+    let mut machine = Machine::new(Rc::new(Image::program(MEM1 + 0x4000, &[0x4e80_0020])));
+    let main = MEM1 + 0x8000;
+    let cache = 0xE000_0000;
+    machine.mem.write_u32(main, 0x1234_5678).unwrap();
+    machine.cpu.fpscr = 0x8000_0001;
+    nsmbw::platform::with_guest_runtime(&mut machine, || unsafe {
+        ax::ppc_mtdec(123);
+        ax::ppc_mtmmcr1(456);
+        ax::ppc_mtpmc4(789);
+        ax::ppc_set_fp_non_ieee_mode();
+        ax::lc_load_blocks(cache, main, 1);
+        ax::lc_store_blocks(main + 32, cache, 1);
+    });
+    assert_eq!(machine.cpu.read_dec(), 123);
+    assert_eq!(machine.cpu.spr[956], 456);
+    assert_eq!(machine.cpu.spr[958], 789);
+    assert_eq!(machine.cpu.fpscr, 0x8000_0005);
+    assert_eq!(machine.cpu.spr[923] & 2, 0);
+    assert_eq!(machine.mem.read_u32(main + 32), Ok(0x1234_5678));
+}
+
+#[test]
+fn isolated_fpu_restore_checks_validity_and_paired_mode() {
+    let mut machine = Machine::new(Rc::new(Image::program(MEM1 + 0x4000, &[0x4e80_0020])));
+    let base = MEM1 + 0x8000;
+    machine.mem.write_u16(base + 0x1a2, 0).unwrap();
+    machine.mem.write_u64(base + 0x190, 0x1234).unwrap();
+    machine.mem.write_u64(base + 0x90, 2.5f64.to_bits()).unwrap();
+    machine.mem.write_u32(base + 0x1cc, (-3.0f32).to_bits()).unwrap();
+    machine.cpu.fpr[0] = [1.0, 2.0];
+    let restore = |m: &mut Machine| {
+        nsmbw::platform::with_guest_runtime(m, || unsafe {
+            nsmbw::audio::ax::os_load_fpu_context(base as usize);
+        });
+    };
+    restore(&mut machine);
+    assert_eq!(machine.cpu.fpr[0], [1.0, 2.0]);
+    machine.mem.write_u16(base + 0x1a2, 1).unwrap();
+    machine.cpu.spr[guest_cpu::SPR_HID2] = 0;
+    restore(&mut machine);
+    assert_eq!(machine.cpu.fpscr, 0x1234);
+    assert_eq!(machine.cpu.fpr[0], [2.5, 2.0]);
+    machine.cpu.spr[guest_cpu::SPR_HID2] = 1 << 29;
+    restore(&mut machine);
+    assert_eq!(machine.cpu.fpr[0], [2.5, -3.0]);
+}
+
+#[test]
+fn fiber_callback_gets_the_alternate_stack_and_preserves_the_caller() {
+    let pc = MEM1 + 0x4000;
+    let mut m = Machine::new(Rc::new(Image::program(pc, &[0x4e80_0020])));
+    let top = MEM1 + 0xa000;
+    m.cpu.lr = RETURN;
+    m.cpu.gpr[3..7].copy_from_slice(&[11, 22, 33, 44]);
+    nsmbw::platform::with_guest_runtime(&mut m, || unsafe {
+        nsmbw::audio::ax::os_switch_fiber_ex(pc as usize, top as usize);
+    });
+    assert_eq!(m.calls.len(), 1);
+    assert_eq!(m.calls[0].sp, top - 8);
+    assert_eq!(&m.calls[0].gpr[..7], &[11, 22, 33, 44, pc, top - 8, SP0]);
+    assert_eq!(m.mem.read_u32(top - 8), Ok(SP0));
+    assert_eq!(m.mem.read_u32(SP0 + 4), Ok(RETURN));
+    assert_eq!(m.frame_base(), SP0);
 }

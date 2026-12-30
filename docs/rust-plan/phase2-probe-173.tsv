@@ -1,0 +1,174 @@
+address	adapter	target	inputs	return	wiring	execution	detail
+0x80004050	n_80004050	boot::entry::entry	-	void	ok	stopped	panics: guest memory fault: Fault { addr: 1092616204, write: false }, calls 0/6, the original faults (Fault { pc: 80004090, fault: Fault { addr: 4120000c, write: false } })
+0x800041c0	n_800041c0	boot::entry::init_registers	-	void	ok	returned	returned 0x00000000, calls 0/0, the original faults (jumps to 0xcafe0000)
+0x80007de0	n_80007de0	render::geometry::d3d_tex_quad_snow_c_draw_tex_quad	r3=usize	void	ok	prefix	makes more than 600 calls, calls 22/600, the original makes more than 600 calls
+0x8000f950	n_8000f950	render::geometry::hash_44_f47_ace_25_cfe4_f9	f1=f32,r3=usize,r4=usize,r5=usize,r6=usize,r7=usize	usize	ok	prefix	runs past 100000 instructions, calls 1/1, the original runs past 100000 instructions
+0x8007bef0	n_8007bef0	stage::bg::d_bg_init_scroll	r3=usize	void	ok	returned	returned 0x00000000, calls 0/10, the original runs past 100000 instructions
+0x800814d0	n_800814d0	stage::bg_global::load_bg_units	r3=usize	void	ok	needs_callee	returned 0x00000000, calls 0/24, call 0 takes a local
+0x80081f40	n_80081f40	stage::bg_parameter::alloc_tile_buffers	r3=usize	void	ok	prefix	panics: guest memory fault: Fault { addr: 4294967295, write: true }, calls 3/11, the original runs past 100000 instructions
+0x80087510	n_80087510	stage::bg_tex_mng::stage_tex_manager_init	r3=usize,r4=usize	u32	ok	needs_callee	returned 0x00000001, calls 5/37, call 7 takes a local
+0x800c8aa0	n_800c8aa0	framework::lyt_base::lyt_base_alloc_string_buffer	r3=usize,r4=usize	void	ok	stopped	panics: guest memory fault: Fault { addr: 3578668160, write: false }, calls 0/1, the original faults (Fault { pc: 800c8af8, fault: Fault { addr: d54e2480, write: false } })
+0x800cf9d0	n_800cf9d0	subsystems::r80080_800c0::dispatch_nand_commands_800cf9d0	r3=u32	u32	ok	prefix	makes more than 600 calls, calls 600/600, the original makes more than 600 calls
+0x800d3380	n_800d3380	engine::display::d_player_mdl_create_player_model	r3=usize	void	ok	needs_callee	returned 0x00000000, calls 7/68, call 6 takes a local
+0x800e1690	n_800e1690	subsystems::r800c0_80100::populate_object_tables_800e1690	r3=u32	void	ok	prefix	panics: guest memory fault: Fault { addr: 2205665904, write: false }, calls 4/4, the original faults (Fault { pc: 800e170c, fault: Fault { addr: 8377ca70, write: false } })
+0x800e6090	n_800e6090	engine::dsys::tag_processor_set_scissor_cursor_x	r3=u32,r4=usize	void	ok	stopped	panics: guest memory fault: Fault { addr: 4085891339, write: false }, calls 0/0, the original faults (Fault { pc: 800e61ec, fault: Fault { addr: f389c10b, write: false } })
+0x800edf70	n_800edf70	engine::dsys::d_wipe_fader_create_texture	r3=usize	void	ok	stopped	makes more than 600 calls, calls 0/600, the original makes more than 600 calls
+0x800ee610	n_800ee610	engine::dsys::d_wm_map_model_create_model	r3=usize,r4=u32	void	ok	needs_callee	returned 0x00000000, calls 0/19, call 0 takes a local
+0x800ef430	n_800ef430	subsystems::r800c0_80100::play_anim_frame_sounds_until_stop_800ef430	r3=u32	u32	ok	needs_callee	returned 0x00000001, calls 59/59, call 1 takes a local
+0x800f30c0	n_800f30c0	engine::dsys::d_wm_connect_init_animation	r3=u32,r4=u32	void	ok	prefix	makes more than 600 calls, calls 1/600, the original makes more than 600 calls
+0x800f35e0	n_800f35e0	engine::dsys::d_csv_data_route_info_init	r3=u32	void	ok	returned	returned 0x00000000, calls 0/0, the original runs past 100000 instructions
+0x800f39d0	n_800f39d0	engine::dsys::d_csv_data_read_csv_data	r3=usize	void	ok	stopped	makes more than 600 calls, calls 0/600, the original runs past 100000 instructions
+0x801045a0	n_801045a0	subsystems::r80100_80140::update_sound_handles_801045a0	r3=u32	void	ok	prefix	panics: guest memory fault: Fault { addr: 635415372, write: false }, calls 16/16, the original faults (Fault { pc: 80104628, fault: Fault { addr: 25dfab4c, write: false } })
+0x80116430	n_80116430	stage::far_bg::da_far_bg_create_model	r3=usize,r4=u32,r5=usize,r6=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 4294967295, write: true }, calls 0/12, the original faults (Fault { pc: 801165d4, fault: Fault { addr: ffffffff, write: true } })
+0x80117dc0	n_80117dc0	stage::far_bg::da_far_bg_create_heap	r3=usize	void	ok	stopped	panics: guest memory fault: Fault { addr: 4294967295, write: true }, calls 0/261, the original faults (Fault { pc: 80117e58, fault: Fault { addr: ffffffff, write: true } })
+0x80119c50	n_80119c50	stage::far_bg::da_far_bg_reserve_model	r3=usize	void	ok	stopped	panics: guest memory fault: Fault { addr: 2792111028, write: false }, calls 0/0, the original faults (Fault { pc: 80119e08, fault: Fault { addr: a66c3bb4, write: false } })
+0x80164080	n_80164080	resource::registry::m2d_anm_res_v2_set_anm_enable	r3=u32,r4=usize,r5=u32	void	ok	matched	returned 0x00000000, calls 0/0
+0x80164120	n_80164120	resource::registry::m2d_anm_res_v2_update_frame	f1=f64,r3=u32,r4=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x80164460	n_80164460	resource::registry::m2d_anm_group_base_set_anm_enable	r3=usize,r4=u32	void	ok	matched	returned 0x00000000, calls 0/0
+0x8016b770	n_8016b770	resource::registry::mount_queue_drain	r3=usize	void	ok	stopped	makes more than 600 calls, calls 0/600, the original makes more than 600 calls
+0x801715d0	n_801715d0	ui::menu::group_anm_controller_do_calc	r3=usize	void	ok	stopped	panics: guest memory fault: Fault { addr: 1417743105, write: false }, calls 0/0, the original faults (Fault { pc: 80171644, fault: Fault { addr: 54810b01, write: false } })
+0x801726a0	nx_801726a0	ui::menu::remove_pane_entries_from_list_801726a0	r3=usize,r4=usize	void	ok	stopped	makes more than 600 calls, calls 0/600, the original faults (Fault { pc: 801726e0, fault: Fault { addr: ffffffff, write: false } })
+0x80174560	n_80174560	ui::menu::unnamed_hbm_ax_sound_cpp_audio_sound_thread_proc	-	u32	ok	stopped	makes more than 600 calls, calls 0/600, the original makes more than 600 calls
+0x80174e10	n_80174e10	ui::menu::hbm_create	r3=usize	void	ok	prefix	panics: guest memory fault: Fault { addr: 1202050855, write: true }, calls 17/35, the original faults (Fault { pc: 801756ac, fault: Fault { addr: 7f060438, write: false } })
+0x80175510	n_80175510	ui::menu::home_button_create	r3=usize	void	ok	prefix	panics: guest memory fault: Fault { addr: 1275067853, write: false }, calls 5/30, the original faults (Fault { pc: 801755d4, fault: Fault { addr: ffffffff, write: false } })
+0x8017f7a0	n_8017f7a0	ui::menu::unnamed_lyt_layout_cpp_set_tag_processor_impl	r3=usize,r4=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 3578668160, write: false }, calls 0/1, the original faults (Fault { pc: 8017f7e8, fault: Fault { addr: d54e2480, write: false } })
+0x80180090	n_80180090	subsystems::r80180_801c0::apply_value_to_typed_nodes_80180090	r3=u32,r4=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 3578668160, write: false }, calls 0/1, the original faults (Fault { pc: 801800e0, fault: Fault { addr: d54e2480, write: false } })
+0x801833e0	nx_801833e0	ui::lyt::remove_anim_nodes_by_key_801833e0	r3=usize,r4=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 0/0, the original faults (Fault { pc: 80183414, fault: Fault { addr: 41800000, write: false } })
+0x80183480	nx_80183480	ui::lyt::notify_anim_list_nodes_80183480	r3=usize	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907662, write: false }, calls 0/2, the original faults (Fault { pc: 801834a8, fault: Fault { addr: 4180000e, write: false } })
+0x80184270	n_80184270	ui::lyt::pane_unbind_animation_self	r3=usize,r4=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 0/0, the original faults (Fault { pc: 801842c4, fault: Fault { addr: 41800000, write: false } })
+0x80197570	nx_80197570	audio::ax::count_cues_by_id_80197570	r3=usize,r4=u32,r5=i32	u8	ok	stopped	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 0/10, the original faults (Fault { pc: 801975dc, fault: Fault { addr: 41800000, write: false } })
+0x80197e30	n_80197e30	audio::ax::snd_objct_emy_stop_sound	r3=u32,r4=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 0/10, the original faults (Fault { pc: 80197e70, fault: Fault { addr: 41800000, write: false } })
+0x80198ae0	n_80198ae0	audio::ax::snd_objct_cmn_emy_stop_sound	r3=u32,r4=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 0/10, the original faults (Fault { pc: 80198b20, fault: Fault { addr: 41800000, write: false } })
+0x80199810	n_80199810	audio::ax::snd_objct_cmn_map_stop_sound	r3=u32,r4=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 0/10, the original faults (Fault { pc: 80199850, fault: Fault { addr: 41800000, write: false } })
+0x8019abb0	n_8019abb0	audio::ax::snd_objct_ply_stop_ply_jump_sound	r3=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 0/20, the original faults (Fault { pc: 8019abe4, fault: Fault { addr: 41800000, write: false } })
+0x8019d2d0	n_8019d2d0	audio::ax::snd_scene_mgr_start_adj_bgm	r3=u32	void	ok	prefix	panics: guest memory fault: Fault { addr: 479679617, write: false }, calls 1/1, the original faults (Fault { pc: 8019d314, fault: Fault { addr: 1c975481, write: false } })
+0x801a1ce0	n_801a1ce0	audio::ax::ax_out_init_dsp	-	void	ok	prefix	panics: Rust body ran away: more than 20000000 guest accesses in one call, calls 3/3, the original runs past 100000 instructions
+0x801a2b10	n_801a2b10	audio::ax::ax_sync_p_bs	r3=u32	u32	ok	prefix	panics: guest memory fault: Fault { addr: 1915192146, write: false }, calls 2/2, the original faults (Fault { pc: 801a2b8c, fault: Fault { addr: eb1dcc6c, write: false } })
+0x801a9b90	n_801a9b90	runtime::os::syscall	-	void	ok	returned	returned 0x00000000, calls 0/0, the original takes a CPU exception (sc, trap or interrupt)
+0x801abf60	n_801abf60	audio::ax::ai_clock_init	r3=u32	void	ok	prefix	panics: attempt to divide by zero, calls 2/2, the original makes more than 600 calls
+0x801ae050	n_801ae050	audio::ax::run_801ae050	r3=usize	void	ok	stopped	panics: run_801ae050 requires native PowerPC support, calls 0/0, the original makes more than 600 calls
+0x801ae0e0	n_801ae0e0	audio::ax::os_launch_next_firmware	-	void	ok	stopped	panics: Rust body ran away: more than 20000000 guest accesses in one call, calls 0/1, the original runs past 100000 instructions
+0x801ae840	n_801ae840	audio::ax::os_boot_dol_simple	r3=u32,r4=u32,r5=u32,r6=u32,r7=u32,r8=u32,r9=u32	void	ok	prefix	panics: guest memory fault: Fault { addr: 4294967295, write: true }, calls 2/2, the original runs past 100000 instructions
+0x801aefa0	n_801aefa0	audio::ax::os_boot_dol	r3=u32,r4=u32,r5=u32	void	ok	needs_callee	returned 0x00000000, calls 0/3, call 0 takes a local
+0x801af7c0	n_801af7c0	audio::ax::halt_801af7c0	-	void	ok	returned	returned 0x00000000, calls 2/22, the original runs past 100000 instructions
+0x801b2bc0	n_801b2bc0	runtime::os::real_mode	r3=u32	u32	ok	returned	returned 0x00000005, calls 0/2, the original faults (jumps to 0x00e00040)
+0x801b2be0	n_801b2be0	runtime::os::bat_config	r3=u32	void	ok	timeout	the Rust body timed out (does not return within --timeout)
+0x801b2d00	n_801b2d00	runtime::os::os_restore_code_exec_on_mem1	r3=u32	void	ok	timeout	the Rust body timed out (does not return within --timeout)
+0x801b3b80	n_801b3b80	runtime::os::hot_reset_panic_path	-	void	ok	needs_callee	returned 0x00000000, calls 0/12, call 0 takes a local
+0x801b53a0	n_801b53a0	runtime::os::thread_exit	r3=u32	void	ok	matched	returned 0x00000000, calls 2/2
+0x801b5fa0	n_801b5fa0	runtime::os::os_get_tick	-	u32	ok	returned	returned 0x00000000, calls 0/1, the original reads the timebase
+0x801b8160	nx_801b8160	runtime::os::run_play_time_fade_801b8160	-	u32	ok	needs_callee	returned 0x00000000, calls 0/50, call 0 takes a local
+0x801b8760	n_801b8760	runtime::os::os_relaunch_title	r3=u32	void	ok	timeout	the Rust body timed out (does not return within --timeout)
+0x801bccf0	n_801bccf0	runtime::os::vi_wait_for_retrace	-	void	ok	stopped	makes more than 600 calls, calls 0/600, the original makes more than 600 calls
+0x801c4ea0	n_801c4ea0	runtime::dvd::gx_draw_done	-	void	ok	stopped	makes more than 600 calls, calls 0/600, the original makes more than 600 calls
+0x801cf4b0	n_801cf4b0	runtime::dvd::dvd_get_cover_status	-	i32	ok	timeout	the Rust body timed out (does not return within --timeout)
+0x801d0cf0	n_801d0cf0	subsystems::r801c0_80200::check_disc_bca_801d0cf0	-	void	ok	prefix	panics: Rust body ran away: more than 20000000 guest accesses in one call, calls 2/2, the original runs past 100000 instructions
+0x801d14a0	n_801d14a0	runtime::dvd::dvd_low_read_disk_id_801d14a0	r3=u32,r4=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d1fc0	n_801d1fc0	runtime::dvd::dvd_low_close_partition_801d1fc0	r3=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d2130	n_801d2130	runtime::dvd::dvd_low_unencrypted_read_801d2130	r3=u32,r4=u32,r5=u32,r6=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d22d0	n_801d22d0	runtime::dvd::dvd_low_stop_motor_801d22d0	r3=u32,r4=u32,r5=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d2470	n_801d2470	runtime::dvd::dvd_low_inquiry_801d2470	r3=u32,r4=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d25e0	n_801d25e0	runtime::dvd::dvd_low_request_error_801d25e0	r3=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d2760	n_801d2760	runtime::dvd::dvd_low_reset_801d2760	r3=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d28e0	n_801d28e0	runtime::dvd::dvd_low_audio_config_801d28e0	r3=u32,r4=u32,r5=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d2a80	n_801d2a80	runtime::dvd::dvd_low_report_key_801d2a80	r3=u32,r4=u32,r5=u32,r6=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d2c20	n_801d2c20	runtime::dvd::dvd_low_read_disk_bca_801d2c20	r3=u32,r4=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d2d90	n_801d2d90	runtime::dvd::dvd_low_set_max_rotation_801d2d90	r3=u32,r4=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d30d0	n_801d30d0	runtime::dvd::dvd_low_seek_801d30d0	r3=u32,r4=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d3280	n_801d3280	runtime::dvd::dvd_low_prepare_cover_regs_801d3280	r3=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d33f0	n_801d33f0	runtime::dvd::dvd_low_prepare_status_regs_801d33f0	r3=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d3560	n_801d3560	runtime::dvd::dvd_low_prepare_control_regs_801d3560	r3=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801d3700	n_801d3700	runtime::dvd::dvd_low_clear_cover_interrupt_801d3700	r3=u32	bool	ok	matched	returned 0x00000000, calls 2/2
+0x801f9e10	n_801f9e10	runtime::input::bta_init	-	u32	ok	stopped	makes more than 600 calls, calls 0/600, the original makes more than 600 calls
+0x80229110	n_80229110	runtime::bt::nw4r_ut_detail_link_list_impl_clear	r3=usize	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907652, write: true }, calls 0/0, the original faults (Fault { pc: 80229128, fault: Fault { addr: 41800004, write: true } })
+0x80234720	n_80234720	resource::bres::nw4r_db_error_handler	r3=i32,r4=usize,r5=u32,r6=u32	void	ok	needs_callee	returned 0x00000000, calls 8/8, call 3 takes a local
+0x8023fa30	n_8023fa30	resource::bres::nw4r_g3d_res_anm_tex_srt_get_anm_result	f1=f64,r3=usize,r4=usize,r5=i32,r6=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 235406375, write: false }, calls 0/0, the original faults (Fault { pc: 8023fa94, fault: Fault { addr: e080427, write: false } })
+0x80260fa0	n_80260fa0	resource::archive::nw4r_snd_detail_ax_manager_set_output_mode	r3=usize,r4=u32	void	ok	prefix	panics: guest address is wider than 32 bits: TryFromIntError(PosOverflow), calls 3/3, the original faults (Fault { pc: 80261044, fault: Fault { addr: fffffffc, write: false } })
+0x80261190	n_80261190	resource::archive::nw4r_snd_detail_ax_manager_ax_callback_func	-	void	ok	prefix	panics: guest memory fault: Fault { addr: 3877406406, write: false }, calls 2/4, the original faults (Fault { pc: 80261200, fault: Fault { addr: e71c86c6, write: false } })
+0x80267dd0	n_80267dd0	resource::archive::nw4r_snd_detail_channel_manager_update_all_channel	r3=usize	void	ok	prefix	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 5/5, the original faults (Fault { pc: 80267df4, fault: Fault { addr: 41800000, write: false } })
+0x80269af0	n_80269af0	resource::archive::nw4r_snd_detail_external_sound_player_detach_sound_actor_all	r3=usize,r4=u32	void	ok	prefix	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 5/5, the original faults (Fault { pc: 80269b1c, fault: Fault { addr: 41800000, write: false } })
+0x80274ce0	n_80274ce0	audio::seq::nw4r_snd_sound3_d_engine_update_ambient_param	r3=usize,r4=u32,r5=u32,r6=u32,r7=u32,r8=usize	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 0/0, the original faults (Fault { pc: 80274e78, fault: Fault { addr: 41800000, write: false } })
+0x8027a750	n_8027a750	audio::seq::nw4r_snd_sound_player_update	r3=usize	void	ok	prefix	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 7/7, the original faults (Fault { pc: 8027a788, fault: Fault { addr: 41800000, write: false } })
+0x8027a7d0	n_8027a7d0	audio::seq::nw4r_snd_sound_player_stop_all_sound	r3=usize,r4=u32	void	ok	prefix	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 7/7, the original faults (Fault { pc: 8027a808, fault: Fault { addr: 41800000, write: false } })
+0x8027a850	n_8027a850	audio::seq::nw4r_snd_sound_player_pause_all_sound	r3=usize,r4=u32,r5=u32	void	ok	prefix	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 7/7, the original faults (Fault { pc: 8027a890, fault: Fault { addr: 41800000, write: false } })
+0x8027b960	n_8027b960	audio::seq::nw4r_snd_sound_thread_sound_thread_func	r3=usize	u32	ok	prefix	makes more than 600 calls, calls 2/600, the original makes more than 600 calls
+0x8027baf0	n_8027baf0	audio::seq::nw4r_snd_sound_thread_frame_process	r3=usize	void	ok	prefix	panics: guest memory fault: Fault { addr: 1098907660, write: false }, calls 1/4, the original faults (Fault { pc: 8027bb2c, fault: Fault { addr: 4180000c, write: false } })
+0x802802d0	n_802802d0	render::gx_band::nw4r_snd_task_manager_cancel_task	r3=usize,r4=usize	void	ok	prefix	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 1/1, the original faults (Fault { pc: 80280354, fault: Fault { addr: 41800000, write: false } })
+0x80283300	n_80283300	render::gx_band::nw4r_snd_voice_manager_update_all_voices	r3=usize	void	ok	prefix	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 5/5, the original faults (Fault { pc: 8028332c, fault: Fault { addr: 41800000, write: false } })
+0x802833b0	n_802833b0	render::gx_band::nw4r_snd_voice_manager_notify_voice_update	r3=usize	void	ok	prefix	panics: guest memory fault: Fault { addr: 4294967188, write: false }, calls 1/1, the original faults (Fault { pc: 802833e0, fault: Fault { addr: 41800000, write: false } })
+0x80283530	n_80283530	render::gx_band::nw4r_snd_voice_manager_update_all_voices_sync	r3=usize,r4=u32	void	ok	prefix	panics: guest address is wider than 32 bits: TryFromIntError(PosOverflow), calls 1/1, the original faults (Fault { pc: 80283568, fault: Fault { addr: ffffffa0, write: false } })
+0x802abe90	n_802abe90	render::gx_band::nw4r_lyt_pane_animate_self	r3=usize,r4=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907662, write: false }, calls 0/2, the original faults (Fault { pc: 802abec0, fault: Fault { addr: 4180000e, write: false } })
+0x802ac8b0	n_802ac8b0	render::gx_band::nw4r_lyt_unnamed_lyt_layout_cpp_set_tag_processor_impl	r3=usize,r4=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 3578668160, write: false }, calls 0/1, the original faults (Fault { pc: 802ac900, fault: Fault { addr: d54e2480, write: false } })
+0x802ad560	nx_802ad560	render::gx_band::set_tag_under_root_802ad560	r3=usize,r4=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 3578668160, write: false }, calls 0/1, the original faults (Fault { pc: 802ad628, fault: Fault { addr: d54e2480, write: false } })
+0x802b5da0	n_802b5da0	resource::archive::nw4r_lyt_anim_resource_calc_animation_num_802b5da0	r3=usize,r4=usize,r5=u32	u32	ok	stopped	panics: guest memory fault: Fault { addr: 1417743126, write: false }, calls 0/2, the original faults (Fault { pc: 802b5dcc, fault: Fault { addr: 41800008, write: false } })
+0x802b6320	n_802b6320	resource::archive::nw4r_lyt_detail_unbind_animation_link	r3=usize,r4=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 0/0, the original faults (Fault { pc: 802b6354, fault: Fault { addr: 41800000, write: false } })
+0x802b7310	n_802b7310	resource::archive::nw4r_lyt_bind_animation	r3=usize,r4=u32,r5=u32,r6=u32	void	ok	stopped	panics: guest memory fault: Fault { addr: 1098907648, write: false }, calls 0/3, the original faults (Fault { pc: 802b734c, fault: Fault { addr: 41800000, write: false } })
+0x802c2700	n_802c2700	resource::archive::egg_draw_gx_create_display_list	r3=u32	void	ok	stopped	panics: egg_draw_gx_create_display_list requires PowerPC guest register access, calls 0/0, the original runs past 100000 instructions
+0x802cb930	n_802cb930	resource::archive::egg_light_texture_initialize	r3=u32,r4=usize	void	ok	stopped	panics: guest memory fault: Fault { addr: 2006056960, write: false }, calls 0/2, the original faults (Fault { pc: 802cb9ac, fault: Fault { addr: eb1dcc0c, write: false } })
+0x802d3490	n_802d3490	runtime::cpp::egg_texture_buffer_initialize	r3=u32,r4=u32	void	ok	prefix	panics: guest memory fault: Fault { addr: 4294967295, write: true }, calls 2/12, the original faults (Fault { pc: 802d3508, fault: Fault { addr: eb1dcc0c, write: false } })
+0x802d4cd0	n_802d4cd0	runtime::cpp::egg_audio_fx_create	r3=usize,r4=u32,r5=u32	u32	ok	matched	returned 0x00000000, calls 1/1
+0x802d4cfc	nx_802d4cfc	resource::archive::call_in_frame_802d4cfc	r3=usize,r4=u32,r5=u32	u32	ok	matched	returned 0x00000000, calls 1/1
+0x802d4d0c	nx_802d4d0c	resource::archive::call_in_frame_802d4d0c	r3=usize,r4=u32,r5=u32	u32	ok	matched	returned 0x00000000, calls 1/1
+0x802d4d1c	nx_802d4d1c	resource::archive::call_in_frame_802d4d1c	r3=usize,r4=u32,r5=u32	u32	ok	matched	returned 0x00000000, calls 1/1
+0x802d4d2c	nx_802d4d2c	resource::archive::call_in_frame_802d4d2c	r3=usize,r4=u32,r5=u32	u32	ok	matched	returned 0x00000000, calls 1/1
+0x802d4d3c	nx_802d4d3c	resource::archive::call_in_frame_802d4d3c	r3=usize,r4=u32,r5=u32	u32	ok	matched	returned 0x00000000, calls 1/1
+0x802d4d4c	nx_802d4d4c	resource::archive::call_in_frame_802d4d4c	r3=usize,r4=u32,r5=u32	u32	ok	matched	returned 0x00000000, calls 1/1
+0x802d4d5c	nx_802d4d5c	resource::archive::call_in_frame_802d4d5c	r3=usize,r4=u32,r5=u32	u32	ok	matched	returned 0x00000000, calls 1/1
+0x802d4d6c	nx_802d4d6c	resource::archive::call_in_frame_802d4d6c	r3=usize,r4=u32,r5=u32	u32	ok	matched	returned 0x00000000, calls 1/1
+0x802d4d7c	nx_802d4d7c	resource::archive::forward_to_egg_audio_fx_destroy_802d4d7c	r3=usize	u32	ok	matched	returned 0x00000000, calls 2/2
+0x802d4da0	n_802d4da0	runtime::cpp::egg_audio_fx_destroy	r3=usize,r4=u32	u32	ok	matched	returned 0x00000001, calls 2/2
+0x802d4dfc	nx_802d4dfc	resource::archive::release_record_then_release_rest_of_chain_802d4dfc	r3=usize,r4=usize	u32	ok	matched	returned 0x00000001, calls 1/1
+0x802d4e14	nx_802d4e14	resource::archive::release_record_then_release_rest_of_chain_802d4e14	r3=usize,r4=usize	u32	ok	matched	returned 0x00000001, calls 1/1
+0x802d4e2c	nx_802d4e2c	resource::archive::release_record_and_resume_chain_802d4e2c	r3=usize,r4=usize	u32	ok	matched	returned 0x00000001, calls 1/1
+0x802d4e44	nx_802d4e44	resource::archive::release_record_and_resume_chain_802d4e44	r3=usize,r4=usize	u32	ok	matched	returned 0x00000001, calls 1/1
+0x802d4e5c	nx_802d4e5c	resource::archive::release_record_and_resume_chain_802d4e5c	r3=usize,r4=usize	u32	ok	matched	returned 0x00000001, calls 1/1
+0x802d4e74	nx_802d4e74	resource::archive::release_record_then_release_rest_of_chain_802d4e74	r3=usize,r4=usize	u32	ok	matched	returned 0x00000001, calls 1/1
+0x802d4e8c	nx_802d4e8c	resource::archive::release_record_then_release_rest_of_chain_802d4e8c	r3=usize,r4=usize	u32	ok	matched	returned 0x00000001, calls 1/1
+0x802d4ea4	nx_802d4ea4	resource::archive::release_record_then_release_rest_of_chain_802d4ea4	r3=usize,r4=usize	u32	ok	matched	returned 0x00000001, calls 1/1
+0x802d4eb8	nx_802d4eb8	resource::archive::release_chain_and_reset_slot_802d4eb8	r3=usize,r4=usize	u32	ok	matched	returned 0x00000001, calls 0/0
+0x802ddef0	n_802ddef0	runtime::cpp::two_exp	r3=usize,r4=u32	void	ok	matched	returned 0x00000000, calls 0/0
+0x802ddf30	nx_802ddf30	resource::archive::call_str2dec_802ddf30	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802ddf44	nx_802ddf44	resource::archive::call_str2dec_802ddf44	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802ddf5c	nx_802ddf5c	resource::archive::call_str2dec_802ddf5c	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802ddf74	nx_802ddf74	resource::archive::call_str2dec_802ddf74	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802ddf8c	nx_802ddf8c	resource::archive::call_str2dec_802ddf8c	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802ddfa4	nx_802ddfa4	resource::archive::call_str2dec_802ddfa4	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802ddfbc	nx_802ddfbc	resource::archive::call_str2dec_802ddfbc	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802ddfd4	nx_802ddfd4	resource::archive::call_str2dec_802ddfd4	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802ddfec	nx_802ddfec	resource::archive::call_str2dec_802ddfec	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de004	nx_802de004	resource::archive::call_str2dec_802de004	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de01c	nx_802de01c	resource::archive::call_str2dec_802de01c	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de034	nx_802de034	resource::archive::call_str2dec_802de034	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de04c	nx_802de04c	resource::archive::call_str2dec_802de04c	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de064	nx_802de064	resource::archive::call_str2dec_802de064	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de07c	nx_802de07c	resource::archive::call_str2dec_802de07c	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de094	nx_802de094	resource::archive::call_str2dec_802de094	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de0ac	nx_802de0ac	resource::archive::call_str2dec_802de0ac	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de0c4	nx_802de0c4	resource::archive::call_str2dec_802de0c4	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de0dc	nx_802de0dc	resource::archive::call_str2dec_802de0dc	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de0f4	nx_802de0f4	resource::archive::call_str2dec_802de0f4	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de10c	nx_802de10c	resource::archive::call_str2dec_802de10c	r3=usize	void	ok	matched	returned 0x00000000, calls 0/0
+0x802de124	nx_802de124	resource::archive::two_exp_default_square_and_multiply_802de124	r3=usize,r4=u32	void	ok	matched	returned 0x00000000, calls 0/0
+0x802e890c	n_802e890c	engine::main_loop::trap_with_args_802e890c	r3=u32,r4=u32,r5=u32,r6=u32	u8	ok	returned	returned 0x00000000, calls 0/0, the original faults (Trap { pc: 802e890c })
+0x802e8e90	n_802e8e90	engine::main_loop::trk_nub_main_loop	-	void	ok	stopped	makes more than 600 calls, calls 0/600, the original makes more than 600 calls
+0x802e9300	n_802e9300	engine::main_loop::init_metro_trk	r5=u32	void	ok	returned	returned 0x00000000, calls 0/5, the original faults (jumps to 0xde2218c0)
+0x802e9398	n_802e9398	engine::main_loop::init_metro_trk_bba	-	void	ok	returned	returned 0x00000000, calls 0/3, the original faults (jumps to 0xde2218c0)
+0x802e9624	n_802e9624	engine::main_loop::trkload_context	r3=usize,r4=u32,r5=u32,r6=u32,r7=u32,r8=u32,r9=u32,r10=u32	void	ok	returned	returned 0x00000000, calls 0/0, the original faults (jumps to 0x00000000)
+0x802ea4f8	n_802ea4f8	engine::main_loop::trksave_extended1_block	-	void	ok	returned	returned 0x00000000, calls 0/0, the original reads the timebase
+0x802ec9cc	n_802ec9cc	engine::main_loop::trk_interrupt_handler	r3=u32,r4=u32,r5=u32,r6=u32,r7=u32,r8=u32,r9=u32,r10=u32	u32	ok	returned	returned 0x00000000, calls 0/0, the original faults (jumps to 0x80433080)
+0x8061b890	n_8061b890	hud::game_over::game_over_finalize_state_exit_anime_end_wait	-	void	ok	prefix	panics: guest memory fault: Fault { addr: 2205665936, write: false }, calls 426/426, the original faults (Fault { pc: 8061b984, fault: Fault { addr: 8377ca90, write: false } })
+0x806258d0	n_806258d0	menus::model_play_base::count_model_play_collected_coins_806258d0	r3=usize	void	ok	prefix	makes more than 600 calls, calls 600/600, the original makes more than 600 calls
+0x80632af0	n_80632af0	menus::number_of_people_change::number_of_people_change_set_cc_lyt_position	r3=usize	void	ok	stopped	panics: guest memory fault: Fault { addr: 2931491354, write: true }, calls 0/0, the original faults (Fault { pc: 80632d3c, fault: Fault { addr: aebb021a, write: true } })
+0x80637050	n_80637050	menus::point_result_date_file::write_point_result_score_panels_80637050	r3=usize	void	ok	needs_callee	returned 0x00000000, calls 0/16, call 0 takes a local
+0x8063c090	n_8063c090	menus::point_result_multi::rebuild_point_result_buckets_8063c090	r3=usize	void	ok	returned	returned 0x00000000, calls 0/0, the original runs past 100000 instructions
+0x8063c160	n_8063c160	menus::point_result_multi::import_point_result_score_table_8063c160	r3=usize	void	ok	returned	returned 0x00000000, calls 3/422, the original makes more than 600 calls
+0x80642540	n_80642540	objects::items::stock_item::calc_pos_scale	r3=usize	void	ok	stopped	panics: guest memory fault: Fault { addr: 2931491378, write: true }, calls 0/7, the original faults (Fault { pc: 8064290c, fault: Fault { addr: aebb0232, write: true } })
+0x8070bad0	n_8070bad0	bosses::obj_iggy_wanwan::update_model_colors_8070bad0	r3=usize	u32	ok	needs_callee	returned 0x00000001, calls 1/8, call 2 takes a local
+0x80745550	n_80745550	game::bases::load_rail_model_80745550	r3=usize	u32	ok	needs_callee	returned 0x00000001, calls 1/13, call 1 takes a local
+0x80760340	n_80760340	world_map::cloud::resolve_cloud_node_ids_80760340	r3=usize	void	ok	needs_callee	returned 0x00000000, calls 1/30, call 1 takes a local
+0x80765770	n_80765770	world_map::hanachan::fill_offset_array_80765770	r3=usize	void	ok	needs_callee	returned 0x00000000, calls 200/200, call 0 takes a local
+0x807665a0	n_807665a0	world_map::island::da_wm_island_create_model	r3=usize	void	ok	needs_callee	returned 0x00000000, calls 1/23, call 1 takes a local
+0x807901e0	n_807901e0	world_map::ibara::cache_ibara_node_ids_807901e0	r3=usize	void	ok	needs_callee	returned 0x00000000, calls 2/51, call 2 takes a local
+0x80a580b0	n_80a580b0	enemies::fire_snake::fire_snake_emit_spark01_and_element_sparks_80a580b0	r3=usize	void	ok	needs_callee	returned 0x00000000, calls 1/27, call 1 takes a local
+0x80c1d550	n_80c1d550	bosses::kamek::scan_slots_for_class_box_80c1d550	r3=usize,r4=usize	u32	ok	stopped	panics: guest memory fault: Fault { addr: 4294967295, write: false }, calls 0/11, the original faults (Fault { pc: 80c1d5e8, fault: Fault { addr: ffffffff, write: false } })
+0x80c4f3a0	n_80c4f3a0	menus::pre_game::pre_game_set_player_rest	r3=usize	void	ok	prefix	panics: guest memory fault: Fault { addr: 2216148304, write: false }, calls 2/2, the original faults (Fault { pc: 80c4f414, fault: Fault { addr: 8417bd50, write: false } })

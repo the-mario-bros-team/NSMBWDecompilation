@@ -1699,6 +1699,10 @@ impl GuestRuntime for ShadowRuntime {
         self.call_guest(addr, gprs, fprs)
     }
 
+    fn replace_f31(&mut self, value: [f64; 2]) -> Option<[f64; 2]> {
+        Some(std::mem::replace(&mut self.cpu.fpr[31], value))
+    }
+
     /// Lowers the guest-call stack by the original's frame at `addr`, as its
     /// own callees would see it.
     fn enter_frame(&mut self, addr: u32) -> u32 {
@@ -1873,11 +1877,16 @@ fn copy_ranges(src: &Mem, dst: &mut Mem, ranges: &[(u32, u32)]) {
 #[derive(Default)]
 struct BodyFilter {
     bits: Vec<u64>,
+    /// Hints into the sorted table. Linking a module can shift indices,
+    /// so always check the address and read the body from the live table.
+    recent: Vec<Cell<usize>>,
     /// A body outside MEM1: every address there may have one.
     elsewhere: bool,
 }
 
 impl BodyFilter {
+    const SLOTS: usize = 8192;
+
     fn insert(&mut self, addr: u32) {
         let word = (addr.wrapping_sub(0x8000_0000) >> 2) as usize;
         if word >= MEM1_SIZE / 4 {
@@ -1886,6 +1895,7 @@ impl BodyFilter {
         }
         if self.bits.is_empty() {
             self.bits = vec![0; MEM1_SIZE / 4 / 64];
+            self.recent = vec![Cell::new(0); Self::SLOTS];
         }
         self.bits[word / 64] |= 1 << (word % 64);
     }
@@ -1897,6 +1907,26 @@ impl BodyFilter {
             return self.elsewhere;
         }
         self.bits.get(word / 64).is_some_and(|b| b >> (word % 64) & 1 != 0)
+    }
+
+    #[inline]
+    fn lookup(&self, pc: u32, bodies: &[(u32, RegisteredBody)]) -> Option<RegisteredBody> {
+        if !self.may_contain(pc) {
+            return None;
+        }
+        let slot = self.recent.get((pc as usize >> 4) & (Self::SLOTS - 1));
+        if let Some(slot) = slot {
+            if let Some(&(addr, body)) = bodies.get(slot.get()) {
+                if addr == pc {
+                    return Some(body);
+                }
+            }
+        }
+        let i = bodies.binary_search_by_key(&pc, |(addr, _)| *addr).ok()?;
+        if let Some(slot) = slot {
+            slot.set(i);
+        }
+        Some(bodies[i].1)
     }
 }
 
@@ -1910,6 +1940,8 @@ struct Direct {
     /// Bodies run, and the guest calls they made.
     calls: u64,
     guest_calls: u64,
+    /// Nested function calls entered without running the guest dispatcher.
+    nested_calls: u64,
     /// Whether bodies run inside other bodies' guest calls.
     nest: bool,
     /// Opt-in E1 integer leaves while both FP and EE are clear.
@@ -3443,12 +3475,7 @@ impl System {
 
     #[inline]
     fn native_body(&self, pc: u32) -> Option<RegisteredBody> {
-        // Sorted by address (see `register_body`): this runs for every block,
-        // so the filter answers for the ones with no body.
-        if !self.native_filter.may_contain(pc) {
-            return None;
-        }
-        self.native_bodies.binary_search_by_key(&pc, |(a, _)| *a).ok().map(|i| self.native_bodies[i].1)
+        self.native_filter.lookup(pc, &self.native_bodies)
     }
 
     fn message_thread_operation(
@@ -3482,7 +3509,14 @@ impl System {
         }
         if self.native_accounted {
             let Some(body) = self.native_body(pc) else { return false };
-            if self.accounted_budget(pc) == 0 || self.body_stats(pc)[0] == u64::MAX {
+            // A dispatch probe is not an attempt. Only create a stats row
+            // once the selected handler has an outcome to record.
+            if self.accounted_budget(pc) == 0
+                || self
+                    .native_per_body
+                    .iter()
+                    .any(|(addr, stats)| *addr == pc && stats[0] == u64::MAX)
+            {
                 return false;
             }
             if self.message_thread_operation(body).is_some()
@@ -3568,49 +3602,13 @@ impl System {
             return false;
         }
         let body = self.native_body(pc);
-        // DIRECT_ORIGINAL deliberately excludes the sleeping receive adapter.
-        // Only the checked transfer can intercept it during a nested call.
-        let checked_nested = self.in_native
-            && self.direct.integer_leaves
-            && match body {
-                None => pc == integer_sync::RECEIVE,
-                Some(RegisteredBody::Function(_)) => {
-                    matches!(
-                        pc,
-                        integer_sync::SEND
-                            | integer_sync::RECEIVE
-                            | integer_sync::WAKE_THREAD
-                            | integer_sync::TRY_LOCK
-                            | integer_sync::WPAD_INIT
-                            | integer_sync::END_PAD
-                    )
-                }
-                _ => false,
-            };
+        let checked_nested = self.checked_nested_sync(pc, body);
         if !checked_nested
             && !body.is_some_and(|b| b.supports_entry(&self.cpu) && !b.requires_accounting())
         {
             return false;
         }
-        // The run loop's hooks replace or watch these originals.
-        if self.addrs.may_be_special(pc) && self.addrs.special.binary_search(&pc).is_ok() {
-            return false;
-        }
-        if self.direct.polling || (!self.direct.off.is_empty() && self.direct.off.contains_key(&pc)) {
-            return false;
-        }
-        // A body that calls its own address wants the original: that is how
-        // the hand-written ones reach an instruction Rust has no form for.
-        if self.in_native && pc == self.native_frame.0 && self.cpu.lr == CALL_RETURN {
-            return false;
-        }
-        // A body called by a body runs the original unless nesting is asked
-        // for, and even then only on the thread the outer ones are on: bodies
-        // return in the order the host's stack holds them, and two threads'
-        // calls need not.
-        // Not while the console starts up (no module linked yet): those bodies
-        // run once, and `OSInit` hangs with them nested.
-        if self.in_native && (!self.direct.nest || self.linked.is_empty() || !nest_allowed(pc)) {
+        if !self.direct_allowed(pc, self.cpu.lr) {
             return false;
         }
         let thread = self.mem.read_u32(CURRENT_THREAD).unwrap_or(0);
@@ -3698,6 +3696,58 @@ impl System {
         if self.cpu.lr == OS_EXIT_THREAD.0 {
             return false;
         }
+        self.execute_direct(pc, body, thread)
+    }
+
+    fn checked_nested_sync(&self, pc: u32, body: Option<RegisteredBody>) -> bool {
+        // DIRECT_ORIGINAL deliberately excludes the sleeping receive adapter.
+        // Only the checked transfer can intercept it during a nested call.
+        self.in_native
+            && self.direct.integer_leaves
+            && match body {
+                None => pc == integer_sync::RECEIVE,
+                Some(RegisteredBody::Function(_)) => {
+                    matches!(
+                        pc,
+                        integer_sync::SEND
+                            | integer_sync::RECEIVE
+                            | integer_sync::WAKE_THREAD
+                            | integer_sync::TRY_LOCK
+                            | integer_sync::WPAD_INIT
+                            | integer_sync::END_PAD
+                    )
+                }
+                _ => false,
+            }
+    }
+
+    fn direct_allowed(&self, pc: u32, lr: u32) -> bool {
+        // The run loop's hooks replace or watch these originals.
+        if self.addrs.may_be_special(pc) && self.addrs.special.binary_search(&pc).is_ok() {
+            return false;
+        }
+        if self.direct.polling || (!self.direct.off.is_empty() && self.direct.off.contains_key(&pc))
+        {
+            return false;
+        }
+        // A body that calls its own address wants the original: that is how
+        // the hand-written ones reach an instruction Rust has no form for.
+        if self.in_native && pc == self.native_frame.0 && lr == CALL_RETURN {
+            return false;
+        }
+        // A body called by a body runs the original unless nesting is asked
+        // for, and even then only on the thread the outer ones are on: bodies
+        // return in the order the host's stack holds them, and two threads'
+        // calls need not.
+        // Not while the console starts up (no module linked yet): those bodies
+        // run once, and `OSInit` hangs with them nested.
+        if self.in_native && (!self.direct.nest || self.linked.is_empty() || !nest_allowed(pc)) {
+            return false;
+        }
+        true
+    }
+
+    fn execute_direct(&mut self, pc: u32, body: RegisteredBody, thread: u32) -> bool {
         self.direct.calls += 1;
         self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
         let gprs = self.cpu.gpr;
@@ -3776,6 +3826,37 @@ impl System {
         Some(([d.calls, d.guest_calls, d.other_thread, d.fpu_off], off))
     }
 
+    /// Subset of guest calls that went straight to a registered Rust function.
+    pub fn native_nested_calls(&self) -> u64 {
+        self.direct.nested_calls
+    }
+
+    // Only ordinary adapters can return without entering the interpreter.
+    // Leave FPU exceptions, checked SDK transitions and observers on the
+    // normal path. It owns fallback accounting, including thread skips.
+    #[inline]
+    fn nested_function(&mut self, pc: u32) -> Option<NativeBody> {
+        if !self.direct_body_running()
+            || self.cpu.msr & guest_cpu::MSR_FP == 0
+            || !self.link_calls.is_empty()
+            || self.display.watching()
+            || matches!(pc, CALL_RETURN | integer_sync::LOCK | integer_sync::UNLOCK)
+        {
+            return None;
+        }
+        let body = self.native_body(pc);
+        let Some(RegisteredBody::Function(function)) = body else {
+            return None;
+        };
+        if self.checked_nested_sync(pc, body)
+            || !self.direct_allowed(pc, CALL_RETURN)
+            || self.mem.read_u32(CURRENT_THREAD).unwrap_or(0) != self.direct.thread
+        {
+            return None;
+        }
+        Some(function)
+    }
+
     /// A guest call from a body direct mode is running: what the original's
     /// `bl` would have done. The callee runs on the live thread, below the
     /// original's frame at `stack_top`, with the machine state as it is:
@@ -3788,6 +3869,20 @@ impl System {
             return Err("guest call exceeds the argument registers".into());
         }
         self.direct.guest_calls += 1;
+        if let Some(function) = self.nested_function(addr) {
+            // Adapters have no mutable CPU access. Their own guest calls and
+            // interrupt polls restore the caller. Save only the registers we
+            // overwrite and defer a full save until we need guest execution.
+            let saved = (self.cpu.gpr[1], self.cpu.lr, self.cpu.pc);
+            let args: [u32; 8] = self.cpu.gpr[3..11].try_into().unwrap();
+            self.cpu.gpr[1] = stack_top;
+            self.set_call_args(addr, gprs, fprs);
+            let result = self.call_nested_adapter(addr, function, stack_top);
+            self.cpu.gpr[3..11].copy_from_slice(&args);
+            (self.cpu.gpr[1], self.cpu.lr, self.cpu.pc) = saved;
+            self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
+            return result.map_err(|e| format!("call to {addr:#010x} {e}"));
+        }
         let caller = (self.cpu.gpr, self.cpu.cr, self.cpu.xer, self.cpu.lr, self.cpu.ctr, self.cpu.pc);
         self.cpu.gpr[1] = stack_top;
         if !fprs.is_empty() && self.cpu.msr & guest_cpu::MSR_FP == 0 {
@@ -3795,17 +3890,65 @@ impl System {
             self.cpu.exception(0x800, CALL_RETURN);
             self.run_in_place(stack_top)?;
         }
+        self.set_call_args(addr, gprs, fprs);
+        self.run_in_place(stack_top)
+            .map_err(|e| format!("call to {addr:#010x} {e}"))?;
+        let result = self.call_result();
+        self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
+        (
+            self.cpu.gpr,
+            self.cpu.cr,
+            self.cpu.xer,
+            self.cpu.lr,
+            self.cpu.ctr,
+            self.cpu.pc,
+        ) = caller;
+        Ok(result)
+    }
+
+    #[inline]
+    fn set_call_args(&mut self, addr: u32, gprs: &[u32], fprs: &[f64]) {
         self.cpu.gpr[3..3 + gprs.len()].copy_from_slice(gprs);
         for (register, &value) in self.cpu.fpr[1..].iter_mut().zip(fprs) {
             register[0] = value;
         }
         self.cpu.lr = CALL_RETURN;
         self.cpu.pc = addr;
-        self.run_in_place(stack_top).map_err(|e| format!("call to {addr:#010x} {e}"))?;
-        let result = GuestCallResult { r3: self.cpu.gpr[3], r4: self.cpu.gpr[4], f1: self.cpu.fpr[1][0], r5_r10: std::array::from_fn(|i| self.cpu.gpr[5 + i]) };
-        self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
-        (self.cpu.gpr, self.cpu.cr, self.cpu.xer, self.cpu.lr, self.cpu.ctr, self.cpu.pc) = caller;
-        Ok(result)
+    }
+
+    fn call_nested_adapter(
+        &mut self,
+        addr: u32,
+        function: NativeBody,
+        sp: u32,
+    ) -> Result<GuestCallResult, String> {
+        let thread = self.direct.thread;
+        let retraces = self.hw.borrow().retraces;
+        let end = self.slices.borrow().end;
+        let returned = self.execute_direct(addr, RegisteredBody::Function(function), thread);
+        if returned {
+            self.direct.nested_calls += 1;
+            if self.cpu.cycles < end && self.link_calls.is_empty() {
+                return Ok(self.call_result());
+            }
+        }
+        // On panic the adapter is now disabled and the original must run.
+        // On a slice crossing resume after the return branch, exactly once.
+        let caller = (self.cpu.gpr, self.cpu.cr, self.cpu.xer, self.cpu.ctr);
+        let result = self
+            .resume_in_place(sp, thread, retraces, end, returned)
+            .map(|()| self.call_result());
+        (self.cpu.gpr, self.cpu.cr, self.cpu.xer, self.cpu.ctr) = caller;
+        result
+    }
+
+    fn call_result(&self) -> GuestCallResult {
+        GuestCallResult {
+            r3: self.cpu.gpr[3],
+            r4: self.cpu.gpr[4],
+            f1: self.cpu.fpr[1][0],
+            r5_r10: std::array::from_fn(|i| self.cpu.gpr[5 + i]),
+        }
     }
 
     /// Lets a body reached through another body's guest call run as Rust too.
@@ -3846,9 +3989,19 @@ impl System {
     fn run_in_place(&mut self, sp: u32) -> Result<(), String> {
         let thread = self.mem.read_u32(CURRENT_THREAD).unwrap_or(0);
         let retraces = self.hw.borrow().retraces;
+        let end = self.slices.borrow().end;
+        self.resume_in_place(sp, thread, retraces, end, false)
+    }
+
+    fn resume_in_place(
+        &mut self,
+        sp: u32,
+        thread: u32,
+        retraces: u64,
+        mut end: u64,
+        mut after_branch: bool,
+    ) -> Result<(), String> {
         let mut switched = false;
-        let mut after_branch = false;
-        let mut end = self.slices.borrow().end;
         loop {
             if after_branch && self.cpu.cycles >= end {
                 after_branch = false;
@@ -4267,7 +4420,19 @@ impl System {
             body,
             RegisteredBody::RamVector(ram_vector::RamVector::HalfAngle)
         );
-        let checked_code = body.checked_call_code();
+        let adaptive_receive = self.version == Version::E1
+            && pc == integer_sync::RECEIVE
+            && matches!(
+                body,
+                RegisteredBody::RamMessageAdaptive(ram_message::RamMessage::Receive)
+            );
+        let short_receive = adaptive_receive && self.receive_uses_short_prologue();
+        let e1_receive = adaptive_receive && !short_receive;
+        let checked_code = if short_receive {
+            Some(integer_sync::SHORT_RECEIVE_SPANS)
+        } else {
+            body.checked_call_code()
+        };
         let observable_call = checked_code.is_some_and(|code| {
             pc != code[0].0
                 || code.iter().any(|&(start, last)| {
@@ -4325,12 +4490,6 @@ impl System {
                 }),
             _ => false,
         };
-        let e1_receive = self.version == Version::E1
-            && pc == integer_sync::RECEIVE
-            && matches!(
-                body,
-                RegisteredBody::RamMessageAdaptive(ram_message::RamMessage::Receive)
-            );
         if observable_return
             || observable_leaf
             || observable_call
@@ -4472,7 +4631,7 @@ impl System {
                         .map(|callee| wrapper + callee)
                 })
         } else if let Some(code) = checked_code {
-            let max_steps = if half_angle { 512 } else { 1_000_000 };
+            let max_steps = if half_angle || short_receive { 512 } else { 1_000_000 };
             shadow.run_function(pc, return_to, max_steps, code)
         } else {
             let leaf = leaf_terminal.map(|last| (pc, last));
@@ -6281,6 +6440,34 @@ impl System {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn body_lookup_survives_collisions_rebinding_and_index_shifts() {
+        use RegisteredBody::{RamClearPair, RamConditionInit, RamReadTimeBase};
+
+        let mut filter = BodyFilter::default();
+        let a = 0x8000_1000;
+        let b = a + (BodyFilter::SLOTS as u32 * 16);
+        let outside = 0x9000_1000;
+        filter.insert(outside);
+        let mut bodies = vec![(outside, RamReadTimeBase)];
+        assert!(matches!(
+            filter.lookup(outside, &bodies),
+            Some(RamReadTimeBase)
+        ));
+        filter.insert(a);
+        filter.insert(b);
+        bodies.insert(0, (a, RamClearPair));
+        bodies.insert(1, (b, RamConditionInit));
+        assert!(matches!(filter.lookup(a, &bodies), Some(RamClearPair)));
+        assert!(matches!(filter.lookup(b, &bodies), Some(RamConditionInit)));
+        assert!(filter.lookup(b + 1, &bodies).is_none());
+        bodies[1].1 = RamReadTimeBase;
+        assert!(matches!(filter.lookup(b, &bodies), Some(RamReadTimeBase)));
+        bodies.remove(0);
+        assert!(matches!(filter.lookup(b, &bodies), Some(RamReadTimeBase)));
+        assert!(filter.lookup(a, &bodies).is_none());
+    }
 
     #[test]
     fn direct_integer_leaves_only_bypass_restore_with_interrupts_off() {

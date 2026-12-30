@@ -1772,7 +1772,8 @@ pub unsafe fn find_ancestor_with_child_806a5ee0(mut object: usize) -> usize {
         if vmethod0(child, 0xC) != 0 {
             return object;
         }
-        object = child;
+        // observed: the link is loaded again after the call (0x806A5F10).
+        object = Rec806a5ee0Object::at(object).unk_30() as usize;
         level += 1;
     }
     platform::in_frame(crate::platform::rel(0x806A_5EE0u32), || find_ancestor_with_child_806a5ee0(object))

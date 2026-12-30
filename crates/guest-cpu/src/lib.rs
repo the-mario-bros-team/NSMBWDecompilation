@@ -46,6 +46,12 @@ pub enum GuestWord {
 pub trait GuestRuntime {
     fn memory(&mut self) -> &mut Mem;
 
+    /// Only isolated runtimes that check CPU effects may lend their registers.
+    /// Live systems and lockstep shadows deliberately opt out.
+    fn isolated_cpu(&mut self) -> Option<(&mut Cpu, &mut Mem)> {
+        None
+    }
+
     fn resolve_rel_address(&self, address: RelAddress, len: usize, executable: bool) -> Option<u32>;
 
     fn call_registers(
@@ -54,6 +60,12 @@ pub trait GuestRuntime {
         gprs: &[u32],
         fprs: &[f64],
     ) -> Result<GuestCallResult, String>;
+
+    /// Call a guest callback with an explicit guest stack. Unsupported on
+    /// runtimes that cannot isolate and restore the caller's registers.
+    fn call_on_stack(&mut self, _addr: u32, _gprs: &[u32], _sp: u32) -> Result<(), String> {
+        Err("alternate guest stack unavailable".into())
+    }
 
     /// Calls with outgoing stack argument bytes and a temporary guest buffer.
     fn call_frame_with_scratch(
@@ -64,6 +76,12 @@ pub trait GuestRuntime {
         stack: &[u8],
         scratch: &mut [u8],
     ) -> Result<GuestCallResult, String>;
+
+    /// Exchange the nonvolatile f31 seen by nested guest calls. Runtimes
+    /// without a private snapshot leave the live register file alone.
+    fn replace_f31(&mut self, _value: [f64; 2]) -> Option<[f64; 2]> {
+        None
+    }
 
     /// Rust code is entering the original function at `addr` (a Rust body
     /// calling another): guest calls until [`GuestRuntime::leave_frame`] use a
@@ -342,12 +360,12 @@ impl Cpu {
         self.tb_base = tb.wrapping_sub(self.cycles / CYCLES_PER_TICK);
     }
 
-    pub(crate) fn read_dec(&self) -> u32 {
+    pub fn read_dec(&self) -> u32 {
         let elapsed = self.timebase().wrapping_sub(self.dec_set_at) as u32;
         self.dec_value.wrapping_sub(elapsed)
     }
 
-    pub(crate) fn write_dec(&mut self, v: u32) {
+    pub fn write_dec(&mut self, v: u32) {
         self.dec_value = v;
         self.dec_set_at = self.timebase();
         self.dec_signalled = false;

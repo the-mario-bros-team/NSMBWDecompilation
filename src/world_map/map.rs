@@ -1126,9 +1126,12 @@ pub unsafe fn pick_random_valid_point_80772bd0(scene: usize, flag: u32, excluded
         let group = csv_addr(map, map.cur_index() as u32 as usize);
         let pick = abi_call1!(D_GAME_COM_RND_INT, DCsvData::at(group).unk_c());
 
+        // observed: 0x80772C14 and 0x80772C44 load the index again.
+        let group = csv_addr(map, map.cur_index() as u32 as usize);
         let picked = abi_call2!(D_CSV_DATA_GET_POINT_NAME, group, pick);
         let mut keep = platform::call1(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, picked) != 1;
 
+        let group = csv_addr(map, map.cur_index() as u32 as usize);
         let record = abi_call2!(D_CSV_DATA_GET_POINT_NAME, group, pick);
         let value = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, record);
         let kind = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, value);
@@ -2029,7 +2032,9 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
         }
         4 => {
             abi_call5!(0x800F_2A00, 0x2AD, this, 0, 0, 0);
-            if abi_call1!(D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED, mode) == 0 {
+            // observed: `+0x3388` is loaded again for each of the three calls
+            // (0x807746BC, 0x807746D0, 0x807746E8).
+            if abi_call1!(D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED, map.world_index()) == 0 {
                 abi_call5!(
                     0x800F_2A00,
                     0x270,
@@ -2039,8 +2044,8 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
                     body.angle().addr
                 );
             } else {
-                abi_call3!(D_INFO_SET_IBARA_NOW, platform::read_u32(G_DINFO), mode, 0);
-                abi_call3!(D_INFO_SET_IBARA_OLD, platform::read_u32(G_DINFO), mode, 0);
+                abi_call3!(D_INFO_SET_IBARA_NOW, platform::read_u32(G_DINFO), map.world_index(), 0);
+                abi_call3!(D_INFO_SET_IBARA_OLD, platform::read_u32(G_DINFO), map.world_index(), 0);
             }
         }
         5 => {
@@ -2582,18 +2587,20 @@ pub unsafe fn check_cursor_name_has_anim_80775660(this: usize) -> u32 {
 /// default words are literal.
 pub unsafe fn write_cursor_node_position_80775540(out: usize, this: usize) {
     let map = DaWmMap::at(this);
-    let slot = cur_model(map);
-    let id = cursor_name(map);
-    let matched = abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_COLOR_ANIM, slot, id) != 0
-        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM, slot, id) != 0
-        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_TEX_SRT_ANIM, slot, id) != 0;
+    // 80775588, 807755B4 and 807755E0 load the map index and the cursor again
+    // before each call.
+    let slot = || cur_model(map);
+    let id = || cursor_name(map);
+    let matched = abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_COLOR_ANIM, slot(), id()) != 0
+        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM, slot(), id()) != 0
+        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_TEX_SRT_ANIM, slot(), id()) != 0;
     if !matched {
         platform::write_u32(out + 4, GlobDefaultVec::at(DEFAULT_VEC).unk_4());
         platform::write_u32(out, platform::read_u32(DEFAULT_VEC));
         platform::write_u32(out + 8, GlobDefaultVec::at(DEFAULT_VEC).unk_8());
     } else {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call3!(D_WM_MAP_MODEL_GET_NODE_POS, slot, id, position.as_mut_ptr() as u32);
+        abi_call3!(D_WM_MAP_MODEL_GET_NODE_POS, slot(), id(), position.as_mut_ptr() as u32);
         platform::write_u32(out, position[0]);
         platform::write_u32(out + 4, position[1]);
         platform::write_u32(out + 8, position[2]);

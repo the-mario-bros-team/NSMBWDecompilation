@@ -362,12 +362,12 @@ pub unsafe fn choose_lift_seesaw_steer_806dc660(this: usize) -> i32 {
                 (DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x()).abs();
             let near = platform::read_f32(crate::platform::rel(0x807C_B950));
             let far = platform::read_f32(crate::platform::rel(0x807C_B980));
-            if distance <= near || far < distance {
-                if far < distance {
-                    seen = 2;
-                }
-            } else {
+            // observed: `ble` / `cror` + `bne` / `ble` (0x806DC6B4..0x806DC6D0):
+            // a NaN distance passes none of the tests.
+            if distance > near && distance <= far {
                 seen = 1;
+            } else if distance > far {
+                seen = 2;
             }
             if DBaseActor::at(other).pos().x() < DBaseActor::at(this).pos().x() {
                 seen = -seen;

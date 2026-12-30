@@ -22,7 +22,8 @@ const USAGE: &str = "diff-test --dol <main.dol> --rels <REL ELF folder> --out <r
   [--snapshot <MEM1+MEM2 dump>] [--seeds 40] [--jobs 4] [--timeout 10 (seconds per seed)]
   [--only 0x80b1dfe0,... | --filter-file <path>] [--seed N]
   [--summary-json <path>]   (--only without --out: run here and print every call)
-  --seed N: only the Nth state of the search, the number a report gives";
+  --seed N: only the Nth state of the search, the number a report gives
+  --probe: isolated adapter checks (requires a filter and --out, no snapshot or seed)";
 
 #[derive(Clone)]
 struct Args {
@@ -38,6 +39,7 @@ struct Args {
     summary_json: Option<PathBuf>,
     seed: Option<u64>,
     worker: bool,
+    probe: bool,
 }
 
 fn args() -> Result<Args, String> {
@@ -54,9 +56,14 @@ fn args() -> Result<Args, String> {
         summary_json: None,
         seed: None,
         worker: false,
+        probe: false,
     };
     let mut it = std::env::args().skip(1);
     while let Some(flag) = it.next() {
+        if flag == "--probe" {
+            a.probe = true;
+            continue;
+        }
         if flag == "--worker" {
             a.worker = true;
             continue;
@@ -94,6 +101,16 @@ fn args() -> Result<Args, String> {
     }
     a.only.sort_unstable();
     a.only.dedup();
+    if a.probe
+        && (a.only.is_empty()
+            || a.out.is_none()
+            || a.snapshot.is_some()
+            || a.seed.is_some()
+            || a.summary_json.is_some()
+            || a.timeout == 0)
+    {
+        return Err("--probe requires addresses, --out and a positive timeout, without --snapshot, --seed or --summary-json".into());
+    }
     Ok(a)
 }
 
@@ -157,7 +174,11 @@ fn worker(args: &Args, bodies: &[TableBody]) -> Result<(), String> {
         let input = input.map_err(|e| e.to_string())?;
         let addr = u32::from_str_radix(input.trim().trim_start_matches("0x"), 16).map_err(|e| e.to_string())?;
         let Ok(i) = bodies.binary_search_by_key(&addr, |b| b.addr) else { continue };
-        let report = tester.test(&bodies[i], args.seeds, args.seed);
+        let report = if args.probe {
+            tester.probe(&bodies[i])
+        } else {
+            tester.test(&bodies[i], args.seeds, args.seed)
+        };
         println!("{}", line(addr, &report));
     }
     Ok(())
@@ -210,6 +231,13 @@ impl Drop for Worker {
 fn main() -> Result<(), String> {
     let args = args()?;
     let bodies = native_hooks::all_bodies();
+    if args.probe {
+        for &addr in &args.only {
+            if bodies.binary_search_by_key(&addr, |b| b.addr).is_err() {
+                return Err(format!("{addr:#010x} has no adapter"));
+            }
+        }
+    }
     if args.worker {
         return worker(&args, &bodies);
     }

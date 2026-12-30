@@ -209,6 +209,17 @@ const GET_THREAD: u32 = 0x801b_4b30;
 pub(super) const WAKE_THREAD: u32 = 0x801b_5d80;
 const EMPTY_QUEUE: u32 = 0x801b_5e38;
 
+// Only the empty-waiter path of the short wrapper may run on the shadow.
+// Exclude the scheduler and the loop that detaches a waiting thread.
+pub(super) const SHORT_RECEIVE_SPANS: &[(u32, u32)] = &[
+    (RECEIVE, RECEIVE + 42 * 4),
+    (DISABLE, DISABLE + 4 * 4),
+    (WAKE_THREAD, WAKE_THREAD + 10 * 4),
+    (WAKE_THREAD + 47 * 4, WAKE_THREAD + 49 * 4),
+    (WAKE_THREAD + 52 * 4, WAKE_THREAD + 59 * 4),
+    (RESTORE, RESTORE + 8 * 4),
+];
+
 // Live E1 instruction signatures. The nonempty wake loop is never entered.
 #[rustfmt::skip]
 const PUSH: &[u32] = &[
@@ -657,6 +668,41 @@ impl System {
             && blr == DISABLE + 16
             && self
                 .sync_code(&mut Vec::new(), RECEIVE, RECEIVE_CODE)
+                .is_some()
+    }
+
+    /// The shorter receive wrapper saves r30 and r29 together and calls
+    /// the mask leaf two instructions earlier. Use the general shadow
+    /// comparison for that layout. Keep other E1 calls on the exact check.
+    pub(super) fn receive_uses_short_prologue(&self) -> bool {
+        if word(&self.mem, RECEIVE + 0x10) != Some(0x93c1_0018)
+            || word(&self.mem, RECEIVE + 0x14) != Some(0x93a1_0014)
+            || word(&self.mem, RECEIVE) != Some(0x9421_ffe0)
+        {
+            return false;
+        }
+        for (offset, target) in [(0x20, DISABLE), (0x74, WAKE_THREAD), (0x88, RESTORE)] {
+            let pc = RECEIVE + offset;
+            let bl = 0x4800_0001 | (target.wrapping_sub(pc) & 0x03ff_fffc);
+            if word(&self.mem, pc) != Some(bl) {
+                return false;
+            }
+        }
+        // The shadow comparison ignores stack scratch. Protect both
+        // 32-byte frames and the caller's linkage word against RAM aliases.
+        let Some(frame) = self.cpu.gpr[1].checked_sub(0x40) else {
+            return false;
+        };
+        let mut protected = Vec::with_capacity(12);
+        for &(start, last) in SHORT_RECEIVE_SPANS {
+            if reserve_span(&self.mem, &mut protected, start, last - start + 4).is_none() {
+                return false;
+            }
+        }
+        reserve_span(&self.mem, &mut protected, frame, 0x48).is_some()
+            && reserve_span(&self.mem, &mut protected, self.cpu.lr & !3, 4).is_some()
+            && RamMessage::Receive
+                .direct_stores(&self.mem, &self.cpu.gpr, &mut protected)
                 .is_some()
     }
 

@@ -1,0 +1,28 @@
+# Phase 2 Tier 6 | scripts/rust-sweep.ps1 -Scenes scripts/scenes/tier6-items.txt
+# Offline SMNE01 rev 1 only. Use a disposable -Seed copy with file 1 at the
+# World 1 start, small P1 and two usable stock types. Use a new temporary -Out.
+# Map runs resume at field 6090. Press times are absolute, --frames is relative.
+# Targets are link addresses from d03de9cd's phase2-unvalidated-link.txt.
+# Local v38, budget 16, v37 validated PCs skipped. The four runs validated
+# 1, 5, 0 and 9 distinct PCs respectively, with zero mismatches. Stock-open
+# reached Items at field 6134. Only 0x806FBA90 validated among the targets.
+
+# f-items never opened inventory. Start the map exercise at the checkpoint.
+# It masks normal map inputs while active, retries 1 and cancels after entry.
+# Look for "reached Items" and check the cursor step (0x80643260) separately.
+t6-stock-open map --snap-worldmap --frames 1110
+
+# Start fresh without the map exercise or automatic course entry. At the
+# usual 6100 confirm field, press 1 instead. Move right and use the next item.
+# Target dStockItem_c selection and player update (0x80643040 0x80642A20).
+t6-stock-use fresh --frames 7000 --press 600:a --press 1550:2 --press 2600:2 --press 3000:2 --press 3400:2 --press 5150:down:900 --press 6100:1 --press 6280:down --press 6400:2 --press 6700:1
+
+# Toad Houses from a.txt and b.txt. Let the default 2 pulses cover the rules
+# prompt, then start new actions after the right/run hold ends at field 7150.
+# Cannon (1-26) - retrace left, hold screen down near the muzzle, then tap 2
+# after the 32-tick wake-up. Target the fire check and shot (0x80AF3350 0x80AF33A0).
+t6-house-cannon map --course 1-26:1:0 --frames 2400 --press 7200:up:40 --press 7240:left:60 --press 7360:2 --press 7480:up:40 --press 7520:left:60 --press 7640:2 --press 7760:up:40 --press 7800:left:60 --press 7920:2
+
+# Wire mesh (1-27) - jump back left, hold screen up to grab the net, punch
+# with fresh 1 presses. Target PlayMove and panel reveal (0x806FBA90 0x806FBCC0).
+t6-house-panels map --course 1-27:1:0 --frames 2400 --press 7200:up+2:24 --press 7224:right:60 --press 7300:1 --press 7420:up:24 --press 7460:1 --press 7580:right:24 --press 7620:1 --press 7740:down:24 --press 7780:1

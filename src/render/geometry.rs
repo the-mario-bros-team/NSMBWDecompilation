@@ -714,13 +714,14 @@ pub unsafe fn store_four_lane_vertices(object: usize, src: usize, index: u32) {
 /// `dst` valid for writes in `0x28..0x58`, `src` readable for 48 bytes.
 ///
 /// # Confidence
-/// high - twelve `lfs`/`stfs` pairs, offsets `0x00..0x2C` to `0x28..0x54`,
-/// nothing else in the body.
+/// high - the twelve loads at 0x8000AE50 precede the first store at
+/// 0x8000AE80, including when the two ranges overlap.
 pub unsafe fn copy_12_floats(dst: usize, src: usize) {
-    let mut i = 0;
-    while i < 12 {
-        crate::game::layouts::RecCopy12FloatsDst::at(dst as usize).set_unk_28(i, crate::game::layouts::RecCopy12FloatsSrc::at(src as usize).unk_0(i));
-        i += 1;
+    let source = crate::game::layouts::RecCopy12FloatsSrc::at(src);
+    let dest = crate::game::layouts::RecCopy12FloatsDst::at(dst);
+    let values: [f32; 12] = core::array::from_fn(|i| source.unk_0(i));
+    for (i, value) in values.into_iter().enumerate() {
+        dest.set_unk_28(i, value);
     }
 }
 

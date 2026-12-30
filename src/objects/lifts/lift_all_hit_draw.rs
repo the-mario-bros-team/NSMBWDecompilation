@@ -503,7 +503,10 @@ pub unsafe fn hline_texset(x: f64, y: f64, this: usize, index: i32, mode: i32) {
         read_u32(W111_Z_LIFT_NAMES + mode * 16),
     );
 
+    // observed: the row count and the flags are loaded again after the calls
+    // (`0x800BDC2C`, `0x800BDD68`, `0x800BDEBC`).
     let mut layer_cursor = layer + 1;
+    let count = DaLiftAllHitDraw::at(this).unk_9628();
     if count > 2 {
         let mut row = 0i32;
         while row < count - 2 {
@@ -539,7 +542,7 @@ pub unsafe fn hline_texset(x: f64, y: f64, this: usize, index: i32, mode: i32) {
         }
     }
 
-    let final_step = if count == 1 {
+    let final_step = if DaLiftAllHitDraw::at(this).unk_9628() == 1 {
         read_f32(W104_F_6900)
     } else {
         step
@@ -570,7 +573,7 @@ pub unsafe fn hline_texset(x: f64, y: f64, this: usize, index: i32, mode: i32) {
         read_u32(W111_Z_LIFT_NAMES + mode * 16 + 8),
     );
 
-    if flags & 1 != 0 && mode != 2 {
+    if DaLiftAllHitDraw::at(this).unk_9630() & 1 != 0 && mode != 2 {
         let close_x = step + row_x;
         let close_y = step + upper;
         let close_tail = step + closing_x;

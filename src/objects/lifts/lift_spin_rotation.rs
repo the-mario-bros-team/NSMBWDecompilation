@@ -1146,9 +1146,8 @@ pub unsafe fn track_lift_spin_players_806df820(actor: usize) -> u32 {
 ///
 /// # Safety
 /// Every list node and actor reachable from the three heads must be live, and
-/// each actor's `+0x6C` virtual must return a readable player-index byte. The
-/// body stores `1` at `occupied[index]` with only an `index != -1` test, so a
-/// selector outside `0..3` writes outside the four-word window.
+/// each actor's `+0x6C` virtual must return a readable player-index byte.
+/// Ignore the no-player sentinel and malformed selectors outside the four seats.
 ///
 /// # Confidence
 /// high - the two-key table `0x807CBA88 = {2, 3}`, the `*0x60` stride, the
@@ -1165,9 +1164,9 @@ pub unsafe fn recount_lift_spin_seats_806dfa60(this: usize) {
             let actor = DaLiftSpinRotationNode::at(node).unk_4() as usize;
             let kind = DActor::at(actor).kind();
             if kind == 1 || kind == 2 {
-                let index = platform::read_u8(actor_method0(actor, 0x6C) as usize) as i8;
-                if index != -1 {
-                    *occupied.get_unchecked_mut(index as u32 as usize) = 1;
+                let index = platform::read_u8(actor_method0(actor, 0x6C) as usize);
+                if let Some(seat) = occupied.get_mut(index as usize) {
+                    *seat = 1;
                 }
             }
             node = DaLiftSpinRotationNode::at(node).unk_c() as usize;
@@ -1179,9 +1178,9 @@ pub unsafe fn recount_lift_spin_seats_806dfa60(this: usize) {
         let actor = DaLiftSpinRotationNode::at(node).unk_4() as usize;
         let kind = DActor::at(actor).kind();
         if kind == 1 || kind == 2 {
-            let index = platform::read_u8(actor_method0(actor, 0x6C) as usize) as i8;
-            if index != -1 {
-                *occupied.get_unchecked_mut(index as u32 as usize) = 1;
+            let index = platform::read_u8(actor_method0(actor, 0x6C) as usize);
+            if let Some(seat) = occupied.get_mut(index as usize) {
+                *seat = 1;
             }
         }
         node = DaLiftSpinRotationNode::at(node).unk_c() as usize;

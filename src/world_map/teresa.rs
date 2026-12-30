@@ -527,11 +527,6 @@ pub unsafe fn run_switch_opening_states_807839d0(actor: usize) {
         6 => {
             let model = teresa.unk_430() as usize;
     let model_obj = WmTeresaUnk430::at(model);
-            let mut offset = crate::platform::GuestLocal::new( [
-                model_obj.unk_ac(),
-                model_obj.unk_b0(),
-                model_obj.unk_b4(),
-            ]);
             // f1 = model x - actor x, f2 = model z - actor z (0x80783B88..0x80783BD4).
             let atan2s = crate::platform::guest_fn!(0x8016_11C0, fn(f32, f32) -> u32);
             let angle = atan2s(
@@ -540,6 +535,14 @@ pub unsafe fn run_switch_opening_states_807839d0(actor: usize) {
             ) as i16;
             teresa.set_unk_438(angle as i32 / platform::read_u16(crate::platform::rel(0x8081_87C4)) as i16 as i32);
             teresa.set_unk_43c(platform::read_u16(crate::platform::rel(0x8081_87C4)) as i16 as i32);
+            // observed: +0x430 and the target position are loaded after the angle
+            // call (0x80783BF0, 0x80783C20..0x80783C2C).
+            let target = WmTeresaUnk430::at(teresa.unk_430() as usize);
+            let mut offset = crate::platform::GuestLocal::new([
+                target.unk_ac(),
+                target.unk_b0(),
+                target.unk_b4(),
+            ]);
             call_f32x3_u32x5(
                 0x800F_69F0,
                 platform::read_f32(crate::platform::rel(0x8081_87D4)),

@@ -3949,7 +3949,8 @@ pub unsafe fn axfx_reverb_hi_exp_init(voice: u32) -> u32 {
     let limit = read_f32(SDA2_VOICE_START_LIMIT);
     AXFXReverbHiExp::at(v).set_unk_10c(1);
 
-    if limit <= AXFXReverbHiExp::at(v).delay_time_max() {
+    // observed 0x801A3524, 0x801A3528: `bge`, so a NaN goes on.
+    if !(AXFXReverbHiExp::at(v).delay_time_max() < limit) {
         let scale = read_f32(SDA2_VOICE_START_SCALE);
         AXFXReverbHiExp::at(v).set_delay_length(read_u32(DAT_8033145C));
         let samples = wave5_f32_to_i32(scale * AXFXReverbHiExp::at(v).delay_time_max());
@@ -4447,18 +4448,19 @@ pub unsafe fn axfx_delay_exp_init_dpl2(ctx: u32) -> u32 {
         let limit = read_f32(SDA2_VOICE_STREAM_LOW);
         AXFXDelayExpDpl2::at(v).set_unk_3c(1);
 
-        if limit < AXFXDelayExpDpl2::at(v).unk_40() {
+        // observed: 0x801A610C `<=` releases; a NaN goes on.
+        if !(AXFXDelayExpDpl2::at(v).unk_40() <= limit) {
             let scale = read_f32(SDA2_VOICE_STREAM_SCALE);
-            let mut words = wave5_f32_to_i32(scale * AXFXDelayExpDpl2::at(v).unk_40());
+            let words = wave5_f32_to_i32(scale * AXFXDelayExpDpl2::at(v).unk_40());
             AXFXDelayExpDpl2::at(v).set_unk_18(words as u32);
             if words == 0 {
-                words = 1;
                 AXFXDelayExpDpl2::at(v).set_unk_18(1);
             }
 
             let mut ok = true;
             for slot in 0..4usize {
-                let buffer = wave5_alloc((words as u32) << 2);
+                // observed: 0x801A619C loads +0x18 again for every buffer.
+                let buffer = wave5_alloc((AXFXDelayExpDpl2::at(v).unk_18() as u32) << 2);
                 AXFXDelayExpDpl2::at(v).set_unk_0(slot, buffer);
                 if buffer == 0 {
                     ok = false;
@@ -5544,10 +5546,11 @@ pub unsafe fn axfx_reverb_hi_exp_init_dpl2(voice: u32) -> u32 {
 
     AXFXReverbHiExpDpl2::at(v).set_unk_13c(1);
 
-    if read_f32(SDA2_VOICE_AUX_LOW) <= AXFXReverbHiExpDpl2::at(v).delay_time_max() {
+    // observed 0x801A4594: `bge` after the compare, so a NaN goes on.
+    if !(AXFXReverbHiExpDpl2::at(v).delay_time_max() < read_f32(SDA2_VOICE_AUX_LOW)) {
         let scale = read_f32(SDA2_VOICE_AUX_SCALE);
         AXFXReverbHiExpDpl2::at(v).set_unk_20(read_u32(DAT_803315FC));
-        AXFXReverbHiExpDpl2::at(v).set_unk_48((scale * AXFXReverbHiExpDpl2::at(v).delay_time_max()) as i32 as u32);
+        AXFXReverbHiExpDpl2::at(v).set_unk_48(wave5_f32_to_i32(scale * AXFXReverbHiExpDpl2::at(v).delay_time_max()) as u32);
         AXFXReverbHiExpDpl2::at(v).set_unk_94(read_u32(DAT_80331738));
         AXFXReverbHiExpDpl2::at(v).set_unk_98(read_u32(DAT_8033173C));
         AXFXReverbHiExpDpl2::at(v).set_unk_9c(read_u32(DAT_80331740));
@@ -6124,10 +6127,11 @@ pub unsafe fn axfx_reverb_std_exp_init_dpl2(voice: u32) -> u32 {
 
     AXFXReverbStdExpDpl2::at(v).set_unk_cc(1);
 
-    if read_f32(SDA2_VOICE_SEQ_LOW) <= AXFXReverbStdExpDpl2::at(v).delay_time_max() {
+    // observed 0x801A7744: `bge` after the compare, so a NaN goes on.
+    if !(AXFXReverbStdExpDpl2::at(v).delay_time_max() < read_f32(SDA2_VOICE_SEQ_LOW)) {
         let scale = read_f32(SDA2_VOICE_SEQ_SCALE);
         AXFXReverbStdExpDpl2::at(v).set_unk_18(read_u32(DAT_8033180C));
-        AXFXReverbStdExpDpl2::at(v).set_unk_38((scale * AXFXReverbStdExpDpl2::at(v).delay_time_max()) as i32 as u32);
+        AXFXReverbStdExpDpl2::at(v).set_unk_38(wave5_f32_to_i32(scale * AXFXReverbStdExpDpl2::at(v).delay_time_max()) as u32);
         AXFXReverbStdExpDpl2::at(v).set_unk_6c(read_u32(DAT_80331870));
         AXFXReverbStdExpDpl2::at(v).set_unk_70(read_u32(DAT_80331874));
         AXFXReverbStdExpDpl2::at(v).set_unk_ac(read_u32(DAT_80331878));
@@ -7598,10 +7602,10 @@ pub unsafe fn init_params_801a8c10(ctx: u32) -> u32 {
     AXFXChorusExp::at(v).set_unk_3c(0);
     let c_bits = c.to_bits();
     AXFXChorusExp::at(v).set_unk_40(0);
-    AXFXChorusExp::at(v).set_unk_2c((j * span) as i32 as u32);
-    AXFXChorusExp::at(v).set_unk_24((j * ((h * AXFXChorusExp::at(v).unk_88()) / g)) as i32 as u32);
-    AXFXChorusExp::at(v).set_unk_28((j * ratio) as i32 as u32);
-    AXFXChorusExp::at(v).set_unk_44((j * (span / ratio)) as i32 as u32);
+    AXFXChorusExp::at(v).set_unk_2c(crate::rel_fill::fctiwz(j * span));
+    AXFXChorusExp::at(v).set_unk_24(crate::rel_fill::fctiwz(j * ((h * AXFXChorusExp::at(v).unk_88()) / g)));
+    AXFXChorusExp::at(v).set_unk_28(crate::rel_fill::fctiwz(j * ratio));
+    AXFXChorusExp::at(v).set_unk_44(crate::rel_fill::fctiwz(j * (span / ratio)));
 
     for offset in [0x48usize, 0x4C, 0x50, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x68, 0x6C, 0x70, 0x74] {
         write_u32(v + offset, c_bits);
@@ -7782,7 +7786,8 @@ pub unsafe fn axfx_chorus_exp_init_dpl2(voice: u32) -> u32 {
         }
 
         if ok {
-            let scaled = (read_f32(SDA2_SEQ4_RATE) * AXFXChorusExpDpl2::at(v).unk_94()) as i32;
+            // observed: 0x801A9078 converts through 0x802DCC4C (unsigned).
+            let scaled = wave5_f32_to_i32(read_f32(SDA2_SEQ4_RATE) * AXFXChorusExpDpl2::at(v).unk_94());
             AXFXChorusExpDpl2::at(v).set_unk_10(0);
             let phase = AXFXChorusExpDpl2::at(v).unk_20()
                 .wrapping_sub(scaled)
@@ -7976,10 +7981,10 @@ pub unsafe fn init_params_801a9780(ctx: u32) -> u32 {
     AXFXChorusExpDpl2::at(v).set_unk_40(0);
     let c_bits = c.to_bits();
     AXFXChorusExpDpl2::at(v).set_unk_44(0);
-    AXFXChorusExpDpl2::at(v).set_unk_30((j * span) as i32 as u32);
-    AXFXChorusExpDpl2::at(v).set_unk_28((j * ((h * AXFXChorusExpDpl2::at(v).unk_9c()) / g)) as i32 as u32);
-    AXFXChorusExpDpl2::at(v).set_unk_2c((j * ratio) as i32 as u32);
-    AXFXChorusExpDpl2::at(v).set_unk_48((j * (span / ratio)) as i32 as u32);
+    AXFXChorusExpDpl2::at(v).set_unk_30(crate::rel_fill::fctiwz(j * span));
+    AXFXChorusExpDpl2::at(v).set_unk_28(crate::rel_fill::fctiwz(j * ((h * AXFXChorusExpDpl2::at(v).unk_9c()) / g)));
+    AXFXChorusExpDpl2::at(v).set_unk_2c(crate::rel_fill::fctiwz(j * ratio));
+    AXFXChorusExpDpl2::at(v).set_unk_48(crate::rel_fill::fctiwz(j * (span / ratio)));
 
     for offset in [
         0x4Cusize, 0x50, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x68, 0x6C, 0x70, 0x74, 0x78, 0x7C, 0x80,
@@ -14650,13 +14655,13 @@ pub unsafe fn axfx_chorus_exp_callback(inputs: u32, voice: u32) {
             let out_base = AXFXChorusExp::at(s).unk_0_x4(channel) as usize;
             crate::game::layouts::RecAxfxChorusExpCallbackOutBase::at(out_base as usize).set_unk_0(out_index as usize, input as f32 + fir * env);
 
-            write_u32(main_in[channel], (fir * input_gain) as i32 as u32);
+            write_u32(main_in[channel], crate::rel_fill::fctiwz(fir * input_gain));
             main_in[channel] += 4;
             if extra_in != 0 {
                 extra[channel] += 4;
             }
             if aux_out != 0 {
-                write_u32(aux[channel], (fir * aux_gain) as i32 as u32);
+                write_u32(aux[channel], crate::rel_fill::fctiwz(fir * aux_gain));
                 aux[channel] += 4;
             }
         }
@@ -14811,13 +14816,13 @@ pub unsafe fn axfx_chorus_exp_callback_dpl2(inputs: u32, voice: u32) {
             let out_base = AXFXChorusExpDpl2::at(s).unk_0_x4(channel) as usize;
             crate::game::layouts::RecAxfxChorusExpCallbackDpl2OutBase::at(out_base as usize).set_unk_0(out_index as usize, input as f32 + fir * env);
 
-            write_u32(main_in[channel], (fir * input_gain) as i32 as u32);
+            write_u32(main_in[channel], crate::rel_fill::fctiwz(fir * input_gain));
             main_in[channel] += 4;
             if extra_in != 0 {
                 extra[channel] += 4;
             }
             if aux_out != 0 {
-                write_u32(aux[channel], (fir * aux_gain) as i32 as u32);
+                write_u32(aux[channel], crate::rel_fill::fctiwz(fir * aux_gain));
                 aux[channel] += 4;
             }
         }
@@ -14984,14 +14989,14 @@ pub unsafe fn axfx_reverb_std_exp_callback(inputs: u32, voice: u32) {
 
             // observed: `b * gain` is formed once before the loop (f6/f7).
             let mixed = direct * (b * gain_direct) + (previous4 - sum * coef3) * (b * gain_mix);
-            write_u32(input[channel], (mixed * AXFXReverbStdExp::at(s).unk_e0()) as i32 as u32);
+            write_u32(input[channel], crate::rel_fill::fctiwz(mixed * AXFXReverbStdExp::at(s).unk_e0()));
             input[channel] += 4;
 
             if extra_in != 0 {
                 extra[channel] += 4;
             }
             if aux_out != 0 {
-                write_u32(aux[channel], (mixed * AXFXReverbStdExp::at(s).unk_e4()) as i32 as u32);
+                write_u32(aux[channel], crate::rel_fill::fctiwz(mixed * AXFXReverbStdExp::at(s).unk_e4()));
                 aux[channel] += 4;
             }
         }
@@ -15162,14 +15167,14 @@ pub unsafe fn axfx_reverb_std_exp_callback_dpl2(inputs: u32, voice: u32) {
 
             // observed: `b * gain` is formed once before the loop (f6/f7).
             let mixed = direct * (b * gain_direct) + (previous4 - sum * coef3) * (b * gain_mix);
-            write_u32(input[channel], (mixed * AXFXReverbStdExpDpl2::at(s).unk_fc()) as i32 as u32);
+            write_u32(input[channel], crate::rel_fill::fctiwz(mixed * AXFXReverbStdExpDpl2::at(s).unk_fc()));
             input[channel] += 4;
 
             if extra_in != 0 {
                 extra[channel] += 4;
             }
             if aux_out != 0 {
-                write_u32(aux[channel], (mixed * AXFXReverbStdExpDpl2::at(s).unk_100()) as i32 as u32);
+                write_u32(aux[channel], crate::rel_fill::fctiwz(mixed * AXFXReverbStdExpDpl2::at(s).unk_100()));
                 aux[channel] += 4;
             }
         }
@@ -18095,9 +18100,12 @@ pub unsafe fn ppc_mtdec(value: u32) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn ppc_mtdec(_value: u32) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, _| cpu.write_dec(_value));
+    #[cfg(not(feature = "guest-memory"))]
     panic!("ppc_mtdec requires native PowerPC support");
 }
 
@@ -18190,9 +18198,12 @@ pub unsafe fn ppc_mtfpscr(value: u32) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn ppc_mtfpscr(_value: u32) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, _| cpu.fpscr = _value);
+    #[cfg(not(feature = "guest-memory"))]
     panic!("ppc_mtfpscr requires native PowerPC support");
 }
 
@@ -18231,9 +18242,12 @@ pub unsafe fn ppc_mtwpar(value: u32) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn ppc_mtwpar(_value: u32) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, _| cpu.spr[guest_cpu::SPR_WPAR] = _value);
+    #[cfg(not(feature = "guest-memory"))]
     panic!("ppc_mtwpar requires native PowerPC support");
 }
 
@@ -21594,14 +21608,14 @@ pub unsafe fn axfx_reverb_hi_exp_callback(planes: u32, state: u32) {
         input[1] += 4;
         input[2] += 4;
 
-        write_u32(out_0, (mono * out_gain) as i32 as u32);
-        write_u32(out_1, (mid * out_gain) as i32 as u32);
-        write_u32(out_2, (lower * out_gain) as i32 as u32);
+        write_u32(out_0, crate::rel_fill::fctiwz(mono * out_gain));
+        write_u32(out_1, crate::rel_fill::fctiwz(mid * out_gain));
+        write_u32(out_2, crate::rel_fill::fctiwz(lower * out_gain));
 
         if extra_out != 0 {
-            write_u32(aux[0], (mono * aux_gain) as i32 as u32);
-            write_u32(aux[1], (mid * aux_gain) as i32 as u32);
-            write_u32(aux[2], (lower * aux_gain) as i32 as u32);
+            write_u32(aux[0], crate::rel_fill::fctiwz(mono * aux_gain));
+            write_u32(aux[1], crate::rel_fill::fctiwz(mid * aux_gain));
+            write_u32(aux[2], crate::rel_fill::fctiwz(lower * aux_gain));
             aux[0] += 4;
             aux[1] += 4;
             aux[2] += 4;
@@ -21798,16 +21812,16 @@ pub unsafe fn axfx_reverb_hi_exp_callback_dpl2(planes: u32, state: u32) {
         input[2] += 4;
         input[3] += 4;
 
-        write_u32(out_0, (mono * out_gain) as i32 as u32);
-        write_u32(out_1, (mid * out_gain) as i32 as u32);
-        write_u32(out_2, (lower * out_gain) as i32 as u32);
-        write_u32(out_3, (fourth * out_gain) as i32 as u32);
+        write_u32(out_0, crate::rel_fill::fctiwz(mono * out_gain));
+        write_u32(out_1, crate::rel_fill::fctiwz(mid * out_gain));
+        write_u32(out_2, crate::rel_fill::fctiwz(lower * out_gain));
+        write_u32(out_3, crate::rel_fill::fctiwz(fourth * out_gain));
 
         if extra_out != 0 {
-            write_u32(aux[0], (mono * aux_gain) as i32 as u32);
-            write_u32(aux[1], (mid * aux_gain) as i32 as u32);
-            write_u32(aux[2], (lower * aux_gain) as i32 as u32);
-            write_u32(aux[3], (fourth * aux_gain) as i32 as u32);
+            write_u32(aux[0], crate::rel_fill::fctiwz(mono * aux_gain));
+            write_u32(aux[1], crate::rel_fill::fctiwz(mid * aux_gain));
+            write_u32(aux[2], crate::rel_fill::fctiwz(lower * aux_gain));
+            write_u32(aux[3], crate::rel_fill::fctiwz(fourth * aux_gain));
             aux[0] += 4;
             aux[1] += 4;
             aux[2] += 4;
@@ -22274,9 +22288,16 @@ pub unsafe fn lc_load_blocks(first: u32, second: u32, control: u32) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn lc_load_blocks(_first: u32, _second: u32, _control: u32) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, mem| {
+        cpu.spr[922] = ((_control >> 2) & 0x1F) | (_second & 0x1FFF_FFFF);
+        cpu.spr[923] = ((_control << 2) & 0xC) | _first | 0x12;
+        guest_cpu::interp::locked_cache_dma(cpu, mem).expect("locked-cache DMA failed");
+    });
+    #[cfg(not(feature = "guest-memory"))]
     panic!("lc_load_blocks requires native PowerPC support");
 }
 
@@ -22333,9 +22354,16 @@ pub unsafe fn lc_store_blocks(first: u32, second: u32, control: u32) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn lc_store_blocks(_first: u32, _second: u32, _control: u32) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, mem| {
+        cpu.spr[922] = ((_control >> 2) & 0x1F) | (_first & 0x1FFF_FFFF);
+        cpu.spr[923] = ((_control << 2) & 0xC) | _second | 0x02;
+        guest_cpu::interp::locked_cache_dma(cpu, mem).expect("locked-cache DMA failed");
+    });
+    #[cfg(not(feature = "guest-memory"))]
     panic!("lc_store_blocks requires native PowerPC support");
 }
 
@@ -22528,6 +22556,35 @@ pub unsafe fn os_get_stack_pointer() -> usize {
     panic!("os_get_stack_pointer requires native PowerPC support");
 }
 
+/// Sets up the callback registers and the back chain on guest RAM.
+///
+/// # Original
+/// Shared host path for 0x801ACF20 and 0x801ACF50.
+///
+/// # Safety
+/// The caller supplies a writable alternate stack and a returning callback.
+///
+/// # Confidence
+/// high - the stwu stores the old stack and updates r4 or r8 before blrl.
+#[cfg(all(feature = "guest-memory", not(target_arch = "powerpc")))]
+unsafe fn switch_guest_fiber(callback: u32, stack: u32, extended: bool) {
+    let old = os_get_stack_pointer() as u32;
+    let sp = stack.wrapping_sub(8);
+    let mut args = [0; 7];
+    let mut lr = 0;
+    platform::with_isolated_cpu(|cpu, _| {
+        args.copy_from_slice(&cpu.gpr[3..10]);
+        lr = cpu.lr;
+    });
+    let offset = if extended { 4 } else { 0 };
+    args[offset..offset + 3].copy_from_slice(&[callback, sp, old]);
+    write_u32(sp as usize, old);
+    write_u32(old.wrapping_add(4) as usize, lr);
+    platform::call_on_stack(callback, &args[..offset + 3], sp);
+    assert_eq!(read_u32(sp as usize), old, "callback corrupted the back chain");
+    assert_eq!(read_u32(old.wrapping_add(4) as usize), lr, "callback corrupted LR");
+}
+
 /// Runs `callback` on an alternate stack, then restores the caller's stack.
 ///
 /// The routine saves LR, writes the old stack pointer into the new frame's
@@ -22590,9 +22647,12 @@ pub unsafe fn os_switch_fiber(callback: usize, stack: usize) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU and a valid alternate stack.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn os_switch_fiber(_callback: usize, _stack: usize) {
+    #[cfg(feature = "guest-memory")]
+    switch_guest_fiber(_callback as u32, _stack as u32, false);
+    #[cfg(not(feature = "guest-memory"))]
     panic!("os_switch_fiber requires native PowerPC support");
 }
 
@@ -22659,9 +22719,12 @@ pub unsafe fn os_switch_fiber_ex(callback: usize, stack: usize) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU and a valid alternate stack.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn os_switch_fiber_ex(_callback: usize, _stack: usize) {
+    #[cfg(feature = "guest-memory")]
+    switch_guest_fiber(_callback as u32, _stack as u32, true);
+    #[cfg(not(feature = "guest-memory"))]
     panic!("os_switch_fiber_ex requires native PowerPC support");
 }
 
@@ -24121,15 +24184,20 @@ pub unsafe fn snd_scene_mgr_move_miss_fin(param_1: u32) {
             let high = read_f32(SDA2_LEVEL_5280) as f64;
             let low_first = read_f32(SDA2_CURVE_LO_5254) as f64;
             let low_second = read_f32(SDA2_LEVEL_5250) as f64;
-            let out_first = if first <= high {
-                if first < low_first { low_first } else { first }
-            } else {
+            // observed: `ble`, then `bge` (`0x8019C428`, `0x8019C438`): a NaN is kept.
+            let out_first = if first > high {
                 high
+            } else if first < low_first {
+                low_first
+            } else {
+                first
             };
-            let out_second = if second <= high {
-                if second < low_second { low_second } else { second }
-            } else {
+            let out_second = if second > high {
                 high
+            } else if second < low_second {
+                low_second
+            } else {
+                second
             };
             platform::in_frame(0x8019_62D0, || snd_audio_mgr_set_stream_pitch(out_first as f32, read_u32(SDA_SOUND_SYSTEM)));
             platform::in_frame(0x8019_E9A0, || snd_bgm_mgr_set_base_bgm_volume(out_second as f32, read_u32(SDA_SOUND_SEQ_HANDLE), 10));
@@ -24594,13 +24662,21 @@ pub unsafe fn snd2_d_calc_calc_volume_and_priority(
 /// and the callback must return normally.
 ///
 /// # Confidence
-/// medium - the globals, the `-8` frame adjustment and the callback call are
-/// literal; the switch is expressed through [`os_switch_fiber`], which performs the
-/// same back-chain and LR handshake.
+/// medium - the isolated callback trace has r1 = alternate - 8, unchanged
+/// r4 and r5 = &BOOT_ALT_STACK. Only the saved-stack global was written
+/// before the callback. The native path still uses [`os_switch_fiber`].
 pub unsafe fn ai_callback_stack_switch(callback: usize) {
     let saved = os_get_stack_pointer() as u32;
     write_u32(BOOT_SAVED_STACK, saved);
     let alternate = read_u32(BOOT_ALT_STACK);
+    #[cfg(all(feature = "guest-memory", not(target_arch = "powerpc")))]
+    {
+        let mut args = [callback as u32, 0, BOOT_ALT_STACK as u32];
+        platform::with_isolated_cpu(|cpu, _| args[1] = cpu.gpr[4]);
+        platform::call_on_stack(callback as u32, &args, alternate.wrapping_sub(8));
+        assert_eq!(read_u32(BOOT_SAVED_STACK), saved, "callback corrupted saved r1");
+    }
+    #[cfg(any(not(feature = "guest-memory"), target_arch = "powerpc"))]
     os_switch_fiber(callback, alternate as usize);
 }
 
@@ -25379,9 +25455,29 @@ pub unsafe fn os_load_fpu_context(context: usize) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn os_load_fpu_context(_context: usize) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, mem| {
+        let base = _context as u32;
+        if mem.read_u16(base.wrapping_add(0x1A2)).expect("context flags") & 1 == 0 {
+            return;
+        }
+        cpu.fpscr = mem.read_u64(base.wrapping_add(0x190)).expect("saved FPSCR") as u32;
+        if cpu.spr[guest_cpu::SPR_HID2] & (1 << 29) != 0 {
+            for i in 0..32 {
+                let slot = base.wrapping_add(0x1C8 + i as u32 * 8);
+                cpu.fpr[i] = guest_cpu::interp::quantized_load(cpu, mem, slot, 0, false)
+                    .expect("saved paired single");
+            }
+        }
+        for (i, reg) in cpu.fpr.iter_mut().enumerate() {
+            let slot = base.wrapping_add(0x90 + i as u32 * 8);
+            reg[0] = f64::from_bits(mem.read_u64(slot).expect("saved double"));
+        }
+    });
+    #[cfg(not(feature = "guest-memory"))]
     panic!("os_load_fpu_context requires native PowerPC support");
 }
 
@@ -26455,9 +26551,12 @@ pub unsafe fn ppc_set_fp_non_ieee_mode() {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn ppc_set_fp_non_ieee_mode() {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, _| cpu.fpscr |= 1 << 2);
+    #[cfg(not(feature = "guest-memory"))]
     panic!("ppc_set_fp_non_ieee_mode requires native PowerPC support");
 }
 
@@ -26508,9 +26607,12 @@ pub unsafe fn ppc_mtmmcr0(value: u32) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn ppc_mtmmcr0(_value: u32) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, _| cpu.spr[952] = _value);
+    #[cfg(not(feature = "guest-memory"))]
     panic!("ppc_mtmmcr0 requires native PowerPC support");
 }
 
@@ -26549,9 +26651,12 @@ pub unsafe fn ppc_mtmmcr1(value: u32) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn ppc_mtmmcr1(_value: u32) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, _| cpu.spr[956] = _value);
+    #[cfg(not(feature = "guest-memory"))]
     panic!("ppc_mtmmcr1 requires native PowerPC support");
 }
 
@@ -26589,9 +26694,12 @@ pub unsafe fn ppc_mtpmc1(value: u32) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn ppc_mtpmc1(_value: u32) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, _| cpu.spr[953] = _value);
+    #[cfg(not(feature = "guest-memory"))]
     panic!("ppc_mtpmc1 requires native PowerPC support");
 }
 
@@ -26628,9 +26736,12 @@ pub unsafe fn ppc_mtpmc2(value: u32) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn ppc_mtpmc2(_value: u32) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, _| cpu.spr[954] = _value);
+    #[cfg(not(feature = "guest-memory"))]
     panic!("ppc_mtpmc2 requires native PowerPC support");
 }
 
@@ -26667,9 +26778,12 @@ pub unsafe fn ppc_mtpmc3(value: u32) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn ppc_mtpmc3(_value: u32) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, _| cpu.spr[957] = _value);
+    #[cfg(not(feature = "guest-memory"))]
     panic!("ppc_mtpmc3 requires native PowerPC support");
 }
 
@@ -26706,9 +26820,12 @@ pub unsafe fn ppc_mtpmc4(value: u32) {
 /// See the PowerPC definition above.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires an isolated guest CPU. Other runtimes reject the operation.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn ppc_mtpmc4(_value: u32) {
+    #[cfg(feature = "guest-memory")]
+    platform::with_isolated_cpu(|cpu, _| cpu.spr[958] = _value);
+    #[cfg(not(feature = "guest-memory"))]
     panic!("ppc_mtpmc4 requires native PowerPC support");
 }
 

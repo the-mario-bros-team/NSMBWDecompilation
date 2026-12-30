@@ -2682,7 +2682,7 @@ pub unsafe fn da_py_mng_set_hip_attack_special_effect() {
                     actor
                 };
                 if target != 0 {
-                    let mut position = crate::platform::GuestLocal::new( [
+                    let mut position = crate::platform::GuestLocal::at_frame(8, [
                         DBaseActor::at(target as usize).pos().x(),
                         DBaseActor::at(target as usize).pos().y(),
                         DBaseActor::at(target as usize).pos().z(),
@@ -2705,14 +2705,19 @@ pub unsafe fn da_py_mng_set_hip_attack_special_effect() {
                         0,
                     );
                     // observed 0x80060EAC: `li r8,0`.
-                    crate::engine::display::d_quake_start_shock(
-                        platform::read_u32(OWNER_TABLE_8042A008) as usize,
-                        (slot as u8 as i8) as i32 as u32,
-                        3,
-                        3,
-                        0x12,
-                        0,
-                    );
+                    // The next slot's effect reuses the motor's f31 spill
+                    // and stack back chain. Enter the quake through its ABI
+                    // so both frames are written, not just reserved.
+                    platform::with_f31(height, || {
+                        platform::guest_fn!(0x800D_8B00usize, fn(usize, u32, i32, u32, u32, u32))(
+                            platform::read_u32(OWNER_TABLE_8042A008) as usize,
+                            slot as u32,
+                            3,
+                            3,
+                            0x12,
+                            0,
+                        );
+                    });
                 }
             }
         }

@@ -1484,6 +1484,10 @@ fn run(
             bench.fpu_off_skips_observed = true;
         }
         say!("native direct: {calls} bodies run, {guest_calls} guest calls from them; left to the original: {other_thread} on another thread, {fpu_off} with the FPU off, {} bodies for good", off.len());
+        say!(
+            "native nested: {} of {guest_calls} calls went directly to Rust",
+            sys.native_nested_calls()
+        );
         for (addr, why) in off {
             say!("native direct {addr:#010x}: {why:?}");
         }

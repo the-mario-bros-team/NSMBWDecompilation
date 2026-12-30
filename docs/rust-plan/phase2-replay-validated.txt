@@ -1,0 +1,67 @@
+# Additional live PCs beyond d03de9cd and phase2-tier6-validated.txt
+# Local v38, final quick build, NSMBW_RUST_LOCKSTEP_REPLAY=1, budget 16
+# NSMBW_RUST_BODIES_SKIP_FILE contained only d03de9cd's 24,983 live addresses.
+# Eight Tier 6 logs, 1,681 validations, zero failed, 7,691 inconclusive.
+# Omit both t6-4p-pound-* logs in full. The other eight cover all 136 earlier
+# Tier 6 PCs and the 60 below. No SDK-only or differential results included.
+# REL text bases in module order 1..4: 807685a0 8076d770 809a2db0 80b1ca30
+0x8001b470
+0x8001bc60
+0x8001c760
+0x800b2e70
+0x800e50d0
+0x800e5110
+0x80172ea0
+0x8017ba40
+0x80185150
+0x80185870
+0x80185f10
+0x80188df0
+0x80189cc0
+0x8018a100
+0x8018fa40
+0x80190420
+0x80195510
+0x801d97d0
+0x801d9f00
+0x801eb5c0
+0x801f0020
+0x801fd024
+0x801ff5a0
+0x80200310
+0x80200ad8
+0x802057e8
+0x8020933c
+0x8021078c
+0x80210830
+0x80212c64
+0x80212d1c
+0x80214870
+0x80216ff0
+0x802172e8
+0x802d6210
+0x802d8de0
+0x80770d80
+0x80770ee0
+0x80773970
+0x80774b60
+0x8077d840
+0x8077d9a0
+0x807838f0
+0x80784200
+0x807842c0
+0x80784780
+0x80784830
+0x80784cc0
+0x807a1860
+0x807a1a50
+0x807a1b40
+0x807a1d10
+0x80863b30
+0x80868f90
+0x80869050
+0x80869610
+0x808ebbf0
+0x808ebd00
+0x808ee4a0
+0x80917c30

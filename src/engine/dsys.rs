@@ -11121,10 +11121,10 @@ unsafe fn lane_matrix(matrix: u32, temp: u32, ext: u32, a: f64, b: f64, c: f64) 
 pub unsafe fn d_save_mng_start_nand_save(source: usize) -> u32 {
     let source_view = DSaveMng::at(source);
     // The DOL copies the header and both record sets inline, with no memcpy calls.
-    // stwux leaves the runtime's fixed-frame base at the incoming r1.
-    // The buffer starts at (r1 & !31) - 0x3FE0 + 0x20.
+    // The runtime already applied the aligned stwux. Padding lets the
+    // host fallback align the same 0x3FA0-byte buffer without a guest frame.
     let buffer = crate::platform::GuestLocal::at_frame_unwritten(
-        0u32.wrapping_sub(0x3FC0 + 31),
+        0x20,
         [0u8; 0x3FA0 + 31],
     );
     let base = (buffer.as_ptr() as usize + 31) & !31;
@@ -25894,6 +25894,9 @@ pub unsafe fn d_wm_lib_find_short_material(param_1: u32, param_2: u32, param_3: 
         crate::platform::guest_fn!(0x800F_9270usize, fn(u32, u32));
     let d_wm_lib_make_route_name_by_material_name =
         crate::platform::guest_fn!(0x800F_B670usize, fn(u32, u32));
+    // observed 0x800FB804: one load of the scene pointer, kept in r30.
+    let scene = platform::read_u32(G_SHEET_54F4_B) as usize;
+    let scene_view = WmSceneState::at(scene);
     let wanted = param_2.wrapping_add(1);
 
     let mut field = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 5]);
@@ -25902,8 +25905,6 @@ pub unsafe fn d_wm_lib_find_short_material(param_1: u32, param_2: u32, param_3: 
     let mut name = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 10]);
     let mut index = 0u32;
     loop {
-        let scene = platform::read_u32(G_SHEET_54F4_B) as usize;
-        let scene_view = WmSceneState::at(scene);
         let sheet = scene
             .wrapping_add(
                 (scene_view.sheet_index() as u32).wrapping_mul(SHEET_STRIDE_A as u32) as usize,

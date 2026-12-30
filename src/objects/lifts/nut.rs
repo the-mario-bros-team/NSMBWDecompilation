@@ -597,6 +597,9 @@ pub unsafe fn init_nut_actor_80705c60(this: usize) -> u32 {
     // The biased doubles are subtracted before the single-precision rounding.
     let arm_value = crate::rel_fill::fctiwz(196608.0f32 * DBaseActor::at(this).scale().x()) as i32;
 
+    // observed: the parameter word is loaded again after the three calls
+    // (0x80705D90).
+    let bits = FBase::at(this).params();
     // observed: `rlwinm. r0,r0,28,31,31` selects one bit, so the `== 2` and
     // `== 3` arms at 0x80705E84..0x80705F68 are dead in the shipped image.
     if ((bits >> 4) & 1) == 0 {

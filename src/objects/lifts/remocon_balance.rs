@@ -455,7 +455,10 @@ pub unsafe fn settle_attach_position(actor: usize) {
     let height = crate::game::layouts::DBaseActor::at(actor as usize).pos().z() - platform::read_f32(crate::platform::rel(0x807C_B468));
 
     DaRemoconBalance::at(actor).set_attach_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x());
-    DaRemoconBalance::at(actor).set_attach_y(crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + offset);
+    DaRemoconBalance::at(actor).set_attach_y(platform::fadds(
+        DBaseActor::at(actor).pos().y() as f64,
+        offset as f64,
+    ));
     DaRemoconBalance::at(actor).set_attach_z(height);
     DaRemoconBalance::at(actor).set_attach_scale(scale);
 }

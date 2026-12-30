@@ -1,0 +1,22 @@
+# Tier 6, local 1-1 only. Use scripts/rust-sweep.ps1 -Scenes scripts/scenes/tier6-multiplayer.txt
+# with a disposable -Seed copy (existing save in file 1, World 1 start) and a new -Out.
+# Each fresh run uses scripts/1-1-4p.press through field 6100, without the run to the flag.
+# Local v38, standard replay, budget 16, v37 validated PCs skipped. The three runs validated
+# 26, 26 and 27 distinct PCs respectively, with zero mismatches. All 26 from
+# both pound cases also appear in the bubble run. Neither target below validated.
+# Local v38 with the stack fix, NSMBW_RUST_LOCKSTEP_REPLAY=1,
+# NSMBW_RUST_LOCKSTEP_STATS=1, -Set 0x80060DB0 -Budget 16. The pair
+# validated 3 calls, all four validated 8 with one interrupt (extend_irq).
+# Neither run failed. Keep the earlier failing logs out of cumulative counts.
+# The bubble case left 0x80139180 inconclusive in both modes. The focused
+# extended replay reported thread_switch=1, with zero failures.
+
+# Repeat the first three jump / ground-pound inputs from scenes/f-quake.press in sync.
+# Target daPyMng_c::setHipAttackSpecialEffect (0x80060DB0) via setHipAttackQuake's
+# five-tick countdown. P1 and P2 pound with two idle, then a separate run uses all four.
+t6-4p-pound-pair fresh --frames 7000 --press 600:a --press 1550:2 --press 2600:2 --press p2:2000: --press p3:2000: --press p4:2000: --press 2800:left --press 2840:down --press 2880:down --press 2950:2 --press p2:3050:2 --press p3:3090:2 --press p4:3130:2 --press 3400:2 --press 5150:down:900 --press 6100:2 --press 6500:2:20 --press p2:6500:2:20 --press 6522:left:16 --press p2:6522:left:16 --press 6570:2:20 --press p2:6570:2:20 --press 6592:left:16 --press p2:6592:left:16 --press 6640:2:20 --press p2:6640:2:20 --press 6662:left:16 --press p2:6662:left:16
+t6-4p-pound-all fresh --frames 7000 --press 600:a --press 1550:2 --press 2600:2 --press p2:2000: --press p3:2000: --press p4:2000: --press 2800:left --press 2840:down --press 2880:down --press 2950:2 --press p2:3050:2 --press p3:3090:2 --press p4:3130:2 --press 3400:2 --press 5150:down:900 --press 6100:2 --press 6500:2:20 --press p2:6500:2:20 --press p3:6500:2:20 --press p4:6500:2:20 --press 6522:left:16 --press p2:6522:left:16 --press p3:6522:left:16 --press p4:6522:left:16 --press 6570:2:20 --press p2:6570:2:20 --press p3:6570:2:20 --press p4:6570:2:20 --press 6592:left:16 --press p2:6592:left:16 --press p3:6592:left:16 --press p4:6592:left:16 --press 6640:2:20 --press p2:6640:2:20 --press p3:6640:2:20 --press p4:6640:2:20 --press 6662:left:16 --press p2:6662:left:16 --press p3:6662:left:16 --press p4:6662:left:16
+
+# All four request bubbles with A at the same field. Leave controls idle for the 0xD2-tick
+# timer in initializeState_Balloon. Target dAcPy_c::checkAllBalloonFade (0x80139180).
+t6-4p-bubble-all fresh --frames 7000 --press 600:a --press 1550:2 --press 2600:2 --press p2:2000: --press p3:2000: --press p4:2000: --press 2800:left --press 2840:down --press 2880:down --press 2950:2 --press p2:3050:2 --press p3:3090:2 --press p4:3130:2 --press 3400:2 --press 5150:down:900 --press 6100:2 --press 6500:a --press p2:6500:a --press p3:6500:a --press p4:6500:a

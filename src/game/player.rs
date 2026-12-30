@@ -10483,15 +10483,14 @@ pub(crate) unsafe fn w282_call_f32_1(addr: usize, value: f32, first: u32) {
 ///    `0x80267390`; bit 1 pushes the fade record's fourth word through
 ///    `0x802674C0`.
 ///
-/// The `nor` at `0x8006B57C` / `0x8006B90C` combines `flags` with the
-/// `0x80196660` answer but its result is never consumed; the following
-/// `rlwinm.` recomputes CR0 from `flags` alone. The shipped code therefore has
-/// no `0x80196660` side condition.
+/// The `nor` at `0x8006B57C` / `0x8006B90C` is the complement of the
+/// `0x80196660` answer; the three `rlwinm.` bit tests that follow read it, not
+/// the caller's `flags`, which only reach `0x8019ECE0`.
 ///
 /// # Arguments
 /// - `table`: effect record whose `+0x54` word is the row count.
 /// - `id`: cue id matched through every row handle's `+0x9C` word.
-/// - `flags`: fade/poke mask (bits 0, 1 and 3 are tested).
+/// - `flags`: third argument of `0x8019ECE0`.
 ///
 /// # Returns
 /// The started row's slot address (`table + 0x64 + 0x14 * index`), or 0.
@@ -10572,7 +10571,8 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
         selected = best;
     }
 
-    if selected < 0 || (selected as u32) >= count {
+    // observed 0x8006B4AC: the count is loaded again after the release.
+    if selected < 0 || (selected as u32) >= PlUnk8006b330::at(table as usize).unk_54() {
         selected = -1;
     } else {
         let row = table as usize + selected as usize * 0x14;
@@ -10610,10 +10610,15 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
         } else {
             0xFFFF_FFFF
         };
-        // Dead in the shipped code: see the `nor` note above.
-        let _ = platform::call2(W282_CUE_ID_80196660, sound_system, target);
+        // observed 0x8006B57C / 0x8006B90C: `nor` of the answer with itself; the
+        // three bit tests below read this mask, not the caller's flags.
+        let mask = !platform::call2(
+            W282_CUE_ID_80196660,
+            platform::read_u32(W282_SOUND_SYSTEM_8042A488),
+            target,
+        );
 
-        let apply_level = if flags & 1 != 0 {
+        let apply_level = if mask & 1 != 0 {
             true
         } else {
             let object = platform::read_u32(W282_SOUND_OBJECT_8042A4A8) as usize;
@@ -10628,8 +10633,9 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
             }
         }
 
-        if flags & 8 != 0 {
+        if mask & 8 != 0 {
             let handle = ActUnkW282AcquireRankedSlot::at(slot as usize).unk_0();
+            let owner = PlUnk8042ae08::at(platform::read_u32(W282_SOUND_SYSTEM_8042A488) as usize).unk_100();
             let target = if handle != 0 {
                 PlUnkSnd9c::at(handle as usize).unk_9c()
             } else {
@@ -10642,10 +10648,9 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
                 target,
                 extra.as_mut_ptr() as u32,
             );
-            // `fade[1]` is always zero here, so both arms pass `extra[3]`;
-            // the shipped code re-tests its sign and would add it when
-            // negative.
-            let offset = fade[1] as i32;
+            // observed 0x8006B628: the second word is an integer that
+            // `0x8019ECE0` may have replaced.
+            let offset = fade[1].to_bits() as i32;
             let stream = ActUnkW282AcquireRankedSlot::at(slot as usize).unk_0();
             if offset < 0 {
                 if stream != 0 {
@@ -10660,7 +10665,7 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
             }
         }
 
-        if flags & 2 != 0 {
+        if mask & 2 != 0 {
             let stream = ActUnkW282AcquireRankedSlot::at(slot as usize).unk_0();
             if stream != 0 {
                 w282_call_f32_1(W282_STREAM_LEVEL2_802674C0, fade[3], stream);
@@ -10737,6 +10742,8 @@ pub(crate) unsafe fn w282_acquire_tagged(table: u32, id: u32, tag: u32, paramete
         if limit == 0 {
             limit = 4;
         }
+        // observed: 0x8006BC74 loads the row count again after the call.
+        let count = PlUnk8006b330::at(table as usize).unk_54();
 
         let mut active = 0u32;
         let mut scan = table as usize;

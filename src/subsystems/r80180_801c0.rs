@@ -229,8 +229,8 @@ pub unsafe fn get_vi_current_field_801bdee0() -> u32 {
 ///   table at `0x8034059C`, whose entries are `0x801BE394` (0), `0x801BE39C`
 ///   (1) or `0x801BE3A0` (keep), so the selected flag is `state == 1 ||
 ///   state == 4`; `bl 0x801B1180`; with the flag set the timeout for mode 1 is
-///   `30000`, mode 2 `0x1AFC8`, else `15000`; without it, `0x18CA0`,
-///   `0x1D2F0`, else `18000`; the word is stored at `0x8042A7D4` and `r3` is
+///   `30000`, mode 2 `45000`, else `15000`; without it, `36000`,
+///   `54000`, else `18000`; the word is stored at `0x8042A7D4` and `r3` is
 ///   the old value.
 ///
 /// # Arguments
@@ -252,14 +252,16 @@ pub unsafe fn set_vi_dimming_timeout_801be350(value: u32) -> u32 {
     let mode = read_u32(0x8042_A858);
     let timeout = if selected {
         match mode {
+            // observed 0x801BE3D0, 0x801BE3D4: `lis 1; addi -20536`.
             1 => 30_000,
-            2 => 0x1_AFC8,
+            2 => 45_000,
             _ => 15_000,
         }
     } else {
         match mode {
-            1 => 0x1_8CA0,
-            2 => 0x1_D2F0,
+            // observed 0x801BE404..0x801BE418: `lis 1` with -29536 and -11536.
+            1 => 36_000,
+            2 => 54_000,
             _ => 18_000,
         }
     };

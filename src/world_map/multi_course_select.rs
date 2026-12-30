@@ -720,6 +720,8 @@ pub unsafe fn d_multi_course_select_execute_state_succession_key_wait(screen: us
                     cursor as u32,
                     pad0_obj.unk_14() & 0xF
                 ) as i32;
+                // observed: +0x4F4 is loaded again after the call (0x8062DC14).
+                let cursor = select.unk_4f4();
                 if moved == cursor {
                     vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_60C8)); // StateID_keyWait
                 } else {
@@ -925,12 +927,13 @@ pub unsafe fn d_multi_course_select_execute_state_world_select(screen: usize) {
         && (RecDMultiCourseSelectExecuteStateWorldSelectPerPlayer::at(per_player()).unk_1c() & 0x10)
             == 0
     {
-        let sample = select.unk_508();
-        if sample == 8 && abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 0xFFFF_FFFF) != 0 {
+        // observed: `+0x508` is loaded again before each of the three tests
+        // (0x8062E014, 0x8062E050).
+        if select.unk_508() == 8 && abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 0xFFFF_FFFF) != 0 {
             vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6248)); // StateID_WorldSelectArrowAnimeEndWait
-        } else if sample == 4 && abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 1) != 0 {
+        } else if select.unk_508() == 4 && abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 1) != 0 {
             vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6248)); // StateID_WorldSelectArrowAnimeEndWait
-        } else if sample == 1 {
+        } else if select.unk_508() == 1 {
             select.set_unk_4f4(0);
             abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x78, 1);
             vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6208)); // StateID_CrossMarkToReturnArrow

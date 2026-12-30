@@ -661,7 +661,7 @@ fn dcbz(cpu: &mut Cpu, mem: &mut Mem, ea: u32) -> R {
 }
 
 /// Locked-cache DMA, triggered by writing DMAL with its T bit set.
-fn locked_cache_dma(cpu: &mut Cpu, mem: &mut Mem) -> R {
+pub fn locked_cache_dma(cpu: &mut Cpu, mem: &mut Mem) -> R {
     let (dmau, dmal) = (cpu.spr[SPR_DMAU], cpu.spr[SPR_DMAL]);
     if dmal & 2 == 0 {
         return Ok(());
@@ -822,7 +822,7 @@ fn pow2(n: i32) -> f64 {
 /// carried all eight types, unrolled for both values (on the Switch's
 /// Cortex-A57, whose 48 KB instruction cache that overflowed).
 #[inline(always)]
-fn quantized_load(cpu: &mut Cpu, mem: &mut Mem, ea: u32, i: usize, single: bool) -> Result<[f64; 2], Stop> {
+pub fn quantized_load(cpu: &mut Cpu, mem: &mut Mem, ea: u32, i: usize, single: bool) -> Result<[f64; 2], Stop> {
     let gqr = cpu.gqr(i);
     if (gqr >> 16) & 7 >= 4 {
         return quantized_load_int(cpu, mem, ea, gqr, single);

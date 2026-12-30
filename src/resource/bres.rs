@@ -12339,33 +12339,34 @@ pub unsafe fn nw4r_db_show_main_info(kind: u32, context: usize, dsisr: u32, dar:
     if kind == EXC_KIND_PROGRAM {
         let fpscr = platform::read_u32(CONSOLE_SCREEN_SAVED);
         let flags = fpscr & (fpscr & 0xF8) << 0x16;
+        // observed: from 0x80234FD4 on every test loads the word again, after the report.
         if (flags & 0x2000_0000) != 0 {
             platform::call1(REPORT, FPE_FMT_INVALID);
-            if (fpscr & 0x0100_0000) != 0 {
+            if (platform::read_u32(CONSOLE_SCREEN_SAVED) & 0x0100_0000) != 0 {
                 platform::call1(REPORT, FPE_GAP_INF as u32);
             }
-            if (fpscr & 0x0080_0000) != 0 {
+            if (platform::read_u32(CONSOLE_SCREEN_SAVED) & 0x0080_0000) != 0 {
                 platform::call1(REPORT, FPE_FMT_INF_POS);
             }
-            if (fpscr & 0x0040_0000) != 0 {
+            if (platform::read_u32(CONSOLE_SCREEN_SAVED) & 0x0040_0000) != 0 {
                 platform::call1(REPORT, FPE_FMT_INF_NEG);
             }
-            if (fpscr & 0x0020_0000) != 0 {
+            if (platform::read_u32(CONSOLE_SCREEN_SAVED) & 0x0020_0000) != 0 {
                 platform::call1(REPORT, FPE_GAP_ZERO_DIV as u32);
             }
-            if (fpscr & 0x0010_0000) != 0 {
+            if (platform::read_u32(CONSOLE_SCREEN_SAVED) & 0x0010_0000) != 0 {
                 platform::call1(REPORT, FPE_FMT_INF_DIV_ZERO);
             }
-            if (fpscr & 0x0008_0000) != 0 {
+            if (platform::read_u32(CONSOLE_SCREEN_SAVED) & 0x0008_0000) != 0 {
                 platform::call1(REPORT, FPE_FMT_BAD_COMPARE);
             }
-            if (fpscr & 0x0000_0400) != 0 {
+            if (platform::read_u32(CONSOLE_SCREEN_SAVED) & 0x0000_0400) != 0 {
                 platform::call1(REPORT, FPE_FMT_SOFTWARE);
             }
-            if (fpscr & 0x0000_0200) != 0 {
+            if (platform::read_u32(CONSOLE_SCREEN_SAVED) & 0x0000_0200) != 0 {
                 platform::call1(REPORT, FPE_FMT_BAD_SQRT);
             }
-            if (fpscr & 0x0000_0100) != 0 {
+            if (platform::read_u32(CONSOLE_SCREEN_SAVED) & 0x0000_0100) != 0 {
                 platform::call1(REPORT, FPE_FMT_BAD_CONVERT);
             }
         }
@@ -17207,7 +17208,7 @@ pub unsafe fn nw4r_db_query_symbol_to_map_file(
                         platform::write_u8(out, 0);
                         return 1;
                     }
-                    let mut c = script_read_char(text) & 0xFF;
+                    let c = script_read_char(text) & 0xFF;
                     if c != SCRIPT_SECTION_MARK {
                         // observed: the copy loop the export printed after its
                         // `return`; it starts at the fifth token and stops at a
@@ -17216,6 +17217,8 @@ pub unsafe fn nw4r_db_query_symbol_to_map_file(
                         let mut at = text;
                         let mut stored = 0u32;
                         loop {
+                            // 0x80235D20..0x80235D30: the first character is read again here.
+                            let c = script_read_char(at) & 0xFF;
                             if c == 10 || c == 0 {
                                 platform::write_u8(dst, 0);
                                 break;
@@ -17228,7 +17231,6 @@ pub unsafe fn nw4r_db_query_symbol_to_map_file(
                                 platform::write_u8(dst, 0);
                                 break;
                             }
-                            c = script_read_char(at) & 0xFF;
                         }
                         return 1;
                     }

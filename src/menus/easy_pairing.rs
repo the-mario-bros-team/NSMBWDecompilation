@@ -186,7 +186,8 @@ pub unsafe fn easy_pairing_execute_state_key_wait(this: usize) {
                 }
             }
 
-            if state == 3 {
+            // observed 0x80613800: the state word is loaded again after 0x800C9610.
+            if slot_view.unk_27c() == 3 {
                 let channel = slot_view.unk_28c() as i32;
                 if channel != 10 {
                     abi_call2!(0x800C_9490, this + DEasyPairing::OFFSET_LAYOUT, channel);

@@ -191,6 +191,145 @@ fn bodies_nest_on_one_thread() {
 #[path = "synthetic_sync.rs"]
 mod synthetic_sync;
 
+#[test]
+fn nested_adapter_crosses_a_slice_without_replaying_the_call() {
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "nested-slice", |rt, g, _| {
+        let mem = rt.memory();
+        let value = mem.read_u32(STATE).unwrap();
+        mem.write_u32(STATE, value + 1).unwrap();
+        g[3] + 1
+    });
+    s.cpu.gpr[3] = 1;
+    s.record_link(HEADER);
+    s.set_native_direct_nest(true);
+    s.set_native_direct_cycles(SLICE);
+    s.cpu.msr = guest_cpu::MSR_FP;
+    s.in_native = true;
+    s.direct.thread = s.mem.read_u32(CURRENT_THREAD).unwrap();
+    s.mem.write_u32(STATE, 0).unwrap();
+    let end = s.cpu.cycles + SLICE;
+    s.slices.borrow_mut().end = end;
+    let saved = (
+        s.cpu.gpr, s.cpu.lr, s.cpu.pc, s.cpu.cr, s.cpu.ctr, s.cpu.xer,
+    );
+    let result = s.call_in_place(BODY, &[41], &[], STATE + 0x100).unwrap();
+    assert_eq!(result.r3, 42);
+    assert_eq!(s.mem.read_u32(STATE), Ok(1));
+    assert_eq!(s.native_nested_calls(), 1);
+    assert_eq!(s.slices.borrow().end, end + SLICE);
+    assert_eq!(
+        saved,
+        (s.cpu.gpr, s.cpu.lr, s.cpu.pc, s.cpu.cr, s.cpu.ctr, s.cpu.xer)
+    );
+}
+
+#[test]
+fn nested_adapter_declines_unsafe_entries_without_counting_a_call() {
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "nested-guards", |_, _, _| 1);
+    s.cpu.msr = guest_cpu::MSR_FP;
+    s.in_native = true;
+    s.direct.thread = s.mem.read_u32(CURRENT_THREAD).unwrap();
+    s.set_native_direct_nest(true);
+    assert!(s.nested_function(BODY).is_none());
+    s.cpu.gpr[3] = 1;
+    s.record_link(HEADER);
+    assert!(s.nested_function(BODY).is_some());
+    s.direct.thread ^= 4;
+    assert!(s.nested_function(BODY).is_none());
+    s.direct.thread ^= 4;
+    s.direct.polling = true;
+    assert!(s.nested_function(BODY).is_none());
+    s.direct.polling = false;
+    s.native_frame.0 = BODY;
+    assert!(s.nested_function(BODY).is_none());
+    s.native_frame.0 = 0;
+    s.cpu.msr = 0;
+    assert!(s.nested_function(BODY).is_none());
+    s.cpu.msr = guest_cpu::MSR_FP;
+    s.direct.integer_leaves = true;
+    for pc in [integer_sync::RECEIVE, integer_sync::LOCK, CALL_RETURN] {
+        s.register_native(pc, |_, _, _| 2);
+        assert!(s.nested_function(pc).is_none());
+    }
+    s.direct.off.insert(BODY, DirectOff::Slept);
+    assert!(s.nested_function(BODY).is_none());
+    assert_eq!(s.native_nested_calls(), 0);
+    assert_eq!(s.direct.other_thread, 0);
+}
+
+#[test]
+fn nested_adapter_passes_registers_and_restores_the_outer_frame() {
+    const PAIR: u32 = BODY + 0x100;
+    const FLOAT: u32 = BODY + 0x140;
+    unsafe fn outer(
+        rt: &mut (dyn GuestRuntime + 'static),
+        _: &[u32; 32],
+        _: &[[f64; 2]; 32],
+    ) -> u32 {
+        let frame = rt.frame_base();
+        let pair = rt.call_registers(PAIR, &[11, 12, 13], &[7.5]).unwrap();
+        assert_eq!((pair.r3, pair.r4), (21, 22));
+        assert_eq!(pair.r5_r10, [13, 6, 7, 8, 9, 10]);
+        let float = rt.call_registers(FLOAT, &[], &[]).unwrap();
+        assert_eq!((float.r3, float.r4, float.f1), (41, 4, 8.5));
+        assert_eq!(rt.frame_base(), frame);
+        assert_eq!(hook_entry_lr(), PARK);
+        pair.r3 + pair.r4
+    }
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "nested-registers", outer);
+    s.cpu.gpr[3] = 1;
+    s.record_link(HEADER);
+    s.set_native_direct_nest(true);
+    s.cpu.gpr[4..11].copy_from_slice(&[4, 5, 6, 7, 8, 9, 10]);
+    s.register_native_pair(PAIR, |_, g, f| {
+        assert_eq!(hook_entry_lr(), CALL_RETURN);
+        assert_eq!(g[1], STATE + 0xe0);
+        assert_eq!(f[1][0], 7.5);
+        set_native_r4(g[4] + 10);
+        g[3] + 10
+    });
+    s.register_native_float(FLOAT, |_, g, f| {
+        assert_eq!(g[5], 5);
+        set_native_f1(f[1][0] + 1.0);
+        0
+    });
+    enter(&mut s, 41);
+    assert_eq!(s.native_nested_calls(), 2);
+    assert_eq!(s.cpu.gpr[3], 43);
+    assert_eq!(s.cpu.fpr[1][0], 8.5);
+    assert_eq!(s.cpu.pc, PARK);
+}
+
+#[test]
+fn nested_adapter_panic_runs_original_once_and_disables_adapter() {
+    unsafe fn outer(
+        rt: &mut (dyn GuestRuntime + 'static),
+        _: &[u32; 32],
+        _: &[[f64; 2]; 32],
+    ) -> u32 {
+        let a = rt.call_registers(BODY, &[11], &[]).unwrap();
+        let b = rt.call_registers(BODY, &[12], &[]).unwrap();
+        a.r3 + b.r3
+    }
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "nested-panic", |_, _, _| panic!("fall back"));
+    s.cpu.gpr[3] = 1;
+    s.record_link(HEADER);
+    s.set_native_direct_nest(true);
+    s.register_native(BODY + 0x100, outer);
+    s.cpu.msr |= guest_cpu::MSR_FP;
+    s.cpu.gpr[1] = STATE + 0x100;
+    s.cpu.lr = PARK;
+    assert!(s.run_native(BODY + 0x100));
+    assert_eq!(s.cpu.gpr[3], 25);
+    assert_eq!(s.native_nested_calls(), 0);
+    assert_eq!(s.native_inconclusive(), 1);
+    assert_eq!(s.direct.off.get(&BODY), Some(&DirectOff::Panicked));
+}
+
 /// The hand-written bodies reach privileged instructions this way.
 #[test]
 fn a_body_calling_itself_gets_the_original() {

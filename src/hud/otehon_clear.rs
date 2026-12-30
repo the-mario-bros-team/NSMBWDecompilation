@@ -277,12 +277,13 @@ pub unsafe fn otehon_clear_execute_state_clear_confirmation_select_wait(handler:
 
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let frame_array_fields = UirOtehonClearFrameArray::at(frame_array);
-    let record = frame_array_fields.unk_4() as usize;
-
-    if abi_call2!(0x800B_63A0, record, 8) == 0 {
-        if abi_call2!(0x800B_63A0, record, 4) == 0 {
+    // observed 0x80635D34, 0x80635D54: the record is loaded for each test, and
+    // 0x80635D44, 0x80635D68, 0x80635D9C load the window again after the calls.
+    if abi_call2!(0x800B_63A0, frame_array_fields.unk_4() as usize, 8) == 0 {
+        if abi_call2!(0x800B_63A0, frame_array_fields.unk_4() as usize, 4) == 0 {
             let view = platform::read_u32(0x8042_A468) as usize;
             if vmethod1(view, 0x20, 0x900) != 0 {
+                let owner = otehon_clear.yes_no_window() as usize;
                 DYesNoWindow::at(owner).set_unk_296(1);
                 if otehon_clear.unk_b0() == 0 {
                     DYesNoWindow::at(owner).set_unk_298(1);
@@ -294,10 +295,10 @@ pub unsafe fn otehon_clear_execute_state_clear_confirmation_select_wait(handler:
                 vmethod1(handler + DOtehonClear::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6A20));
             }
         } else {
-            DYesNoWindow::at(owner).set_unk_284(0);
+            DYesNoWindow::at(otehon_clear.yes_no_window() as usize).set_unk_284(0);
         }
     } else {
-        DYesNoWindow::at(owner).set_unk_284(1);
+        DYesNoWindow::at(otehon_clear.yes_no_window() as usize).set_unk_284(1);
     }
 }
 

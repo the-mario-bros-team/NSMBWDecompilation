@@ -4470,21 +4470,26 @@ pub unsafe fn dvd_partition_open_801cc3e0(status: u32) {
         return;
     }
 
-    let entry_value = platform::read_u32(entry as usize);
+    // observed: 0x801CC51C reads the kind before the calls; 0x801CC53C and
+    // 0x801CC5D4/0x801CC600 load the entry and its value again after them.
+    let kind = platform::read_u32(SDA_DVD_4CDC);
     platform::write_u32(SDA_DVD_ERROR_COUNT, 0);
     platform::call1(DVD_LOW_CLEAR_COVER, 0);
+    let entry_value = platform::read_u32(platform::read_u32(SDA_DVD_4D18) as usize);
 
     let token = call0_ret(0x801B_1140);
     dvd_push_event_locked(0x22, entry_value, 0);
     platform::call1(0x801B_1180, token);
 
-    let callback = if platform::read_u32(SDA_DVD_4CDC) == 3 {
+    let callback = if kind == 3 {
         DVD_PARTITION_CB_801CC860
     } else {
         DVD_PARTITION_CB_801CC9F0
     };
 
-    if platform::read_u8(LOW_MEM_DRIVE_PROBE) == 0x80 {
+    let probe = platform::read_u8(LOW_MEM_DRIVE_PROBE);
+    let entry_value = platform::read_u32(platform::read_u32(SDA_DVD_4D18) as usize);
+    if probe == 0x80 {
         let tmd_size = platform::read_u32(SDA_DVD_DRIVE_ID);
         platform::call7(
             DVD_LOW_OPEN_PARTITION_TMD,
@@ -8564,6 +8569,7 @@ pub unsafe fn dvd_error_log_cb_sync_801cfd20() {
 pub unsafe fn dvd_error_log_cb_write_801cfd80(written: u32) {
     let slot = platform::read_u32(SDA_DVD_ERROR_SLOT);
     if written == slot.wrapping_add(1).wrapping_mul(0x80) {
+        // observed 0x801CFDDC: `stw` of `(slot + 1) % 7`.
         if slot == 0 {
             DVDBootInfo801cad30::at(DVD_BOOT_INFO as usize).set_unk_18(1);
         }
@@ -8640,7 +8646,10 @@ pub unsafe fn dvd_error_log_cb_seek_801cfe80(written: u32) {
         return;
     }
 
-    if offset == 0xFFFF_FFFF {
+    // observed 0x801CFECC: the slot is loaded again after the seek.
+    let slot = platform::read_u32(SDA_DVD_ERROR_SLOT);
+    if slot.wrapping_add(1).wrapping_mul(0x80) == 0xFFFF_FFFF {
+        // observed 0x801CFF14: `stw` of `(slot + 1) % 7`.
         if slot == 0 {
             DVDBootInfo801cad30::at(DVD_BOOT_INFO as usize).set_unk_18(1);
         }
@@ -20174,24 +20183,30 @@ pub unsafe fn c_mtx_look_at(out: usize, eye: usize, up: usize, target: usize) {
     psvec_normalize(right.as_mut_ptr() as usize, right.as_mut_ptr() as usize);
     psvec_cross_product(dir.as_ptr() as usize, right.as_ptr() as usize, upv.as_mut_ptr() as usize);
 
+    // 0x801C0E30..0x801C0E4C interleaves the first row's stores
+    // with the eye loads. The buffers can overlap.
+    let view = crate::game::layouts::RecCMtxLookAtOut::at(out);
+    view.set_unk_0(right[0]);
     let ex = platform::read_f32(eye);
+    view.set_unk_4(right[1]);
     let ey = platform::read_f32(eye + 4);
+    view.set_unk_8(right[2]);
     let ez = platform::read_f32(eye + 8);
-
-    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_0( right[0]);
-    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_4( right[1]);
-    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_8( right[2]);
     // observed 0x801C0E58..0x801C0E6C: `fmuls` x, `fmuls` y, `fmuls` z, then
-    // `fadds f0,f1,f0` and `fadds f0,f2,f0` - (x + y) + z.
-    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_c( -(ex * right[0] + ey * right[1] + ez * right[2]));
+    // `fadds f0,f1,f0` and `fadds f0,f2,f0`. The z product is frA.
+    let translation = |row: [f32; 3]| {
+        let xy = gx_add_single(gx_mul_single(ex, row[0]), gx_mul_single(ey, row[1]));
+        -gx_add_single(gx_mul_single(ez, row[2]), xy)
+    };
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_c(translation(*right));
     crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_10( upv[0]);
     crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_14( upv[1]);
     crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_18( upv[2]);
-    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_1c( -(ex * upv[0] + ey * upv[1] + ez * upv[2]));
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_1c(translation(*upv));
     crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_20( dir[0]);
     crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_24( dir[1]);
     crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_28( dir[2]);
-    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_2c( -(ex * dir[0] + ey * dir[1] + ez * dir[2]));
+    crate::game::layouts::RecCMtxLookAtOut::at(out as usize).set_unk_2c(translation(*dir));
 }
 
 /// Builds a scaled projection matrix from nine scalar terms.
@@ -24981,14 +24996,16 @@ pub unsafe fn cx_init_uncomp_context_lrc(state: usize, tag: u32) {
 /// beside [`cx_init_uncomp_context_lrc`].
 pub unsafe fn c_xi_lh_verify_table(table: usize, depth: u32) -> u32 {
     let count = platform::read_u16(table) as u32;
-    let step = 1u32.wrapping_shl(depth.wrapping_sub(2));
+    // observed 0x801D82F4, 0x801D82F8, 0x801D83C4: `slw` takes six bits of the count and gives 0
+    // for 32..63 (a Rust wrapping shift takes five).
+    let step = 1u32.checked_shl(depth.wrapping_sub(2) & 63).unwrap_or(0);
     // observed 0x801D8324: `add r3,r3,r9` with r3 = the table base and r9 = 2*count,
     // so `end = table + 2*count` (not `first + 2*count`).
     let first = table + 2;
     let end = table + count as usize * 2;
     let mut visited = [0u8; 0x8C];
 
-    if 1u32.wrapping_shl(depth.wrapping_add(1)) < count {
+    if 1u32.checked_shl(depth.wrapping_add(1) & 63).unwrap_or(0) < count {
         return 0;
     }
 
@@ -25007,7 +25024,7 @@ pub unsafe fn c_xi_lh_verify_table(table: usize, depth: u32) -> u32 {
                 if end <= bound {
                     return 0;
                 }
-                if (1u32.wrapping_shl(depth.wrapping_sub(1)) & 0xFFFF & value) != 0 {
+                if (1u32.checked_shl(depth.wrapping_sub(1) & 63).unwrap_or(0) & 0xFFFF & value) != 0 {
                     let bit = (index & 0xFFFF_FFFE).wrapping_add(child_step);
                     visited[(bit >> 3) as usize] |= 1u8 << (bit & 7);
                 }
@@ -26681,15 +26698,15 @@ pub unsafe fn psmtx_inverse(src: usize, dst: usize) -> u32 {
     let c21 = msub(a02, a10, a12, a00);
     let c22 = msub(a00, a11, a01, a10);
 
-    let m00 = c00 * inv;
-    let m01 = c10 * inv;
-    let m02 = c20 * inv;
-    let m10 = c01 * inv;
-    let m11 = c11 * inv;
-    let m12 = c21 * inv;
-    let m20 = c02 * inv;
-    let m21 = c12 * inv;
-    let m22 = c22 * inv;
+    let m00 = gx_mul_single(c00, inv);
+    let m01 = gx_mul_single(c10, inv);
+    let m02 = gx_mul_single(c20, inv);
+    let m10 = gx_mul_single(c01, inv);
+    let m11 = gx_mul_single(c11, inv);
+    let m12 = gx_mul_single(c21, inv);
+    let m20 = gx_mul_single(c02, inv);
+    let m21 = gx_mul_single(c12, inv);
+    let m22 = gx_mul_single(c22, inv);
 
     platform::write_f32(dst, m00);
     crate::game::layouts::RecPsmtxInverseDst::at(dst as usize).set_unk_4( m01);
@@ -26775,15 +26792,15 @@ pub unsafe fn psmtx_inv_xpose(src: usize, dst: usize) -> u32 {
     let c21 = msub(a02, a10, a12, a00);
     let c22 = msub(a00, a11, a01, a10);
 
-    platform::write_f32(dst, c00 * inv);
-    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_4( c01 * inv);
-    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_10( c10 * inv);
-    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_14( c11 * inv);
-    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_20( c20 * inv);
-    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_24( c21 * inv);
-    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_8( c02 * inv);
-    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_18( c12 * inv);
-    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_28( c22 * inv);
+    platform::write_f32(dst, gx_mul_single(c00, inv));
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_4( gx_mul_single(c01, inv));
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_10( gx_mul_single(c10, inv));
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_14( gx_mul_single(c11, inv));
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_20( gx_mul_single(c20, inv));
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_24( gx_mul_single(c21, inv));
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_8( gx_mul_single(c02, inv));
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_18( gx_mul_single(c12, inv));
+    crate::game::layouts::RecPsmtxInvXposeDst::at(dst as usize).set_unk_28( gx_mul_single(c22, inv));
     1
 }
 
@@ -29600,8 +29617,9 @@ pub unsafe fn delete_item_by_id(id: u32) {
         moved as u32,
     );
 
+    // observed 0x801DC38C: the count is loaded again here.
     let mut index = 0u32;
-    let mut remaining = count;
+    let mut remaining = platform::read_u32(SETTINGS_DIR_COUNT);
     while remaining != 0 {
         let at = (SETTINGS_DIR_BASE as isize + bias as isize - index as isize * 2) as usize;
         let value = platform::read_u16(at) as u32;
@@ -30475,6 +30493,7 @@ pub unsafe fn nand_simple_safe_open(
         if destination != 0 {
             return nand_convert_error_code(destination);
         }
+        NANDFile801d9320::at(context).set_unk_89(4);
 
         if mode == 2 {
             let fd = platform::call2(ISFS_MODE_OP_SYNC, (context + 0x48) as u32, 2) as i32;
@@ -30505,8 +30524,9 @@ pub unsafe fn nand_simple_safe_open(
         if status != 0 {
             return nand_convert_error_code(status as u32);
         }
-        let closed = platform::call3(ISFS_SET_MODE, destination_fd as u32, 0, 0) as i32;
-        // observed 0x801D9CB8/0x801D9CBC: a non-zero set-mode returns the mapped
+        // observed 0x801D9CB0: `bl 0x80227800` (seek back to the start).
+        let closed = platform::call3(0x8022_7800, destination_fd as u32, 0, 0) as i32;
+        // observed 0x801D9CB8/0x801D9CBC: a non-zero seek returns the mapped
         // error; only `== 0` stores the `+0x8A` state.
         if closed != 0 {
             return nand_convert_error_code(closed as u32);
@@ -32101,12 +32121,12 @@ pub unsafe fn nand_on_shutdown(arg0: u32, arg1: u32) -> u32 {
         (done.as_mut_ptr() as *mut u32) as u32,
     );
 
-    // observed: 0x801DA9FC-0x801DAA14. `rlwinm r0,r0,30,2,30` is
-    // `(bus >> 2) & 0x3FFF_FFFF`, `mulhwu` takes the high word of the product
-    // and `rlwinm r6,r0,26,6,30` keeps bits 6..30 of the rotated high word.
+    // observed: 0x801DA9FC-0x801DAA14. `rlwinm r0,r0,30,2,31` is `bus >> 2`,
+    // `mulhwu` takes the high word of the product and `rlwinm r6,r0,26,6,31`
+    // shifts it right by 6: ticks per millisecond.
     let bus_quarter = (platform::read_u32(LOW_MEM_BUS_CLOCK) >> 2) & 0x3FFF_FFFF;
     let high = ((bus_quarter as u64 * TICK_DIVIDE_MAGIC) >> 32) as u32;
-    let period = high.rotate_left(26) & 0x3FFF_FFC0;
+    let period = high >> 6;
 
     loop {
         let now = platform::call_u64(OS_GET_TICK_64);
@@ -32118,9 +32138,9 @@ pub unsafe fn nand_on_shutdown(arg0: u32, arg1: u32) -> u32 {
             0,
             period,
         );
-        // observed 0x801DAA24..34: the 64-bit `500 - quotient` test exits when
-        // the difference is zero or positive, i.e. quotient <= 500.
-        if quotient <= 500 {
+        // observed 0x801DAA1C..0x801DAA34: the signed 64-bit test goes on while
+        // `quotient < 500`.
+        if quotient as i64 >= 500 {
             break;
         }
         if *done != 0 {
@@ -32260,19 +32280,21 @@ unsafe fn nand_log_callback(callback: u32, value: u32) {
 pub unsafe fn async_routine(status: i32) {
     let step = platform::read_i32(NAND_ERROR_STEP).wrapping_add(1);
     platform::write_i32(NAND_ERROR_STEP, step);
-    let callback = platform::read_u32(NAND_ERROR_CALLBACK);
-    let fd = platform::read_u32(SDA_NAND_ERROR_LATCH);
+    // observed 0x801DB410..0x801DB804: both words are loaded right before each call
+    // that takes them, after the calls in front of it; nothing is loaded before the switch.
+    let callback = || platform::read_u32(NAND_ERROR_CALLBACK);
+    let fd = || platform::read_u32(SDA_NAND_ERROR_LATCH);
 
     match step {
         2 => {
             if status < 0 {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             } else {
                 platform::write_u32(SDA_NAND_ERROR_LATCH, status as u32);
                 let result =
                     platform::call5(ISFS_OP_27810, status as u32, 0, 0, NAND_LOG_COMPLETION, 0);
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             }
         }
@@ -32280,27 +32302,27 @@ pub unsafe fn async_routine(status: i32) {
             if status == 0 {
                 let result = platform::call5(
                     ISFS_OP_278C0,
-                    fd,
+                    fd(),
                     NAND_LOG_IMAGE as u32,
                     0x100,
                     NAND_LOG_COMPLETION,
                     0,
                 );
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         4 => {
             if status == 0x100 {
-                let result = platform::call5(ISFS_OP_27810, fd, 0, 0, NAND_LOG_COMPLETION, 0);
+                let result = platform::call5(ISFS_OP_27810, fd(), 0, 0, NAND_LOG_COMPLETION, 0);
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         5 => {
@@ -32324,9 +32346,10 @@ pub unsafe fn async_routine(status: i32) {
                 name[8] = b'-';
                 name[0x11] = 0;
 
-                // observed: year = parsed rem_euclid(63) + 1; the rest is the
-                // six-word calendar block, printed from second back to year.
-                let year = parsed.rem_euclid(63) as u32 + 1;
+                // observed 0x801DB578..0x801DB5E0: a signed, truncating remainder by 63
+                // (mulhw 0x82082083, srawi 5, sign add, mulli 63, subf), then + 1; the rest is
+                // the six-word calendar block, printed from second back to year.
+                let year = parsed.wrapping_rem(63).wrapping_add(1) as u32;
                 let written = dvd_call12(
                     SNPRINTF_ENTRY,
                     NAND_LOG_LINE as u32,
@@ -32342,8 +32365,9 @@ pub unsafe fn async_routine(status: i32) {
                     name.as_ptr() as u32,
                     NAND_LOG_MESSAGE as u32,
                 );
-                if written < 0x100 {
-                    platform::write_u8(NAND_LOG_LINE + written as usize, 0x20);
+                // observed 0x801DB5FC..0x801DB60C: a signed compare, then `stbx`.
+                if (written as i32) < 0x100 {
+                    platform::write_u8((NAND_LOG_LINE as u32).wrapping_add(written) as usize, 0x20);
                 }
                 // 0x8039613E/0x8039613F are the last two bytes of this buffer.
                 crate::game::layouts::NandLogLineRecord::at(NAND_LOG_LINE).set_unk_fe(0x0D);
@@ -32351,17 +32375,17 @@ pub unsafe fn async_routine(status: i32) {
 
                 let result = platform::call5(
                     ISFS_OP_27990,
-                    fd,
+                    fd(),
                     NAND_LOG_LINE as u32,
                     0x100,
                     NAND_LOG_COMPLETION,
                     0,
                 );
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         6 => {
@@ -32369,17 +32393,17 @@ pub unsafe fn async_routine(status: i32) {
                 let parsed = platform::call1(ATOI, NAND_LOG_IMAGE as u32) as i32;
                 let result = platform::call5(
                     ISFS_OP_27810,
-                    fd,
+                    fd(),
                     (parsed << 8) as u32,
                     0,
                     NAND_LOG_COMPLETION,
                     0,
                 );
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         7 => {
@@ -32387,35 +32411,35 @@ pub unsafe fn async_routine(status: i32) {
             if status == parsed << 8 {
                 let result = platform::call5(
                     ISFS_OP_27990,
-                    fd,
+                    fd(),
                     NAND_LOG_LINE as u32,
                     0x100,
                     NAND_LOG_COMPLETION,
                     0,
                 );
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         8 => {
             if status == 0x100 {
-                let result = platform::call3(ISFS_READ_DIR_ASYNC, fd, NAND_LOG_COMPLETION, 0);
+                let result = platform::call3(ISFS_READ_DIR_ASYNC, fd(), NAND_LOG_COMPLETION, 0);
                 if result != 0 {
-                    nand_log_callback(callback, 0);
+                    nand_log_callback(callback(), 0);
                 }
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         9 => {
             if status == 0 {
                 platform::write_u32(SDA_NAND_ERROR_LATCH, 0xFFFF_FF01);
-                nand_log_callback(callback, 1);
+                nand_log_callback(callback(), 1);
             } else {
-                nand_log_callback(callback, 0);
+                nand_log_callback(callback(), 0);
             }
         }
         _ => {}

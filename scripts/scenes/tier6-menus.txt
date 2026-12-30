@@ -1,0 +1,26 @@
+# Tier 6 Phase 2 | scripts/rust-sweep.ps1 -Scenes scripts/scenes/tier6-menus.txt
+# Offline SMNE01 rev 1 only. Use a disposable -Seed copy with file 1 in use
+# at the opening and slots 2 and 3 empty. Use a new temporary -Out outside
+# the seed. Each fresh run gets its own save copy and all inputs are inline.
+# The driver also builds a map checkpoint unless supplied with -MapState.
+# Candidate link addresses from d03de9cd docs/rust-plan/phase2-unvalidated-link.txt.
+# Local v38, budget 16, v37 validated PCs skipped. The three runs validated
+# 35, 21 and 72 distinct PCs respectively, with zero mismatches. Counts
+# overlap. All three copy targets validated. Row-back validated 0x80616BD0
+# and 0x80617110. HOME validated 0x8017A120 and 0x8017AF70.
+
+# Copy from slot 1. Browse destinations with down/up, then back out twice.
+# Only the source gets a 2 press. Never select a destination or confirm a copy.
+# dFileSelect_c source, destination and cancel exit (0x80616EA0 0x80617440 0x80617650).
+t6-file-copy-back fresh --frames 4000 --press 600:a --press 1550:2 --press 2700:plus --press 2900:2 --press 3150:down --press 3300:up --press 3500:1 --press 3750:1
+
+# Move to the lower row and across to Coin Battle, then open Erase and cancel.
+# No A or 2 after the title. Target multi-button exit and info window dismissal
+# (0x80616B80 0x80616BD0 0x80616C40 0x80617110).
+t6-file-row-back fresh --frames 3800 --press 600:a --press 1550:2 --press 2700:left --press 2850:down --press 3000:minus --press 3250:down --press 3400:up --press 3550:1
+
+# Fresh boot through HOME from map-home.press. Use the two IR holds and A taps
+# from crates/frontend/AX_LIVE_PARITY.md Round 15 for Wii Remote Settings and
+# Change Order. Stop in the dialog without pairing or changing any settings.
+# HomeButton point, leave and trigger events (0x8017A120 0x8017AF70 0x8017BA40).
+t6-home-order fresh --frames 6650 --press 600:a --press 1550:2 --press 2600:2 --press 3000:2 --press 3400:2 --press 5150:down:900 --press 6200:home --press 6240:ir=0.5,0.86:100 --press 6280:a:10 --press 6350:ir=0.66,0.60:100 --press 6400:a:10

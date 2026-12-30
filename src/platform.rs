@@ -27,6 +27,17 @@ pub fn fmuls(a: f64, c: f64) -> f32 {
     } else {
         c
     };
+    // Host optimizers may commute operands or canonicalize known NaNs.
+    // Preserve the input payload and distinguish invalid zero * infinity.
+    if a.is_nan() {
+        return quiet_single(a);
+    }
+    if c.is_nan() {
+        return quiet_single(c);
+    }
+    if (a == 0.0 && c.is_infinite()) || (c == 0.0 && a.is_infinite()) {
+        return f32::from_bits(0xffc0_0000);
+    }
     (a * c) as f32
 }
 
@@ -40,6 +51,12 @@ pub fn fmuls(a: f64, c: f64) -> f32 {
 /// high - same arithmetic as the interpreter's `fp_single`.
 #[inline]
 pub fn fadds(a: f64, b: f64) -> f32 {
+    if a.is_nan() {
+        return quiet_single(a);
+    }
+    if b.is_nan() {
+        return quiet_single(b);
+    }
     (a + b) as f32
 }
 
@@ -53,6 +70,12 @@ pub fn fadds(a: f64, b: f64) -> f32 {
 /// high - same arithmetic as the interpreter's `fp_single`.
 #[inline]
 pub fn fsubs(a: f64, b: f64) -> f32 {
+    if a.is_nan() {
+        return quiet_single(a);
+    }
+    if b.is_nan() {
+        return quiet_single(b);
+    }
     (a - b) as f32
 }
 
@@ -69,26 +92,34 @@ pub fn fsubs(a: f64, b: f64) -> f32 {
 /// `guest-memory` (host type-check only) the product is not fused.
 #[inline]
 pub fn fnmsubs(a: f64, c: f64, b: f64) -> f32 {
-    let c = if c.is_finite() {
-        let bits = c.to_bits();
-        f64::from_bits((bits & 0xFFFF_FFFF_F800_0000).wrapping_add(bits & 0x0800_0000))
-    } else {
-        c
-    };
-    #[cfg(feature = "guest-memory")]
-    {
-        (-guest_cpu::fp::fma(a, c, -b)) as f32
-    }
-    #[cfg(not(feature = "guest-memory"))]
-    {
-        (-(a * c - b)) as f32
-    }
+    -fmsubs(a, c, b)
+}
+
+/// Round and quiet a NaN without changing its sign or payload.
+///
+/// # Original
+/// Host-side helper for single-precision operations.
+///
+/// # Confidence
+/// high - the single quiet bit is bit 22 of the stored word.
+#[inline]
+fn quiet_single(v: f64) -> f32 {
+    let bits = v.to_bits();
+    let sign = (bits >> 32) as u32 & 0x8000_0000;
+    let payload = (bits >> 29) as u32 & 0x003f_ffff;
+    f32::from_bits(sign | 0x7fc0_0000 | payload)
 }
 
 /// `a * c + b` with one rounding to double (frC keeps 25 significant bits),
 /// as the interpreter's fused single ops compute it before rounding to single.
 #[inline]
-fn fused(a: f64, c: f64, b: f64) -> f64 {
+fn fused(a: f64, c: f64, b: f64) -> f32 {
+    // Match the interpreter's A, C, B priority even when the host FMA
+    // instruction would swap multiplicands to reuse a destination register.
+    if a.is_nan() || c.is_nan() || b.is_nan() {
+        // A cast of a constant NaN can discard its payload entirely.
+        return quiet_single(if a.is_nan() { a } else if c.is_nan() { c } else { b });
+    }
     let c = if c.is_finite() {
         let bits = c.to_bits();
         f64::from_bits((bits & 0xFFFF_FFFF_F800_0000).wrapping_add(bits & 0x0800_0000))
@@ -97,11 +128,11 @@ fn fused(a: f64, c: f64, b: f64) -> f64 {
     };
     #[cfg(feature = "guest-memory")]
     {
-        guest_cpu::fp::fma(a, c, b)
+        guest_cpu::fp::fma(a, c, b) as f32
     }
     #[cfg(not(feature = "guest-memory"))]
     {
-        a * c + b
+        (a * c + b) as f32
     }
 }
 
@@ -115,7 +146,7 @@ fn fused(a: f64, c: f64, b: f64) -> f64 {
 /// high - same arithmetic as the interpreter's `fp_single`.
 #[inline]
 pub fn fmadds(a: f64, c: f64, b: f64) -> f32 {
-    fused(a, c, b) as f32
+    fused(a, c, b)
 }
 
 /// Broadway's fused multiply-subtract (`fmsubs`, `ps_msub`): `a * c - b`,
@@ -128,7 +159,12 @@ pub fn fmadds(a: f64, c: f64, b: f64) -> f32 {
 /// high - same arithmetic as the interpreter's `fp_single`.
 #[inline]
 pub fn fmsubs(a: f64, c: f64, b: f64) -> f32 {
-    fused(a, c, -b) as f32
+    // A fused subtract preserves a NaN subtrahend. Negating it first
+    // changes its sign before the host FMA can propagate it (ps_msub).
+    if b.is_nan() && !a.is_nan() && !c.is_nan() {
+        return quiet_single(b);
+    }
+    fused(a, c, -b)
 }
 
 /// Broadway's fused negative multiply-add (`fnmadds`, `ps_nmadd`):
@@ -141,7 +177,7 @@ pub fn fmsubs(a: f64, c: f64, b: f64) -> f32 {
 /// high - same arithmetic as the interpreter's `fp_single`.
 #[inline]
 pub fn fnmadds(a: f64, c: f64, b: f64) -> f32 {
-    (-fused(a, c, b)) as f32
+    -fused(a, c, b)
 }
 
 /// Broadway's reciprocal square-root estimate (`frsqrte`, `ps_rsqrte`) as the
@@ -316,6 +352,36 @@ fn access_guest_memory<T>(
     // bump the local's next deref would keep serving its stale host copy.
     bump_guest_epoch();
     result
+}
+
+/// Lends the differential machine's private register file to a CPU primitive.
+///
+/// # Original
+/// Host-side adapter with no guest address.
+///
+/// # Confidence
+/// high - the runtime must opt in and supply both halves of the same machine.
+#[cfg(feature = "guest-memory")]
+pub(crate) fn with_isolated_cpu(f: impl FnOnce(&mut guest_cpu::Cpu, &mut Mem)) {
+    access_guest_runtime(|runtime| {
+        let (cpu, mem) = runtime.isolated_cpu().ok_or("isolated CPU required")?;
+        f(cpu, mem);
+        Ok(())
+    })
+    .expect("guest register write failed");
+}
+
+/// Call a guest callback with the alternate r1 set up by a stack switch.
+///
+/// # Original
+/// Host-side adapter with no guest address.
+///
+/// # Confidence
+/// high - the isolated machine owns the stack and restores the caller.
+#[cfg(feature = "guest-memory")]
+pub(crate) fn call_on_stack(addr: u32, gprs: &[u32], sp: u32) {
+    access_guest_runtime(|runtime| runtime.call_on_stack(addr & !3, gprs, sp))
+        .expect("guest stack switch failed");
 }
 
 /// Calls a guest address with r3–r10 and f1–f8 register arguments.
@@ -559,6 +625,31 @@ pub fn call_rel_registers(
 #[inline]
 pub fn member_addr_nonzero(base: usize, offset: usize) -> bool {
     (base as u32).wrapping_add(offset as u32) != 0
+}
+
+/// Make the caller's saved single available to nested guest prologues.
+///
+/// # Original
+/// An lfs writes the widened single to both lanes of the nonvolatile f31.
+///
+/// # Confidence
+/// high - scoped like in_frame, including restoration during unwinding.
+pub(crate) fn with_f31<R>(_value: f32, body: impl FnOnce() -> R) -> R {
+    #[cfg(feature = "guest-memory")]
+    let _guard = {
+        struct Restore([f64; 2]);
+        impl Drop for Restore {
+            fn drop(&mut self) {
+                let _ = access_guest_runtime(|runtime| Ok(runtime.replace_f31(self.0)));
+            }
+        }
+        let wide = f64::from_bits(guest_cpu::fp::single_to_double(_value.to_bits()));
+        access_guest_runtime(|runtime| Ok(runtime.replace_f31([wide; 2])))
+            .ok()
+            .flatten()
+            .map(Restore)
+    };
+    body()
 }
 
 /// Runs `body`, the Rust for the original function at `addr`, called from
@@ -1206,6 +1297,9 @@ std::thread_local! {
     /// are written back before the guest next sees memory.
     static DIRTY_LOCALS: RefCell<std::vec::Vec<(*const (), *const dyn DirtyLocal)>> =
         const { RefCell::new(std::vec::Vec::new()) };
+    // Most loads and stores have no locals to flush. Avoid borrowing the
+    // thread-local vector on that path, including during a recursive store.
+    static HAS_DIRTY_LOCALS: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
     static LOCAL_ARENA: RefCell<LocalArena> =
         const { RefCell::new(LocalArena { top: GUEST_LOCALS.0, live: 0, spans: std::vec::Vec::new() }) };
 }
@@ -1223,15 +1317,11 @@ fn guest_epoch() -> u64 {
 #[cfg(feature = "guest-memory")]
 #[inline]
 fn flush_guest_locals() {
-    let dirty = DIRTY_LOCALS.with(|d| {
-        let mut d = d.borrow_mut();
-        if d.is_empty() {
-            None
-        } else {
-            Some(core::mem::take(&mut *d))
-        }
-    });
-    for (_, local) in dirty.into_iter().flatten() {
+    if !HAS_DIRTY_LOCALS.replace(false) {
+        return;
+    }
+    let dirty = DIRTY_LOCALS.with(|d| d.take());
+    for (_, local) in dirty {
         // SAFETY: a local leaves the list when it is dropped.
         unsafe { (*local).flush() };
     }
@@ -1245,6 +1335,9 @@ fn flush_guest_locals() {
 #[cfg(feature = "guest-memory")]
 #[inline]
 fn flush_touched_locals(addr: u32) {
+    if !HAS_DIRTY_LOCALS.get() {
+        return;
+    }
     // `flush` stores through the platform, which comes back here: take one
     // local out at a time and release the list before writing it.
     while let Some((_, local)) = DIRTY_LOCALS.with(|d| {
@@ -1254,7 +1347,9 @@ fn flush_touched_locals(addr: u32) {
             let (start, end) = unsafe { &*local }.span();
             addr < end && addr.saturating_add(8) > start
         })?;
-        Some(d.swap_remove(i))
+        let removed = d.swap_remove(i);
+        HAS_DIRTY_LOCALS.set(!d.is_empty());
+        Some(removed)
     }) {
         // SAFETY: as above.
         unsafe { (*local).flush() };
@@ -1470,7 +1565,11 @@ impl<T: GuestPod> GuestLocal<T> {
     #[cfg(feature = "guest-memory")]
     fn forget_dirty(&self) {
         let me = self as *const Self as *const ();
-        DIRTY_LOCALS.with(|d| d.borrow_mut().retain(|&(id, _)| id != me));
+        DIRTY_LOCALS.with(|d| {
+            let mut d = d.borrow_mut();
+            d.retain(|&(id, _)| id != me);
+            HAS_DIRTY_LOCALS.set(!d.is_empty());
+        });
     }
 }
 
@@ -1511,6 +1610,7 @@ impl<T: GuestPod> core::ops::DerefMut for GuestLocal<T> {
                 let me = self as *const Self;
                 DIRTY_LOCALS.with(|d| {
                     d.borrow_mut().push((me as *const (), me as *const dyn DirtyLocal));
+                    HAS_DIRTY_LOCALS.set(true);
                 });
             }
         }
@@ -1907,6 +2007,37 @@ mod tests {
     use guest_mem::{Mmio, NullMmio};
     use std::boxed::Box;
 
+    // Model an lfs without a host float cast, which can canonicalize NaNs
+    // at compile time before the arithmetic helper even sees its input.
+    fn loaded_single(bits: u32) -> f64 {
+        let wide = guest_cpu::fp::single_to_double(bits);
+        assert_eq!(guest_cpu::fp::double_to_single(wide), bits);
+        f64::from_bits(wide)
+    }
+
+    #[test]
+    fn paired_payload_priority_and_invalid_product() {
+        let a = loaded_single(0x7fe3_fb78);
+        let c = loaded_single(0xffff_ff80);
+        let b = loaded_single(0xffff_ff81);
+        assert_eq!(fmadds(a, c, b).to_bits(), 0x7fe3_fb78);
+        assert_eq!(fmadds(1.0, c, b).to_bits(), 0xffff_ff80);
+        assert_eq!(fmuls(1.0, c).to_bits(), 0xffff_ff80);
+        assert_eq!(fmuls(f64::INFINITY, 0.0).to_bits(), 0xffc0_0000);
+    }
+
+    #[test]
+    fn opposite_nan_signs_survive_paired_arithmetic() {
+        let neg = loaded_single(0xffff_ffff);
+        let pos = loaded_single(0x7fc0_0123);
+        assert_eq!(fmuls(neg, pos).to_bits(), 0xffff_ffff);
+        assert_eq!(fadds(pos, neg).to_bits(), 0x7fc0_0123);
+        assert_eq!(fsubs(neg, pos).to_bits(), 0xffff_ffff);
+        assert_eq!(fmsubs(2.0, 3.0, neg).to_bits(), 0xffff_ffff);
+        assert_eq!(fnmsubs(2.0, 3.0, neg).to_bits(), 0x7fff_ffff);
+        assert_eq!(fnmsubs(2.0, 3.0, 7.0), 1.0);
+    }
+
     struct TestRuntime(Mem);
 
     impl GuestRuntime for TestRuntime {
@@ -1971,6 +2102,29 @@ mod tests {
                 r5_r10: [0; 6],
             })
         }
+    }
+
+    #[test]
+    fn dirty_locals_survive_partial_flush_drop_and_reuse() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        with_guest_memory(&mut mem, || unsafe {
+            let mut a = GuestLocal::new(1u32);
+            let mut b = GuestLocal::new(2u32);
+            let first = a.as_mut_ptr() as usize;
+            let second = b.as_mut_ptr() as usize;
+            *a = 3;
+            *b = 4;
+            assert_eq!(read_u32(first), 3);
+            assert!(HAS_DIRTY_LOCALS.get());
+            *a = 5;
+            drop(a);
+            flush_guest_locals();
+            assert!(!HAS_DIRTY_LOCALS.get());
+            assert_eq!(read_u32(second), 4);
+            *b = 6;
+            assert_eq!(read_u32(second), 6);
+            assert!(!HAS_DIRTY_LOCALS.get());
+        });
     }
 
     #[test]

@@ -10947,7 +10947,8 @@ pub unsafe fn text_writer_base_print_impl(writer: usize, text: usize, length: i3
                     let x = crate::platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(writer)
                         as f32;
                     let diff = x - f32::from_bits(tag_state[2]);
-                    if !(width >= diff) {
+                    // observed: 0x8018DE54 `bge` keeps the width for a NaN.
+                    if width < diff {
                         width = diff;
                     }
                     crate::platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(
@@ -11147,7 +11148,8 @@ pub unsafe fn text_writer_base_print_impl_80190420(writer: usize, text: usize, l
                     let x = crate::platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(writer)
                         as f32;
                     let diff = x - f32::from_bits(tag_state[2]);
-                    if !(width >= diff) {
+                    // observed 0x80190848, 0x8019084C: `bge` keeps the width, also for a NaN.
+                    if width < diff {
                         width = diff;
                     }
                     crate::platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(
@@ -13626,7 +13628,8 @@ pub unsafe fn hbmseq_run_event(message: usize, command: usize) {
             let result = read_f32(WND_F32_5F7C)
                 * (read_f32(WND_F32_5F80)
                     / ((read_f32(WND_F32_5F84) / value) / signed));
-            track.set_unk_1c(result as i32 as u32);
+            // observed 0x801941A8: the unsigned conversion `0x802DCC4C`.
+            track.set_unk_1c(crate::runtime::cpp::cvt_fp2unsigned(result as f64) as u32);
         } else {
             let mut byte = UirLytCursor::at(cursor as usize).unk_0();
             let mut length = (byte & 0x7F) as u32;

@@ -14,6 +14,8 @@ winit = "0.30"
 # and a C compiler.
 sdl3-sys = { version = "0.7.3", default-features = false, features = [
     "build-from-source-static",
+    # winit creates the window. Allow SDL to build without Unix video drivers.
+    "sdl-unix-console-build",
     "sdl-joystick", "sdl-hidapi", "sdl-sensor", "sdl-haptic",
     "no-sdl-audio", "no-sdl-video", "no-sdl-gpu", "no-sdl-render", "no-sdl-camera",
     "no-sdl-dialog", "no-sdl-tray", "no-sdl-power",

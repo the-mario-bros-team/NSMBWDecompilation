@@ -1220,9 +1220,8 @@ pub unsafe fn res_info_destroy(this: usize, deleting: i32) -> usize {
     if this == 0 {
         return 0;
     }
-    let cmd = d_res_info.dvd_cmd();
-    let cmd_view = MDvdCommand::at(cmd as usize);
-    while cmd_view.done() == 0 {
+    // observed 0x800DE994, 0x800DE9A8: the command pointer is loaded for every test.
+    while MDvdCommand::at(d_res_info.dvd_cmd() as usize).done() == 0 {
         platform::call0(VI_WAIT_FOR_RETRACE);
     }
     res_info_cleanup(this);

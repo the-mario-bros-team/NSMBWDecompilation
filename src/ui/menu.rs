@@ -1197,11 +1197,6 @@ pub unsafe fn menu_refresh_buttons(this: usize) {
         return;
     }
 
-    let layout_owner = home_button.unk_238() as usize;
-    let gui = HbmGuiManager::at(layout_owner);
-    let layout = gui.unk_10() as usize;
-    let control_object = home_button.unk_250() as usize;
-
     for i in 0..10usize {
         let visible = match page {
             0 => i < 2 || i == 9,
@@ -1211,6 +1206,9 @@ pub unsafe fn menu_refresh_buttons(this: usize) {
             _ => false,
         };
 
+        // observed 0x80179EB8..0x80179EDC: the layout, the name and the control
+        // owner are loaded for every button.
+        let layout = HbmGuiManager::at(home_button.unk_238() as usize).unk_10() as usize;
         let name = read_word(TABLE_B_BTN_00, i * 4);
         let pane = platform::call3(
             vtable_method(layout, 0, 0x3C),
@@ -1218,6 +1216,7 @@ pub unsafe fn menu_refresh_buttons(this: usize) {
             name,
             1,
         );
+        let control_object = home_button.unk_250() as usize;
         let control = platform::call2(
             vtable_method(control_object, 0, 0x4C),
             control_object as u32,
@@ -1800,10 +1799,9 @@ unsafe fn find_dialog_group(mode: i32) -> i32 {
 /// pane roles are inferred from the surrounding menu state.
 pub unsafe fn menu_confirm_pending(this: usize) {
     let home_button = HomeButton::at(this);
-    let count = home_button.unk_c() as i32;
-
+    // observed: the count +0xC is loaded again on every pass (0x8017CD48).
     let mut i: i32 = 0;
-    while i < count {
+    while i < home_button.unk_c() as i32 {
         let flag_offset = 0x20usize + i as usize * 4;
         if read_word(this, flag_offset) != 0 {
             let pair_count = home_button.unk_10() as i32;
@@ -1828,17 +1826,20 @@ pub unsafe fn menu_confirm_pending(this: usize) {
     }
 
     // observed: piVar1[piVar1[3] + 8] -> +0x20 + count*4.
+    let count = home_button.unk_c() as i32;
     let slot8_offset = 0x20usize + count as usize * 4;
     if read_word(this, slot8_offset) != 0 {
         let pane = home_button.unk_448() as usize;
         let pane_fields_2 = UirMenuPane2::at(pane);
         let _ = platform::call1(FN_80171400, pane as u32);
         pane_fields_2.set_unk_14(1);
-        // observed: piVar1[piVar1[3] + 9] = 0.
+        // observed: piVar1[piVar1[3] + 9] = 0, the count loaded again (0x8017CD80).
+        let count = home_button.unk_c() as i32;
         write_word(this, 0x24usize + count as usize * 4, 0);
     }
 
     // observed: the second pending slot selects one of two table modes.
+    let count = home_button.unk_c() as i32; // loaded again at 0x8017CD94
     let slot9_offset = 0x24usize + count as usize * 4;
     if read_word(this, slot9_offset) != 0 {
         if home_button.unk_0() == 1 {
@@ -1848,7 +1849,8 @@ pub unsafe fn menu_confirm_pending(this: usize) {
                 let pane_view = HbmMenuPane::at(pane);
                 let _ = platform::call1(FN_80171400, pane as u32);
                 pane_view.set_unk_14(1);
-                write_word(this, slot8_offset, 0);
+                let count = home_button.unk_c() as i32; // 0x8017CE4C
+                write_word(this, 0x20usize + count as usize * 4, 0);
             }
         } else {
             let index = find_dialog_group(3);
@@ -1856,7 +1858,8 @@ pub unsafe fn menu_confirm_pending(this: usize) {
             let pane_view_2 = HbmMenuPane::at(pane);
             let _ = platform::call1(FN_80171400, pane as u32);
             pane_view_2.set_unk_14(1);
-            write_word(this, slot8_offset, 0);
+            let count = home_button.unk_c() as i32; // 0x8017CEE4
+            write_word(this, 0x20usize + count as usize * 4, 0);
         }
     }
 }
@@ -7513,10 +7516,18 @@ pub unsafe fn anim_transform_basic_bind(this: usize, target: usize) {
     let document = bind_view.unk_c() as usize;
     let document_view = HbmAnimDocument::at(document);
     let table = document + document_view.unk_10() as usize;
-    let count = document_view.unk_e() as usize;
 
-    for index in 0..count {
-        let record = document + MenuTableArray::at(table).unk_0(index as usize) as usize;
+    let mut index = 0usize;
+    loop {
+        // observed 0x8017DAA8..0x8017DAB4: the document and its count are
+        // loaded again for every record; only the table address is kept.
+        let document = bind_view.unk_c() as usize;
+        if index >= HbmAnimDocument::at(document).unk_e() as usize {
+            break;
+        }
+        let record = document + MenuTableArray::at(table).unk_0(index) as usize;
+        let slot_index = index;
+        index += 1;
         let record_fields = UirMenuRecord6::at(record);
         if record_fields.unk_15() != 1 {
             continue;
@@ -7525,10 +7536,10 @@ pub unsafe fn anim_transform_basic_bind(this: usize, target: usize) {
             continue;
         }
 
-        let slot = bind_view.unk_18() as usize + index * 0x10;
+        let slot = bind_view.unk_18() as usize + slot_index * 0x10;
         let slot_view = HbmAnimSlot::at(slot);
         slot_view.set_unk_8(p32(this));
-        slot_view.set_unk_c(index as u16);
+        slot_view.set_unk_c(slot_index as u16);
         platform::call2(FN_80183500, p32(target), p32(slot));
     }
 }
@@ -10449,12 +10460,12 @@ pub unsafe fn home_button_start_left_event(menu: usize, button_table: usize) {
     if read_i32(menu, (selected + 8) as usize * 4) > 0 {
         if selected == count + 1 || selected == count + 9 {
             let first = count + 9;
-            set_indexed_word(menu, first, indexed_word(menu, first) - 1);
+            set_indexed_word(menu, first, indexed_word(menu, first).wrapping_sub(1));
             let second = count + 0x11;
-            set_indexed_word(menu, second, indexed_word(menu, second) - 1);
+            set_indexed_word(menu, second, indexed_word(menu, second).wrapping_sub(1));
         } else {
             let pending = selected + 8;
-            set_indexed_word(menu, pending, indexed_word(menu, pending) - 1);
+            set_indexed_word(menu, pending, indexed_word(menu, pending).wrapping_sub(1));
         }
     }
 
@@ -10509,8 +10520,8 @@ pub unsafe fn home_button_start_left_event(menu: usize, button_table: usize) {
                             home_button.set_unk_70(first as u32);
                         }
                     } else if mode == 1 {
-                        // observed 0x8017A62C/0x8017A638: the mode==1 arm starts with (4, 0x13).
-        let first = find_menu_pair(4, 0x13);
+                        // observed 0x8017B3F0..0x8017B434: the mode==1 arm starts with (5, 0x14).
+                        let first = find_menu_pair(5, 0x14);
                         let second = find_menu_pair(4, 2);
                         let third = find_menu_pair(5, 3);
                         let fourth = find_menu_pair(4, 0x13);
@@ -11607,9 +11618,9 @@ pub unsafe fn find_pane_entry_by_key_801727c0(this: usize, key: u32) -> u32 {
 /// medium - the chain walk and slot are literal; the notify role is inferred.
 pub unsafe fn notify_typed_pane_children_80172840(this: usize, value: u32) {
     let pane_manager = HbmGuiPaneManager::at(this);
-    let count = pane_manager.unk_10();
     let mut index: u32 = 0;
-    while index < count as u32 {
+    // observed 0x801728EC: the count is loaded on every pass.
+    while index < pane_manager.unk_10() as u32 {
         let entry = ut_list_get_nth(this + 0x18, (index & 0xFFFF) as i32);
         let entry_view = HbmPaneEntry::at(entry);
         let object = entry_view.unk_0() as usize;

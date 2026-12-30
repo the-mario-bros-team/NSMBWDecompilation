@@ -2,6 +2,7 @@
 //! compares what they did.
 
 mod fallback;
+mod probe;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
@@ -104,6 +105,45 @@ fn shape(what: &str) -> String {
         }
     }
     what.split(" is ").next().unwrap_or(what).into()
+}
+
+/// Void register writers have no return value to catch missing effects.
+/// Compare the whole SPR bank, including DMA completion, and both lanes
+/// of every restored FPR by bits, even for signed zeros and NaNs.
+fn register_difference(pc: u32, a: &Cpu, b: &Cpu) -> Option<String> {
+    match pc {
+        0x801A_9B80 if a.read_dec() != b.read_dec() => Some("decrementer differs".into()),
+        0x801A_9BC0..=0x801A_9C10 | 0x801A_9CA0 | 0x801A_C710 | 0x801A_C740 => {
+            a.spr.iter().zip(&b.spr).position(|(x, y)| x != y).map(|i| {
+                format!("SPR {i}: original {:#010x}, Rust {:#010x}", a.spr[i], b.spr[i])
+            })
+        }
+        0x801A_9C40 | 0x801A_9CE0 | 0x801A_CAD0 => {
+            if a.fpscr != b.fpscr {
+                return Some(format!("FPSCR: original {:#010x}, Rust {:#010x}", a.fpscr, b.fpscr));
+            }
+            a.fpr.iter().zip(&b.fpr)
+                .position(|(x, y)| x.map(f64::to_bits) != y.map(f64::to_bits))
+                .map(|i| format!("f{i} differs"))
+        }
+        _ => None,
+    }
+}
+
+#[test]
+fn void_register_writers_require_matching_state() {
+    let a = Cpu::new();
+    let mut b = a.clone();
+    b.write_dec(1);
+    b.spr[956] = 42;
+    b.fpscr = 4;
+    for pc in [0x801A_9B80, 0x801A_9BD0, 0x801A_9CE0] {
+        assert!(register_difference(pc, &a, &a).is_none());
+        assert!(register_difference(pc, &a, &b).is_some());
+    }
+    b.fpscr = a.fpscr;
+    b.fpr[31][1] = -0.0;
+    assert!(register_difference(0x801A_CAD0, &a, &b).is_some());
 }
 
 /// A state: the random words of a seed, and the words steering has set.
@@ -292,7 +332,7 @@ impl Tester {
         format!("{:#010x}", self.image.placeholder(addr))
     }
 
-    fn compare(&self, kind: BodyKind, entry: &Cpu, original: Result<(), End>, rust: Result<(u32, Option<f64>, Option<u32>), End>) -> Verdict {
+    fn compare(&self, pc: u32, kind: BodyKind, entry: &Cpu, original: Result<(), End>, rust: Result<(u32, Option<f64>, Option<u32>), End>) -> Verdict {
         let (a, b) = (&self.original, &self.rust);
         // Where the two call lists part: the callee to try running.
         let parted = a.calls.iter().zip(&b.calls).position(|(x, y)| x.target != y.target).unwrap_or(a.calls.len().min(b.calls.len()));
@@ -309,6 +349,9 @@ impl Tester {
             (Ok(()), Ok(r)) => r,
         };
         for (k, (x, y)) in a.calls.iter().zip(&b.calls).enumerate() {
+            if matches!(pc, 0x8019_F420 | 0x801A_CF20 | 0x801A_CF50) && x.sp != y.sp {
+                return Verdict::Differ(format!("call {k}: original sp {:#010x}, Rust {:#010x}", x.sp, y.sp), None);
+            }
             if x.target != y.target {
                 return Verdict::Differ(
                     format!("call {k}: original calls {}, Rust calls {}", self.name(x.target), self.name(y.target)),
@@ -409,6 +452,9 @@ impl Tester {
         if let Some(d) = Machine::hardware_difference(a, b) {
             return Verdict::Differ(d, None);
         }
+        if let Some(d) = register_difference(pc, &a.cpu, &b.cpu) {
+            return Verdict::Differ(d, None);
+        }
         let word = |reg: usize, got: u32| {
             let want = a.cpu.gpr[reg];
             (want != got && !(stackish(want) && stackish(got))).then(|| {
@@ -503,7 +549,7 @@ impl Tester {
             eprintln!("  original {:?} calls: {}", original.as_ref().map_err(End::describe), show(&self.original));
             eprintln!("  Rust     {:?} calls: {}", rust.as_ref().map_err(End::describe), show(&self.rust));
         }
-        let verdict = self.compare(body.kind, &entry, original, rust);
+        let verdict = self.compare(real, body.kind, &entry, original, rust);
         let seen = self.original.coverage.seen.clone();
         self.original.restore();
         self.rust.restore();

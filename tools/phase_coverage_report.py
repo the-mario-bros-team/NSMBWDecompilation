@@ -4,6 +4,7 @@
 Usage:
   python -I tools/phase_coverage_report.py
   python -I tools/phase_coverage_report.py --difftest report.tsv --sweep-dirs out/a,out/b
+  python -I tools/phase_coverage_report.py --validated-list base.txt --validated-list extra.txt
 
 The default output contains a Markdown summary followed by machine-readable
 JSON. No files are created or modified.
@@ -12,7 +13,9 @@ JSON. No files are created or modified.
 from __future__ import annotations
 
 import argparse
+import codecs
 import csv
+import io
 import json
 import re
 from collections import Counter
@@ -23,10 +26,10 @@ from typing import Iterable
 ROOT = Path(__file__).resolve().parents[1]
 PHASE2_TOTAL = 39_233
 ADDR_RE = re.compile(r"0x((?:[0-9a-fA-F]{8})|(?:[0-9a-fA-F]{4}_[0-9a-fA-F]{4}))")
-GENERATED_FN_RE = re.compile(r"\bunsafe\s+fn\s+nx?_([0-9a-fA-F]{8})\b")
 LOG_VALIDATED_RE = re.compile(
-    r"^native body\s+0x([0-9a-fA-F]{8}):\s+validated=(\d+)\s+failed=(\d+)\s+inconclusive=(\d+)",
-    re.MULTILINE,
+    r"^native body[ \t]+0x([0-9a-fA-F]{8}):[ \t]+validated=(\d+)"
+    r"[ \t]+failed=(\d+)[ \t]+inconclusive=(\d+)[ \t]*\r?$",
+    re.MULTILINE | re.ASCII,
 )
 
 
@@ -40,46 +43,36 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(file))
 
 
-def parse_addresses(text: str) -> set[int]:
-    text = re.sub(r"//[^\n]*", "", text)
-    return {int(match.group(1).replace("_", ""), 16) for match in ADDR_RE.finditer(text)}
-
-
-def section(text: str, start: str, end: str) -> str:
-    begin = text.find(start)
-    if begin < 0:
-        return ""
-    finish = text.find(end, begin + len(start))
-    return text[begin:] if finish < 0 else text[begin:finish]
+def table_addresses(text: str, name: str) -> set[int]:
+    """Read one Rust slice. Only the first tuple field is a hook address."""
+    match = re.search(rf"\bconst\s+{name}\s*:[^=]+=\s*&\s*\[(.*?)\]\s*;", text, re.DOTALL)
+    if not match:
+        raise ValueError(f"missing native hook table {name}")
+    table = re.sub(r"//[^\n]*", "", match.group(1))
+    pattern = ADDR_RE if name in ("GATED", "EXCLUDED") else re.compile(r"\(\s*" + ADDR_RE.pattern)
+    return {int(match.group(1), 16) for match in pattern.finditer(table)}
 
 
 def hooked_by_system(ledger: list[dict[str, str]]) -> dict[str, int]:
     """Count default registered address entries, grouped by ledger subsystem.
 
-    Generated tabled and extra bodies register by default. Untabled bodies
-    register only when present in GATED. Hand bodies always register, while
+    Generated tabled, extra and all REL bodies register by default. Untabled
+    DOL bodies require GATED. Hand bodies always register, while
     hand-gated entries and generated entries omit EXCLUDED addresses.
     """
     hooks = ROOT / "crates/native-hooks/src"
-    generated = set()
-    untabled = set()
-    for path in sorted(hooks.glob("generated*.rs")):
-        addresses = {int(m.group(1), 16) for m in GENERATED_FN_RE.finditer(path.read_text(encoding="utf-8"))}
-        if path.name == "generated_untabled.rs":
-            untabled.update(addresses)
-        else:
-            generated.update(addresses)
-
     lib = (hooks / "lib.rs").read_text(encoding="utf-8")
-    gated_text = section(lib, "const GATED:", "const HAND_GATED:")
-    excluded_text = section(lib, "const EXCLUDED:", "const DIRECT_ORIGINAL:")
-    gated = parse_addresses(gated_text)
-    excluded = parse_addresses(excluded_text)
-
-    hand = parse_addresses(section(lib, "const HAND:", "const HAND_GATED:"))
-    hand_gated = parse_addresses(section(lib, "const HAND_GATED:", "const EXCLUDED:"))
-    active = generated | hand | hand_gated | (untabled & gated)
-    active -= excluded
+    gated = table_addresses(lib, "GATED")
+    active = table_addresses(lib, "HAND_GATED")
+    for path in sorted(hooks.glob("generated*.rs")):
+        text = path.read_text(encoding="utf-8")
+        addresses = table_addresses(text, "BODIES")
+        if path.name == "generated_untabled.rs":
+            addresses &= gated
+        active.update(addresses)
+        active.update(table_addresses(text, "REL_BODIES"))
+    active -= table_addresses(lib, "EXCLUDED")
+    active.update(table_addresses(lib, "HAND"))
 
     owner: dict[int, str] = {}
     for row in ledger:
@@ -145,15 +138,34 @@ def diff_report(path: Path | None, base: Path | None = None, overlay: Path | Non
     }
 
 
-def sweep_report(paths: Iterable[Path]) -> dict[str, object]:
+def sweep_report(paths: Iterable[Path], validated_lists: Iterable[Path] = ()) -> dict[str, object]:
     validated: set[int] = set()
+    for path in validated_lists:
+        if not path.is_file():
+            raise ValueError(f"validated list does not exist: {path}")
+        with path.open(encoding="utf-8-sig") as table:
+            for number, line in enumerate(table, 1):
+                entry = line.strip()
+                if not entry or entry.startswith("#"):
+                    continue
+                if not re.fullmatch(r"0x[0-9a-fA-F]{8}", entry):
+                    raise ValueError(f"{path}:{number}: expected one live address")
+                pc = int(entry, 16)
+                if not 0x8000_0000 <= pc < 0x8180_0000 or pc % 4:
+                    raise ValueError(f"{path}:{number}: expected an aligned MEM1 address")
+                validated.add(pc)
     files = 0
     for root in paths:
         if not root.is_dir():
             raise ValueError(f"sweep directory does not exist: {root}")
         for path in sorted(root.rglob("*.log")):
             files += 1
-            text = path.read_text(encoding="utf-8", errors="replace")
+            # Raw frontend output is UTF-8. Also accept BOM-marked PowerShell captures.
+            with path.open("rb") as raw:
+                utf16 = raw.peek(2).startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
+                encoding = "utf-16" if utf16 else "utf-8-sig"
+                with io.TextIOWrapper(raw, encoding=encoding, errors="replace") as log:
+                    text = log.read()
             for match in LOG_VALIDATED_RE.finditer(text):
                 address, passed, failed, _inconclusive = match.groups()
                 if int(passed) > 0 and int(failed) == 0:
@@ -165,7 +177,7 @@ def optional_name_table(path: Path) -> dict[str, object] | None:
     if not path.is_file():
         return None
     rows = read_tsv(path)
-    named = sum(bool(row.get("chosenName", "").strip()) for row in rows)
+    named = sum(bool((row.get("proven_name", row.get("chosenName")) or "").strip()) for row in rows)
     return {"rows": len(rows), "named_rows": named, "name_rate": named / len(rows) if rows else None}
 
 
@@ -192,7 +204,8 @@ def native_runtime_inventory(root: Path) -> dict[str, int] | None:
     }
 
 
-def build_report(difftest: Path | None, sweep_dirs: list[Path], difftest_base: Path | None = None, difftest_overlay: Path | None = None) -> dict[str, object]:
+def build_report(difftest: Path | None, sweep_dirs: list[Path], difftest_base: Path | None = None,
+                 difftest_overlay: Path | None = None, validated_lists: Iterable[Path] = ()) -> dict[str, object]:
     ledger = read_csv(ROOT / "ledger/functions.csv")
     ledger_status = Counter(row.get("status", "") for row in ledger)
 
@@ -224,7 +237,7 @@ def build_report(difftest: Path | None, sweep_dirs: list[Path], difftest_base: P
             "dol_name_table": optional_name_table(dol_names_path),
             "partial_closure": partial_closure(closure_path),
         },
-        "phase2": sweep_report(sweep_dirs) if sweep_dirs else None,
+        "phase2": sweep_report(sweep_dirs, validated_lists) if sweep_dirs or validated_lists else None,
         "phase3": {"default_hooked_count": sum(hooked.values()), "default_hooked_by_system": hooked},
         "diff_test": diff_report(difftest, difftest_base, difftest_overlay),
         "phase4": {"game_files_modules_present": game_files_count, "game_files_modules_exported": len(exports), "module_coverage": game_files_count / len(exports) if exports else None, "native_runtime": native_runtime_inventory(ROOT / "crates/native-runtime")},
@@ -244,7 +257,7 @@ def markdown(report: dict[str, object]) -> str:
         f"| Phase 1 DOL names | {phase1['dol_name_table']['named_rows']} / {phase1['dol_name_table']['rows']} ({phase1['dol_name_table']['name_rate']:.2%}) |" if phase1["dol_name_table"] else "| Phase 1 DOL names | source table unavailable |",
         f"| Phase 1 REL ownership audit | {phase1['rel_ownership_audit_total'] if phase1['rel_ownership_audit_total'] is not None else 'unparsed'} rows |",
         f"| Phase 1 partial-closure source | {phase1['partial_closure']['lines']} lines |" if phase1["partial_closure"] else "| Phase 1 partial-closure source | source file unavailable |",
-        f"| Phase 2 unique validated bodies | {phase2['unique_validated_addresses']} / {phase2['denominator']} |" if phase2 else "| Phase 2 unique validated bodies | pass `--sweep-dirs` to include |",
+        f"| Phase 2 unique validated bodies | {phase2['unique_validated_addresses']} / {phase2['denominator']} ({phase2['coverage']:.2%}) |" if phase2 else "| Phase 2 unique validated bodies | pass `--sweep-dirs` or `--validated-list` to include |",
         f"| Phase 3 default hooked addresses | {report['phase3']['default_hooked_count']} |",
         f"| Phase 4 game-files modules | {phase4['game_files_modules_present']} / {phase4['game_files_modules_exported']} |",
         f"| Phase 4 native-runtime | {phase4['native_runtime']['rust_files']} Rust files; {phase4['native_runtime']['modules']} modules; {phase4['native_runtime']['test_functions']} tests |" if phase4["native_runtime"] else "| Phase 4 native-runtime | source directory unavailable |",
@@ -263,6 +276,8 @@ def main() -> None:
     parser.add_argument("--difftest-base", type=Path, help="base diff-test TSV for cumulative merge")
     parser.add_argument("--difftest-overlay", type=Path, help="retest TSV; rows replace matching base addresses")
     parser.add_argument("--sweep-dirs", default="", help="comma-separated Phase 2 sweep output directories")
+    parser.add_argument("--validated-list", type=Path, action="append", default=[],
+                        help="merge saved Phase 2 live PCs from the same REL bases (repeatable)")
     parser.add_argument("--format", choices=("both", "markdown", "json"), default="both")
     args = parser.parse_args()
     difftest = args.difftest.resolve() if args.difftest else None
@@ -273,7 +288,7 @@ def main() -> None:
             parser.error(f"diff-test TSV does not exist: {path}")
     sweep_dirs = [Path(value.strip()).resolve() for value in args.sweep_dirs.split(",") if value.strip()]
     try:
-        report = build_report(difftest, sweep_dirs, difftest_base, difftest_overlay)
+        report = build_report(difftest, sweep_dirs, difftest_base, difftest_overlay, args.validated_list)
     except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))
     if args.format in ("both", "markdown"):

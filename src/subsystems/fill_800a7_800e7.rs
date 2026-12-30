@@ -1699,9 +1699,9 @@ unsafe fn copy_words(destination: usize, source: usize, len: usize) {
 /// and the current file's `slot`) and hands it to the save thread.
 unsafe fn start_quick_nand(this: usize, get_slot: usize) -> u32 {
     let stored = call1(0x800C_FBB0, this as u32);
-    // stwux leaves the runtime's fixed-frame base at the incoming r1.
-    // The buffer starts at (r1 & !31) - 0x3FE0 + 0x20.
-    let buffer = GuestLocal::at_frame_unwritten(0u32.wrapping_sub(0x3FC0 + 31), [0u8; 0x3FA0 + 31]);
+    // The runtime already applied the aligned stwux. Padding lets the
+    // host fallback align the same 0x3FA0-byte buffer without a guest frame.
+    let buffer = GuestLocal::at_frame_unwritten(0x20, [0u8; 0x3FA0 + 31]);
     let image = (buffer.as_ptr() as usize + 31) & !31;
     call3(0x8000_4364, image as u32, stored, 0x3FA0);
     copy_words(image, this + 0x20, 0x6A0);

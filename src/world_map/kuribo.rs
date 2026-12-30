@@ -519,11 +519,11 @@ pub unsafe fn run_node_start_finish_sequence_80792a20(this: usize) -> u32 {
                     );
                     kuribo.set_unk_6e0((handle) as i32);
                 }
-                {
-                    let vtable = platform::read_u32(this + DaWmKuribo::OFFSET_VPTR) as usize;
-                    abi_call1!(ptr_at(vtable + 0xB4), this);
-                }
-                abi_call1!(BANM_SET_RATE, this + 0x770);
+                // observed: slot `+0xB4` (0x807929F0) answers the rate in `f1`,
+                // and 0x80792D08 hands it on without reloading `f1`.
+                let vtable = platform::read_u32(this + DaWmKuribo::OFFSET_VPTR) as usize;
+                let rate = call_f32_1(ptr_at(vtable + 0xB4), this as u32);
+                call_f32_u32(BANM_SET_RATE, rate, (this + 0x770) as u32);
                 body.set_forward_speed(platform::read_f32(crate::platform::rel(0x807C_FEA8)));
                 body.set_gravity(platform::read_f32(crate::platform::rel(0x807C_FF5C)));
                 body.set_fall_speed_limit(platform::read_f32(crate::platform::rel(0x807C_FF5C)));

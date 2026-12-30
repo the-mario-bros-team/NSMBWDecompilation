@@ -1016,7 +1016,8 @@ pub fn cvt_fp2unsigned(value: f64) -> i32 {
     if value < 0.0 {
         return 0;
     }
-    if value >= 4_294_967_296.0 {
+    // observed 0x802DCC78: `bge` after the compare, so a NaN gives -1 too.
+    if value.is_nan() || value >= 4_294_967_296.0 {
         return -1;
     }
     let mut scaled = value;
@@ -4898,7 +4899,8 @@ pub unsafe fn str2dec(result: usize, mut text: usize, exponent: u16) {
         length += 1;
         text += 1;
     }
-    let next = platform::read_u8(text);
+    // 0x802DDE4C `extsb`: the rounding character is compared signed.
+    let next = platform::read_u8(text) as i8;
     decimal.set_unk_4(length as u8);
     if next == 0 {
         return;
@@ -13214,11 +13216,11 @@ pub unsafe fn egg_audio_fx_destroy(this: usize, argument: u32) -> u32 {
 pub unsafe fn egg_audio_fx_mgr_construct(this: usize) -> usize {
     // observed: three slots, 0x10 bytes each, built by construct_array with
     // `&LAB_802d4be0` as the constructor and `egg_audio_fx_destruct` as the unwinder.
-    let destructor: unsafe fn(usize, i32) -> usize = egg_audio_fx_destruct;
+
     platform::in_frame(0x802D_C9A0, || construct_array(
         this,
         EFFECT_SLOT_CONSTRUCTOR,
-        destructor as usize,
+        0x802D_4C00,
         EFFECT_SLOT_STRIDE as u32,
         EFFECT_SLOT_COUNT as u32,
     ));
@@ -13257,10 +13259,11 @@ pub unsafe fn egg_audio_fx_mgr_construct(this: usize) -> usize {
 /// conditional free are literal.
 pub unsafe fn egg_audio_fx_mgr_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
-        let destructor: unsafe fn(usize, i32) -> usize = egg_audio_fx_destruct;
+        // 0x802D4F84..0x802D4F8C: the destructor is `egg_audio_fx_destruct`'s
+        // own address, which the array helper calls in guest memory.
         platform::in_frame(0x802D_CA98, || destroy_arr(
             this,
-            destructor as usize,
+            0x802D_4C00,
             EFFECT_SLOT_STRIDE as i32,
             EFFECT_SLOT_COUNT as i32,
         ));
@@ -15279,7 +15282,9 @@ pub unsafe fn egg_exception_exception_callback(view: usize, sequence: usize) -> 
         return 0;
     }
     platform::call0(0x801B_1160);
-    let mut input = crate::platform::GuestLocal::new( [0u32; 2]);
+    // The original's buffer is the frame from +0x8 to the saved registers at
+    // +0xC0: the pad read at 0x801ED3A0 fills far more than the two words used.
+    let mut input = crate::platform::GuestLocal::new( [0u32; 46]);
     if sequence != 0 {
         let mut position: u32 = 0;
         while crate::game::layouts::RecEggExceptionExceptionCallbackSequence::at(sequence as usize).unk_0(position as usize) != 0 {
@@ -17880,7 +17885,8 @@ pub unsafe fn double2hex_802dff64(buf: usize, spec: usize, value: f64) -> usize 
     exponent_format[0] = 1;
     exponent_format[1] = 1;
     exponent_format[5] = b'd';
-    exponent_format[12] = 1;
+    // 0x802E0178: the precision is the word 1, so its last byte is set.
+    exponent_format[15] = 1;
 
     // observed: `rlwinm r5,r0,11,21,31` of the two exponent bytes, i.e. the
     // 11-bit biased exponent; the `and` with the sign mask below clears it to

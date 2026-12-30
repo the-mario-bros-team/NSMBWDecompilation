@@ -513,8 +513,6 @@ pub unsafe fn check_radius_exceeds_vector_80a20810(_this: usize, radius: f32, ve
 /// state tokens are literal; the `s16` truncations are the two `fctiwz` folds.
 pub unsafe fn play_proximity_sound_80a20900(this: usize) {
     let limit = read_f32(crate::platform::rel(0x80B2_B768));
-    let this_x = DBaseActor::at(this).pos().x();
-    let this_y = DBaseActor::at(this).pos().y();
     let mut bit: u8 = 1;
 
     for i in 0..4usize {
@@ -525,6 +523,9 @@ pub unsafe fn play_proximity_sound_80a20900(this: usize) {
                 if call1(platform::read_u32(vtable + crate::game::vslot::DA_PL_BASE_IS_ITEM_KINOPIO) as usize, player as u32) == 0 {
                     let px = DBaseActor::at(player).pos().x();
                     let py = DBaseActor::at(player).pos().y();
+                    // observed 0x80A20980, 0x80A209AC: loaded for each player.
+                    let this_x = DBaseActor::at(this).pos().x();
+                    let this_y = DBaseActor::at(this).pos().y();
                     let mut rec = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 5]);
                     let base = rec.as_mut_ptr() as usize;
                     write_f32(base, (px - this_x).abs());
@@ -550,6 +551,10 @@ pub unsafe fn play_proximity_sound_80a20900(this: usize) {
                         let distance = (call1_f64_ret_f64(0x802B_E470, squared as f64) as f32).abs();
 
                         let handle = call1(0x8006_9530, i as u32);
+                        // observed 0x80A20A0C, 0x80A20A14: the id and the sound
+                        // object are loaded before the position conversion.
+                        let sound_id = ActUnk80a20810::at(this).unk_0();
+                        let sound_object = platform::read_u32(DAT_80429D60);
                         let mut packed = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
                         call2(
                             0x8006_A4B0,
@@ -558,9 +563,9 @@ pub unsafe fn play_proximity_sound_80a20900(this: usize) {
                         );
                         call6(
                             0x8019_95A0,
-                            platform::read_u32(DAT_80429D60),
+                            sound_object,
                             0x43B,
-                            ActUnk80a20810::at(this).unk_0(),
+                            sound_id,
                             packed.as_ptr() as usize as u32,
                             (distance as i32 as i16) as u32,
                             handle,

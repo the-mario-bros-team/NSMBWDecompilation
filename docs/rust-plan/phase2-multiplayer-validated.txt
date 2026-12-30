@@ -1,0 +1,5 @@
+# Additional live PCs beyond the v38 Tier 6 and extended replay lists.
+# NSMBW_RUST_LOCKSTEP_REPLAY=1, NSMBW_RUST_LOCKSTEP_STATS=1, budget 16.
+# t6-4p-pound-pair and t6-4p-pound-all with -Set 0x80060DB0.
+# 3 + 8 validations, zero failed, one inconclusive (extend_irq).
+0x80060db0

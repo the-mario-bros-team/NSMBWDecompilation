@@ -465,3 +465,34 @@ fn e1_sdk_tail_selects_first_or_best_and_preserves_carve_frame() {
     s.mem.write_u32(DATA + 0x2c, 1).unwrap();
     compare(&mut s, TAIL, CARVE);
 }
+
+#[test]
+fn short_receive_rejects_redirected_calls_and_aliased_frames() {
+    let mut s = setup(&DiscFixture::new(), "short-receive");
+    put(&mut s, DATA, &[0, 0, 0, 0, DATA + 32, 2, 1, 1, 11, 22]);
+    s.cpu.gpr[3..6].copy_from_slice(&[DATA, OUT, 0]);
+    // The short wrapper saves r30 and r29 before moving its arguments.
+    put(
+        &mut s,
+        RECEIVE + 0x10,
+        &[0x93c1_0018, 0x93a1_0014, 0x7c7f_1b78, 0x7c9d_2378],
+    );
+    let calls = [
+        (0x20, 0x4bff_ec61),
+        (0x74, 0x4800_384d),
+        (0x88, 0x4bff_ec39),
+    ];
+    for (offset, call) in calls {
+        put(&mut s, RECEIVE + offset, &[call]);
+    }
+    assert!(s.receive_uses_short_prologue());
+    for (offset, call) in calls {
+        put(&mut s, RECEIVE + offset, &[call + 4]);
+        assert!(!s.receive_uses_short_prologue());
+        put(&mut s, RECEIVE + offset, &[call]);
+    }
+    for saved in [SP - 8, SP - 0x28, SP + 4] {
+        s.cpu.gpr[4] = saved ^ 0x4000_0000;
+        assert!(!s.receive_uses_short_prologue());
+    }
+}

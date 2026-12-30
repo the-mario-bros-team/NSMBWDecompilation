@@ -767,7 +767,8 @@ pub unsafe fn nw4r_snd_seq_file_reader_ctor(out: usize, header: u32) {
         return;
     }
     let version = Nw4rSndSeqFileHeader::at(header as usize).unk_6() as u32;
-    if version < RSEQ_MIN_VERSION {
+    // 0x80270D48..0x80270D6C: at least 0x100 and at most 0x100, so exactly 0x100.
+    if version != RSEQ_MIN_VERSION {
         return;
     }
 
@@ -2283,9 +2284,11 @@ pub unsafe fn nw4r_snd_seq_player_invalidate_data(this: usize, low: u32, high: u
                             platform::call1(FUN_80273100, current);
 
                             let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
+                            // observed 0x80271B08: the track is loaded again after 0x80273100.
+                            let track = Nw4rSndDetailSeqPlayerTrackSlot::at(base as usize).track();
                             let vtable = platform::read_u32(manager) as usize;
                             let destroy = Nw4rSndDetailSeqTrackAllocatorUnk0::at(vtable).free_track() as usize;
-                            platform::call2(destroy, manager as u32, current);
+                            platform::call2(destroy, manager as u32, track);
 
                             Nw4rSndDetailSeqPlayerTrackSlot::at(base as usize).set_track(0);
                             unlock_seq_manager();
@@ -5793,7 +5796,8 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_init(dst: usize, src: usize) {
         return;
     }
     let version = crate::game::layouts::RecNw4rSndSoundArchiveFileReaderInitSrc::at(src as usize).unk_6() as u32;
-    if version < 0x100 {
+    // observed 0x80275D94..0x80275DB8: 0x100 <= version <= 0x104.
+    if version < 0x100 || version > 0x104 {
         return;
     }
 
@@ -8247,7 +8251,7 @@ pub unsafe fn nw4r_snd_sound_archive_loader_load_group(
     Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
 
     let mut info = crate::platform::GuestLocal::new( [0u32; 6]);
-    if platform::call3(FN_80275800, handle as u32, id, info.as_mut_ptr() as u32) == 0 {
+    if platform::call3(FN_80275800, Nw4rSndDetailSoundArchiveLoader::at(this).unk_18(), id, info.as_mut_ptr() as u32) == 0 {
         destroy_archive_stream(stream);
         platform::call1(MUTEX_UNLOCK, mutex);
         return 0;
@@ -8259,7 +8263,7 @@ pub unsafe fn nw4r_snd_sound_archive_loader_load_group(
         }
     } else {
         let second =
-            platform::call4(FN_80275BA0, handle as u32, id, (this + Nw4rSndDetailSoundArchiveLoader::OFFSET_UNK_1C) as u32, 0x200) as usize;
+            platform::call4(FN_80275BA0, Nw4rSndDetailSoundArchiveLoader::at(this).unk_18(), id, (this + Nw4rSndDetailSoundArchiveLoader::OFFSET_UNK_1C) as u32, 0x200) as usize;
         if second == 0 {
             destroy_archive_stream(stream);
             platform::call1(MUTEX_UNLOCK, mutex);
@@ -13082,7 +13086,8 @@ pub unsafe fn nw4r_snd_strm_file_loader_load_file_header(handle: usize, out: usi
     if header[0] != RSTM_MAGIC {
         return 0;
     }
-    if (RecNw4rSndStrmFileLoaderLoadFileHeaderBase::at(base).unk_6() as u32) < RSTM_MIN_VERSION {
+    // 0x8027C2A4..0x8027C2C8: at least 0x100 and at most 0x100, so exactly 0x100.
+    if (RecNw4rSndStrmFileLoaderLoadFileHeaderBase::at(base).unk_6() as u32) != RSTM_MIN_VERSION {
         return 0;
     }
     if limit < header[6] {
@@ -13096,7 +13101,7 @@ pub unsafe fn nw4r_snd_strm_file_loader_load_file_header(handle: usize, out: usi
     }
 
     if Nw4rSndStrmFileHeader::at(out).unk_0() == RSTM_MAGIC
-        && (Nw4rSndStrmFileHeader::at(out).version() as u32) >= RSTM_MIN_VERSION
+        && (Nw4rSndStrmFileHeader::at(out).version() as u32) == RSTM_MIN_VERSION
     {
         Nw4rSndDetailStrmFileLoader::at(handle).set_file_header(out as u32);
         let section = out.wrapping_add(Nw4rSndStrmFileHeader::at(out).head_block_offset() as usize);
@@ -13283,7 +13288,8 @@ pub unsafe fn nw4r_snd_strm_file_loader_read_adpc_block_data(
     }
 
     let mut index = 0usize;
-    while index < count as usize {
+    // 0x8027C6C8 `ble`: a count that is negative as i32 copies nothing.
+    while (index as i32) < (count as i32) {
         RecNw4rSndStrmFileLoaderReadAdpcBlockDataFirst::at(first).set_unk_0(index, buffer[index * 2]);
         RecNw4rSndStrmFileLoaderReadAdpcBlockDataSecond::at(second).set_unk_0(index, buffer[index * 2 + 1]);
         index += 1;
@@ -16342,6 +16348,8 @@ pub unsafe fn nw4r_snd_strm_player_load_stream_data(
             position,
             0,
         );
+        // observed 0x8027DA64: the table is loaded again after the first virtual call.
+        let vtable = Nw4rUtFileStream::at(source).unk_0() as usize;
         let read = platform::call3(
             Nw4rUtFileStreamUnk0::at(vtable).read() as usize,
             source as u32,
@@ -17745,14 +17753,16 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pan_dpl2(
     let neg_high = -high;
     let neg_low = -low;
 
-    if neg_high <= value {
+    // observed: `fcmpo` + `bge` at all six steps (`0x8027475C` and on), so a NaN
+    // angle goes through to the last arm.
+    if !(value < neg_high) {
         let edge = platform::read_f32(SDA2_EA6C) as f64;
-        if edge <= value {
-            if neg_low <= value {
-                if low <= value {
+        if !(value < edge) {
+            if !(value < neg_low) {
+                if !(value < low) {
                     let split = platform::read_f32(SDA2_EA78) as f64;
-                    if split <= value {
-                        if high <= value {
+                    if !(value < split) {
+                        if !(value < high) {
                             let end = platform::read_f32(SDA2_EA68) as f64;
                             if high == end {
                                 slope = platform::read_f32(SDA2_EA74) as f64;
@@ -19231,7 +19241,8 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_volume_and_priority(
 
     platform::write_f32(out_level, level);
     let faded = (1.0 - level) * counter as f32;
-    platform::write_i32(out_count, -(faded as i32));
+    // `fctiwz` then `neg`: a NaN gives 0x80000000.
+    platform::write_i32(out_count, (crate::rel_fill::fctiwz(faded) as i32).wrapping_neg());
 }
 
 // ===========================================================================

@@ -1453,7 +1453,8 @@ pub unsafe fn trkget_next_event(dst: usize) -> u32 {
         let head = platform::read_u32(EVENT_HEAD);
         let slot = (EVENT_SLOTS as u32).wrapping_add(head.wrapping_mul(0xC));
         let _ = platform::call3(FN_802E8F7C, dst as u32, slot, 0xC);
-        let head_next = head.wrapping_add(1);
+        // 0x802E9AB8: the head is loaded again after the copy.
+        let head_next = platform::read_u32(EVENT_HEAD).wrapping_add(1);
         platform::write_u32(EVENT_HEAD, head_next);
         let count = platform::read_i32(EVENT_COUNT);
         platform::write_i32(EVENT_COUNT, count.wrapping_sub(1));
@@ -3930,12 +3931,13 @@ pub unsafe fn trkappend_buffer_ui8(buf: usize, src: usize, count: u32) -> i32 {
 /// literal.
 pub unsafe fn trkappend_buffer_ui32(buf: usize, words: usize, count: u32) -> i32 {
     let buf_view = TRKBuffer::at(buf);
-    let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let mut status = 0_i32;
     let mut i = 0_u32;
     // observed 0x802EAE08: the loop stops at the first non-zero status, and the
     // count compare is `cmpw` (signed).
     while status == 0 && (i as i32) < (count as i32) {
+        // 802EAD68 loads the byte order again for every word.
+        let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
         let value = platform::read_u32(words.wrapping_add(i as usize * 4));
         let bytes = crate::platform::GuestLocal::new( if big_endian {
             value.to_be_bytes()
@@ -10603,7 +10605,9 @@ pub unsafe fn ieee754_atan2(y: f64, x: f64) -> f64 {
         }
         result
     } else {
-        y + x
+        // 0x802E4C68: fadd f1,f2,f1 selects x first if both are NaNs.
+        let nan = if x.is_nan() { x } else { y };
+        f64::from_bits(nan.to_bits() | (1 << 51))
     }
 }
 
@@ -12140,7 +12144,11 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
 
     let mut dtoa_in = crate::platform::GuestLocal::new( [0_u8; 4]);
     dtoa_in[3] = 0x20;
-    let mut out = crate::platform::GuestLocal::new( [0_u8; 48]);
+    // observed: the decimal record (r1+0xC) and the 512 bytes of scratch text
+    // (r1+0x38) lie next to each other, so one local holds both: a text longer
+    // than the scratch runs down into the record, as in the original.
+    const TEXT: usize = 0x2C;
+    let mut out = crate::platform::GuestLocal::new( [0_u8; TEXT + 512]);
     // observed 0x802E321C: the value stays in `f1` for the dtoa call.
     call_f64_2(
         0x802D_E370,
@@ -12202,11 +12210,11 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
 
     // The narrow scratch buffer the finished text is built in; `local_23f` is
     // its digit area and `auStack_218` its body.
-    let mut tmp = crate::platform::GuestLocal::new( [0_u8; 512]);
-    let mut cursor = tmp.len() - 1;
-    tmp[cursor] = 0;
+    let mut cursor = TEXT + 512 - 1;
+    out[cursor] = 0;
 
-    let mut conv = spec_view.conversion_char() as u8;
+    // observed: 0x802E34D0 compares the whole halfword.
+    let mut conv = if conv_wide < 0x100 { conv_wide as u8 } else { 0 };
     let mut exponent =
         i16::from_be_bytes([out[2], out[3]]) as i32 + out[4] as i32 - 1;
     let stored = (exponent as i16).to_be_bytes();
@@ -12241,7 +12249,7 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
     } else if conv == b'e' || conv == b'E' {
         exponent_form = true;
     } else if conv != b'f' && conv != b'F' {
-        return widen(tmp.as_ptr().add(cursor) as u32, buf_end);
+        return widen(out.as_ptr().add(cursor) as u32, buf_end);
     }
 
     let precision = spec_view.precision();
@@ -12261,15 +12269,17 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
             let digit = (exp % 10) as u8;
             exp /= 10;
             cursor -= 1;
-            tmp[cursor] = digit + b'0';
+            out[cursor] = digit + b'0';
             count += 1;
         }
         cursor -= 1;
-        tmp[cursor] = exp_sign;
+        out[cursor] = exp_sign;
         cursor -= 1;
-        tmp[cursor] = conv;
+        out[cursor] = conv;
 
-        let written = (tmp.len() - 1 - cursor) as i32;
+        // observed: 0x802E364C..0x802E3660 subtracts the text pointer from the start of
+        // the scratch, not from its end, so the sum is never too large.
+        let written = TEXT as i32 - cursor as i32;
         if 0x1FD < precision + written {
             return 0;
         }
@@ -12280,7 +12290,7 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
                 pad != 0
             } {
                 cursor -= 1;
-                tmp[cursor] = b'0';
+                out[cursor] = b'0';
             }
         }
         // observed 0x802E36B0..0x802E36BC: only digits `1..count` are copied.
@@ -12289,31 +12299,31 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
         for _ in 1..digits {
             src -= 1;
             cursor -= 1;
-            tmp[cursor] = out[src];
+            out[cursor] = out[src];
         }
         if precision != 0 || spec_view.alternate_form() != 0 {
             cursor -= 1;
-            tmp[cursor] = decimal_point;
+            out[cursor] = decimal_point;
         }
         cursor -= 1;
-        tmp[cursor] = out[5];
+        out[cursor] = out[5];
         if out[0] != 0 {
             cursor -= 1;
-            tmp[cursor] = b'-';
+            out[cursor] = b'-';
         } else {
             match spec_view.sign() {
                 1 => {
                     cursor -= 1;
-                    tmp[cursor] = b'+';
+                    out[cursor] = b'+';
                 }
                 2 => {
                     cursor -= 1;
-                    tmp[cursor] = b' ';
+                    out[cursor] = b' ';
                 }
                 _ => {}
             }
         }
-        widen(tmp.as_ptr().add(cursor) as u32, buf_end)
+        widen(out.as_ptr().add(cursor) as u32, buf_end)
     } else {
         let mut fraction =
             out[4] as i32 - i16::from_be_bytes([out[2], out[3]]) as i32 - 1;
@@ -12343,36 +12353,36 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
         let mut copied = 0_i32;
         for _ in 0..(precision - fraction) {
             cursor -= 1;
-            tmp[cursor] = b'0';
+            out[cursor] = b'0';
         }
         while copied < fraction && (copied as usize) < available {
             src -= 1;
             cursor -= 1;
-            tmp[cursor] = out[src];
+            out[cursor] = out[src];
             copied += 1;
         }
         for _ in copied..fraction {
             cursor -= 1;
-            tmp[cursor] = b'0';
+            out[cursor] = b'0';
         }
 
         if precision != 0 || spec_view.alternate_form() != 0 {
             cursor -= 1;
-            tmp[cursor] = decimal_point;
+            out[cursor] = decimal_point;
         }
         if whole == 0 {
             cursor -= 1;
-            tmp[cursor] = b'0';
+            out[cursor] = b'0';
         } else {
             for _ in 0..(whole - available as i32) {
                 cursor -= 1;
-                tmp[cursor] = b'0';
+                out[cursor] = b'0';
             }
             let take = whole - (whole - available as i32).max(0);
             for _ in 0..take {
                 src -= 1;
                 cursor -= 1;
-                tmp[cursor] = out[src];
+                out[cursor] = out[src];
             }
         }
 
@@ -12380,19 +12390,19 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
             match spec_view.sign() {
                 1 => {
                     cursor -= 1;
-                    tmp[cursor] = b'+';
+                    out[cursor] = b'+';
                 }
                 2 => {
                     cursor -= 1;
-                    tmp[cursor] = b' ';
+                    out[cursor] = b' ';
                 }
                 _ => {}
             }
         } else {
             cursor -= 1;
-            tmp[cursor] = b'-';
+            out[cursor] = b'-';
         }
-        widen(tmp.as_ptr().add(cursor) as u32, buf_end)
+        widen(out.as_ptr().add(cursor) as u32, buf_end)
     }
 }
 
@@ -13486,8 +13496,9 @@ unsafe fn fetch_wide_integer(ap: u32, type_code: u8, signed: bool) -> (u32, u32)
 /// padding loop and the `%n` store match it instruction for instruction. The
 /// conversions now call the bodies in this file ([`double2hex_802e2c8c`],
 /// [`float2str_802e3208`], [`long2str_802e278c`], [`longlong2str_802e29d0`]) instead of absolute
-/// addresses. `// inferred:` the narrow `%s` branch reads its first byte from
-/// the string pointer (the export names a stale register there) and the two
+/// addresses. The narrow `%#s` length is read through a stale register, as in
+/// the original (before the first conversion that register is the caller's; the
+/// scratch buffer stands in for it), and the two
 /// `mbstowcs` / `mbtowc` helpers stay call-by-address targets because they sit
 /// outside this bucket.
 pub unsafe fn wpformatter(
@@ -13505,6 +13516,8 @@ pub unsafe fn wpformatter(
     let base = scratch.as_mut_ptr() as usize;
     let scratch_end = base + 1024; // the export's `auStack_52 + 2`
     let text_end = base + 1022; // the export's `auStack_52`: the NUL slot
+    // r25 in the original: it keeps its value from one conversion to the next.
+    let mut text = base;
 
     loop {
         if platform::read_u16(cursor as usize) == 0 {
@@ -13540,7 +13553,6 @@ pub unsafe fn wpformatter(
         let width = i32::from_be_bytes([spec[8], spec[9], spec[10], spec[11]]);
         let precision = i32::from_be_bytes([spec[12], spec[13], spec[14], spec[15]]);
 
-        let mut text;
         let mut len;
 
         match conv {
@@ -13621,7 +13633,7 @@ pub unsafe fn wpformatter(
             }
             0x63 => {
                 // 'c': the wide modifier stores the unit directly, the narrow
-                // one goes through `mbtowc` (`0x802DED94`).
+                // one goes through `mbtowc` (`0x802DED7C`).
                 let slot = platform::call2(FN_802DC6B8, ap, 1) as usize;
                 if type_code == 5 {
                     scratch[0] = platform::read_u32(slot) as u16;
@@ -13629,9 +13641,11 @@ pub unsafe fn wpformatter(
                     len = 1;
                 } else {
                     let mut mb = crate::platform::GuestLocal::new( [0_u8; 2]);
-                    mb[0] = platform::read_u8(slot);
+                    // 0x802E40F8..0x802E4100: the argument is a word, and its
+                    // low byte is the character.
+                    mb[0] = platform::read_u32(slot) as u8;
                     len = platform::call3(
-                        0x802D_ED94,
+                        0x802D_ED7C,
                         base as u32,
                         mb.as_ptr() as u32,
                         1,
@@ -13648,6 +13662,7 @@ pub unsafe fn wpformatter(
                 }
                 let slot = platform::call2(FN_802DC6B8, ap, 1) as usize;
                 let out = platform::read_u32(slot) as usize;
+                text = out;
                 match type_code {
                     0 | 3 | 7 | 8 => platform::write_i32(out, count),
                     2 => platform::write_u16(out, count as u16),
@@ -13669,7 +13684,7 @@ pub unsafe fn wpformatter(
                         return -1;
                     }
                     let wide = if argument == 0 {
-                        EMPTY_WIDE_8042_9BB0
+                        0x8035_1344 // the empty wide string (0x802E3EA8)
                     } else {
                         argument
                     };
@@ -13705,7 +13720,6 @@ pub unsafe fn wpformatter(
                     } else {
                         argument
                     };
-                    let mut source = narrow;
                     let wanted = if alternative == 0 {
                         if precision_given == 0 {
                             platform::call1(FN_802DC69C, narrow as u32) as i32
@@ -13723,12 +13737,10 @@ pub unsafe fn wpformatter(
                             }
                         }
                     } else {
-                        // `// inferred:` a counted string: the first byte is
-                        // the length, and the text starts after it (the export
-                        // names a stale register for the read, but its narrow
-                        // twin at `0x802E0BF0` advances the pointer).
-                        let mut first = platform::read_u8(narrow) as i32;
-                        source = narrow + 1;
+                        // observed 0x802E3F84: an original mistake. The length
+                        // is read through r25, the text pointer the previous
+                        // conversion left, and the string is not advanced.
+                        let mut first = (platform::read_u16(text) & 0xFF) as i32;
                         if precision_given != 0 && precision < first {
                             first = precision;
                         }
@@ -13737,7 +13749,7 @@ pub unsafe fn wpformatter(
                     let produced = platform::call3(
                         0x802D_EDFC,
                         base as u32,
-                        source as u32,
+                        narrow as u32,
                         wanted as u32,
                     ) as i32;
                     if produced < 0 {
@@ -14594,7 +14606,9 @@ pub unsafe fn kernel_rem_pio2(
     // Indexed loads use signed displacements from the four original frame slots.
     // The cancellation scan at 0x802E6B80 can walk below iq[0] into
     // the saved precision (sp+8) and the stwu back chain (sp+0).
-    let locals = platform::GuestLocal::at_frame_unwritten(0, [0u32; 144]);
+    // Up to +0x254: the arrays end at +0x240, the two int-to-double slots follow
+    // (0x802E68B0, 0x802E6BCC).
+    let locals = platform::GuestLocal::at_frame_unwritten(0, [0u32; 149]);
     let sp = locals.as_mut_ptr() as u32;
     platform::write_u32(sp as usize, sp.wrapping_add(0x370));
     platform::write_u32(sp as usize + 8, prec as u32);

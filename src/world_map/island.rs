@@ -937,10 +937,14 @@ pub unsafe fn da_wm_island_calc_model(actor: usize) {
     let depth_scale = da_wm_island_calc_depth_scale(actor);
     let factor = island.scale_factor();
     let actor_scale = base.scale();
+    let scaled = |axis: f32| {
+        let depth = platform::fmuls(axis as f64, depth_scale as f64);
+        platform::fmuls(depth as f64, factor as f64)
+    };
     let mut scale = crate::platform::GuestLocal::new([
-        actor_scale.x() * depth_scale * factor,
-        actor_scale.y() * depth_scale * factor,
-        actor_scale.z() * depth_scale * factor,
+        scaled(actor_scale.x()),
+        scaled(actor_scale.y()),
+        scaled(actor_scale.z()),
     ]);
     abi_call2!(0x8016_A150, island.model_addr(), scale.as_mut_ptr() as u32); // scnLeaf_c::setScale
     let draw_scale = island.draw_scale();

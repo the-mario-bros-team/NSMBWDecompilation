@@ -1574,8 +1574,9 @@ pub unsafe fn rebuild_camera_bounds_box_807bffa0(this: usize) -> u32 {
 
     // observed: area record stride 0x16518, slot count at +0x33A0.
     let area = scene + world_scene.unk_338c() as usize * 0x16518;
-    let count = Rec807bffa0Area::at(area).unk_33a0();
-    for index in 0..count.max(0) as usize {
+    let mut index = 0usize;
+    // observed: 0x807C00A4 loads the count again after every point.
+    while (index as i32) < Rec807bffa0Area::at(area).unk_33a0() {
         if abi_call2!(crate::platform::rel(0x807C_0B20), this, index as u32) != 0 {
             let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
             abi_call3!(
@@ -1586,6 +1587,7 @@ pub unsafe fn rebuild_camera_bounds_box_807bffa0(this: usize) -> u32 {
             );
             abi_call2!(crate::platform::rel(0x807C_0330), this, point.as_ptr() as u32);
         }
+        index += 1;
     }
 
     if abi_call1!(crate::platform::rel(0x807C_13A0), this) != 0 {
@@ -1594,9 +1596,11 @@ pub unsafe fn rebuild_camera_bounds_box_807bffa0(this: usize) -> u32 {
         let mut origin = crate::platform::GuestLocal::new( [0.0f32; 3]);
         let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
         abi_call2!(0x800F_1040, camera, origin.as_mut_ptr() as u32);
+        // observed: 0x807C00D8 loads the map index again, 0x807C00FC the player.
+        let camera = scene + world_scene.unk_338c() as usize * 0xBF8 + 0x1A0;
         abi_call2!(0x800F_1160, camera, probe.as_mut_ptr() as u32);
         abi_call2!(crate::platform::rel(0x807C_0330), this, probe.as_ptr() as u32);
-        let display = wm_player.unk_29c() as usize;
+        let display = DaWmPlayer::at(platform::read_u32(0x8042_A1A0) as usize).unk_29c() as usize;
         let display_obj = WmPlayerUnk29c::at(display);
         let kind = display_obj.unk_8();
         if kind == 2 || kind == 4 {

@@ -3083,15 +3083,15 @@ pub unsafe fn arc_object_read_entry(
 
     if offset != 0 {
         // observed: the original probe buffer is a 32-byte stack block passed
-        // to both the DVD read and the cache invalidate; keep its alignment.
-        #[repr(align(32))]
-        struct Probe([u8; 0x20]);
-        let mut probe = Probe([0u8; 0x20]);
+        // to both the DVD read and the cache invalidate; keep its alignment
+        // (`0x802B8058`: `addi r0,r1,71`, then the low five bits cleared).
+        let probe_storage = crate::platform::GuestLocal::new([0u8; 0x40]);
+        let probe = (probe_storage.as_mut_ptr() as u32).wrapping_add(0x1F) & 0xFFFF_FFE0;
         loop {
             let read = platform::call5(
                 DVD_READ,
                 (this + ARC_OBJECT_FILE) as u32,
-                probe.0.as_mut_ptr() as u32,
+                probe,
                 0x20,
                 offset,
                 2,
@@ -3107,7 +3107,7 @@ pub unsafe fn arc_object_read_entry(
             }
             platform::call0(VI_WAIT_FOR_RETRACE);
         }
-        platform::call2(CACHE_INVALIDATE, probe.0.as_mut_ptr() as u32, 0x20);
+        platform::call2(CACHE_INVALIDATE, probe, 0x20);
     }
 
     let length = aligned.wrapping_sub(offset);
@@ -5547,8 +5547,9 @@ pub unsafe fn nw4r_snd_dvd_sound_archive_open(this: usize, path: usize) -> u32 {
         return 0;
     }
     Nw4rSndDvdSoundArchive::at(this).set_unk_188(1);
-    let mut header = crate::platform::GuestLocal::new( [0u8; 80]);
-    let header_addr = header.as_mut_ptr() as usize;
+    // 0x80269120..0x80269128: the buffer is rounded up to 32 bytes for the DVD read.
+    let mut header = crate::platform::GuestLocal::new( [0u8; 96]);
+    let header_addr = (header.as_mut_ptr() as usize + 31) & !31;
     let read = platform::call5(DVD_READ, (this + ARCHIVE_FILE) as u32, header_addr as u32, 0x40, 0, 2);
     if read != 0x40 {
         return 0;
@@ -6989,6 +6990,8 @@ pub unsafe fn egg_configuration_data_init_memory(root: usize) {
     }
 
     let parent = EGGConfigurationDataRoot::at(root).unk_34();
+    // 802BA9B0 loads the MEM1 heap from the root again.
+    let mem1_heap = EGGConfigurationDataRoot::at(root).unk_18();
     let system_heap = platform::in_frame(0x802B_9430, || egg_exp_heap_create_802b9430(parent, mem1_heap as usize, 0));
     EGGConfigurationDataRoot::at(root).set_unk_24(system_heap);
     EGGConfigurationDataSystemHeap::at(system_heap as usize).set_unk_34(STR_EGGROOT_SYSTEM as u32);
@@ -13691,7 +13694,7 @@ pub unsafe fn nw4r_snd_detail_axfx_impl_restore_alloc(_writer: usize, callback: 
     platform::read_u32(SDA_WRITER_COUNT)
 }
 
-/// Writes the four-byte length prefix and accounts for one aligned chunk.
+/// Allocates an AX effect buffer and accounts for one aligned chunk.
 ///
 /// # Original
 /// - Ghidra: `FUN_802653d0` at `0x802653D0` (96 bytes)
@@ -13705,13 +13708,14 @@ pub unsafe fn nw4r_snd_detail_axfx_impl_restore_alloc(_writer: usize, callback: 
 ///   `+0x04` word counts the chunks and the `r13 - 0x4984` word counts bytes.
 ///
 /// # Arguments
-/// - `len`: length written into the four-byte prefix.
+/// - `len`: requested byte count.
 ///
 /// # Returns
-/// Nothing.
+/// The frame heap allocation in r3, including zero on failure. The instructions
+/// after the call at 0x802653F4 leave r3 intact for the AXFX callback's caller.
 ///
 /// # Side effects
-/// Writes four bytes through `0x801D4C40`, increments the chunk count, and adds
+/// Requests four-byte alignment, increments the chunk count, and adds
 /// `(len + 3) & ~3` to the byte counter.
 ///
 /// # Safety
@@ -13720,15 +13724,16 @@ pub unsafe fn nw4r_snd_detail_axfx_impl_restore_alloc(_writer: usize, callback: 
 /// # Confidence
 /// medium - the double dereference, the aligned add and both counters are
 /// literal; the writer field roles are inferred.
-pub unsafe fn nw4r_snd_detail_axfx_impl_alloc(len: u32) {
+pub unsafe fn nw4r_snd_detail_axfx_impl_alloc(len: u32) -> u32 {
     let writer = platform::read_u32(SDA_WRITER) as usize;
     let handle = Nw4rSndDetailAxfxImplWriter::at(writer).unk_0();
-    platform::call3(FN_801D4C40, handle, len, 4);
+    let buffer = platform::call3(FN_801D4C40, handle, len, 4);
     let chunks = Nw4rSndDetailAxfxImplWriter::at(writer).unk_4().wrapping_add(1);
     Nw4rSndDetailAxfxImplWriter::at(writer).set_unk_4(chunks);
     let aligned = len.wrapping_add(3) & 0xFFFF_FFFC;
     let total = platform::read_u32(SDA_WRITER_COUNT).wrapping_add(aligned);
     platform::write_u32(SDA_WRITER_COUNT, total);
+    buffer
 }
 
 /// Parses a block header into `this` and clears the `+0x0C` word.
@@ -17042,9 +17047,8 @@ pub unsafe fn nw4r_snd_detail_frame_heap_destroy(this: usize) {
         }
         platform::call2(FN_80229190, (this + 0x04) as u32, descriptor as u32);
     }
-    let handle = Nw4rSndDetailFrameHeap::at(this).unk_0();
-    platform::call2(FN_801D4D60, handle, 3);
-    platform::call1(FN_801D4C10, handle);
+    platform::call2(FN_801D4D60, Nw4rSndDetailFrameHeap::at(this).unk_0(), 3);
+    platform::call1(FN_801D4C10, Nw4rSndDetailFrameHeap::at(this).unk_0());
     Nw4rSndDetailFrameHeap::at(this).set_unk_0(0);
 }
 
@@ -19608,44 +19612,44 @@ pub unsafe fn nw4r_snd_detail_channel_init_param(this: usize, a: u32, b: u32) {
 /// - Ghidra: `FUN_80269f00` at `0x80269F00` (264 bytes)
 /// - Symbol: `nw4r::snd::detail::FrameHeap::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80269f00_FUN_80269f00.c`
-/// - observed: `if (this == 0) return; if (*this != 0) { while (this[1] != 0) {
+/// - observed: `if (this == 0) return 0; if (*this != 0) { while (this[1] != 0) {
 ///   inner = this[3]; if (inner != 0) { link = inner + 0xc;
 ///   while (link != inner[3]) { link = link[1]; if (link != 0 &&
 ///   link[4] != 0) (**(link[4]))(link[2], link[3], link[5]); }
 ///   if (inner + 8 != 0) FUN_80229030(inner + 8, 0); }
 ///   FUN_80229190(this + 1, inner); } FUN_801d4d60(*this, 3);
 ///   FUN_801d4c10(*this); *this = 0; } if (this + 1 != 0)
-///   FUN_80229030(this + 1, 0); if (0 < flag) FUN_802b9280(this);`
+///   FUN_80229030(this + 1, 0); if (0 < flag) FUN_802b9280(this); return this;`
 ///
 /// # Arguments
 /// - `this`: stream record, or 0.
 /// - `free_flag`: `> 0` frees the record after the drain.
 ///
 /// # Returns
-/// Nothing.
+/// The original guest address in r3 (`0x80269FF0`), including 0 for a null record.
 ///
 /// # Side effects
 /// Walks every inner list node, calls its `+0x10` slot, releases both lists,
 /// clears the heap word and optionally frees the record.
 ///
 /// # Safety
-/// `this` must be a live record whose inner nodes carry valid slots.
+/// A nonzero `this` must be a live record whose inner nodes carry valid slots.
 ///
 /// # Confidence
 /// medium - the drain, the list releases and the free guard are literal; the
 /// save-pair order `(record, flag)` is inferred.
-pub unsafe fn nw4r_snd_detail_frame_heap_dtor(this: usize, free_flag: i32) {
+pub unsafe fn nw4r_snd_detail_frame_heap_dtor(this: usize, free_flag: i32) -> u32 {
     if this == 0 {
-        return;
+        return 0;
     }
     let heap = Nw4rSndDetailFrameHeap::at(this).unk_0() as usize;
     if heap != 0 {
         while Nw4rSndDetailFrameHeap::at(this).unk_4() != 0 {
             let inner = Nw4rSndDetailFrameHeap::at(this).unk_c() as usize;
             if inner != 0 {
-                let head = Nw4rSndDetailFrameHeapInner::at(inner).unk_c() as usize;
                 let mut link = inner + 0x0C;
-                while link != head {
+                // 0x80269F7C: the list head is loaded again on every pass.
+                while link != Nw4rSndDetailFrameHeapInner::at(inner).unk_c() as usize {
                     link = Nw4rSndDetailFrameHeapLink::at(link as usize).unk_4() as usize;
                     if link != 0 {
                         let slot = Nw4rSndDetailFrameHeapLink::at(link as usize).unk_10() as usize;
@@ -19663,14 +19667,15 @@ pub unsafe fn nw4r_snd_detail_frame_heap_dtor(this: usize, free_flag: i32) {
             }
             platform::call2(FN_80229190, (this + 4) as u32, inner as u32);
         }
-        platform::call2(FN_801D4D60, heap as u32, 3);
-        platform::call1(FN_801D4C10, heap as u32);
+        platform::call2(FN_801D4D60, Nw4rSndDetailFrameHeap::at(this).unk_0(), 3);
+        platform::call1(FN_801D4C10, Nw4rSndDetailFrameHeap::at(this).unk_0());
         Nw4rSndDetailFrameHeap::at(this).set_unk_0(0);
     }
     platform::call2(FN_80229030, (this + 4) as u32, 0);
     if free_flag > 0 {
         platform::call1(FN_802B9280, this as u32);
     }
+    this as u32
 }
 
 /// Rebuilds a stream record's heap block and inner list.
@@ -19712,9 +19717,9 @@ pub unsafe fn nw4r_snd_detail_frame_heap_create(this: usize, base: u32, extra: u
         while Nw4rSndDetailFrameHeap::at(this).unk_4() != 0 {
             let inner = Nw4rSndDetailFrameHeap::at(this).unk_c() as usize;
             if inner != 0 {
-                let head = Nw4rSndDetailFrameHeapInner::at(inner).unk_c() as usize;
                 let mut link = inner + 0x0C;
-                while link != head {
+                // 0x8026A094: the list head is loaded again on every pass.
+                while link != Nw4rSndDetailFrameHeapInner::at(inner).unk_c() as usize {
                     link = ArcUnk8026a010LinkArr::at(link).unk_4() as usize;
                     if link != 0 {
                         let slot = ArcUnk8026a010LinkArr::at(link).unk_10() as usize;
@@ -19732,8 +19737,8 @@ pub unsafe fn nw4r_snd_detail_frame_heap_create(this: usize, base: u32, extra: u
             }
             platform::call2(FN_80229190, (this + 4) as u32, inner as u32);
         }
-        platform::call2(FN_801D4D60, heap as u32, 3);
-        platform::call1(FN_801D4C10, heap as u32);
+        platform::call2(FN_801D4D60, Nw4rSndDetailFrameHeap::at(this).unk_0(), 3);
+        platform::call1(FN_801D4C10, Nw4rSndDetailFrameHeap::at(this).unk_0());
         Nw4rSndDetailFrameHeap::at(this).set_unk_0(0);
     }
     let end = base.wrapping_add(extra);
@@ -47858,7 +47863,8 @@ pub unsafe fn egg_post_effect_mask_dof_set_up_gradation(this: usize) {
             let x = i & 0xFFFF;
             egg_cpu_texture_set_color(pane, x, 0, (first.as_mut_ptr() as *mut u32) as u32);
             egg_cpu_texture_set_color(pane, x, 1, (first.as_mut_ptr() as *mut u32) as u32);
-            let mirror = (last.wrapping_sub(x)) & 0xFFFF;
+            // 0x802CFD70 and 0x802CFE4C: mirrored over the whole width, not the half.
+            let mirror = (count.wrapping_sub(1).wrapping_sub(x)) & 0xFFFF;
             egg_cpu_texture_set_color(pane, mirror, 0, (second.as_mut_ptr() as *mut u32) as u32);
             egg_cpu_texture_set_color(pane, mirror, 1, (second.as_mut_ptr() as *mut u32) as u32);
 
