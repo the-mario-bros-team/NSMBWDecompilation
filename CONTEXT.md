@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: guest runtime access and GX vertex transforms
+- Codex, since 2026-12-30: guest memory scopes and RAM range lookup
   on `local/v38-verification` only. No course sweeps or game body changes.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -95,6 +95,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   positions and GX output diverge between these two modes.
   A shortcut for two resource checks took 51.26 s and was discarded.
   The separate word-return experiment also regressed and was discarded.
+  Specializing the common vertex transform took 48.95 s (2.16x)
+  against 51.11 s on a fresh run of the previous release.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -463,6 +465,34 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, vertex transforms.**
+  - In a sample of one in 256 draws from field 3600, 63,352 of
+    72,323 vertices shared the unlit layout with a base texture and
+    two normalized texture projections from the normal. Select it
+    once per draw when the matrices are shared. Use the same
+    arithmetic and keep the general path for all other layouts.
+  - An initial specialization changed some NaN payloads. Retry a draw
+    with the general loop before publishing vertices when positions or
+    texture coordinates contain a NaN. Keeping the matrix reader inline
+    also removed 54 payload differences in the general loop. Compared
+    35,388,180 float values both together and as separate libraries.
+    A second seed matched all 141,556,572 values. The seven-vertex
+    test fell from 37.74 to 21.54 ns per vertex over 12 samples each.
+  - Four alternating pairs per 241-field section, without hashes.
+    From 3600 median emulation fell from 1453.68 to 1314.75 ms,
+    with graphics wait down from 180.23 to 25.47 ms. From 7600 the
+    median rose from 1278.80 to 1283.49 ms. Together the eight
+    timings fell 4.66%. All 13 and 73 training hash pairs matched.
+    Rust passed 10,864 tests with eight ignored. The 13 adapter
+    and batch checks passed and source integrity found no issues.
+  - Full muted replay through field 9700 with a fresh compiler
+    profile took 48.953 s, down from 51.107 s on the installed
+    release. Field intervals totaled 65.850 s versus 68.030 s.
+    Graphics wait fell from 3.000 to 0.687 s. Transform time
+    fell from 16.966 to 12.538 s. Decoding rose from 11.602 to
+    12.666 s. The workers overlap. All 98 RAM and GX pairs,
+    423 player samples, 2,103,819,601 instructions and work counts
+    matched, with no skips and 33 fields over 16.67 ms.
 - **2026-12-30, Codex, nested word calls.**
   - Repeated the installed release through 9700 in 51.107 s. Measured
     an integer-only return through the runtime, staging arguments in

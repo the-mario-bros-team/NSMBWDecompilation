@@ -40,6 +40,26 @@ pub struct DrawSetup {
     post: [(bool, [[f32; 4]; 3]); 8],
 }
 
+impl DrawSetup {
+    // One unlit colour, tex0 (ST) and two normal-based STQ generators.
+    // Specialize the vertex loop once per draw so it can unroll all three
+    // generators while using the same matrix and projection arithmetic.
+    // Bits above the source row select emboss inputs, unused in regular mode.
+    const NORMAL_TEX: [u32; 3] = [5 << 7, (1 << 7) | 6, (1 << 7) | 6];
+
+    #[inline]
+    fn two_normal_maps(&self) -> bool {
+        self.gens == 3
+            && self.dual
+            && self.chans == 1
+            && !self.need_nrm_mtx
+            && !self.post[0].0
+            && self.post[1].0
+            && self.post[2].0
+            && (0..3).all(|i| self.gen_info[i] & 0xfff == Self::NORMAL_TEX[i])
+    }
+}
+
 /// One XF light, decoded from its 16 words.
 #[derive(Clone, Copy, Default)]
 pub(crate) struct Light {
@@ -296,7 +316,7 @@ impl Xf {
         let mut out = std::mem::MaybeUninit::<Vertex>::uninit();
         // SAFETY: `transform_one` writes every field of `out`.
         unsafe {
-            transform_one(self.words(), &self.words(), v, d, out.as_mut_ptr());
+            transform_one::<false>(self.words(), &self.words(), v, d, out.as_mut_ptr());
             out.assume_init()
         }
     }
@@ -312,27 +332,68 @@ impl Xf {
     /// from XF memory once for the draw instead of once a vertex. The
     /// results are the same either way.
     pub fn transform_into(&self, raws: &[RawVertex], d: &DrawSetup, out: &mut Vec<Vertex>, same_matrices: bool) {
+        if same_matrices && raws.len() > 1 && d.two_normal_maps() {
+            let m = Hoisted::new(self.words(), &raws[0], d);
+            if self.transform_with::<true>(raws, d, out, &m) {
+                return;
+            }
+        }
+        self.transform_general(raws, d, out, same_matrices);
+    }
+
+    // Keep the reference calculation separate, including on NaN fallback.
+    #[inline(never)]
+    fn transform_general(
+        &self,
+        raws: &[RawVertex],
+        d: &DrawSetup,
+        out: &mut Vec<Vertex>,
+        same_matrices: bool,
+    ) {
         let mem = self.words();
         match raws.first() {
             Some(first) if same_matrices && raws.len() > 1 => {
                 let m = Hoisted::new(mem, first, d);
-                self.transform_with(raws, d, out, &m);
+                self.transform_with::<false>(raws, d, out, &m);
             }
-            _ => self.transform_with(raws, d, out, &mem),
+            _ => {
+                self.transform_with::<false>(raws, d, out, &mem);
+            }
         }
     }
 
     #[inline(always)]
-    fn transform_with(&self, raws: &[RawVertex], d: &DrawSetup, out: &mut Vec<Vertex>, m: &impl Matrices) {
+    fn transform_with<const NORMAL_MAPS: bool>(
+        &self,
+        raws: &[RawVertex],
+        d: &DrawSetup,
+        out: &mut Vec<Vertex>,
+        m: &impl Matrices,
+    ) -> bool {
         let mem = self.words();
         out.reserve(raws.len());
         let start = out.len();
         for (v, slot) in raws.iter().zip(out.spare_capacity_mut()) {
             // SAFETY: `transform_one` writes every field of the slot.
-            unsafe { transform_one(mem, m, v, d, slot.as_mut_ptr()) };
+            unsafe { transform_one::<NORMAL_MAPS>(mem, m, v, d, slot.as_mut_ptr()) };
+            if NORMAL_MAPS {
+                // Different instruction schedules can select different NaN
+                // payloads. Restart with the general loop before committing
+                // any vertices so the draw keeps its original result bits.
+                // SAFETY: the call above initialized every field.
+                let v = unsafe { slot.assume_init_ref() };
+                if v.pos
+                    .iter()
+                    .chain(v.tex[..3].iter().flatten())
+                    .fold(false, |nan, x| nan | x.is_nan())
+                {
+                    return false;
+                }
+            }
         }
         // SAFETY: the first `raws.len()` spare slots were written above.
         unsafe { out.set_len(start + raws.len()) };
+        true
     }
 
     /// XF memory as a fixed-size array, so masked indices need no bounds
@@ -388,6 +449,7 @@ struct Hoisted {
 }
 
 impl Hoisted {
+    #[inline(always)]
     fn new(mem: &[u32; 0x800], first: &RawVertex, d: &DrawSetup) -> Self {
         let pos = std::array::from_fn(|r| mem.pos_row(first, r));
         let nrm = if d.need_nrm_mtx { mem.nrm_rows(first) } else { [[0.0; 3]; 3] };
@@ -421,37 +483,60 @@ impl Matrices for Hoisted {
 /// # Safety
 /// `out` must be valid for writes of a [`Vertex`].
 #[inline(always)]
-unsafe fn transform_one(mem: &[u32; 0x800], mats: &impl Matrices, v: &RawVertex, d: &DrawSetup, out: *mut Vertex) {
+unsafe fn transform_one<const NORMAL_MAPS: bool>(
+    mem: &[u32; 0x800],
+    mats: &impl Matrices,
+    v: &RawVertex,
+    d: &DrawSetup,
+    out: *mut Vertex,
+) {
     let (screen, has_color) = (d.screen, d.has_color);
     let p = [v.pos[0], v.pos[1], v.pos[2], 1.0];
     let world: [f32; 3] = std::array::from_fn(|r| {
         let row = mats.pos_row(v, r);
         row[0] * p[0] + row[1] * p[1] + row[2] * p[2] + row[3]
     });
-    let n_rows = if d.need_nrm_mtx { mats.nrm_rows(v) } else { [[0.0; 3]; 3] };
+    let n_rows = if !NORMAL_MAPS && d.need_nrm_mtx {
+        mats.nrm_rows(v)
+    } else {
+        [[0.0; 3]; 3]
+    };
     let xform_n = |n: [f32; 3]| -> [f32; 3] { std::array::from_fn(|r| dot3(n_rows[r], n)) };
-    let normal = if d.need_normal { normalize(xform_n(v.nbt[0])) } else { [0.0; 3] };
+    let normal = if !NORMAL_MAPS && d.need_normal {
+        normalize(xform_n(v.nbt[0]))
+    } else {
+        [0.0; 3]
+    };
 
     let pos = project(world, &d.projection, d.ortho, &d.viewport, screen);
 
     // Lighting channels.
     let mut color = [[0.0f32; 4]; 2];
-    for c in 0..d.chans {
+    let chans = if NORMAL_MAPS { 1 } else { d.chans };
+    for c in 0..chans {
         let vc = if has_color[c] { v.color[c] } else { [1.0; 4] };
-        let [cc, ac] = d.ctl[c];
+        let [cc, ac] = d.ctl[c].map(|ctl| if NORMAL_MAPS { ctl & 1 } else { ctl });
         let rgb = light_channel(d, cc, vc, c, world, normal);
         let a = if ac == cc { rgb } else { light_channel(d, ac, vc, c, world, normal) };
         color[c] = [rgb[0], rgb[1], rgb[2], a[3]];
     }
 
     // Texture coordinate generation.
-    let (gens, dual) = (d.gens, d.dual);
+    let (gens, dual) = if NORMAL_MAPS {
+        (3, true)
+    } else {
+        (d.gens, d.dual)
+    };
     // Written in place, entry by entry; emboss reads earlier entries back.
     // SAFETY (all uses): `out` is valid for writes, and entries are read
     // only after being written.
     let tex = unsafe { std::ptr::addr_of_mut!((*out).tex) }.cast::<[f32; 3]>();
     for i in 0..gens {
-        let info = d.gen_info[i];
+        let info = if NORMAL_MAPS {
+            DrawSetup::NORMAL_TEX[i]
+        } else {
+            d.gen_info[i]
+        };
         let stq = (info >> 1) & 1 != 0;
         let ab11 = (info >> 2) & 1 == 0;
         let kind = (info >> 4) & 7;
@@ -498,7 +583,8 @@ unsafe fn transform_one(mem: &[u32; 0x800], mats: &impl Matrices, v: &RawVertex,
         };
         if dual && kind == 0 {
             let (norm, rows) = &d.post[i];
-            if *norm {
+            let normalize_first = if NORMAL_MAPS { i != 0 } else { *norm };
+            if normalize_first {
                 c = normalize(c);
             }
             let prow = |r: usize| -> f32 {
@@ -800,7 +886,13 @@ pub fn transform_with_blocks(blocks: &[u32], state: [u32; 4], v: &RawVertex, has
     let mut out = std::mem::MaybeUninit::<Vertex>::uninit();
     // SAFETY: `transform_one` writes every field of `out`.
     unsafe {
-        transform_one(&mem, &BlockMatrices { b: mb, full }, v, &d, out.as_mut_ptr());
+        transform_one::<false>(
+            &mem,
+            &BlockMatrices { b: mb, full },
+            v,
+            &d,
+            out.as_mut_ptr(),
+        );
         out.assume_init()
     }
 }
@@ -819,6 +911,101 @@ mod tests {
         ];
         let actual = apply(&matrix, [1.0; 3]).map(f32::to_bits);
         assert_eq!(actual, [0.0f32, -0.0, -1.25].map(f32::to_bits));
+    }
+
+    #[test]
+    fn normal_maps_match_single_vertices_and_fall_back_on_format_changes() {
+        let mut xf = Xf::default();
+        for (i, w) in xf.mem.iter_mut().enumerate() {
+            *w = (((i * 41 % 109) as f32 - 53.0) / 17.0).to_bits();
+        }
+        xf.regs[0x09] = 1;
+        xf.regs[0x0c] = 0x1276_cb34;
+        xf.regs[0x12] = 1;
+        xf.regs[0x18] = 3 | (60 << 6) | (33 << 12) | (36 << 18);
+        xf.regs[0x3f] = 3;
+        xf.regs[0x40..0x43].copy_from_slice(&[0x7280, 0x7086, 0x7086]);
+        xf.regs[0x50..0x53].copy_from_slice(&[0, 0x103, 0x106]);
+        for (i, v) in [320., -240., 123., 662., 582., 50., 2., 0., 0.5, 1., -1., 3.]
+            .into_iter()
+            .enumerate()
+        {
+            xf.regs[0x1a + i] = f32::to_bits(v);
+        }
+        // Exercise the zero-length normal and the zero Q replacement.
+        xf.mem[33 * 4..36 * 4].fill(0);
+        xf.mem[0x520..0x524].fill((-0.0f32).to_bits());
+        let (pnmtx, texmtx) = xf.default_matrices();
+        let mut raws: Vec<_> = (0..7)
+            .map(|k| RawVertex {
+                pnmtx,
+                texmtx,
+                pos: [k as f32, -2.0, 1.5],
+                nbt: [[-0.0, k as f32, -0.25], [0.0; 3], [0.0; 3]],
+                tex: [[0.25, k as f32]; 8],
+                color: [[0.2, 0.4, 0.6, 0.8]; 2],
+            })
+            .collect();
+        let check = |xf: &Xf, raws: &[RawVertex], d: &DrawSetup, same| {
+            let mut out = vec![Vertex::default()];
+            xf.transform_into(raws, d, &mut out, same);
+            assert_eq!(out.len(), 1 + raws.len());
+            assert_eq!(out[0], Vertex::default());
+            let bits = |v: Vertex| {
+                v.pos
+                    .into_iter()
+                    .chain(v.color.into_iter().flatten())
+                    .chain(v.tex.into_iter().flatten())
+                    .map(f32::to_bits)
+                    .collect::<Vec<_>>()
+            };
+            for (raw, actual) in raws.iter().zip(&out[1..]) {
+                assert_eq!(bits(*actual), bits(xf.transform(raw, d)));
+            }
+        };
+        for bits in 0..16 {
+            xf.regs[0x0e] = 0x700 | (bits & 1);
+            xf.regs[0x10] = 0x700 | ((bits >> 1) & 1);
+            xf.regs[0x26] = (bits >> 2) & 1;
+            let d = xf.setup(Screen::default(), [bits & 8 != 0, false]);
+            assert!(d.two_normal_maps());
+            check(&xf, &raws, &d, true);
+        }
+        for (reg, bit) in [
+            (0x09, 1),
+            (0x0e, 2),
+            (0x12, 1),
+            (0x3f, 1),
+            (0x40, 2),
+            (0x41, 4),
+            (0x42, 0x80),
+            (0x50, 0x100),
+            (0x51, 0x100),
+            (0x52, 0x100),
+        ] {
+            xf.regs[reg] ^= bit;
+            let d = xf.setup(Screen::default(), [true, false]);
+            assert!(!d.two_normal_maps());
+            check(&xf, &raws, &d, true);
+            xf.regs[reg] ^= bit;
+        }
+        // A late NaN must leave the destination untouched for the retry.
+        let d = xf.setup(Screen::default(), [true, false]);
+        let m = Hoisted::new(xf.words(), &raws[0], &d);
+        let mut exceptional = raws.clone();
+        exceptional[5].nbt[0][1] = f32::from_bits(0x7fc0_0123);
+        let mut out = vec![Vertex::default()];
+        assert!(!xf.transform_with::<true>(&exceptional, &d, &mut out, &m));
+        assert_eq!(out, [Vertex::default()]);
+        check(&xf, &exceptional, &d, true);
+
+        raws[2].texmtx[1] = 15;
+        check(
+            &xf,
+            &raws,
+            &xf.setup(Screen::default(), [true, false]),
+            false,
+        );
     }
 
     /// Matrices read once for a draw give the same vertices, bit for bit,
