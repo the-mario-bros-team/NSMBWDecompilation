@@ -2970,3 +2970,4 @@ were promoted to high confidence and retain their verdicts.
 | Phase 2 v38 resource check timing | Linux 2026-12-30 | Codex | Discarded the shortcut for two resource checks. It removed 661,712 wrapper calls in training, but the full direct replay took 51.26 s versus 50.87 s with matching output. Retained `a001f45a`. |
 | Phase 2 v38 nested dispatch profile | Linux 2026-12-30 | Codex | Measuring the shared direct call path against the installed `a001f45a` replay on the verification branch. |
 | Phase 2 v38 transform profile | Linux 2026-12-30 | Codex | Measuring CPU vertex transforms alongside nested register calls. Compare graphics wait and full replay time with identical draws. |
+| Phase 2 v38 nested call experiment | Linux 2026-12-30 | Codex | Rejected the separate word return and register staging variant. It lost all eight paired timings despite passing both training replays. The next test targets the memory scope. |

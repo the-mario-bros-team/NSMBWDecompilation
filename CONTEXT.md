@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: nested register transfers and GX vertex transforms
+- Codex, since 2026-12-30: guest runtime access and GX vertex transforms
   on `local/v38-verification` only. No course sweeps or game body changes.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -94,6 +94,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   The interpreter took 83.90 s with the same inputs, but player
   positions and GX output diverge between these two modes.
   A shortcut for two resource checks took 51.26 s and was discarded.
+  The separate word-return experiment also regressed and was discarded.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -462,6 +463,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, nested word calls.**
+  - Repeated the installed release through 9700 in 51.107 s. Measured
+    an integer-only return through the runtime, staging arguments in
+    the immutable entry register copy before publishing them to the CPU,
+    and separating interpreter fallback from nested dispatch. Over
+    24 samples of four million mixed calls, the median went from
+    31.45 to 28.04 ns per call. Both training replays matched all
+    13 and 73 RAM and GX pairs, player samples and work counts.
+  - In four alternating pairs without hashing per section the release
+    lost all eight runs. From 3600 the median rose from 1448.67 to
+    1464.29 ms. From 7600 it rose from 1280.89 to 1313.72 ms. The
+    single-callee timing missed the cost on the real call mix.
+    Dropped this variant. Keep the existing ABI and fallback path.
 - **2026-12-30, Codex, vertex transform profile.**
   - A 641-field sample from 3600 on the installed direct build
     attributed 25.12% of CPU time across threads to
