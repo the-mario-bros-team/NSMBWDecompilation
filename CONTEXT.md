@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: nested register transfers and guest runtime access
+- Codex, since 2026-12-30: nested register transfers and GX vertex transforms
   on `local/v38-verification` only. No course sweeps or game body changes.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -462,6 +462,12 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, vertex transform profile.**
+  - A 641-field sample from 3600 on the installed direct build
+    attributed 25.12% of CPU time across threads to
+    `Xf::transform_into` and 7.99% to vertex input. Builds ran in
+    parallel. Use these samples to choose work only. The graphics
+    threads overlap emulation, so measure the full replay too.
 - **2026-12-30, Codex, texture and palette mask experiment.**
   - Counted adapters with one profile counter across both training
     sections, including the extra table's `nx_` names. Of 19,313,177
