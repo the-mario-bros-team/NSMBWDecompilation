@@ -36,8 +36,8 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: decoded instruction storage and cache
-  profiling in `crates/guest-cpu/src/blocks.rs` on `local/v38-verification` only.
+- Codex, since 2026-12-30: scalar device access in `crates/guest-mem/src/lib.rs`
+  and gather-buffer handling in `crates/hw/src/lib.rs` on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -132,6 +132,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   decoding. Median full emulation time was 45.692 s (2.313x the
   initial throughput, 2.112x against the rerun). All 98 RAM and
   GX pairs matched with 31 fields over 16.67 ms and no skips.
+  The installed Linux build stores decoded operations in 12 bytes
+  instead of 16, saving 8 MiB at capacity. Median direct replay
+  time was 45.517 s (2.322x the initial throughput, 2.120x
+  against the rerun). All 98 RAM and GX pairs matched with no
+  skips. The paired median improvement was small at 0.27%.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -500,6 +505,61 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, decoded operation storage.**
+  - A separate diagnostic run matched all 98 RAM and GX pairs.
+    Of 333,216,594 block lookups, 909,569 rebuilt blocks, including
+    890,829 conflicts. No page-generation mismatch was observed
+    in this replay. Of 1,852,637,171 instructions in complete
+    blocks, 688,066,980 prefix and 311,543,314 final instructions
+    used inline handlers.
+  - Simulated direct indexing by 17 word bits reduced address-only
+    misses from 905,482 to 154,271. The real change reduced builds
+    from 66,266 to 15,807 in the two training sections. Measured
+    the same 20,372,226 lookups with the same LLVM counter layout.
+    It won only two of eight alternating short runs. Full emulation
+    took 45.903 s against 45.810 s with the installed table.
+    The candidate matched all 98 pairs. Restored the 16-bit index.
+  - Aligned decoded entries to four bytes. The word stays aligned
+    and the handler is copied by value. Confirmed the stride in
+    the compiler output changed from 16 to 12 bytes on x86-64.
+    This saves 8 MiB at 2,097,152 entries. No change to the
+    16-byte lookup slots, page checks, FPU fallback or fault paths.
+  - New test compared CPU snapshots against stepping all 32
+    suffixes of a mixed block twice, before and after the change.
+    All 12 block tests passed. Wider Rust suites passed 10,875
+    tests with eight ignored. The 13 Node tests, source integrity
+    and `cargo check -p ppc-recomp` passed. No new rustfmt or
+    doc-lint findings. The separate ignored `guest-cpu` speed
+    test failed on the unchanged control. Its FP loop starts with
+    the FPU off and traps to 0x800, where it finds word zero.
+    A temporary probe reproduced the trap and matched 40,000
+    instructions against stepping with the FPU enabled. Left the
+    existing benchmark intact.
+  - Both training sections matched the 13 and 73 hash pairs,
+    19,313,177 calls across 4,054 measured adapters, 208,307,885
+    scalar platform accesses and 66,266 block builds. Won three
+    of eight short comparisons without hashes. Their combined
+    time rose 0.14%. Muted direct 1-1 to field 9700 with the
+    compiler idle, both run orders. The previous release took
+    45.639, 45.567 and 47.132 s. The new one took 45.281, 45.537
+    and 45.517 s. Median emulation time fell 0.27%, small compared
+    with the spread. Median field time fell from 5.094 to 5.087 ms,
+    p99 from 7.514 to 7.458 ms and fields over 16.67 ms from
+    32 to 31. GX wait rose from 0.808 to 0.975 s. Total field
+    intervals with verification fell from 62.507 to 62.402 s.
+  - All six matched 98 RAM and GX pairs, 423 player samples,
+    2,103,819,601 instructions, native counters, 52,800,233 draws
+    and 368,748,564 vertices. No skips. Kept the smaller layout.
+    The installed binary matched the tested file and passed 73
+    more pairs and 31 player samples. Launch scripts unchanged.
+    The fivefold target still requires removing 24.376 s.
+  - Sampled the installed build without hashes, with the same
+    player samples, instructions and work totals. Of 47.239 CPU
+    seconds on the emulation thread, 7.579 were in `run_field`,
+    7.046 in `call_registers` and 3.411 in `run_in_place`. Slow
+    scalar stores in `guest-mem` took 1.520 s across widths
+    4, 1 and 2, including inlined device handling. Next measure
+    repeated bank checks and gather-pipe writes.
 - **2026-12-30, Codex, decoded integer multiply and shift.**
   - Select plain `mullw` and `srawi` once when decoding. Keep
     the generic interpreter for record and overflow-enabled

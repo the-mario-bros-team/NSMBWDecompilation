@@ -41,13 +41,19 @@ const EMPTY: Slot = Slot {
     generation: 0,
 };
 
+/// Keep the word aligned while removing the four bytes of padding after
+/// each word on 64-bit hosts. Read the handler by value, never by reference.
+#[derive(Clone, Copy)]
+#[repr(C, packed(4))]
+struct Op(Handler, u32);
+
 pub struct Blocks {
     slots: Vec<Slot>,
     /// Only read for blocks that cross a page. Keeping this out of Slot
     /// fits four common lookups in a 64-byte cache line.
     next_generation: Vec<u32>,
-    /// Decoded instructions: (handler, instruction word).
-    ops: Vec<(Handler, u32)>,
+    /// Decoded instructions in execution order.
+    ops: Vec<Op>,
     /// Addresses the run loop must see as block starts.
     stops: Vec<u32>,
     pub built: u64,
@@ -136,7 +142,7 @@ impl Blocks {
         while let Some(b) = mem.ram(at, 4) {
             let w = u32::from_be_bytes([b[0], b[1], b[2], b[3]]);
             has_fp |= crate::is_fp(w);
-            self.ops.push((handler(w), w));
+            self.ops.push(Op(handler(w), w));
             at = at.wrapping_add(4);
             if ends_block(w)
                 || self.ops.len() - first == MAX_LEN
@@ -195,8 +201,8 @@ impl Cpu {
         // Every instruction that can redirect the PC ends the block.
         // Keep the different branch targets out of the common dispatch
         // site, but still retire each instruction at its own PC and cycle.
-        let (&(handler, word), prefix) = blocks.ops[first..first + len].split_last().unwrap();
-        for &(handler, word) in prefix {
+        let (&Op(handler, word), prefix) = blocks.ops[first..first + len].split_last().unwrap();
+        for &Op(handler, word) in prefix {
             let next = pc.wrapping_add(4);
             self.cia = pc;
             self.pc = next;
@@ -492,6 +498,39 @@ mod tests {
                     check(regs | (shift << 11) | (824 << 1) | rc);
                 }
             }
+        }
+    }
+
+    #[test]
+    fn overlapping_blocks_keep_each_word_with_its_handler() {
+        use guest_mem::snap::{Snap, Snapshot};
+
+        let start = 0x8000_4000;
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let mut blocks = Blocks::new(&[start + 4 * MAX_LEN as u32]);
+        // Mix inline addi, decoded ori and addis, and generic xori.
+        let words = [0x3863_0001, 0x6063_0040, 0x6863_0010, 0x3c63_0001];
+        for i in 0..MAX_LEN {
+            mem.write_u32(start + 4 * i as u32, words[i % words.len()])
+                .unwrap();
+        }
+        for _ in 0..2 {
+            for offset in 0..MAX_LEN {
+                let mut cpu = Cpu::new();
+                cpu.pc = start + 4 * offset as u32;
+                cpu.gpr[3] = 0xfffe_ffff;
+                let mut reference = cpu.clone();
+                for _ in offset..MAX_LEN {
+                    reference.step(&mut mem).unwrap();
+                }
+                let n = (MAX_LEN - offset) as u32;
+                assert_eq!(cpu.run_block(&mut mem, &mut blocks), Ok((n, false)));
+                let (mut a, mut b) = (Snap::saver(), Snap::saver());
+                reference.snap(&mut a);
+                cpu.snap(&mut b);
+                assert_eq!(a.into_bytes(), b.into_bytes(), "length {n}");
+            }
+            assert_eq!(blocks.built, MAX_LEN as u64);
         }
     }
 
