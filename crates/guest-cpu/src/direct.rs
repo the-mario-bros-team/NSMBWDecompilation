@@ -16,6 +16,16 @@ use std::sync::atomic::{AtomicU64, Ordering};
 /// Generated code for one complete decoded block, or one single step.
 pub type Run = fn(&mut Cpu, &mut Mem) -> Result<(), Stop>;
 
+/// A checked whole-block implementation. Return the next PC on success.
+/// Leave PC and cycles to the dispatcher. A decline must have no effects.
+pub type Native = fn(&mut Cpu, &mut Mem) -> Option<u32>;
+
+#[derive(Clone, Copy)]
+struct Target {
+    compiled: Run,
+    native: Option<Native>,
+}
+
 /// Matched by exact start, length and words, including relocated code.
 pub struct Entry {
     pub pc: u32,
@@ -34,7 +44,8 @@ pub struct Totals {
 #[derive(Default)]
 struct State {
     id: u64,
-    code: HashMap<u32, Vec<&'static Entry>>,
+    code: HashMap<u32, Vec<(&'static [u32], Target)>>,
+    native_instructions: u64,
     counts: Option<HashMap<u32, Vec<(Box<[u32]>, u64)>>>,
     strict: bool,
     totals: Totals,
@@ -45,7 +56,7 @@ struct State {
 #[derive(Default)]
 pub(crate) struct Bindings {
     session: u64,
-    runs: Vec<Option<Run>>,
+    runs: Vec<Option<Target>>,
 }
 
 impl Bindings {
@@ -57,7 +68,7 @@ impl Bindings {
         }
     }
 
-    fn slot(&mut self, id: u64, slot: usize) -> &mut Option<Run> {
+    fn slot(&mut self, id: u64, slot: usize) -> &mut Option<Target> {
         if self.session != id {
             self.runs = vec![None; crate::blocks::SLOTS];
             self.session = id;
@@ -84,6 +95,22 @@ impl Session {
     /// # Confidence
     /// The strict tests cover re-entry, scope exit and changed code.
     pub fn start(shards: &[&'static [Entry]], profile: bool, strict: bool) -> Result<Self, String> {
+        Self::start_with_native(shards, profile, strict, |_, _| None)
+    }
+
+    /// Bind native helpers to specific generated variants once per session.
+    /// Single steps retain their individual exception checks.
+    ///
+    /// # Original
+    /// Host dispatch for the version's direct blocks.
+    /// # Confidence
+    /// Both paths share the same live-word and cache-generation checks.
+    pub fn start_with_native(
+        shards: &[&'static [Entry]],
+        profile: bool,
+        strict: bool,
+        select: fn(u32, &[u32]) -> Option<Native>,
+    ) -> Result<Self, String> {
         if enabled() {
             return Err("direct CPU session already active".into());
         }
@@ -95,7 +122,19 @@ impl Session {
             ..State::default()
         };
         for entry in shards.iter().flat_map(|s| s.iter()) {
-            state.code.entry(entry.pc).or_default().push(entry);
+            let target = Target {
+                compiled: entry.run,
+                native: if entry.words.len() > 1 {
+                    select(entry.pc, entry.words)
+                } else {
+                    None
+                },
+            };
+            state
+                .code
+                .entry(entry.pc)
+                .or_default()
+                .push((entry.words, target));
         }
         STATE.set(Some(state));
         ACTIVE.set(true);
@@ -110,6 +149,16 @@ impl Session {
     /// The stop address is latched before a fallback can run.
     pub fn totals(&self) -> Totals {
         STATE.with_borrow(|s| s.as_ref().unwrap().totals)
+    }
+
+    /// Instructions retired by native helpers, separate from both totals.
+    ///
+    /// # Original
+    /// Host counters for this thread's direct dispatch.
+    /// # Confidence
+    /// A declined helper charges only the generated implementation.
+    pub fn native_instructions(&self) -> u64 {
+        STATE.with_borrow(|s| s.as_ref().unwrap().native_instructions)
     }
 
     /// A private, versioned input for ppc-recomp. Rows contain only the
@@ -152,9 +201,14 @@ impl Drop for Session {
     }
 }
 
-/// The default interpreter does not allocate a table or copy instructions.
+/// An active session must see any helper that would interpret guest code.
+///
+/// # Original
+/// Host execution policy on the current emulation thread.
+/// # Confidence
+/// The guard sets and clears this flag together with the session state.
 #[inline]
-pub(crate) fn enabled() -> bool {
+pub fn enabled() -> bool {
     ACTIVE.get()
 }
 
@@ -182,13 +236,12 @@ pub(crate) fn dispatch(
             return Ok(Some(run));
         }
         if let Some(entries) = state.code.get(&pc) {
-            for entry in entries {
-                if entry.words.len() == words.len() && words.clone().eq(entry.words.iter().copied())
-                {
+            for &(expected, target) in entries {
+                if expected.len() == words.len() && words.clone().eq(expected.iter().copied()) {
                     if let Some(binding) = binding {
-                        *binding = Some(entry.run);
+                        *binding = Some(target);
                     }
-                    return Ok(Some(entry.run));
+                    return Ok(Some(target));
                 }
             }
         }
@@ -199,7 +252,19 @@ pub(crate) fn dispatch(
         Ok(None)
     })?;
     let result = match run {
-        Some(run) => run(cpu, mem),
+        Some(target) => {
+            if let Some(next) = target.native.and_then(|native| native(cpu, mem)) {
+                let len = words.len();
+                cpu.cia = pc.wrapping_add((len as u32 - 1) * 4);
+                cpu.pc = next;
+                cpu.cycles += len as u64;
+                STATE.with_borrow_mut(|s| {
+                    s.as_mut().unwrap().native_instructions += len as u64;
+                });
+                return Ok(());
+            }
+            (target.compiled)(cpu, mem)
+        }
         None => fallback(cpu, mem),
     };
     let len = match result {
@@ -283,6 +348,45 @@ mod tests {
         m.write_u32(PC, ADD).unwrap();
         m.write_u32(PC + 4, BLR).unwrap();
         (c, m, Blocks::new(&[]))
+    }
+
+    #[test]
+    fn native_success_decline_and_code_replacement_share_the_same_guard() {
+        let (mut c, mut m, mut blocks) = fixture();
+        let session = Session::start_with_native(&[CODE], true, true, |pc, words| {
+            assert_eq!((pc, words), (PC, &[ADD, BLR][..]));
+            Some(|c, _| {
+                if c.gpr[3] != 0 {
+                    return None;
+                }
+                c.gpr[3] = 1;
+                Some(c.lr)
+            })
+        })
+        .unwrap();
+        // A cached native target still has to check its inputs on every call.
+        for result in 1..=2 {
+            c.pc = PC;
+            assert_eq!(c.run_block(&mut m, &mut blocks), Ok((2, true)));
+            assert_eq!((c.gpr[3], c.pc, c.cia), (result, c.lr, PC + 4));
+            assert_eq!(c.cycles, u64::from(result) * 2);
+        }
+        assert_eq!(blocks.built, 1);
+        assert_eq!(session.native_instructions(), 2);
+        assert_eq!(session.totals().compiled, 2);
+        assert_eq!(session.totals().interpreted, 0);
+        c.pc = PC;
+        c.gpr[3] = 0;
+        m.write_u32(PC | 0x4000_0000, ADD + 1).unwrap();
+        assert_eq!(
+            c.run_block(&mut m, &mut blocks),
+            Err(Stop::Interpreter { pc: PC })
+        );
+        assert_eq!((c.gpr[3], c.pc, c.cycles), (0, PC, 4));
+        assert_eq!(session.native_instructions(), 2);
+        let mut out = Vec::new();
+        session.write_profile("E1", &mut out).unwrap();
+        assert_eq!(out, b"ppc-direct-v1\tE1\n");
     }
 
     #[test]

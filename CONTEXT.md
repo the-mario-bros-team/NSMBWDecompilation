@@ -77,6 +77,12 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
+- **Direct SDK blocks (2026-12-30)** — `NSMBW_DIRECT_SDK=1` needs local
+  E1 direct tables. The 15 native blocks cover parts of the delay and
+  voice callbacks, member dispatch and byte copies. They handled 27.7%
+  of the previously interpreted instructions on 1-1. Other SDK routines
+  and data structures still depend on guest state. The default is unchanged.
+
 - **Direct-mode compiled blocks (2026-12-30)** — opt in with
   `NSMBW_DIRECT_PROFILE`, `NSMBW_DIRECT_AOT` or `NSMBW_NO_INTERPRETER`.
   See [the recording and rebuild steps](docs/PORT_PLAN.md#checked-blocks-for-direct-rust-calls-2026-12-30).
@@ -523,6 +529,27 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, native SDK blocks and fallback counts.**
+  - `tools/direct_profile.py` counted 333,216,594 block and single-step
+    visits on E1 1-1. Both rankings conserved 1,853,135,924 instructions.
+    The trace mapped to 2,283 named ranges with 194 unresolved PCs
+    (29,439,660 instructions). Names within inferred ranges are estimates.
+  - Helpers use typed member descriptors and voice slots, read live RAM,
+    and leave cycles and branches to the dispatcher. On a declined access
+    the checked compiled block runs. Optional matrix operations that would
+    interpret arithmetic outside the dispatcher decline in direct sessions.
+  - Strict SDK replay through field 9700 matched the installed build on
+    98 RAM and GX hash pairs, 423 player samples, 2,103,819,601 guest
+    steps and 270,797,783 direct nested calls out of 314,905,048. The new
+    helpers handled 513,293,562 instructions in 52,190,173 visits. Generated
+    blocks handled 1,339,842,362. The interpreter profile had no rows.
+    Coverage is specific to that input. The separate boot diagnostic stopped
+    at its first missing single step with zero interpreted instructions.
+  - All 15 blocks matched single steps on 128 synthetic inputs each.
+    Passed 455 CPU, memory and OS unit tests, both opt-in OS checks, 183
+    frontend tests, 26 Python tests and 13 Node tests. The three opt-in
+    GPU tests were outside this CPU change. The ignored CPU speed fixture
+    still has the pre-existing FPU issue noted below.
 - **2026-12-30, Codex, checked direct-mode dispatch.**
   - Added per-thread recording and strict stops at the common block
     and single-step paths. A compiled binding expires on code writes,

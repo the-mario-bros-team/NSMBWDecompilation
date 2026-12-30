@@ -372,7 +372,8 @@ impl DirectExecution {
             _ => Err(format!("{name} expects 0 or 1")),
         };
         let strict = flag("NSMBW_NO_INTERPRETER")?;
-        let compiled = flag("NSMBW_DIRECT_AOT")? || strict;
+        let sdk = flag("NSMBW_DIRECT_SDK")?;
+        let compiled = flag("NSMBW_DIRECT_AOT")? || strict || sdk;
         let path = std::env::var_os("NSMBW_DIRECT_PROFILE");
         if !compiled && path.is_none() {
             return Ok(None);
@@ -382,7 +383,19 @@ impl DirectExecution {
         } else {
             &[]
         };
-        let cpu = guest_cpu::direct::Session::start(shards, path.is_some(), strict)?;
+        let cpu = if sdk {
+            if version != game_version::Version::E1 || shards.iter().all(|s| s.is_empty()) {
+                return Err("NSMBW_DIRECT_SDK needs compiled E1 direct blocks".into());
+            }
+            guest_cpu::direct::Session::start_with_native(
+                shards,
+                path.is_some(),
+                strict,
+                hle_os::direct_sdk::select,
+            )?
+        } else {
+            guest_cpu::direct::Session::start(shards, path.is_some(), strict)?
+        };
         let profile = path
             .map(|path| {
                 let mut options = std::fs::OpenOptions::new();
@@ -400,7 +413,7 @@ impl DirectExecution {
             .transpose()?;
         let entries: usize = shards.iter().map(|s| s.len()).sum();
         println!(
-            "direct CPU: {} blocks={entries} strict={strict}",
+            "direct CPU: {} blocks={entries} strict={strict} sdk={sdk}",
             version.name()
         );
         Ok(Some(Self { cpu, profile }))
@@ -419,8 +432,10 @@ impl DirectExecution {
     pub(crate) fn finish(self, version: game_version::Version) -> Result<(), String> {
         let t = self.cpu.totals();
         println!(
-            "direct CPU: compiled={} interpreted={}",
-            t.compiled, t.interpreted
+            "direct CPU: compiled={} interpreted={} native_sdk={}",
+            t.compiled,
+            t.interpreted,
+            self.cpu.native_instructions()
         );
         if let Some(file) = self.profile {
             self.cpu
@@ -1359,6 +1374,12 @@ fn run(
             let view = crate::click::save_select(&mut sys);
             *save_select.lock().unwrap_or_else(|e| e.into_inner()) = view;
         }
+        // Menu calls can consume their own error after run_field. Surface
+        // any strict stop before publishing even the last requested frame.
+        if let Some(Err(error)) = direct.as_ref().map(DirectExecution::check) {
+            let _ = frames.send(Err(error));
+            break;
+        }
         practice.settle(&sys);
         // This machine's player for Space Smart Spin (reading changes nothing).
         let motion = player_motion(&sys.mem, view_player.unwrap_or(0));
@@ -1804,6 +1825,25 @@ impl Emu {
         while self.frames.try_recv().is_ok() {}
         self.thread.take().map(|t| t.join().unwrap_or_default()).unwrap_or_default()
     }
+}
+
+#[cfg(test)]
+#[test]
+fn strict_stop_survives_a_discarded_guest_error() {
+    let direct = DirectExecution {
+        cpu: guest_cpu::direct::Session::start(&[], false, true).unwrap(),
+        profile: None,
+    };
+    direct.check().unwrap();
+    let mut cpu = guest_cpu::Cpu::new();
+    let mut mem = guest_mem::Mem::new(Box::new(guest_mem::NullMmio));
+    cpu.pc = 0x8000_4000;
+    let _ = cpu.step(&mut mem);
+    assert_eq!(
+        direct.check().unwrap_err(),
+        "strict CPU: no compiled block at 0x80004000"
+    );
+    assert_eq!(cpu.cycles, 0);
 }
 
 #[cfg(test)]

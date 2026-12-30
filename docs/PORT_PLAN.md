@@ -1666,13 +1666,16 @@ with `GAME` pointing at the extracted disc. Start in the repository root.
 
 ```sh
 export NSMBW_RUST_BODIES=direct NSMBW_RUST_BODIES_NEST=1
+recording=$(mktemp -d)
 cargo build --release -p frontend -p ppc-recomp
-NSMBW_DIRECT_PROFILE=run.ppc-direct target/release/nsmbw-port \
+NSMBW_DIRECT_PROFILE="$recording/run.ppc-direct" target/release/nsmbw-port \
   --game "$GAME" --no-audio --headless --unpaced --press-file scripts/1-1.press \
-  --frames 9700 --hash-every 100 --hash-gx
-target/release/ppc-recomp --version E1 --direct-profile run.ppc-direct
+  --frames 9700 --hash-every 100 --hash-gx > "$recording/run.log" 2>&1
+python3 -B tools/direct_profile.py --log "$recording/run.log" --pcs "$recording/run.ppc-direct"
+target/release/ppc-recomp --version E1 --direct-profile "$recording/run.ppc-direct"
 cargo build --release -p frontend
-NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
+# Restore the same starting saves before replaying.
+NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   --game "$GAME" --no-audio --headless --unpaced --press-file scripts/1-1.press \
   --frames 9700 --hash-every 100 --hash-gx
 ```
@@ -1681,6 +1684,12 @@ NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   instructions. Each row contains the starting PC, execution count and
   sequential instruction words. Single steps and changed words at the same
   PC have their own rows. A fault counts only the completed prefix.
+- `tools/direct_profile.py` ranks E1 functions and, with `--pcs`, individual
+  addresses. Visits count starts of blocks and single steps. Retired counts
+  include every instruction in those visits. The report uses the runtime
+  REL text bases from `--log` or assumes the name table's bases if omitted.
+  Combine only recordings with the same layout. Inferred ranges and unknown
+  addresses are labeled. Use `--format json --limit 0` for all entries.
 - Repeat `--direct-profile` to merge several runs of the same version.
   `--max` selects the blocks covering the most executed instructions.
   Regeneration replaces the direct set in `crates/game-recomp/gen/direct/`.
@@ -1688,6 +1697,16 @@ NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
 - `NSMBW_DIRECT_AOT=1` uses compiled blocks where the PC, words and block
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
+- `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
+  tables. It selects native Rust for 15 blocks in the delay callback,
+  voice parameter sync, member dispatch and byte copy loops. The helpers
+  read live big-endian fields at each call. A failed RAM check leaves the
+  block for its compiled implementation. The CPU still polls at the same
+  boundaries. The `native_sdk`, `compiled` and `interpreted` counters are
+  disjoint and measure instructions, including those in nested calls.
+  Set `NSMBW_TEST_DIRECT_PROFILE` to the full recording when running
+  `cargo test -p hle-os --lib direct_sdk` to compare these blocks with
+  single steps on synthetic inputs.
 - `NSMBW_NO_INTERPRETER=1` enables compiled dispatch and stops before
   interpreting the first missing block or single step. The run reports its
   PC even if a nested caller catches the error. A clean replay establishes

@@ -104,6 +104,11 @@ impl RamAffine {
         mem: &mut Mem,
         end: u64,
     ) -> AccountedLeaf {
+        // This shortcut executes paired opcodes directly. A recording or
+        // strict run must see the complete operation at the CPU boundary.
+        if guest_cpu::direct::enabled() {
+            return AccountedLeaf::Unsupported;
+        }
         let Some(terminal) = self
             .paired_return_offset()
             .and_then(|offset| pc.checked_add(offset))
@@ -1106,6 +1111,11 @@ impl RamMatrix {
 
         let mut returned = cpu.clone();
         let prepared = if let Some(program) = self.apply_program() {
+            // Only apply schedules interpret arithmetic in stage_matrix_pairs.
+            // Matrix copies use loads and stores alone.
+            if guest_cpu::direct::enabled() {
+                return AccountedLeaf::Unsupported;
+            }
             if !words
                 .iter()
                 .copied()
@@ -1632,6 +1642,39 @@ mod tests {
 
     fn get<const N: usize>(mem: &mut Mem, address: u32) -> [f32; N] {
         std::array::from_fn(|i| f32::from_bits(mem.read_u32(address + 4 * i as u32).unwrap()))
+    }
+
+    #[test]
+    fn direct_sessions_decline_untracked_affine_interpretation() {
+        use super::{AccountedLeaf, PAIRED_POINT_PIPELINE, SCALE_APPLY};
+        use guest_cpu::{direct::Session, Cpu, MSR_FP};
+
+        const CODE: u32 = 0x8000_4000;
+        let mut mem = Mem::new(Box::new(NullMmio));
+        put(&mut mem, MATRIX, &TRANSFORM);
+        put(&mut mem, VECTOR, &[1.0, 2.0, 3.0]);
+        for program in [&PAIRED_POINT_PIPELINE[..], &SCALE_APPLY[..]] {
+            for (i, &op) in program.iter().enumerate() {
+                mem.write_u32(CODE + 4 * i as u32, op).unwrap();
+            }
+            for strict in [false, true] {
+                let mut cpu = Cpu::new();
+                cpu.pc = CODE;
+                cpu.msr |= MSR_FP;
+                cpu.gpr[3..6].copy_from_slice(&[MATRIX, VECTOR, DEST]);
+                let session = Session::start(&[], true, strict).unwrap();
+                let result = if program == PAIRED_POINT_PIPELINE {
+                    RamAffine::PairedPoint.run_paired_point_leaf(CODE, &mut cpu, &mut mem, 100)
+                } else {
+                    RamMatrix::ScaleApply.run_leaf(CODE, &mut cpu, &mut mem, 100)
+                };
+                assert!(matches!(result, AccountedLeaf::Unsupported));
+                assert_eq!(session.totals(), Default::default());
+                assert_eq!(cpu.pc, CODE);
+                assert_eq!(get::<3>(&mut mem, VECTOR), [1.0, 2.0, 3.0]);
+                assert_eq!(get::<3>(&mut mem, DEST), [0.0; 3]);
+            }
+        }
     }
 
     #[test]

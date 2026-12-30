@@ -7,6 +7,7 @@ pub mod alarms;
 pub mod hook_entry;
 pub mod prologue;
 pub mod camera;
+pub mod direct_sdk;
 mod fp_off;
 mod integer_copy;
 mod nested_strcmp;
