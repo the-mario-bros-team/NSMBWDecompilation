@@ -84,8 +84,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   21.14 s for the same replay with the same results. The Linux release
   with cached nested bindings, indexed mesh decoding and compiler
   profiles took 60.60 and 65.10 s. Checked bank lookups and a fresh
-  profile brought this to 55.84 s (1.89x the initial throughput,
-  1.73x against a 96.50 s baseline rerun). The fivefold target remains
+  profile brought this to 55.84 s. The guest-local and GX changes
+  reached 55.56 s (1.90x the initial throughput, 1.74x against a
+  96.50 s baseline rerun). The fivefold target remains
   open. See the handoff for the paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -454,6 +455,84 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, GX replay checks.**
+  - Training on ordinary playback exposed a cost in `--hash-gx`.
+    With the local-array change below, emulation took 55.68 s, but
+    the sum of field intervals went from 72.84 to 114.26 s. Both
+    runs matched all reference checks. The old digest collected a
+    fresh vector of 36 words for each of 368,748,564 vertices.
+  - Feed the position, colour and texture bits straight into the
+    existing accumulator. Feed the same command bytes without a
+    second vector. A fixed two-vertex test with signed zero and
+    distinct NaN payloads passed before and after the change.
+    Ordinary playback does not request a digest.
+  - Rotated four binaries through each position once, using 241 fields
+    from 3600 with RAM and GX checks every 20 fields. All 16 runs
+    matched the 13 reference pairs and counters. With playback-only
+    training the median total fell from 4.542 to 2.470 s. Emulation
+    took 1.571 and 1.561 s. With checks included in training, total
+    time was 2.477 s on `2d191eba` and 2.472 s with both changes.
+    A compilation overlapped this comparison.
+  - Six rotations with no hashes and no compiler running gave 241-field
+    medians of 1.5471, 1.5379 and 1.5436 s from 3600, then 1.4334,
+    1.4239 and 1.4234 s from 7600. In order these were `2d191eba`,
+    training with checks and training without. All 36 runs matched
+    their section's native counters and instruction totals. Kept the
+    profile trained with checks for the full comparison.
+  - Full muted direct 1-1 through field 9700 took 55.556 s in
+    emulation and 72.457 s including checks. No skips. All 98
+    RAM and GX pairs, 423 player samples, 2,103,819,601 instructions,
+    all native counters, draw and vertex totals matched. The median
+    field took 6.345 ms and p99 was 8.705 ms. Field 7905 took
+    66.8 ms versus 61.1 on the preceding build. The installed binary
+    matched all 73 pairs and 31 player samples from 7600 to 7960.
+  - Four alternating pairs on that binary changed only
+    `NSMBW_RUST_BODIES` from `direct` to empty. Kept audio muted,
+    the AX and memcpy options identical and checks off. All 241
+    fields ran without skips. From field 3600 direct took 1.545 s
+    versus 2.975 s with the interpreter. From 7600 it took 1.430 s
+    versus 3.062 s, with 25 matching player samples. The sections
+    have different instruction counts between modes. Use the
+    direct-to-direct full replay to measure progress toward 5x.
+  - With both changes, 10,804 Rust tests passed and seven were
+    ignored. All eight adapter checks and source integrity passed.
+    The GX module's 39 documentation findings were unchanged.
+- **2026-12-30, Codex, guest local array reloads.**
+  - A read from cached RAM used to invalidate every exported local.
+    Alternating 16 reads and 16 lookups in a 16-word local made 272
+    guest accesses. The regression now counts exactly 16. Stores,
+    device reads and fresh runtime borrows still invalidate locals.
+    Charged accesses still go through the runtime every time.
+  - The isolated array loop dropped from 58.25 to 5.74 ns per
+    iteration across 31 shuffled rounds. Independent stores rose from
+    4.05 to 4.31 ns in that test. Across the two training sections
+    the access counter dropped only from 253.51 to 253.14 million.
+  - Rotated `2d191eba` and the two profile builds through all six
+    orders from each saved state. In 241 fields from 3600 the medians
+    were 1.5511, 1.5531 and 1.5424 s. From 7600 they were 1.4298,
+    1.4306 and 1.4269 s. The second build trained with hashes and
+    the third without. All 36 timings omitted hashing and matched
+    instruction and native counters. The small differences overlap
+    run-to-run variation. Use the array timing only for that loop.
+  - 10,803 Rust tests and eight adapter checks passed, with seven
+    ignored Rust tests. The source integrity check passed. Documentation
+    lint reported the same 12,833 findings across `src` and zero in
+    `src/platform.rs` on either side of this change.
+- **2026-12-30, Codex, playback CPU profile.**
+  - On `2d191eba`, profiled the same 9,701 fields with `gprofng`,
+    muted, headless and unpaced. Omitted RAM and GX hashing to keep
+    verification costs out of the samples. All 423 player samples,
+    instruction totals and native counters matched. Compilations ran
+    alongside profiling. Use these samples to prioritize work only.
+  - Of 61.23 CPU seconds on the emulation thread, `call_registers`
+    used 8.08 s itself (13.2%) and 34.04 s including callees (55.6%).
+    `run_field` and `run_in_place` used 7.95 and 3.65 s themselves.
+    The next dispatch work should measure the whole nested call,
+    including register setup, block lookup and indirect handlers.
+  - The two graphics workers ran concurrently. Vertex transforms
+    used 14.16 of 16.78 CPU seconds on one worker. Vertex reading
+    used 4.65 of 11.41 s on the other. Compare any transform changes
+    with the CPU reference and the existing GX capture digests.
 - **2026-12-30, Codex, checked guest memory lookup.**
   - Use the address prefix for the bank size and bit 28 for the
     backing offset. Checking the whole transfer against its bank

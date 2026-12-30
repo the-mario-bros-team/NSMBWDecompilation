@@ -247,6 +247,9 @@ impl GuestContext {
     fn first_access(&mut self) -> &mut Mem {
         let runtime = unsafe { self.runtime.as_mut().unwrap().as_mut() };
         let (memory, reusable) = runtime.memory_for_access();
+        // Borrowing from the runtime can poll an interrupt or switch
+        // memory. Charged accesses come through here on every read.
+        bump_guest_epoch();
         if !reusable {
             return memory;
         }
@@ -368,6 +371,7 @@ fn with_guest_context<T>(context: GuestContext, f: impl FnOnce() -> T) -> T {
 #[inline]
 fn access_guest_memory<T>(
     addr: usize,
+    write: bool,
     access: impl FnOnce(&mut Mem, u32) -> Result<T, Fault>,
 ) -> T {
     assert!(
@@ -383,10 +387,12 @@ fn access_guest_memory<T>(
         access(context.memory(), addr)
             .unwrap_or_else(|fault| panic!("guest memory fault: {fault:?}"))
     });
-    // A plain platform write can land in a GuestLocal's guest slot (a Rust
-    // callee writing through the pointer it was handed); without an epoch
-    // bump the local's next deref would keep serving its stale host copy.
-    bump_guest_epoch();
+    // An ordinary load through an existing loan in cached MEM1 or MEM2
+    // cannot change a GuestLocal. Stores can alias an exported local.
+    // Keep invalidating for other addresses, including device reads.
+    if write || addr & 0xE000_0000 != 0x8000_0000 {
+        bump_guest_epoch();
+    }
     result
 }
 
@@ -809,7 +815,7 @@ fn call_integer_registers(addr: usize, gprs: &[u32]) -> GuestCallResult {
 pub unsafe fn read_u8(addr: usize) -> u8 {
     #[cfg(feature = "guest-memory")]
     {
-        access_guest_memory(addr, Mem::read_u8)
+        access_guest_memory(addr, false, Mem::read_u8)
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -831,7 +837,7 @@ pub unsafe fn read_u8(addr: usize) -> u8 {
 pub unsafe fn read_u16(addr: usize) -> u16 {
     #[cfg(feature = "guest-memory")]
     {
-        access_guest_memory(addr, Mem::read_u16)
+        access_guest_memory(addr, false, Mem::read_u16)
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -853,7 +859,7 @@ pub unsafe fn read_u16(addr: usize) -> u16 {
 pub unsafe fn read_u32(addr: usize) -> u32 {
     #[cfg(feature = "guest-memory")]
     {
-        access_guest_memory(addr, Mem::read_u32)
+        access_guest_memory(addr, false, Mem::read_u32)
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -925,8 +931,7 @@ pub unsafe fn write_f32(addr: usize, value: f32) {
 pub unsafe fn write_u8(addr: usize, value: u8) {
     #[cfg(feature = "guest-memory")]
     {
-        access_guest_memory(addr, |mem, addr| mem.write_u8(addr, value));
-        bump_guest_epoch();
+        access_guest_memory(addr, true, |mem, addr| mem.write_u8(addr, value));
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -948,8 +953,7 @@ pub unsafe fn write_u8(addr: usize, value: u8) {
 pub unsafe fn write_u16(addr: usize, value: u16) {
     #[cfg(feature = "guest-memory")]
     {
-        access_guest_memory(addr, |mem, addr| mem.write_u16(addr, value));
-        bump_guest_epoch();
+        access_guest_memory(addr, true, |mem, addr| mem.write_u16(addr, value));
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -974,8 +978,7 @@ pub unsafe fn write_u16(addr: usize, value: u16) {
 pub unsafe fn write_u32(addr: usize, value: u32) {
     #[cfg(feature = "guest-memory")]
     {
-        access_guest_memory(addr, |mem, addr| mem.write_u32(addr, value));
-        bump_guest_epoch();
+        access_guest_memory(addr, true, |mem, addr| mem.write_u32(addr, value));
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -2307,6 +2310,37 @@ mod tests {
             *b = 6;
             assert_eq!(read_u32(second), 6);
             assert!(!HAS_DIRTY_LOCALS.get());
+        });
+    }
+
+    #[test]
+    fn cached_ram_reads_keep_guest_locals_current_until_a_possible_write() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        with_guest_memory(&mut mem, || unsafe {
+            let words = GuestLocal::new([7u32; 16]);
+            let slot = words.as_ptr() as usize;
+            let before = ACCESSES.get();
+            for i in 0..16 {
+                assert_eq!(read_u32(0x8000_0100 + i * 4), 0);
+                assert_eq!(words[i], 7);
+            }
+            assert_eq!(ACCESSES.get() - before, 16);
+            write_u32(slot, 42);
+            assert_eq!(words[0], 42);
+            let epoch = guest_epoch();
+            read_u32(0xCC00_0080);
+            assert_ne!(guest_epoch(), epoch);
+        });
+
+        // A runtime that does not lend RAM across accesses may have
+        // advanced the guest even when the caller asked for a read.
+        let mut runtime = TestRuntime(mem);
+        with_guest_runtime(&mut runtime, || unsafe {
+            for _ in 0..2 {
+                let epoch = guest_epoch();
+                read_u32(0x9000_0100);
+                assert_ne!(guest_epoch(), epoch);
+            }
         });
     }
 

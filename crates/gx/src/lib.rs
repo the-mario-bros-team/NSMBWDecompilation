@@ -543,8 +543,11 @@ impl Output {
     pub fn digest(&self) -> u64 {
         let mut h = 0xCBF2_9CE4_8422_2325u64;
         for v in &self.vertices {
-            let w: Vec<u32> = v.pos.iter().chain(v.color.iter().flatten()).chain(v.tex.iter().flatten()).map(|f| f.to_bits()).collect();
-            hash_words(&mut h, &w);
+            for values in [&v.pos[..], v.color.as_flattened(), v.tex.as_flattened()] {
+                for value in values {
+                    hash_word(&mut h, value.to_bits());
+                }
+            }
         }
         hash_words(&mut h, &self.indices);
         for c in self.pull.chunks(4) {
@@ -560,7 +563,9 @@ impl Output {
             hash_words(&mut h, &s.0);
         }
         for c in &self.cmds {
-            hash_words(&mut h, &format!("{c:?}").bytes().map(u32::from).collect::<Vec<_>>());
+            for byte in format!("{c:?}").bytes() {
+                hash_word(&mut h, u32::from(byte));
+            }
         }
         for t in &self.new_textures {
             hash_words(&mut h, &[t.id, t.width, t.height, t.levels.len() as u32]);
@@ -733,10 +738,15 @@ fn be32(b: &[u8]) -> u32 {
     u32::from_be_bytes(b[..4].try_into().unwrap())
 }
 
+#[inline(always)]
+fn hash_word(h: &mut u64, word: u32) {
+    *h = (*h ^ u64::from(word)).wrapping_mul(0x0000_0100_0000_01B3);
+}
+
 /// 64-bit FNV-1a over 32-bit words.
 pub(crate) fn hash_words(h: &mut u64, words: &[u32]) {
-    for w in words {
-        *h = (*h ^ u64::from(*w)).wrapping_mul(0x0000_0100_0000_01B3);
+    for &w in words {
+        hash_word(h, w);
     }
 }
 
@@ -1631,6 +1641,26 @@ pub(crate) fn point_quad(out: &mut Vec<Vertex>, p: Vertex, size: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn digest_preserves_vertex_bits_and_field_order() {
+        let mut output = Output::default();
+        for i in 0..2u32 {
+            let base = i * 32;
+            output.vertices.push(Vertex {
+                pos: [0.0, -0.0, f32::from_bits(0x7fc0_0001 + i), i as f32],
+                color: std::array::from_fn(|c| {
+                    std::array::from_fn(|n| (base + (4 * c + n) as u32 + 1) as f32)
+                }),
+                tex: std::array::from_fn(|t| {
+                    std::array::from_fn(|n| (base + (3 * t + n) as u32 + 9) as f32)
+                }),
+            });
+        }
+        output.indices.extend([0, 1, 0]);
+        // Two 36-word vertices followed by three indices, as in the buffered digest.
+        assert_eq!(output.digest(), 0xaef2_8dd2_c149_3573);
+    }
 
     #[test]
     fn copy_filter_preserves_normalized_command_digest_input() {
