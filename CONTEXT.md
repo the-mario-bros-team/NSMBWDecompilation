@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: direct-mode runtime throughput and profiling on
-  `local/v38-verification` only. No changes to other branches or course sweeps.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -85,9 +83,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   with cached nested bindings, indexed mesh decoding and compiler
   profiles took 60.60 and 65.10 s. Checked bank lookups and a fresh
   profile brought this to 55.84 s. The guest-local and GX changes
-  reached 55.56 s (1.90x the initial throughput, 1.74x against a
-  96.50 s baseline rerun). The fivefold target remains
-  open. See the handoff for the paired runs.
+  reached 55.56 s. Separating the last decoded instruction brought
+  this to 53.60 s (1.97x the initial throughput, 1.80x against a
+  96.50 s baseline rerun). The fivefold target remains open. See
+  the handoff for the paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
   a timed Rust strcmp when the whole call fits before the next slice.
@@ -455,6 +454,45 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, decoded CPU blocks.**
+  - The two training sections recorded 11,167,447 conditional
+    branches, 5,426,384 unconditional branches and 2,321,390 branch
+    instructions through LR in the old indirect dispatch profile.
+    The decoder already ends a block at every operation that can
+    redirect execution. Give the last instruction its own dispatch
+    site. Use the existing branch handlers and keep the decoded
+    fallback for exceptions, stops and all other endings.
+  - Compared against single steps in 20 two-instruction cases,
+    including traps, faults in either slot, linked branches and a
+    system call. The eight library suites and CPU and memory
+    integration tests passed 10,814 tests with eight ignored.
+    All eight adapter tests and the source integrity check passed.
+    The block module's six documentation lint findings were unchanged.
+  - Four alternating pairs without hashes. From 3600 the median
+    for 241 fields dropped from 1.5420 to 1.4825 s. From 7600 it
+    dropped from 1.4247 to 1.3639 s. The new build won every pair
+    and matched the instruction and native counters each time.
+  - The full muted direct replay with a fresh compiler profile
+    matched all 98 pairs of RAM and GX hashes, 423 player samples,
+    native counters, 2,103,819,601 instructions, 52,800,233 draws
+    and 368,748,564 vertices. No fields skipped. Emulation fell
+    from 55.556 to 53.597 s and the sum of field intervals from
+    72.457 to 70.550 s. Median emulation time was 6.153 ms, p99
+    8.538 ms, with 33 fields over 16.67 ms. Fields 7905 and 7912
+    took 59.04 and 29.39 ms. Rechecked the installed build from
+    7600 to 7960. All 73 hash pairs and 31 player samples matched.
+  - Repeated the four alternating pairs on this binary with just
+    `NSMBW_RUST_BODIES` changed. The interpreter also benefited.
+    Direct and interpreter medians were 1.485 and 2.420 s from
+    3600, then 1.367 and 2.479 s from 7600. All 25 player samples
+    from the second section agreed. These are headless CPU timings.
+  - The training profile included 17,597,311 calls across 3,666
+    generated adapters with one counter. The top ten made up 15.4%
+    of those calls. The optimized Linux `call_registers` still has
+    a 512-byte copy of the floating-point register file. Measure
+    the cost of this common snapshot in `execute_direct` before
+    specializing more adapters. Preserve nested calls, exceptions,
+    thread and FPU checks and all return registers.
 - **2026-12-30, Codex, GX replay checks.**
   - Training on ordinary playback exposed a cost in `--hash-gx`.
     With the local-array change below, emulation took 55.68 s, but

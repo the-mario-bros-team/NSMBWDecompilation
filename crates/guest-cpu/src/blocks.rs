@@ -185,7 +185,11 @@ impl Cpu {
             return Ok((1, branch));
         }
         let mut pc = start;
-        for (i, &(handler, word)) in blocks.ops[first..first + len].iter().enumerate() {
+        // Every instruction that can redirect the PC ends the block.
+        // Keep the different branch targets out of the common dispatch
+        // site, but still retire each instruction at its own PC and cycle.
+        let (&(handler, word), prefix) = blocks.ops[first..first + len].split_last().unwrap();
+        for &(handler, word) in prefix {
             let next = pc.wrapping_add(4);
             self.cia = pc;
             self.pc = next;
@@ -194,12 +198,23 @@ impl Cpu {
                 self.pc = pc;
                 return Err(e);
             }
-            if self.pc != next {
-                return Ok((i as u32 + 1, crate::is_branch(word)));
-            }
+            debug_assert_eq!(self.pc, next);
             pc = next;
         }
-        Ok((len as u32, crate::is_branch(blocks.ops[first + len - 1].1)))
+        self.cia = pc;
+        self.pc = pc.wrapping_add(4);
+        self.cycles += 1;
+        let result = match word >> 26 {
+            16 => fast::bc(self, mem, word),
+            18 => fast::b(self, mem, word),
+            19 if (word >> 1) & 1023 == 16 => fast::bclr(self, mem, word),
+            _ => handler(self, mem, word),
+        };
+        if let Err(e) = result {
+            self.pc = pc;
+            return Err(e);
+        }
+        Ok((len as u32, crate::is_branch(word)))
     }
 }
 
@@ -220,6 +235,54 @@ mod tests {
         cpu.lr = 0x8000_1000;
         cpu.run_block(mem, blocks).unwrap();
         cpu.gpr[3]
+    }
+
+    #[test]
+    fn block_endings_and_faults_match_single_steps() {
+        use guest_mem::snap::{Snap, Snapshot};
+
+        let start = 0x8000_4000;
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let mut blocks = Blocks::new(&[start + 8]);
+        // An unconditional branch, conditional links, register targets,
+        // a system call, a fall-through and faults in either slot.
+        for (first, last) in [
+            (0x3860_0001, 0x4800_0008),
+            (0x3860_0001, 0x4182_0009),
+            (0x3860_0001, 0x4200_0008),
+            (0x3860_0001, 0x4E80_0021),
+            (0x3860_0001, 0x4E80_0420),
+            (0x3860_0001, 0x4400_0002),
+            (0x3860_0001, 0x3883_0001),
+            (0x8064_0000, 0x4800_0008),
+            (0x3860_0001, 0x8064_0000),
+            (0x0FE0_0000, 0x4800_0008),
+        ] {
+            mem.write_u32(start, first).unwrap();
+            mem.write_u32(start + 4, last).unwrap();
+            for (cr, ctr) in [(0, 1), (0x2000_0000, 8)] {
+                let init = || {
+                    let mut cpu = Cpu::new();
+                    cpu.pc = start;
+                    cpu.lr = start + 33;
+                    cpu.cr = cr;
+                    cpu.ctr = ctr;
+                    cpu.gpr[4] = 0x7777_0000;
+                    cpu
+                };
+                let (mut reference, mut cpu) = (init(), init());
+                let expected = reference
+                    .step(&mut mem)
+                    .and_then(|()| reference.step(&mut mem))
+                    .map(|()| (2, crate::is_branch(last)));
+                assert_eq!(cpu.run_block(&mut mem, &mut blocks), expected);
+                let (mut a, mut b) = (Snap::saver(), Snap::saver());
+                reference.snap(&mut a);
+                cpu.snap(&mut b);
+                assert!(a.into_bytes() == b.into_bytes(), "{first:08x} {last:08x}");
+                assert_eq!(reference.calls, cpu.calls);
+            }
+        }
     }
 
     #[test]
