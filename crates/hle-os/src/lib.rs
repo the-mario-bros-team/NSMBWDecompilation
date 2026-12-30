@@ -9,6 +9,7 @@ pub mod prologue;
 pub mod camera;
 mod fp_off;
 mod integer_copy;
+mod nested_strcmp;
 mod integer_sync;
 mod memcpy_validation;
 mod native_memcpy;
@@ -1942,6 +1943,8 @@ struct Direct {
     guest_calls: u64,
     /// Nested function calls entered without running the guest dispatcher.
     nested_calls: u64,
+    /// Verified text of the E1 comparison leaf, checked again on every use.
+    strcmp_code: Option<Box<[u8]>>,
     /// Whether bodies run inside other bodies' guest calls.
     nest: bool,
     /// Opt-in E1 integer leaves while both FP and EE are clear.
@@ -3891,8 +3894,10 @@ impl System {
             self.run_in_place(stack_top)?;
         }
         self.set_call_args(addr, gprs, fprs);
-        self.run_in_place(stack_top)
-            .map_err(|e| format!("call to {addr:#010x} {e}"))?;
+        if addr != STRCMP.0 || !self.try_nested_strcmp() {
+            self.run_in_place(stack_top)
+                .map_err(|e| format!("call to {addr:#010x} {e}"))?;
+        }
         let result = self.call_result();
         self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
         (

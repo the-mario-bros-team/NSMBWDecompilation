@@ -225,6 +225,27 @@ fn nested_adapter_crosses_a_slice_without_replaying_the_call() {
 }
 
 #[test]
+fn nested_strcmp_respects_patched_guest_code() {
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "nested-strcmp-patch", |_, _, _| 0);
+    s.register_native(STRCMP.0, |_, _, _| 0);
+    s.set_native_direct_nest(true);
+    s.cpu.msr = guest_cpu::MSR_FP;
+    s.in_native = true;
+    s.direct.thread = s.mem.read_u32(CURRENT_THREAD).unwrap();
+    s.slices.borrow_mut().end = s.cpu.cycles + SLICE;
+    let start = (s.cpu.cycles, s.steps);
+    let saved = (s.cpu.gpr, s.cpu.cr, s.cpu.lr, s.cpu.pc);
+    s.mem.write_u32(STRCMP.0, 0x3860_002a).unwrap(); // li r3,42
+    s.mem.write_u32(STRCMP.0 + 4, 0x4e80_0020).unwrap(); // blr
+    let result = s.call_in_place(STRCMP.0, &[STATE, STATE], &[], STATE + 0x100).unwrap();
+    assert_eq!(result.r3, 42);
+    assert_eq!((s.cpu.cycles, s.steps), (start.0 + 2, start.1 + 2));
+    assert_eq!(saved, (s.cpu.gpr, s.cpu.cr, s.cpu.lr, s.cpu.pc));
+    assert!(s.direct.strcmp_code.is_none());
+}
+
+#[test]
 fn nested_adapter_declines_unsafe_entries_without_counting_a_call() {
     let fixture = DiscFixture::new();
     let mut s = direct(&fixture, "nested-guards", |_, _, _| 1);

@@ -76,9 +76,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
-- **Cached 1-1 transition (2026-12-30)** — interpreted string comparisons
-  dominate the guest samples at field 7905. The faster existing shortcut
-  changed RAM and GX hashes. Keep the current launcher settings.
+- **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
+  a timed Rust strcmp when the whole call fits before the next slice.
+  The median pause at field 7905 fell from 263.6 to 121.0 ms. Field 7912
+  remains slow. No launcher changes are needed.
 
 - **Linux local game cache (2026-12-30)** — optional launcher helper in
   `scripts/cache-game.sh`. Refresh explicitly after changing the source
@@ -439,6 +440,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, timed nested strcmp on Linux.**
+  - In `crates/hle-os/src/nested_strcmp.rs` the direct-mode path checks
+    registered E1 code and reads only RAM. It derives the branch cost,
+    last instruction and volatile results for byte and word scans.
+    A slice crossing, changed code, unsupported read or active observer
+    leaves the call to the interpreter. The caller restores the other
+    registers. Lockstep and accounted execution keep their existing paths.
+  - A local comparison against guest CPU steps matched r3 through r8,
+    cycles and return PC on 102,400 inputs across all 16 alignment pairs.
+    All declined at the exact slice boundary. CPU and HLE tests passed
+    428 with three ignored, including four new passing regression tests.
+  - Muted headless direct-mode 1-1 from boot through field 9700 matched
+    the previous release at 98/98 RAM and GX checkpoint pairs, 270 player
+    positions and 2,103,819,601 instructions. From field 7905, all 23
+    consecutive pairs matched. The installed build repeated the 361-field
+    replay from 7600 with 73/73 pairs and 31 positions matching.
+  - Alternating the two releases on the same cached field 7905 with
+    `--frames 0 --no-audio --headless --unpaced --perf times.csv` gave
+    median emulation times of 263.6 and 121.0 ms (12 runs each, all
+    included). The installed replay measured 124.5 ms at field 7912.
 - **2026-12-30, Codex, field 7905 profile on Linux.**
   - Replayed `scripts/1-1.press` from field 7600 in direct nested mode
     with the local cache and `--no-audio --headless --unpaced --frames 360
