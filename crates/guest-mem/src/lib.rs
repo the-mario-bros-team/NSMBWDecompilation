@@ -48,12 +48,18 @@ impl Mmio for NullMmio {
 const MEM2_BASE: usize = MEM1_SIZE;
 const LOCKED_BASE: usize = MEM1_SIZE + MEM2_SIZE;
 
-/// Fast path: every 4 MiB page of MEM1 and MEM2, in all their mirrors, maps
-/// straight to an offset in `ram`; anything else (MMIO, the locked cache,
-/// unmapped) takes the slow path.
-const PAGE_SHIFT: u32 = 22;
-const PAGE_SIZE: usize = 1 << PAGE_SHIFT;
-const NO_PAGE: u32 = u32::MAX;
+/// Size of the RAM bank at each high nibble, including physical and
+/// uncached mirrors. Zero leaves devices, locked cache and holes to `locate`.
+const BANK_BYTES: [u32; 16] = {
+    let mut sizes = [0; 16];
+    sizes[0x0] = MEM1_SIZE as u32;
+    sizes[0x1] = MEM2_SIZE as u32;
+    sizes[0x8] = MEM1_SIZE as u32;
+    sizes[0x9] = MEM2_SIZE as u32;
+    sizes[0xC] = MEM1_SIZE as u32;
+    sizes[0xD] = MEM2_SIZE as u32;
+    sizes
+};
 
 #[derive(Clone, Copy)]
 enum Loc {
@@ -76,21 +82,6 @@ fn locate(addr: u32, len: usize) -> Option<Loc> {
         _ => return None,
     };
     (len <= size - off).then_some(Loc::Ram(base + off))
-}
-
-fn page_table() -> Box<[u32; 1024]> {
-    let mut t = Box::new([NO_PAGE; 1024]);
-    for prefix in [0x0usize, 0x8, 0xC] {
-        for p in 0..MEM1_SIZE / PAGE_SIZE {
-            t[prefix << 6 | p] = (p * PAGE_SIZE) as u32;
-        }
-    }
-    for prefix in [0x1usize, 0x9, 0xD] {
-        for p in 0..MEM2_SIZE / PAGE_SIZE {
-            t[prefix << 6 | p] = (MEM2_BASE + p * PAGE_SIZE) as u32;
-        }
-    }
-    t
 }
 
 /// The RAM (MEM1, MEM2, locked cache), shared by [`Mem`] and any
@@ -210,7 +201,6 @@ pub struct Mem {
     /// MEM1, then MEM2, then the locked cache (`buf`'s bytes).
     ram: &'static mut [u8],
     buf: std::sync::Arc<RamBuf>,
-    pages: Box<[u32; 1024]>,
     pub mmio: Box<dyn Mmio>,
     /// Per 4 KiB of `ram`: its flags (`buf.flags`: decoded code lives there,
     /// another thread watches it), and a generation bumped by every write
@@ -258,7 +248,18 @@ impl Mem {
         let ram = unsafe { std::slice::from_raw_parts_mut(ptr, size) };
         let flags = unsafe { std::slice::from_raw_parts(buf.flags.as_ptr(), code_pages) };
         let code_lines = vec![0; (size / CODE_LINE).div_ceil(64)];
-        Self { ram, buf, pages: page_table(), mmio, flags, code_gen: vec![0; code_pages], handed_out: Vec::new(), code_lines, code_epoch: 0, flat, dirty: Box::default() }
+        Self {
+            ram,
+            buf,
+            mmio,
+            flags,
+            code_gen: vec![0; code_pages],
+            handed_out: Vec::new(),
+            code_lines,
+            code_epoch: 0,
+            flat,
+            dirty: Box::default(),
+        }
     }
 
     /// Records from now on which 4 KiB pages of RAM are written, so two
@@ -498,12 +499,14 @@ impl Mem {
         self.code_epoch
     }
 
-    /// Offset in `ram` of `n` bytes at `addr` if they sit inside one RAM page.
+    /// Bit 28 selects MEM2 for every mirror. Compute the backing offset
+    /// independently of the bounds lookup, including for dependent reads.
     #[inline(always)]
-    fn fast(&self, addr: u32, n: usize) -> Option<usize> {
-        let base = self.pages[(addr >> PAGE_SHIFT) as usize];
-        let in_page = (addr as usize) & (PAGE_SIZE - 1);
-        (base != NO_PAGE && in_page + n <= PAGE_SIZE).then(|| base as usize + in_page)
+    fn fast<const N: usize>(addr: u32) -> Option<usize> {
+        const { assert!(matches!(N, 1 | 2 | 4 | 8)) };
+        let prefix = (addr >> 28) as usize;
+        let offset = (addr & 0x0FFF_FFFF) as usize;
+        (offset + N <= BANK_BYTES[prefix] as usize).then_some(offset + (prefix & 1) * MEM2_BASE)
     }
 
     /// RAM bytes at `addr`, or `None` for MMIO or unmapped addresses.
@@ -652,8 +655,8 @@ impl Mem {
 
     #[inline(always)]
     fn read_n<const N: usize>(&mut self, addr: u32) -> Result<[u8; N], Fault> {
-        match self.fast(addr, N) {
-            // SAFETY: `fast` returns offsets of N bytes inside one RAM page.
+        match Self::fast::<N>(addr) {
+            // SAFETY: `fast` returns offsets of N bytes inside one RAM bank.
             Some(o) => Ok(unsafe { self.ram.as_ptr().add(o).cast::<[u8; N]>().read_unaligned() }),
             None => self.read_slow(addr),
         }
@@ -675,9 +678,9 @@ impl Mem {
 
     #[inline(always)]
     fn write_n<const N: usize>(&mut self, addr: u32, bytes: [u8; N]) -> Result<(), Fault> {
-        match self.fast(addr, N) {
+        match Self::fast::<N>(addr) {
             Some(o) => {
-                // SAFETY: `fast` returns offsets of N bytes inside one RAM page.
+                // SAFETY: `fast` returns offsets of N bytes inside one RAM bank.
                 unsafe { self.ram.as_mut_ptr().add(o).cast::<[u8; N]>().write_unaligned(bytes) };
                 self.wrote(o, N);
                 Ok(())
@@ -1004,6 +1007,40 @@ mod tests {
             );
             assert_eq!(m.compare_ram(non_ram, ram, 1), None);
             assert_eq!(m.compare_ram(ram, non_ram, 1), None);
+        }
+    }
+
+    #[test]
+    fn bank_offsets_match_checked_mapping_at_each_mirror_and_boundary() {
+        fn check<const N: usize>(addr: u32) {
+            let expected = match locate(addr, N) {
+                Some(Loc::Ram(offset)) if offset < LOCKED_BASE => Some(offset),
+                _ => None,
+            };
+            assert_eq!(Mem::fast::<N>(addr), expected, "{addr:#010x} size {N}");
+        }
+        for prefix in 0..16u32 {
+            for edge in 0..64u32 {
+                let base = (prefix << 28) | (edge << 22);
+                for addr in base.saturating_sub(8)..=base + 8 {
+                    check::<1>(addr);
+                    check::<2>(addr);
+                    check::<4>(addr);
+                    check::<8>(addr);
+                }
+            }
+        }
+        check::<8>(u32::MAX);
+
+        let mut m = Mem::new(Box::new(UnexpectedMmio));
+        m.track_writes();
+        for base in [0x8040_0000, 0x9040_0000] {
+            m.clear_dirty();
+            let word = 0x0102_0304_0506_0708;
+            m.write_u64(base - 3, word).unwrap();
+            assert_eq!(m.read_u64((base ^ 0x4000_0000) - 3), Ok(word));
+            assert_eq!(m.read_u64((base ^ 0x8000_0000) - 3), Ok(word));
+            assert_eq!(m.dirty_pages().collect::<Vec<_>>(), [base - 4096, base]);
         }
     }
 

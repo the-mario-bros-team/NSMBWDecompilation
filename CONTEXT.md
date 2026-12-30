@@ -83,8 +83,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   emulation through field 9700. A fivefold improvement requires at most
   21.14 s for the same replay with the same results. The Linux release
   with cached nested bindings, indexed mesh decoding and compiler
-  profiles took 60.60 and 65.10 s. The original also ran in 96.50 s.
-  The fivefold target remains open. See the handoff for the paired runs.
+  profiles took 60.60 and 65.10 s. Checked bank lookups and a fresh
+  profile brought this to 55.84 s (1.89x the initial throughput,
+  1.73x against a 96.50 s baseline rerun). The fivefold target remains
+  open. See the handoff for the paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
   a timed Rust strcmp when the whole call fits before the next slice.
@@ -452,6 +454,36 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, checked guest memory lookup.**
+  - Use the address prefix for the bank size and bit 28 for the
+    backing offset. Checking the whole transfer against its bank
+    removes the per-machine 4 KiB page table and lets a dependent
+    load calculate its offset independently of the bounds lookup.
+    Device and locked-cache accesses still go through `locate`.
+    Cross-page writes still mark both pages. A regression checks
+    every high nibble and all former 4 MiB boundaries at all widths.
+  - In 21 shuffled rounds of 2,097,152 dependent word loads through
+    a 1,024-entry ring, the mixed-bank median fell from 3.117 to
+    1.626 ns per load. Independent loads took 0.840 and 0.844 ns.
+    Independent reads through the physical and uncached mirrors
+    slowed from 0.853 to 0.972 ns. Mixed writes improved from 1.322
+    to 1.284 ns. Use full runs for the actual effect on the port.
+  - A fresh profile replaced the incompatible one. Four alternating
+    pairs against `dc51b4e0` without hashing reduced the time for
+    241 fields from 1.566 to 1.551 s at 3600 and from 1.461 to
+    1.427 s at 7600. The counts matched in every pair.
+  - 10,802 Rust tests passed with seven ignored, including the memory
+    boundary and CPU instruction suites. All eight adapter tests passed.
+  - The same muted direct 1-1 comparison through field 9700 matched
+    all 98 RAM and GX hash pairs, 423 player samples, 2,103,819,601
+    guest instructions and native counters. The 9,701 fields had
+    no skips and the same draw and vertex totals. Emulation took
+    55.836 s, with 33 fields over 16.67 ms, median 6.38 ms and
+    p99 8.79 ms. The intervals including checks totaled 72.84 s.
+    Compiler load differed across full runs. Use the alternating
+    pairs above to estimate the incremental effect on throughput.
+    The installed release matched 73 pairs and 31 player samples
+    over 361 fields. The launch scripts were unchanged.
 - **2026-12-30, Codex, indexed GX vertices and Linux release timing.**
   - The CPU decoder now recognizes indexed XYZ, normal, RGBA8 and ST
     in the layout plan. It uses the same checked array reads as the
