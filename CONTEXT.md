@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: checked direct-mode blocks and native SDK helpers on `local/v38-verification`. Holding the CPU and generator integration, `hle-os` direct SDK modules and tools for reporting direct profiles. No changes to game bodies or other branches.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -80,8 +79,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 - **Direct SDK blocks (2026-12-30)** — `NSMBW_DIRECT_SDK=1` needs local
   E1 direct tables. The 15 native blocks cover parts of the delay and
   voice callbacks, member dispatch and byte copies. They handled 27.7%
-  of the previously interpreted instructions on 1-1. Other SDK routines
-  and data structures still depend on guest state. The default is unchanged.
+  of the previously interpreted instructions in the standard 1-1 replay.
+  With 16,630 local variants, both the standard and four-player 1-1
+  replays finished in strict mode without interpreter fallback. Other
+  SDK routines and data structures still depend on guest state. The
+  default launcher is unchanged.
 
 - **Direct-mode compiled blocks (2026-12-30)** — opt in with
   `NSMBW_DIRECT_PROFILE`, `NSMBW_DIRECT_AOT` or `NSMBW_NO_INTERPRETER`.
@@ -529,6 +531,32 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, direct release and four-player coverage.**
+  - Built `da53e7ff` on Linux. With the original direct tables,
+    `scripts/1-1-4p.press` reached 271 more variants at 262 starts and
+    interpreted 3,000,697 instructions. Both modes matched on all 111
+    RAM and GX hash pairs and 2,072 player samples. Repeating
+    `--direct-profile` with the standard recording and the four-player
+    misses gave 16,630 variants at 16,551 starts. Generated files
+    reproduced byte for byte. Keep them and both recordings local.
+  - Trained the compiler from boot on the uninterrupted muted standard
+    replay. Excluded a run with save states at fields 3600 and 7600
+    because its RAM and GX hashes first differed at field 3700.
+    With the merged release and strict mode, the standard run matched
+    all 98 pairs and 423 player samples through field 9700. Four-player
+    matched all 111 pairs and 2,072 samples through field 11000. It ran
+    2,001,722,231 instructions in compiled blocks and 661,399,747 in
+    native SDK helpers. Both runs had zero interpreter fallback and
+    matched the regular build's guest steps and nested call counts.
+    The separate single-step boot test still stopped at `0x800041C0`.
+  - Installed `Play-Direct.sh` beside `Play.sh`. It uses the local
+    SDK release and allows fallback on unrecorded code unless
+    `NSMBW_NO_INTERPRETER=1` is set. The installed default direct run
+    also matched all standard checkpoints with zero fallback.
+    Muted headless emulation times in seconds were 60.15 regular,
+    69.91 strict, 73.87 direct and 84.25 regular on the standard
+    replay. Four-player took 158.04 regular and 162.84 strict. Other
+    host work varied. These runs do not establish a speedup.
 - **2026-12-30, Codex, native SDK blocks and fallback counts.**
   - `tools/direct_profile.py` counted 333,216,594 block and single-step
     visits on E1 1-1. Both rankings conserved 1,853,135,924 instructions.
