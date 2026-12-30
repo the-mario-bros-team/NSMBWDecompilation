@@ -36,8 +36,9 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: decoded integer dispatch in
-  `crates/guest-cpu/src/blocks.rs` on `local/v38-verification` only.
+- Codex, since 2026-12-30: integer multiply and shift handlers in
+  `crates/guest-cpu/src/fast.rs` and tests in `crates/guest-cpu/src/blocks.rs`
+  on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -126,6 +127,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   ordinary RAM. Three full runs took a median of 45.988 s
   (2.299x initial throughput, 2.098x against the rerun).
   All 98 RAM and GX pairs matched. No fields were skipped.
+  Four more cases in the CPU loop lost all eight short comparisons.
+  Kept the previous dispatch and added a flags regression test.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -494,6 +497,35 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, decoded integer dispatch.**
+  - Tried calling `cmpi`, `rlwinm`, plain `or` and plain `add` directly
+    in block prefixes. The other forms kept their decoded handlers.
+    In the two training sections the indirect call count in this
+    loop dropped from 52,190,509 to 33,998,203. Calls at block
+    ends, 208,307,885 scalar platform accesses and 19,313,177
+    measured adapter calls matched. The 13 and 73 pairs matched.
+  - Four alternating pairs in each section without hashes.
+    From 3600 the 241-field median rose from 1242.47 to 1284.14 ms.
+    From 7600 it rose from 1209.76 to 1246.68 ms. Lost all eight.
+    The full run took 47.717 s versus the installed median of 45.988.
+    All 98 RAM and GX pairs, 423 player samples, instruction, native,
+    draw and vertex counts matched without skips. The compiled
+    `run_block` grew from 4,938 to 5,273 bytes. Dropped the change.
+  - A new test compares complete CPU snapshots with single steps
+    for 60 cases covering flags, overflow and conditional branches.
+    It passed on both versions. The trial passed 10,873 Rust tests
+    with eight ignored. After restoring the old dispatcher, 51 CPU
+    tests passed with one ignored. The 13 Node tests and source
+    checks passed. No new formatting or doc-lint diagnostics.
+  - The generic opcode 31 handler still took 12,846,746 prefix
+    calls and 321,120 calls at block ends. For diagnosis only,
+    matched its 224 LLVM counters to the same control flow in a
+    separate guest-cpu build, checking the function hash before
+    reading switch weights. None of the diagnostic profiles went
+    into the release. Of 13,167,866 calls, 3,917,285 selected
+    multiply low word (XO9 235) and 2,955,614 selected signed
+    immediate shift right (XO 824). Test dedicated handlers for
+    those two next. Keep carry, overflow and record behavior.
 - **2026-12-30, Codex, guest-local array stores.**
   - Keep the first scalar store to acquire a memory loan. For
     `u32` and `f32` arrays of 12 elements or more, write the rest

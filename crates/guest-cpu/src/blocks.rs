@@ -395,6 +395,54 @@ mod tests {
     }
 
     #[test]
+    fn decoded_integer_prefix_preserves_flags_and_overflow() {
+        use guest_mem::snap::{Snap, Snapshot};
+
+        let start = 0x8000_4000;
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let mut blocks = Blocks::new(&[]);
+        mem.write_u32(start + 4, 0x4182_0010).unwrap(); // beq
+        let regs = (31 << 26) | (3 << 21) | (4 << 16) | (5 << 11);
+        let or = regs | (444 << 1);
+        let add = regs | (266 << 1);
+        let rotate = (21 << 26) | (3 << 21) | (4 << 16) | (31 << 11) | (27 << 6) | (4 << 1);
+        for word in [
+            or,
+            or | 1,
+            add,
+            add | 1,
+            add | 0x400,
+            add | 0x401,
+            rotate,
+            rotate | 1,
+            0x2c04_ffff, // cmpwi cr0,r4,-1
+            0x2f84_8000, // cmpwi cr7,r4,-32768
+        ] {
+            mem.write_u32(start, word).unwrap();
+            for x in [0, 1, 0x7fff_ffff, 0x8000_0000, 0xffff_8000, u32::MAX] {
+                let init = || {
+                    let mut cpu = Cpu::new();
+                    cpu.pc = start;
+                    cpu.cr = 0x2154_6789;
+                    cpu.xer = x & 0xe000_0000;
+                    cpu.gpr[3] = x;
+                    cpu.gpr[4] = x;
+                    cpu.gpr[5] = 1;
+                    cpu
+                };
+                let (mut reference, mut cpu) = (init(), init());
+                reference.step(&mut mem).unwrap();
+                reference.step(&mut mem).unwrap();
+                assert_eq!(cpu.run_block(&mut mem, &mut blocks), Ok((2, true)));
+                let (mut a, mut b) = (Snap::saver(), Snap::saver());
+                reference.snap(&mut a);
+                cpu.snap(&mut b);
+                assert_eq!(a.into_bytes(), b.into_bytes(), "{word:#010x} {x:#010x}");
+            }
+        }
+    }
+
+    #[test]
     fn rewritten_code_is_decoded_again() {
         let mut mem = Mem::new(Box::new(NullMmio));
         let mut cpu = Cpu::new();
