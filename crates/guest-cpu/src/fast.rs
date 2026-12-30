@@ -434,6 +434,37 @@ pub fn subf(c: &mut Cpu, _: &mut Mem, w: u32) -> R {
     c.gpr[rd(w)] = c.gpr[rb(w)].wrapping_sub(c.gpr[ra(w)]);
     Ok(())
 }
+
+/// Returns the low word of the product with OE and Rc clear.
+///
+/// # Original
+/// PowerPC opcode 31, XO 235 in `interp::op31`.
+///
+/// # Confidence
+/// High. The low 32 bits are independent of operand signedness.
+#[inline(always)]
+pub fn mullw(c: &mut Cpu, _: &mut Mem, w: u32) -> R {
+    c.gpr[rd(w)] = c.gpr[ra(w)].wrapping_mul(c.gpr[rb(w)]);
+    Ok(())
+}
+
+/// Shifts a signed word by a five-bit immediate and updates XER carry.
+///
+/// # Original
+/// PowerPC opcode 31, XO 824 with Rc clear in `interp::op31`.
+///
+/// # Confidence
+/// High. The block tests compare all 32 shifts with single steps.
+#[inline(always)]
+pub fn srawi(c: &mut Cpu, _: &mut Mem, w: u32) -> R {
+    let value = c.gpr[rd(w)];
+    let shift = rb(w);
+    c.gpr[ra(w)] = ((value as i32) >> shift) as u32;
+    // Carry is set for a negative input with a nonzero discarded bit.
+    c.set_ca((value as i32) < 0 && value & ((1u32 << shift) - 1) != 0);
+    Ok(())
+}
+
 #[inline(always)]
 pub fn or(c: &mut Cpu, _: &mut Mem, w: u32) -> R {
     c.gpr[ra(w)] = c.gpr[rd(w)] | c.gpr[rb(w)];
@@ -536,6 +567,8 @@ fn entry(w: u32) -> Option<(&'static str, Handler)> {
             151 => h!(stwx),
             266 => h!(add),
             40 => h!(subf),
+            235 => h!(mullw),
+            824 => h!(srawi),
             444 => h!(or),
             28 => h!(and),
             316 => h!(xor),

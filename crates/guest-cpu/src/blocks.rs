@@ -443,6 +443,59 @@ mod tests {
     }
 
     #[test]
+    fn word_multiply_and_immediate_shift_match_single_steps() {
+        let start = 0x8000_4000;
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let mut blocks = Blocks::new(&[]);
+        mem.write_u32(start + 4, 0x4e80_0020).unwrap(); // blr
+        let mut check = |word| {
+            mem.write_u32(start, word).unwrap();
+            let inputs = [
+                0,
+                1,
+                0x7fff_ffff,
+                0x8000_0000,
+                0x8000_0001,
+                u32::MAX - 1,
+                u32::MAX,
+            ];
+            for x in inputs {
+                for xer in [0, 0xe000_0000] {
+                    let init = || {
+                        let mut cpu = Cpu::new();
+                        cpu.pc = start;
+                        cpu.lr = start + 16;
+                        cpu.cr = 0xa987_6543;
+                        cpu.xer = xer;
+                        cpu.gpr[3] = x;
+                        cpu.gpr[4] = !x;
+                        cpu.gpr[5] = 3;
+                        cpu
+                    };
+                    let (mut reference, mut cpu) = (init(), init());
+                    reference.step(&mut mem).unwrap();
+                    reference.step(&mut mem).unwrap();
+                    assert_eq!(cpu.run_block(&mut mem, &mut blocks), Ok((2, true)));
+                    assert_eq!(cpu.gpr, reference.gpr, "{word:#010x} {x:#010x}");
+                    assert_eq!(cpu.xer, reference.xer, "{word:#010x} {x:#010x}");
+                    assert_eq!(cpu.cr, reference.cr, "{word:#010x} {x:#010x}");
+                }
+            }
+        };
+        for a in [3, 4] {
+            let regs = (31 << 26) | (3 << 21) | (a << 16);
+            for flags in [0, 1, 0x400, 0x401] {
+                check(regs | (5 << 11) | (235 << 1) | flags);
+            }
+            for shift in 0..32 {
+                for rc in [0, 1] {
+                    check(regs | (shift << 11) | (824 << 1) | rc);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn rewritten_code_is_decoded_again() {
         let mut mem = Mem::new(Box::new(NullMmio));
         let mut cpu = Cpu::new();

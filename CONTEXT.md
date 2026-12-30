@@ -36,9 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: integer multiply and shift handlers in
-  `crates/guest-cpu/src/fast.rs` and tests in `crates/guest-cpu/src/blocks.rs`
-  on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -129,6 +126,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   All 98 RAM and GX pairs matched. No fields were skipped.
   Four more cases in the CPU loop lost all eight short comparisons.
   Kept the previous dispatch and added a flags regression test.
+  The installed build now selects plain `mullw` and `srawi` while
+  decoding. Median full emulation time was 45.692 s (2.313x the
+  initial throughput, 2.112x against the rerun). All 98 RAM and
+  GX pairs matched with 31 fields over 16.67 ms and no skips.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -497,6 +498,51 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, decoded integer multiply and shift.**
+  - Select plain `mullw` and `srawi` once when decoding. Keep
+    the generic interpreter for record and overflow-enabled
+    forms. The immediate shift sets carry when a negative input
+    loses any nonzero bit. The main block loop is unchanged.
+  - A regression compared 1,904 cases with single steps on both
+    versions, including every shift distance, register aliasing,
+    XER state and flag-setting forms. A separate temporary harness
+    exercised all register combinations with 16 input sets per
+    encoding. All 1,048,576 comparisons against `interp::op31`
+    agreed on integer registers, XER and CR.
+  - All 11 block tests and the wider Rust suites passed (10,874
+    passed, eight ignored). The 13 Node tests, source integrity
+    and `cargo check -p ppc-recomp` passed. No new rustfmt or
+    doc-lint findings. Both training sections matched 13 and 73
+    RAM and GX pairs. All 19,313,177 calls across 4,054 measured
+    adapters and 208,307,885 scalar platform accesses matched.
+    Calls to the general opcode 31 handler across both block
+    sites fell from 13,167,866 to 6,294,967.
+  - Won seven of eight alternating short comparisons with hashing
+    off. Medians in ms for 241 fields from 3600 and 7600 were
+    1234.82 to 1227.13 and 1208.14 to 1202.16. Full muted direct
+    1-1 to 9700 on Linux with the compiler idle, both run orders.
+    The `6f76fdb4` release took 45.970, 45.928 and 46.021 s.
+    The new release took 45.692, 45.812 and 45.461 s. The median
+    fell 0.60%. Median field time fell from 5.140 to 5.106 ms
+    and p99 from 7.553 to 7.449 ms. Fields over 16.67 ms fell
+    from 33 to 31. GX wait rose from 0.833 to 0.838 s. Total
+    field intervals with verification fell from 62.883 to 62.595 s.
+  - No skips. All 98 RAM and GX pairs, 423 player samples,
+    2,103,819,601 instructions, native counts, 52,800,233 draws
+    and 368,748,564 vertices matched. The installed binary matched
+    the tested file and passed 73 more pairs and 31 player samples
+    from field 7600. Both launch scripts stayed byte-identical.
+    The median still needs to fall by 24.550 s for fivefold speed.
+  - Profiled the installed executable separately with hashing off.
+    All other counters and player samples matched. Of 47.776 CPU
+    seconds sampled on the emulation thread, the exclusive times
+    were 7.739 in `run_field`, 7.053 in `call_registers` and 3.416
+    in `run_in_place`. Summing rounded PC samples in the two
+    inlined block paths gave about 1.03 s in lookup, 0.67 s
+    in checks and setup, and 3.52 s in the prefix loops. These
+    include inline handlers. Next measure decoded operation
+    storage and cache misses. Keep code generation checks, both
+    backing pages, and the FPU-disabled and fault paths intact.
 - **2026-12-30, Codex, decoded integer dispatch.**
   - Tried calling `cmpi`, `rlwinm`, plain `or` and plain `add` directly
     in block prefixes. The other forms kept their decoded handlers.
