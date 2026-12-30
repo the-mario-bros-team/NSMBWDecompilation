@@ -2977,3 +2977,4 @@ were promoted to high confidence and retain their verdicts.
 | Phase 2 v38 direct dispatch | Linux 2026-12-30 | Codex | Compare one native lookup per block with the installed range build. Preserve observer and lockstep behavior. |
 | Phase 2 v38 lookup timing | Linux 2026-12-30 | Codex | Single resolution removed a duplicate probe but split the two full comparisons. Kept the dispatcher. Measure independent argument writes to the live registers and the entry snapshot next. |
 | Phase 2 v38 nested entry copy | Linux 2026-12-30 | Codex | The isolated copy was faster, but the release made an extra memcpy and lost eight of eight comparisons. Rejected the 48.743 s candidate after 98 matching pairs. The installed range build remains at a 47.706 s median. |
+| Phase 2 v38 argument transfer | Linux 2026-12-30 | Codex | Measure the live argument counts before changing the register copy. Use the installed range build as the control. |
