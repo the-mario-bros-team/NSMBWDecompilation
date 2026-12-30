@@ -240,6 +240,11 @@ impl GuestContext {
         if let Some(mut memory) = self.memory {
             return unsafe { memory.as_mut() };
         }
+        self.first_access()
+    }
+
+    #[inline(never)]
+    fn first_access(&mut self) -> &mut Mem {
         let runtime = unsafe { self.runtime.as_mut().unwrap().as_mut() };
         let (memory, reusable) = runtime.memory_for_access();
         if !reusable {
@@ -365,7 +370,11 @@ fn access_guest_memory<T>(
     addr: usize,
     access: impl FnOnce(&mut Mem, u32) -> Result<T, Fault>,
 ) -> T {
-    let addr = u32::try_from(addr).expect("guest address is wider than 32 bits");
+    assert!(
+        addr <= u32::MAX as usize,
+        "guest address is wider than 32 bits"
+    );
+    let addr = addr as u32;
     count_access();
     flush_touched_locals(addr);
     let result = GUEST_CONTEXT.with(|slot| {
@@ -1400,6 +1409,7 @@ std::thread_local! {
 }
 
 #[cfg(feature = "guest-memory")]
+#[inline(always)]
 fn bump_guest_epoch() {
     GUEST_EPOCH.with(|e| e.set(e.get().wrapping_add(1)));
 }
@@ -1433,6 +1443,13 @@ fn flush_touched_locals(addr: u32) {
     if !HAS_DIRTY_LOCALS.get() {
         return;
     }
+    flush_overlapping_locals(addr);
+}
+
+#[cfg(feature = "guest-memory")]
+#[cold]
+#[inline(never)]
+fn flush_overlapping_locals(addr: u32) {
     // `flush` stores through the platform, which comes back here: take one
     // local out at a time and release the list before writing it.
     while let Some((_, local)) = DIRTY_LOCALS.with(|d| {

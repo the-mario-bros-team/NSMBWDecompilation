@@ -81,8 +81,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 - **Direct runtime throughput (2026-12-30)** — the baseline is the installed
   Linux release at `6a19621a`. Its muted direct 1-1 run took 105.71 s of
   emulation through field 9700. A fivefold improvement requires at most
-  21.14 s for the same replay with the same results. The checked MSR
-  shortcut also matches this baseline through field 9700.
+  21.14 s for the same replay with the same results. The memory and
+  MSR changes match this baseline through field 9700. The four-way
+  timing below covers only 241 fields.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
   a timed Rust strcmp when the whole call fits before the next slice.
@@ -450,6 +451,20 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, platform access costs.**
+  - Moved the initial runtime borrow and dirty-local scan off the common
+    path. Kept the address-width check, per-call limit, fault handling
+    and epoch changes. All 20 platform tests, the five library suites
+    (10,333 passed, two ignored) and eight adapter checks passed.
+  - Rotated four builds across four run orders from field 7600, muted
+    and unpaced. Medians for 241 fields were 2.611 s at the installed
+    baseline, 2.488 s at `e236ce73`, 2.384 s at `95762ddd` and 2.330 s
+    with this change. Compiler load varied during the runs.
+  - The checks from fields 3600 and 7600 matched 13 and 73 RAM and GX
+    pairs respectively. Direct 1-1 through field 9700 matched all 98
+    pairs, 423 player samples, 2,103,819,601 instructions and all native
+    counters. That run took 141.15 s during compilation. Use it for
+    correctness only. Recheck full timing after the builds finish.
 - **2026-12-30, Codex, nested machine-state register calls.**
   - In 13 fields the two Rust adapters made 39,652 calls back to the
     original two-instruction helpers. The direct E1 path now checks
