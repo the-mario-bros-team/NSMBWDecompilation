@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: testing nested RAM checks for texture and palette masks
-  on `local/v38-verification` only. No course sweeps or game body changes.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -93,6 +91,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   against the 96.50 s baseline rerun). Installed `a001f45a`.
   The interpreter took 83.90 s with the same inputs, but player
   positions and GX output diverge between these two modes.
+  A shortcut for two resource checks took 51.26 s and was discarded.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -461,6 +460,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, texture and palette mask experiment.**
+  - Counted adapters with one profile counter across both training
+    sections, including the extra table's `nx_` names. Of 19,313,177
+    calls, 16,832,043 went through integer templates. Of these,
+    11,695,462 read at most two argument registers in the wrapper.
+  - Tested a direct RAM shortcut for `0x8023CCC0` and `0x8023CDF0`.
+    Checked 18,432 synthetic inputs with the actual wrappers and again
+    with the shortcut. Both matched the expected return pairs. Across
+    39,204 adapter counters only those two changed, each falling from
+    330,856 to zero. All 13 and 73 training hash pairs still matched.
+  - Four alternating pairs per section saved 11 ms in 10.96 s combined.
+    The median from 3600 improved 3.9 ms and from 7600 regressed 2.9 ms.
+    Full direct replay took 51.259 s with 3.206 s of GX wait versus
+    50.872 s with 3.104 s of GX wait. All 98 RAM and GX pairs, player
+    samples and work counters matched. Discarded the shortcut.
+  - Next, measure the common cost of passing and restoring r3 through
+    r10 and taking a 32-word snapshot inside `execute_direct`.
+    Preserve live state for calls made inside a wrapper and for
+    exceptional returns. A small input count alone cannot rule out
+    a call back into the guest.
 - **2026-12-30, Codex, Linux replay and interpreter comparison.**
   - Installed the release from `a001f45a`. After installation the
     muted direct replay from 7600 through 7960 took 2.005 s versus
