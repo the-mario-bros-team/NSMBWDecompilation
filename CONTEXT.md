@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: nested integer register snapshots in
-  `crates/hle-os` on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -104,6 +102,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   initial throughput, 2.02x against the rerun). All checkpoints matched.
   The single-lookup experiment split the full comparisons. The
   installed release still uses the original dispatcher.
+  Retained `f83945b4` after the separate register writes lost all
+  eight paired runs. No runtime change since the range build.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -472,6 +472,36 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, nested entry register copy.**
+  - Isolated the general register snapshot from the earlier ABI
+    experiment. Copied the caller's integer registers before setting
+    the callee's stack and arguments. Filled the entry array and the
+    live arguments independently. Kept the original return path,
+    panic recovery, guest fallback and floating point behavior.
+  - A synthetic test covered zero through eight arguments. It checked
+    the entry stack, unused arguments, r11, r3 and r4 results, all
+    caller registers on return, and exactly nine nested calls.
+    All 24 nested tests passed. The wider suites passed 10,867 Rust
+    tests with eight ignored, plus all 13 Node checks. The training
+    sections matched 13 and 73 RAM and GX pairs. The 4,054 measured
+    adapters still accounted for 19,313,177 calls.
+  - The release was slower in all eight alternating comparisons,
+    even though the standalone copy was faster. For 241 fields from
+    3600, the median went from 1283.80 to 1306.73 ms. From 7600
+    it went from 1259.76 to 1290.63 ms. Total time rose 2.24%.
+    The x86-64 release showed two calls to memcpy before the adapter
+    where the installed version made one. The compiled
+    `call_registers` grew from 36,901 to 38,216 bytes. Its stack
+    reservation grew from 1,528 to 1,800 bytes. These observations
+    do not isolate a single cause.
+  - The full 1-1 run took 48.743 s with all 98 RAM and GX pairs,
+    423 player samples, instruction totals and native counts intact.
+    Dropped the experiment. Checked the installed executable against
+    the tested release from `f83945b4` and both scripts again.
+    The installed median of 47.706 s leaves 26.565 s to remove
+    for the fivefold goal. Next test fixed-size copies in
+    `System::set_call_args` for short argument lists. Keep one
+    register snapshot and verify the emitted code and replay.
 - **2026-12-30, Codex, direct dispatch.**
   - The same registered address was resolved twice in the field loop
     and twice when resuming a nested guest call. A filter hit for a
