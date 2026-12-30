@@ -86,9 +86,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   profiles took 60.60 and 65.10 s. Checked bank lookups and a fresh
   profile brought this to 55.84 s. The guest-local and GX changes
   reached 55.56 s. Separating the last decoded instruction brought
-  this to 53.60 s (1.97x the initial throughput, 1.80x against a
-  96.50 s baseline rerun). The fivefold target remains open. See
-  the handoff for the paired runs.
+  this to 53.60 s. Omitting unused register snapshots on nested
+  integer calls brought it to 51.90 s (2.04x initial throughput,
+  1.86x against the 96.50 s baseline rerun). The fivefold target
+  remains open. See the handoff for the paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
   a timed Rust strcmp when the whole call fits before the next slice.
@@ -456,6 +457,35 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, nested integer inputs.**
+  - The direct dispatcher copied a 512-byte floating-point register
+    file and published special registers even when an adapter could
+    only read integer arguments. In a 16-million-call experiment,
+    paired medians were 54.96 and 44.95 ns with and without those
+    two snapshots. The full replay remains the performance test.
+  - Identify only the plain generated DOL call template at build
+    time. 15,176 of 16,638 rows matched. Keep custom, floating-point,
+    REL and hand-written adapters on the full path. Keep the flag on
+    the function to invalidate it on replacement. Live registers,
+    nested calls, interrupt checks and panic fallback still work
+    through the same runtime. Lockstep and accounted modes keep both
+    snapshots.
+  - The two profile runs matched 13 and 73 RAM and GX pairs. In
+    four alternating pairs of 241 fields without hashes, median
+    emulation time from 3600 went from 1.4865 to 1.4610 s. From
+    7600 it went from 1.3662 to 1.3108 s. All eight improved with
+    matching work counters. Median GX wait from 3600 rose from
+    132 to 167 ms.
+  - Rust suites passed 10,816 tests with eight ignored. Both new
+    regressions, the eight adapter checks and source integrity passed.
+    No new documentation lint findings on the changed files.
+  - Full muted direct 1-1 from boot through 9700 took 51.905 s
+    versus 53.210 s on a fresh run of `1f47eddb`. Field intervals
+    totaled 68.806 versus 70.187 s. The median went from 6.130 to
+    5.988 ms and p99 from 8.385 to 8.144 ms. Both had 33 fields
+    over 16.67 ms. All 98 RAM and GX pairs, 423 player samples,
+    native counters, 2,103,819,601 instructions, 52,800,233 draws
+    and 368,748,564 vertices matched. No skipped fields.
 - **2026-12-30, Codex, decoded CPU blocks.**
   - The two training sections recorded 11,167,447 conditional
     branches, 5,426,384 unconditional branches and 2,321,390 branch

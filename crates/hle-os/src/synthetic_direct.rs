@@ -517,6 +517,44 @@ fn nested_bindings_follow_replacement_collisions_and_removal() {
 }
 
 #[test]
+fn nested_integer_adapter_preserves_live_inputs_for_full_calls_and_replacement() {
+    const CHILD: u32 = BODY + 0x100;
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "nested-inputs", |_, _, _| 0);
+    s.cpu.gpr[3] = 1;
+    s.record_link(HEADER);
+    s.set_native_direct_nest(true);
+    s.cpu.msr = guest_cpu::MSR_FP;
+    s.cpu.fpr[31][1] = 6.25;
+    s.in_native = true;
+    s.direct.thread = s.mem.read_u32(CURRENT_THREAD).unwrap();
+    s.slices.borrow_mut().end = s.cpu.cycles + SLICE;
+    s.native_frame = (ACTOR, STATE + 0x100, 0);
+    s.register_native(CHILD, |_, g, f| {
+        assert_eq!(hook_entry_lr(), CALL_RETURN);
+        assert_eq!((f[1][0], f[31][1]), (7.5, 6.25));
+        g[3] + 2
+    });
+    s.register_native_gpr(
+        BODY,
+        |rt, g, _| rt.call_registers(CHILD, &[g[3]], &[]).unwrap().r3,
+        false,
+    );
+    assert!(s.nested_function(BODY).unwrap().gpr_only);
+    let result = s.call_registers(BODY, &[11], &[7.5]).unwrap();
+    assert_eq!((result.r3, result.f1), (13, 7.5));
+    s.register_native(BODY, |_, g, f| {
+        assert_eq!(hook_entry_lr(), CALL_RETURN);
+        assert_eq!((f[1][0], f[31][1]), (8.5, 6.25));
+        g[3] + 3
+    });
+    assert!(!s.nested_function(BODY).unwrap().gpr_only);
+    assert_eq!(s.call_registers(BODY, &[21], &[8.5]).unwrap().r3, 24);
+    assert_eq!(s.native_nested_calls(), 3);
+    assert!(s.direct.off.is_empty());
+}
+
+#[test]
 fn nested_adapter_passes_registers_and_restores_the_outer_frame() {
     const PAIR: u32 = BODY + 0x100;
     const FLOAT: u32 = BODY + 0x140;

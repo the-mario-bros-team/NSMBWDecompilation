@@ -413,9 +413,17 @@ impl AccountedLeaf {
     }
 }
 
+// Keep input requirements on the binding, including in the nested cache.
+// Replacing a function at the same PC must replace both together.
+#[derive(Clone, Copy)]
+struct NativeFunction {
+    body: NativeBody,
+    gpr_only: bool,
+}
+
 #[derive(Clone, Copy)]
 enum RegisteredBody {
-    Function(NativeBody),
+    Function(NativeFunction),
     RamLibc(ram_libc::RamLibc),
     RamClearPair,
     RamConditionInit,
@@ -632,7 +640,7 @@ unsafe fn run_native(
     lr: u32,
 ) -> Option<u32> {
     let body = match body {
-        RegisteredBody::Function(body) => body,
+        RegisteredBody::Function(function) => function.body,
         RegisteredBody::RamLibc(operation) => return operation.execute(runtime.memory(), gprs),
         RegisteredBody::RamClearPair => {
             return ram_init::clear_pair(runtime.memory(), addr, gprs[3]);
@@ -1959,7 +1967,7 @@ struct BodyFilter {
     recent: Vec<Cell<usize>>,
     /// Validated nested bindings, tagged with the PC and the size of the
     /// append-only disabled set. Retaining a subset rebuilds the filter.
-    nested: Vec<Option<(u32, usize, NativeBody)>>,
+    nested: Vec<Option<(u32, usize, NativeFunction)>>,
     /// A body outside MEM1: every address there may have one.
     elsewhere: bool,
 }
@@ -2434,7 +2442,28 @@ impl System {
     /// baked into `game-recomp`. The switch is opt-in: callers decide when to
     /// register.
     pub fn register_native(&mut self, addr: u32, body: NativeBody) {
-        self.register_body(addr, RegisteredBody::Function(body));
+        let function = NativeFunction {
+            body,
+            gpr_only: false,
+        };
+        self.register_body(addr, RegisteredBody::Function(function));
+    }
+
+    /// For generated word/void adapters that only consume GPR inputs.
+    /// Neither the adapter nor its body may inspect hook-entry registers.
+    ///
+    /// # Original
+    /// Host-side registration of a generated adapter with integer arguments.
+    ///
+    /// # Confidence
+    /// The adapter template is checked at build time. Each new registration
+    /// replaces the input requirements and invalidates the nested binding.
+    pub fn register_native_gpr(&mut self, addr: u32, body: NativeBody, returns_void: bool) {
+        let function = NativeFunction {
+            body,
+            gpr_only: true,
+        };
+        self.register_ram_body(addr, RegisteredBody::Function(function), returns_void);
     }
 
     /// Registers a list iterator whose only result is the head or next link.
@@ -3872,18 +3901,28 @@ impl System {
         self.direct.calls += 1;
         self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
         let gprs = self.cpu.gpr;
-        let fprs = self.cpu.fpr;
+        // A nested integer adapter needs neither snapshot. Its own calls
+        // still see the live CPU, including FP arguments and results.
+        let short = self.in_native && matches!(body, RegisteredBody::Function(f) if f.gpr_only);
+        let snapshot;
+        let fprs = if short {
+            &[[0.0; 2]; 32]
+        } else {
+            snapshot = self.cpu.fpr;
+            &snapshot
+        };
         let lr = self.cpu.lr;
-        let entry_regs = self.cpu.hook_entry_regs();
         let saved_frame = self.native_frame;
         self.native_frame = (pc, gprs[1], 0);
         let nested = core::mem::replace(&mut self.in_native, true);
         self.direct.thread = thread;
-        let outer_entry = set_hook_entry(entry_regs);
+        let outer_entry = (!short).then(|| set_hook_entry(self.cpu.hook_entry_regs()));
         let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
-            run_native(pc, body, self, &gprs, &fprs, lr)
+            run_native(pc, body, self, &gprs, fprs, lr)
         }));
-        set_hook_entry(outer_entry);
+        if let Some(entry) = outer_entry {
+            set_hook_entry(entry);
+        }
         self.in_native = nested;
         self.native_frame = saved_frame;
         let ret = match panicked {
@@ -3955,7 +3994,7 @@ impl System {
     // Leave FPU exceptions, checked SDK transitions and observers on the
     // normal path. It owns fallback accounting, including thread skips.
     #[inline]
-    fn nested_function(&mut self, pc: u32) -> Option<NativeBody> {
+    fn nested_function(&mut self, pc: u32) -> Option<NativeFunction> {
         if !self.direct_body_running()
             || self.cpu.msr & guest_cpu::MSR_FP == 0
             || !self.link_calls.is_empty()
@@ -3985,7 +4024,7 @@ impl System {
     // The special-address list and environment filters are fixed for the run.
     // Never cache the active thread, a caller's own address or its CPU state.
     #[inline(never)]
-    fn resolve_nested(&mut self, pc: u32, slot: usize, disabled: usize) -> Option<NativeBody> {
+    fn resolve_nested(&mut self, pc: u32, slot: usize, disabled: usize) -> Option<NativeFunction> {
         let RegisteredBody::Function(function) = self.native_body(pc)? else {
             return None;
         };
@@ -4128,7 +4167,7 @@ impl System {
     fn call_nested_adapter(
         &mut self,
         addr: u32,
-        function: NativeBody,
+        function: NativeFunction,
         sp: u32,
     ) -> Result<GuestCallResult, String> {
         let thread = self.direct.thread;

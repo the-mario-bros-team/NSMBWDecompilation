@@ -19,6 +19,24 @@ mod generated_extra;
 mod generated_untabled;
 pub mod sdk;
 
+// Type-check the build script's flags against the actual tables. Keep
+// them separate from the return kind used by the differential checker.
+const GPR: &[u8; generated::BODIES.len()] =
+    include_bytes!(concat!(env!("OUT_DIR"), "/generated.gpr"));
+const GPR_EXTRA: &[u8; generated_extra::BODIES.len()] =
+    include_bytes!(concat!(env!("OUT_DIR"), "/generated_extra.gpr"));
+const GPR_UNTABLED: &[u8; generated_untabled::BODIES.len()] =
+    include_bytes!(concat!(env!("OUT_DIR"), "/generated_untabled.gpr"));
+
+#[test]
+fn nested_input_flags_exclude_fp_and_special_registers() {
+    let flag = |pc| GPR[generated::BODIES.iter().position(|r| r.0 == pc).unwrap()];
+    assert_eq!(flag(0x8019_4DA0), 1); // void with an integer argument
+    assert_eq!(flag(0x8023_CCC0), 1); // word with two integer arguments
+    assert_eq!(flag(0x8019_5510), 0); // reads f1 and f2
+    assert_eq!(flag(0x801A_9C20), 0); // reads FPSCR
+}
+
 /// Generated bodies (`generated.rs`) the gate originally ran: each passed
 /// it, or 1-1 never calls it. Every tabled generated body is now registered
 /// by default except [`EXCLUDED`]; this list only bounds
@@ -18369,7 +18387,7 @@ pub fn install(system: &mut System) {
     };
     let (min, max) = (bound("NSMBW_RUST_BODIES_MIN"), bound("NSMBW_RUST_BODIES_MAX"));
     let in_range = |addr: u32| min.is_none_or(|m| addr >= m) && max.is_none_or(|m| addr <= m);
-    for &(addr, body, kind) in generated::BODIES {
+    for (&(addr, body, kind), &gpr) in generated::BODIES.iter().zip(GPR) {
         if (all || GATED.contains(&addr)) && !EXCLUDED.contains(&addr) && !skipped(addr) && (GATED.contains(&addr) || in_range(addr)) {
             match kind {
                 // `__AXSyncPBs` leaves in r3 whatever its last
@@ -18399,6 +18417,9 @@ pub fn install(system: &mut System) {
                 generated::Kind::Void if addr == 0x801A_9B30 => {
                     system.register_native_msr(addr, body)
                 }
+                _ if mode == "direct" && gpr != 0 => {
+                    system.register_native_gpr(addr, body, matches!(kind, generated::Kind::Void))
+                }
                 generated::Kind::Word => system.register_native(addr, body),
                 generated::Kind::Void => system.register_native_void(addr, body),
                 generated::Kind::Float => system.register_native_float(addr, body),
@@ -18407,9 +18428,14 @@ pub fn install(system: &mut System) {
     }
     // Extra standard-EABI bodies across semantic `src/` modules not covered by
     // `generated.rs` or `generated_untabled.rs`.
-    for &(addr, body, kind) in generated_extra::BODIES {
+    for (&(addr, body, kind), &gpr) in generated_extra::BODIES.iter().zip(GPR_EXTRA) {
         if (all || GATED.contains(&addr)) && !EXCLUDED.contains(&addr) && !skipped(addr) && (GATED.contains(&addr) || in_range(addr)) {
             match kind {
+                _ if mode == "direct" && gpr != 0 => system.register_native_gpr(
+                    addr,
+                    body,
+                    matches!(kind, generated_extra::Kind::Void),
+                ),
                 generated_extra::Kind::Word => system.register_native(addr, body),
                 generated_extra::Kind::Void => system.register_native_void(addr, body),
                 generated_extra::Kind::Float => system.register_native_float(addr, body),
@@ -18420,9 +18446,14 @@ pub fn install(system: &mut System) {
     // bodies above they are NOT registered by default: only the `GATED`
     // ones (plus any in an explicit `NSMBW_RUST_BODIES_ALL=1` run), minus
     // `EXCLUDED`.
-    for &(addr, body, kind) in generated_untabled::BODIES {
+    for (&(addr, body, kind), &gpr) in generated_untabled::BODIES.iter().zip(GPR_UNTABLED) {
         if (std::env::var_os("NSMBW_RUST_BODIES_ALL").is_some() || GATED.contains(&addr)) && !EXCLUDED.contains(&addr) && !skipped(addr) && (GATED.contains(&addr) || in_range(addr)) {
             match kind {
+                _ if mode == "direct" && gpr != 0 => system.register_native_gpr(
+                    addr,
+                    body,
+                    matches!(kind, generated_untabled::Kind::Void),
+                ),
                 generated_untabled::Kind::Word => system.register_native(addr, body),
                 generated_untabled::Kind::Void => system.register_native_void(addr, body),
                 generated_untabled::Kind::Float => system.register_native_float(addr, body),
