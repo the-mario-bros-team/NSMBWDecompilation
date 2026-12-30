@@ -46,6 +46,13 @@ pub enum GuestWord {
 pub trait GuestRuntime {
     fn memory(&mut self) -> &mut Mem;
 
+    /// Lend memory for a platform access. Only return true if subsequent
+    /// accesses can reuse this borrow until the next call into the runtime.
+    /// Runtimes that charge for or observe each access take the default.
+    fn memory_for_access(&mut self) -> (&mut Mem, bool) {
+        (self.memory(), false)
+    }
+
     /// Only isolated runtimes that check CPU effects may lend their registers.
     /// Live systems and lockstep shadows deliberately opt out.
     fn isolated_cpu(&mut self) -> Option<(&mut Cpu, &mut Mem)> {

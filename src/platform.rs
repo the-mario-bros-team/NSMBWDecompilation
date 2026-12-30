@@ -218,9 +218,37 @@ use guest_mem::{Fault, Mem};
 use std::string::String;
 
 #[cfg(feature = "guest-memory")]
-enum GuestContext {
-    Memory(NonNull<Mem>),
-    Runtime(NonNull<dyn GuestRuntime>),
+struct GuestContext {
+    memory: Option<NonNull<Mem>>,
+    runtime: Option<NonNull<dyn GuestRuntime>>,
+}
+
+#[cfg(feature = "guest-memory")]
+impl GuestContext {
+    fn runtime(runtime: NonNull<dyn GuestRuntime>) -> Self {
+        Self {
+            memory: None,
+            runtime: Some(runtime),
+        }
+    }
+
+    #[inline]
+    fn memory(&mut self) -> &mut Mem {
+        // SAFETY: the context is exclusively borrowed through the access,
+        // including MMIO. Discard the loan before reborrowing the runtime
+        // (frame_base and access_guest_runtime), even when a call unwinds.
+        if let Some(mut memory) = self.memory {
+            return unsafe { memory.as_mut() };
+        }
+        let runtime = unsafe { self.runtime.as_mut().unwrap().as_mut() };
+        let (memory, reusable) = runtime.memory_for_access();
+        if !reusable {
+            return memory;
+        }
+        let mut loan = NonNull::from(memory);
+        self.memory = Some(loan);
+        unsafe { loan.as_mut() }
+    }
 }
 
 #[cfg(feature = "guest-memory")]
@@ -272,7 +300,13 @@ fn count_access() {
 /// high - scopes the port's existing guest memory.
 #[cfg(feature = "guest-memory")]
 pub fn with_guest_memory<T>(mem: &mut Mem, f: impl FnOnce() -> T) -> T {
-    with_guest_context(GuestContext::Memory(NonNull::from(mem)), f)
+    with_guest_context(
+        GuestContext {
+            memory: Some(NonNull::from(mem)),
+            runtime: None,
+        },
+        f,
+    )
 }
 
 /// Runs a synchronous call with the runtime backing platform memory and calls.
@@ -300,7 +334,7 @@ pub fn with_guest_runtime<T>(
         }
     }
     let _restore = RestoreAccesses(ACCESSES.with(|a| a.replace(0)));
-    with_guest_context(GuestContext::Runtime(NonNull::from(runtime)), f)
+    with_guest_context(GuestContext::runtime(NonNull::from(runtime)), f)
 }
 
 #[cfg(feature = "guest-memory")]
@@ -337,15 +371,8 @@ fn access_guest_memory<T>(
     let result = GUEST_CONTEXT.with(|slot| {
         let mut active = slot.borrow_mut();
         let context = active.as_mut().expect("guest memory is not in scope");
-        // SAFETY: the scope keeps the original exclusive reference alive.
-        // This borrow prevents reentry through MMIO or the runtime.
-        let mem = unsafe {
-            match context {
-                GuestContext::Memory(mem) => mem.as_mut(),
-                GuestContext::Runtime(runtime) => runtime.as_mut().memory(),
-            }
-        };
-        access(mem, addr).unwrap_or_else(|fault| panic!("guest memory fault: {fault:?}"))
+        access(context.memory(), addr)
+            .unwrap_or_else(|fault| panic!("guest memory fault: {fault:?}"))
     });
     // A plain platform write can land in a GuestLocal's guest slot (a Rust
     // callee writing through the pointer it was handed); without an epoch
@@ -704,8 +731,16 @@ pub fn in_frame<R>(addr: u32, body: impl FnOnce() -> R) -> R {
 #[cfg(feature = "guest-memory")]
 fn frame_base() -> u32 {
     GUEST_CONTEXT.with(|slot| {
-        let Ok(mut active) = slot.try_borrow_mut() else { return 0 };
-        let Some(GuestContext::Runtime(runtime)) = active.as_mut() else { return 0 };
+        let Ok(mut active) = slot.try_borrow_mut() else {
+            return 0;
+        };
+        let Some(context) = active.as_mut() else {
+            return 0;
+        };
+        let Some(runtime) = context.runtime.as_mut() else {
+            return 0;
+        };
+        context.memory = None;
         // SAFETY: as in `access_guest_runtime`.
         unsafe { runtime.as_mut() }.frame_base()
     })
@@ -719,7 +754,7 @@ fn access_guest_runtime<T>(
     struct Lent<'a>(&'a RefCell<Option<GuestContext>>, NonNull<dyn GuestRuntime>);
     impl Drop for Lent<'_> {
         fn drop(&mut self) {
-            self.0.replace(Some(GuestContext::Runtime(self.1)));
+            self.0.replace(Some(GuestContext::runtime(self.1)));
         }
     }
     count_access();
@@ -728,7 +763,7 @@ fn access_guest_runtime<T>(
         let mut active = slot
             .try_borrow_mut()
             .map_err(|_| "guest runtime is already in use")?;
-        let Some(GuestContext::Runtime(runtime)) = *active else {
+        let Some(runtime) = active.as_ref().and_then(|context| context.runtime) else {
             return Err("guest runtime is not in scope".into());
         };
         // The slot is empty until the operation returns, so nothing can
@@ -2099,6 +2134,77 @@ mod tests {
     }
 
     struct TestRuntime(Mem);
+
+    #[test]
+    fn memory_loans_end_before_runtime_reentry_and_unwind() {
+        struct Switching {
+            ram: [Mem; 2],
+            index: usize,
+            accesses: usize,
+        }
+
+        impl GuestRuntime for Switching {
+            fn memory(&mut self) -> &mut Mem {
+                self.accesses += 1;
+                &mut self.ram[self.index]
+            }
+
+            fn memory_for_access(&mut self) -> (&mut Mem, bool) {
+                let reuse = self.index == 0;
+                (self.memory(), reuse)
+            }
+
+            fn frame_base(&mut self) -> u32 {
+                self.index ^= 1;
+                0
+            }
+
+            fn resolve_rel_address(&self, _: RelAddress, _: usize, _: bool) -> Option<u32> {
+                None
+            }
+
+            fn call_registers(
+                &mut self,
+                _: u32,
+                _: &[u32],
+                _: &[f64],
+            ) -> Result<GuestCallResult, String> {
+                self.index ^= 1;
+                panic!("unwind after switching banks")
+            }
+
+            fn call_frame_with_scratch(
+                &mut self,
+                _: u32,
+                _: &[GuestWord],
+                _: &[f64],
+                _: &[u8],
+                _: &mut [u8],
+            ) -> Result<GuestCallResult, String> {
+                unreachable!()
+            }
+        }
+
+        let mut runtime = Switching {
+            ram: core::array::from_fn(|_| Mem::new(Box::new(NullMmio))),
+            index: 0,
+            accesses: 0,
+        };
+        with_guest_runtime(&mut runtime, || unsafe {
+            let at = 0x8000_1000;
+            write_u32(at, 17);
+            assert_eq!(read_u32(at), 17);
+            frame_base();
+            write_u32(at, 42);
+            assert_eq!(read_u32(at), 42);
+            frame_base();
+            assert_eq!(read_u32(at), 17);
+            let result = std::panic::catch_unwind(|| call_registers(0x8000_2000, &[], &[]));
+            assert!(result.is_err());
+            assert_eq!(read_u32(at), 42);
+        });
+        assert_eq!(runtime.accesses, 5);
+    }
 
     impl GuestRuntime for TestRuntime {
         fn memory(&mut self) -> &mut Mem {

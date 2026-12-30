@@ -922,6 +922,18 @@ fn original_frame(mem: &Mem, addr: u32, entry_r1: u32) -> Option<u32> {
         .iter()
         .copied()
         .map(u32::from_be_bytes);
+    // Most prologues start with stwu, occasionally preceded by mflr r0.
+    // Read live code even on this path. Indexed frames need the full decoder.
+    let mut prefix = words.clone();
+    let first = prefix.next()?;
+    let setup = if first == 0x7c08_02a6 {
+        prefix.next()?
+    } else {
+        first
+    };
+    if setup & 0xffff_8000 == 0x9421_8000 {
+        return Some(u32::from((setup as i16).unsigned_abs()));
+    }
     Some(prologue::frame_size_with_sp(words, entry_r1))
 }
 
@@ -1888,6 +1900,53 @@ fn copy_ranges(src: &Mem, dst: &mut Mem, ranges: &[(u32, u32)]) {
     }
 }
 
+/// Every direct return needs to know whether to preserve r3. Use an exact
+/// bit per aligned MEM1 entry, keeping unusual addresses distinct.
+#[derive(Default)]
+struct VoidBodies {
+    bits: Vec<u64>,
+    other: std::collections::HashSet<u32>,
+}
+
+impl VoidBodies {
+    fn word(addr: u32) -> Option<usize> {
+        let offset = addr.wrapping_sub(0x8000_0000) as usize;
+        (offset < MEM1_SIZE && offset & 3 == 0).then_some(offset / 4)
+    }
+
+    fn insert(&mut self, addr: u32) {
+        if let Some(word) = Self::word(addr) {
+            if self.bits.is_empty() {
+                self.bits = vec![0; MEM1_SIZE / 4 / 64];
+            }
+            self.bits[word / 64] |= 1 << (word % 64);
+        } else {
+            self.other.insert(addr);
+        }
+    }
+
+    fn remove(&mut self, addr: u32) {
+        if let Some(word) = Self::word(addr) {
+            if let Some(bits) = self.bits.get_mut(word / 64) {
+                *bits &= !(1 << (word % 64));
+            }
+        } else {
+            self.other.remove(&addr);
+        }
+    }
+
+    #[inline]
+    fn contains(&self, addr: &u32) -> bool {
+        match Self::word(*addr) {
+            Some(word) => self
+                .bits
+                .get(word / 64)
+                .is_some_and(|b| b >> (word % 64) & 1 != 0),
+            None => self.other.contains(addr),
+        }
+    }
+}
+
 /// One bit per MEM1 instruction: whether a body may be registered there.
 /// Empty until the first one is.
 #[derive(Default)]
@@ -2040,7 +2099,7 @@ pub struct System {
     native_rel_skip: std::collections::HashSet<u32>,
     /// Bodies registered with [`System::register_native_void`]: `r3` isn't compared,
     /// and a switched body leaves the caller's `r3` as it was.
-    native_void: std::collections::HashSet<u32>,
+    native_void: VoidBodies,
     /// Bodies of functions that return a float: checked on `f1`, not `r3`.
     native_float: Vec<u32>,
     /// Bodies of functions that return an `r3:r4` pair: checked on both `r3` and `r4`.
@@ -3275,7 +3334,7 @@ impl System {
     }
 
     fn register_ram_body(&mut self, addr: u32, body: RegisteredBody, returns_void: bool) {
-        self.native_void.retain(|a| *a != addr);
+        self.native_void.remove(addr);
         self.native_float.retain(|a| *a != addr);
         self.native_pair.retain(|a| *a != addr);
         if returns_void {
@@ -6276,6 +6335,14 @@ impl System {
 }
 
 impl GuestRuntime for System {
+    fn memory_for_access(&mut self) -> (&mut Mem, bool) {
+        if self.direct.access_cycles == 0 && self.direct_body_running() {
+            (&mut self.mem, true)
+        } else {
+            (self.memory(), false)
+        }
+    }
+
     /// In direct mode each access costs the body [`Direct::access_cycles`]:
     /// its stand-in for the instructions the original ran, and what ends a
     /// loop that polls something an interrupt or the hardware changes.
@@ -6538,6 +6605,52 @@ impl System {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn direct_void_membership_is_exact_at_boundaries_and_on_removal() {
+        let mut void = VoidBodies::default();
+        let entries = [
+            0x8000_0000,
+            0x8000_00fc,
+            0x8000_0100,
+            0x817f_fffc,
+            0x8180_0000,
+            0x8000_0001,
+        ];
+        for addr in entries {
+            assert!(!void.contains(&addr));
+            void.insert(addr);
+        }
+        assert!(!void.contains(&0x8000_0002));
+        assert!(!void.contains(&0x9000_0000));
+        for addr in entries {
+            assert!(void.contains(&addr));
+            void.remove(addr);
+            assert!(!void.contains(&addr));
+        }
+    }
+
+    #[test]
+    fn direct_frame_prefix_matches_decoder_after_live_code_changes() {
+        let mut mem = Mem::new(Box::new(guest_mem::NullMmio));
+        let pc = 0x8000_1000;
+        for words in [
+            [0x9421_8000, 0, 0],
+            [0x7c08_02a6, 0x9421_ffe0, 0],
+            [0x4800_0005, 0x9421_ffe0, 0],
+            [0x7c08_02a6, 0x3980_ffc0, 0x7c21_616e],
+        ] {
+            for (i, word) in words.into_iter().enumerate() {
+                mem.write_u32(pc + i as u32 * 4, word).unwrap();
+            }
+            let sp = 0x8170_0010;
+            assert_eq!(
+                original_frame(&mem, pc, sp),
+                Some(prologue::frame_size_with_sp(words, sp))
+            );
+        }
+        assert_eq!(original_frame(&mem, 0x817f_fffc, 0), None);
+    }
 
     #[test]
     fn body_lookup_survives_collisions_rebinding_and_index_shifts() {

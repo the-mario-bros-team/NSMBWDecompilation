@@ -78,6 +78,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
+- **Direct runtime throughput (2026-12-30)** — the baseline is the installed
+  Linux release at `6a19621a`. Its muted direct 1-1 run took 105.71 s of
+  emulation through field 9700. A fivefold improvement requires at most
+  21.14 s for the same replay with the same results.
+
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
   a timed Rust strcmp when the whole call fits before the next slice.
   The median pause at field 7905 fell from 263.6 to 121.0 ms. Reducing
@@ -444,6 +449,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, direct memory access and frame setup.**
+  - The installed release spent 2.79 s on 241 fields from field 7600,
+    compared with 3.59 s for the interpreter from the same state. The
+    full interpreter run took 141.08 s with some concurrent compilation.
+    Positions differ between modes, so use the direct reference for parity.
+  - A temporary counter build matched the reference's native and guest
+    counts on 13 fields. It measured 5,429,455 memory accesses and
+    588,142 frame lookups. A direct body with zero access cost now
+    borrows memory until its next runtime call. Frame queries also end
+    the borrow. Charged and instrumented accesses still consult the
+    runtime each time. Common stack allocations read the live prologue
+    directly. Aligned MEM1 void returns use one bit per instruction.
+  - Four alternating pairs under compiler load reduced the 241-field
+    median from 4.381 to 4.000 s. From field 7600 the 361-field check
+    matched 73 RAM and GX pairs and 31 player samples. The full muted
+    `scripts/1-1.press` replay through field 9700 matched 98/98 RAM
+    and GX pairs, all 423 player samples, 2,103,819,601 instructions
+    and all native counters. That full run took 132.60 s during a build,
+    so only the alternating pairs compare speed under load.
+    Five library suites passed 10,332 tests
+    with two ignored. Eight adapter tests passed. The documentation
+    linter produced identical failures before and after this change.
 - **2026-12-30, Codex, bounded heap list searches on Linux.**
   - The archive owner search and the MEM heap containment search can
     now reject several nonmatching nodes per Rust runtime call. Only
