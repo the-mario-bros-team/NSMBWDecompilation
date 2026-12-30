@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: profile the installed Linux runtime
+- Codex, since 2026-12-30: guest-local array stores in `src/platform.rs`
   on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -120,6 +120,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   or 2.275x the initial throughput (2.077x against the rerun).
   All 98 RAM and GX pairs matched. The median number of fields
   over 16.67 ms went from 32 to 33.
+  Host sampling found repeated scalar stores while exporting
+  arrays. Measure batching those stores on reusable RAM loans.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -488,6 +490,21 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, access limit profile.**
+  - Sampled the installed `8c87e354` release across all 9,701
+    fields on Linux with hashing off. Player, instruction, native,
+    draw and vertex totals matched the timed replay. No skips.
+  - Out of 48.953 sampled CPU seconds on the emulation thread,
+    `run_field` used 7.540 itself, `call_registers` used 7.109
+    and `run_in_place` used 3.799. The first vector load of the
+    entry register snapshot remains a hot site in `call_registers`.
+    The host samples at that instruction totaled 0.949 s.
+  - Functions with `GuestLocal<` in their name accounted for about
+    2.3 exclusive CPU seconds. Array exports for 1,030 words,
+    152 words and 12 floats accounted for 0.284, 0.235 and
+    0.232 s respectively. These are samples of the whole functions.
+    Measure the effect of replacing the scalar store loop for
+    ordinary RAM while preserving runtime calls and tracked writes.
 - **2026-12-30, Codex, guest access limit.**
   - Check the thread's panic state only when the runtime has used
     its 20,000,000 accesses. In the release the common word read
