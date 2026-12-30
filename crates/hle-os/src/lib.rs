@@ -729,20 +729,27 @@ unsafe fn run_native(
             return Some(gprs[3]);
         }
     };
-    use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
-    // The body now running and when it started, for a watchdog thread that
-    // names one that runs for 30 s (a loop with no guest access never ends).
-    static BODY: AtomicU32 = AtomicU32::new(0);
-    static SINCE: AtomicU64 = AtomicU64::new(0);
+    use std::sync::atomic::{AtomicU64, Ordering};
+    // Only the watchdog needs a clock. Publish the current PC on each
+    // transition, even when returning to idle (PC zero) or re-entering
+    // the same body between samples. Zero means no transition.
+    const CHANGED: u64 = 1 << 32;
+    static BODY: AtomicU64 = AtomicU64::new(0);
     static HOOK: std::sync::Once = std::sync::Once::new();
-    let now = || std::time::UNIX_EPOCH.elapsed().map_or(0, |d| d.as_secs());
     HOOK.call_once(|| {
-        std::thread::spawn(move || {
+        std::thread::spawn(|| {
+            let mut body = 0;
+            let mut since = std::time::Instant::now();
             let mut named = 0;
             loop {
-                std::thread::sleep(std::time::Duration::from_secs(10));
-                let body = BODY.load(Ordering::Relaxed);
-                let secs = now().saturating_sub(SINCE.load(Ordering::Relaxed));
+                std::thread::sleep(std::time::Duration::from_secs(1));
+                let update = BODY.swap(0, Ordering::Relaxed);
+                if update != 0 {
+                    body = update as u32;
+                    since = std::time::Instant::now();
+                    continue;
+                }
+                let secs = since.elapsed().as_secs();
                 if body != 0 && body != named && secs >= 30 {
                     eprintln!("the Rust body for {body:#010x} has run for {secs} s");
                     named = body;
@@ -758,14 +765,17 @@ unsafe fn run_native(
             previous(info);
         }));
     });
-    let outer = RUNNING_BODY.with(|b| b.replace(addr));
+    struct RestoreBody(u32);
+    impl Drop for RestoreBody {
+        fn drop(&mut self) {
+            BODY.store(CHANGED | u64::from(self.0), Ordering::Relaxed);
+            RUNNING_BODY.with(|b| b.set(self.0));
+        }
+    }
+    let _restore = RestoreBody(RUNNING_BODY.with(|b| b.replace(addr)));
     let _ = take_native_f1();
-    SINCE.store(now(), Ordering::Relaxed);
-    BODY.store(addr, Ordering::Relaxed);
-    let r3 = body(runtime, gprs, fprs);
-    BODY.store(outer, Ordering::Relaxed);
-    RUNNING_BODY.with(|b| b.set(outer));
-    Some(r3)
+    BODY.store(CHANGED | u64::from(addr), Ordering::Relaxed);
+    Some(body(runtime, gprs, fprs))
 }
 
 /// Runs a body with the saved entry CPU available to accounted and lockstep calls.
@@ -903,10 +913,15 @@ const SHADOW_STACK_TOP: u32 = 0x9340_FFE0;
 /// Some REL prologues load constants before allocating their frame. Never
 /// borrow a stack adjustment from beyond the first control transfer.
 fn original_frame(mem: &Mem, addr: u32, entry_r1: u32) -> Option<u32> {
-    let mut words = [0u32; 8];
-    for (i, w) in words.iter_mut().enumerate() {
-        *w = ram_alarm_cancel::word(mem, addr.checked_add(i as u32 * 4)?)?;
-    }
+    // Validate the whole window once. Only decode words up to the frame
+    // allocation or first branch, and always look at the current guest code.
+    let bytes = mem.ram(addr, 8 * 4)?;
+    let words = bytes
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
+        .map(u32::from_be_bytes);
     Some(prologue::frame_size_with_sp(words, entry_r1))
 }
 
@@ -1943,6 +1958,8 @@ struct Direct {
     guest_calls: u64,
     /// Nested function calls entered without running the guest dispatcher.
     nested_calls: u64,
+    /// Registered word adapters with the shared NW4R/MEM list layout.
+    list_next: Vec<u32>,
     /// Verified text of the E1 comparison leaf, checked again on every use.
     strcmp_code: Option<Box<[u8]>>,
     /// Whether bodies run inside other bodies' guest calls.
@@ -2345,6 +2362,15 @@ impl System {
     /// register.
     pub fn register_native(&mut self, addr: u32, body: NativeBody) {
         self.register_body(addr, RegisteredBody::Function(body));
+    }
+
+    /// Registers a list iterator whose only result is the head or next link.
+    /// Keep the normal adapter for calls that need full guest execution.
+    pub fn register_native_list_next(&mut self, addr: u32, body: NativeBody) {
+        self.register_native(addr, body);
+        if !self.native_void.contains(&addr) && !self.native_pair.contains(&addr) {
+            self.direct.list_next.push(addr);
+        }
     }
 
     /// Registers a RAM-only C operation at a caller-verified interpreter entry.
@@ -3259,7 +3285,8 @@ impl System {
     }
 
     fn register_body(&mut self, addr: u32, body: RegisteredBody) {
-        // A new binding at the same address cannot inherit REL eligibility.
+        // A new binding at the same address cannot inherit leaf eligibility.
+        self.direct.list_next.retain(|&pc| pc != addr);
         if !self.direct.rel_leaves.is_empty() {
             self.direct.rel_leaves.remove(&addr);
         }
@@ -3775,7 +3802,6 @@ impl System {
             // Writes it made before panicking are not rolled back: direct
             // mode is a test-build mode, accounted mode is the safe one.
             Err(_) => {
-                RUNNING_BODY.with(|b| b.set(0));
                 self.direct.off.insert(pc, DirectOff::Panicked);
                 self.cpu.gpr = gprs;
                 self.cpu.lr = lr;
@@ -3858,6 +3884,43 @@ impl System {
             return None;
         }
         Some(function)
+    }
+
+    // Both list iterators take (list, previous) and only read RAM. With
+    // access charging off they cannot poll or call out, so there is no
+    // need to decode the caller's frame or copy the CPU into an adapter.
+    #[inline]
+    fn nested_list_next(&mut self, pc: u32, args: &[u32], fprs: &[f64]) -> Option<GuestCallResult> {
+        let &[list, previous] = args else { return None };
+        if !fprs.is_empty()
+            || !self.direct.list_next.contains(&pc)
+            || self.direct.access_cycles != 0
+            || self.cpu.cycles >= self.slices.borrow().end
+        {
+            return None;
+        }
+        self.nested_function(pc)?;
+        let link = if previous == 0 {
+            list
+        } else {
+            let offset = self.mem.ram(list.checked_add(10)?, 2)?;
+            let stride = u16::from_be_bytes(offset.try_into().ok()?);
+            previous.checked_add(u32::from(stride) + 4)?
+        };
+        let r3 = ram_alarm_cancel::word(&self.mem, link)?;
+        // Match run_native and execute_direct on a word return. The second
+        // argument stays in r4, and r5-r10 and f1 keep their caller values.
+        let _ = take_native_f1();
+        let _ = take_native_r4();
+        self.direct.guest_calls += 1;
+        self.direct.calls += 1;
+        self.direct.nested_calls += 1;
+        self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
+        Some(GuestCallResult {
+            r3,
+            r4: previous,
+            ..self.call_result()
+        })
     }
 
     /// A guest call from a body direct mode is running: what the original's
@@ -4313,7 +4376,6 @@ impl System {
                 return;
             }
             Err(_) => {
-                RUNNING_BODY.with(|b| b.set(0));
                 self.native_failed += 1;
                 self.body_stats(pending.addr)[2] += 1;
                 // Its later calls would panic too: stop checking it.
@@ -4684,7 +4746,6 @@ impl System {
         })) {
             Ok(r3) => r3,
             Err(_) => {
-                RUNNING_BODY.with(|b| b.set(0));
                 self.body_stats(pc)[0] = u64::MAX;
                 panicked = true;
                 None
@@ -6281,6 +6342,9 @@ impl GuestRuntime for System {
         fprs: &[f64],
     ) -> Result<GuestCallResult, String> {
         if self.direct_body_running() {
+            if let Some(result) = self.nested_list_next(addr, gprs, fprs) {
+                return Ok(result);
+            }
             let stack_top = self.frame_base();
             return self.call_in_place(addr, gprs, fprs, stack_top);
         }

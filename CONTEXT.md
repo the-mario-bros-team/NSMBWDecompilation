@@ -78,8 +78,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
   a timed Rust strcmp when the whole call fits before the next slice.
-  The median pause at field 7905 fell from 263.6 to 121.0 ms. Field 7912
-  remains slow. No launcher changes are needed.
+  The median pause at field 7905 fell from 263.6 to 121.0 ms. Reducing
+  nested call overhead and specializing two list iterators then cut the
+  field 7912 median from 120.6 to 71.9 ms. No launcher changes are needed.
 
 - **Linux local game cache (2026-12-30)** — optional launcher helper in
   `scripts/cache-game.sh`. Refresh explicitly after changing the source
@@ -440,6 +441,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, direct list traversal and call overhead on Linux.**
+  - A disposable build counted 225,195 calls to NW4R List_GetNext
+    and 145,778 to MEMGetNextListObject in field 7912 alone. Both were
+    already running in Rust. The two helpers accounted for 370,973 of
+    615,716 nested requests.
+  - Only the two word adapters registered in `crates/native-hooks/src/lib.rs`
+    get the short path in `crates/hle-os/src/lib.rs`. It reads the current
+    list head or the link at previous + offset + 4 from RAM. Registration
+    changes invalidate eligibility. Access charging, observers, non-RAM
+    reads and slice boundaries keep the existing dispatch path.
+  - Other calls validate the complete 32-byte prologue window once and
+    decode only the needed words. The watchdog times progress on its own
+    thread. A repeated-call test ran for 33 seconds without a warning,
+    then a stalled body produced one warning after 30 seconds.
+  - The Rust CPU, HLE and hook tests passed 545 with three ignored.
+    Muted direct 1-1 from boot to field 9700 matched all 98 RAM and GX
+    checkpoint pairs, 423 player samples, 2,103,819,601 instructions
+    and the native call counts of `79450416`. All 23 consecutive pairs
+    from 7912 and 73 pairs from 7600 matched in separate replays.
+  - Alternating 12 runs of each release from the same cached field 7912
+    with `--frames 0 --no-audio --headless --unpaced --perf times.csv`
+    gave medians of 120.6 and 71.9 ms. All samples included. Host load
+    varied during the long replays, so compare the alternating runs.
 - **2026-12-30, Codex, timed nested strcmp on Linux.**
   - In `crates/hle-os/src/nested_strcmp.rs` the direct-mode path checks
     registered E1 code and reads only RAM. It derives the branch cost,

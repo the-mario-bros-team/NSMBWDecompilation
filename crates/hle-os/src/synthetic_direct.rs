@@ -57,6 +57,21 @@ fn rel_skip_uses_loaded_pc_and_keeps_other_calls_checked() {
 }
 
 #[test]
+fn original_frame_checks_the_whole_window_and_reads_live_mirrors() {
+    let mut mem = Mem::new(Box::new(guest_mem::NullMmio));
+    let last = 0x8180_0000 - 32;
+    let sp = 0x8170_0000;
+    mem.write_u32(last, 0x9421_ffe0).unwrap();
+    assert_eq!(original_frame(&mem, last, sp), Some(32));
+    mem.write_u32(last | 0x4000_0000, 0x9421_fff0).unwrap();
+    assert_eq!(original_frame(&mem, last, sp), Some(16));
+    mem.write_u32(last + 4, 0x9421_ffe0).unwrap();
+    for addr in [last + 4, 0xcc00_0000, 0xffff_fffc] {
+        assert_eq!(original_frame(&mem, addr, sp), None);
+    }
+}
+
+#[test]
 fn delayed_rel_frame_stops_at_control_flow() {
     let fixture = DiscFixture::new();
     let mut system = fixture.boot("rel-frame");
@@ -192,6 +207,84 @@ fn bodies_nest_on_one_thread() {
 mod synthetic_sync;
 
 #[test]
+fn nested_list_next_preserves_registers_and_reads_live_links() {
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "nested-list", |_, _, _| 0);
+    s.cpu.gpr[3] = 1;
+    s.record_link(HEADER);
+    s.set_native_direct_nest(true);
+    s.cpu.msr = guest_cpu::MSR_FP;
+    s.in_native = true;
+    s.direct.thread = s.mem.read_u32(CURRENT_THREAD).unwrap();
+    s.slices.borrow_mut().end = s.cpu.cycles + SLICE;
+    s.register_native_list_next(BODY, |_, _, _| panic!("unexpected full adapter"));
+    s.cpu.gpr[4..11].copy_from_slice(&[4, 5, 6, 7, 8, 9, 10]);
+    s.cpu.fpr[1][0] = 7.5;
+    let saved = (s.cpu.gpr, s.cpu.lr, s.cpu.pc, s.cpu.cycles, s.steps);
+    let node = STATE + 0x80;
+    s.mem.write_u32(STATE, node).unwrap();
+    set_native_r4(91);
+    set_native_f1(92.0);
+    let head = s.call_registers(BODY, &[STATE, 0], &[]).unwrap();
+    assert_eq!((head.r3, head.r4, head.f1), (node, 0, 7.5));
+    assert_eq!(head.r5_r10, [5, 6, 7, 8, 9, 10]);
+    assert_eq!((take_native_r4(), take_native_f1()), (None, None));
+    for (offset, next) in [(0, node + 32), (0x8100, node + 64), (0, 0)] {
+        s.mem.write_u16(STATE + 10, offset).unwrap();
+        s.mem.write_u32(node + u32::from(offset) + 4, next).unwrap();
+        let result = s.call_registers(BODY, &[STATE, node], &[]).unwrap();
+        assert_eq!((result.r3, result.r4), (next, node));
+    }
+    assert_eq!(
+        saved,
+        (s.cpu.gpr, s.cpu.lr, s.cpu.pc, s.cpu.cycles, s.steps)
+    );
+    assert_eq!(s.native_direct_report(), Some(([4, 4, 0, 0], vec![])));
+    assert_eq!(s.native_nested_calls(), 4);
+    assert_eq!(s.direct.poll_at, s.cpu.cycles + POLL_CYCLES);
+}
+
+#[test]
+fn nested_list_next_declines_non_ram_observed_and_rebound_calls() {
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "list-fallback", |_, _, _| 1);
+    s.cpu.gpr[3] = 1;
+    s.record_link(HEADER);
+    s.set_native_direct_nest(true);
+    s.cpu.msr = guest_cpu::MSR_FP;
+    s.in_native = true;
+    s.direct.thread = s.mem.read_u32(CURRENT_THREAD).unwrap();
+    s.slices.borrow_mut().end = s.cpu.cycles + SLICE;
+    let args = &[STATE, 0];
+    assert!(s.nested_list_next(BODY, args, &[]).is_none());
+    s.register_native_list_next(BODY, |_, _, _| 2);
+    for invalid in [
+        [0xcc00_0000, 0],
+        [STATE, 0xcc00_0000],
+        [u32::MAX, 1],
+        [STATE, u32::MAX],
+    ] {
+        assert!(s.nested_list_next(BODY, &invalid, &[]).is_none());
+    }
+    assert!(s.nested_list_next(BODY, &[STATE], &[]).is_none());
+    assert!(s.nested_list_next(BODY, args, &[1.0]).is_none());
+    s.direct.polling = true;
+    assert!(s.nested_list_next(BODY, args, &[]).is_none());
+    s.direct.polling = false;
+    s.slices.borrow_mut().end = s.cpu.cycles;
+    assert!(s.nested_list_next(BODY, args, &[]).is_none());
+    s.slices.borrow_mut().end += SLICE;
+    s.set_native_direct_cycles(1);
+    assert!(s.nested_list_next(BODY, args, &[]).is_none());
+    assert_eq!(s.native_direct_report(), Some(([0; 4], vec![])));
+    assert_eq!(s.call_registers(BODY, args, &[]).unwrap().r3, 2);
+    s.set_native_direct_cycles(0);
+    s.register_native(BODY, |_, _, _| 3);
+    assert_eq!(s.call_registers(BODY, args, &[]).unwrap().r3, 3);
+    assert_eq!(s.native_nested_calls(), 2);
+}
+
+#[test]
 fn nested_adapter_crosses_a_slice_without_replaying_the_call() {
     let fixture = DiscFixture::new();
     let mut s = direct(&fixture, "nested-slice", |rt, g, _| {
@@ -322,6 +415,24 @@ fn nested_adapter_passes_registers_and_restores_the_outer_frame() {
     assert_eq!(s.cpu.gpr[3], 43);
     assert_eq!(s.cpu.fpr[1][0], 8.5);
     assert_eq!(s.cpu.pc, PARK);
+}
+
+#[test]
+fn nested_panic_restores_the_outer_watchdog_body() {
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "nested-watchdog", |rt, _, _| {
+        let result = rt.call_registers(STORE_SP, &[STATE], &[]).unwrap();
+        assert_eq!(result.r3, STATE);
+        RUNNING_BODY.with(Cell::get)
+    });
+    s.cpu.gpr[3] = 1;
+    s.record_link(HEADER);
+    s.set_native_direct_nest(true);
+    s.register_native(STORE_SP, |_, _, _| panic!("use the original"));
+    enter(&mut s, 0);
+    assert_eq!(s.cpu.gpr[3], BODY);
+    assert_eq!(RUNNING_BODY.with(Cell::get), 0);
+    assert_eq!(s.direct.off.get(&STORE_SP), Some(&DirectOff::Panicked));
 }
 
 #[test]
