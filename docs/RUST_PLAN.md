@@ -2741,6 +2741,28 @@ to the host mixer. These readers run without booting a guest.
 
 Phases 0-2 run at about the port's current speed. In parallel, `docs/PORT_SPEED_COMPARISON.md`'s steps 1-4 (translate every function, registers in locals, cheaper memory, fewer budget checks) make the port itself fast now.
 
+### Profile-guided Linux build
+
+For a local x86-64-v3 release, use the same source, Rust toolchain and
+flags in both passes. Keep profiles and saves outside the checkout.
+
+1. Set `CARGO_PROFILE_RELEASE_PANIC=unwind` to keep direct-mode panic
+   recovery. Build with `RUSTFLAGS="-C target-cpu=x86-64-v3 -C profile-generate"`
+   and `cargo build --locked --release --target x86_64-unknown-linux-gnu -p frontend`.
+2. Run that target's `release/nsmbw-port` on isolated saves with
+   `LLVM_PROFILE_FILE=%m-%p.profraw` in a fresh writable directory.
+   Use the same direct-mode options as the regular build. The reference
+   training runs used `scripts/1-1.press` from saved fields 3600 and
+   7600 for 240 and 360 additional fields, muted, headless and unpaced.
+3. With the matching LLVM tools, run `llvm-profdata merge -o replay.profdata *.profraw`
+   in the training directory. Use a new target directory for the second
+   build. Replace `-C profile-generate` with `-C profile-use=/absolute/path/to/replay.profdata`.
+   Retrain if the compiler reports changed control flow.
+4. Compare the optimized binary with the normal release from boot through
+   field 9700, including the sections outside training. Check RAM and GX
+   hashes, player positions, instruction totals and native call counts.
+   Never use the instrumented binary for speed measurements.
+
 ## Working with more than one AI
 
 - One worker per module at a time, on its own branch. Write which module you hold in the Progress table before starting.
@@ -2936,4 +2958,5 @@ were promoted to high confidence and retain their verdicts.
 | Phase 2 v38 direct memory and frames | Linux 2026-12-30 | Codex | Reused uncharged memory borrows, read simple stack allocations directly and indexed void returns. Four pairs under load reduced the 241-field median from 4.381 to 4.000 s. Direct 1-1 matched 98/98 RAM and GX pairs and all 423 player samples. |
 | Phase 2 v38 nested MSR helpers | Linux 2026-12-30 | Codex | Retired checked read and write pairs without the repeated guest round trip. The 241-field median fell from 2.469 to 2.405 s across four pairs. Direct 1-1 matched 98/98 RAM and GX pairs and all 423 player samples. |
 | Phase 2 v38 platform access | Linux 2026-12-30 | Codex | Isolated first borrows and dirty-local scans. The 241-field median fell from 2.384 to 2.330 s in a four-way rotation. Direct 1-1 matched 98/98 RAM and GX pairs and 423 player samples. |
-| Phase 2 v38 runtime throughput | In progress 2026-12-30 | Codex | Measure repeated nested dispatch and compare compiler profiles against the `6a19621a` baseline. |
+| Phase 2 v38 nested bindings | Linux 2026-12-30 | Codex | Cached eligible nested adapters. Four quiet pairs reduced 241 fields from 2.117 to 2.071 s. Full direct replay matched 98/98 RAM and GX pairs and 423 player samples. Documented profile-guided builds. |
+| Phase 2 v38 runtime throughput | In progress 2026-12-30 | Codex | Compare vertex decode costs and time the optimized Linux release against `6a19621a`. |

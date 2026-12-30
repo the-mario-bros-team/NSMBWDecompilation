@@ -486,6 +486,37 @@ fn nested_adapter_declines_unsafe_entries_without_counting_a_call() {
 }
 
 #[test]
+fn nested_bindings_follow_replacement_collisions_and_removal() {
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "nested-bindings", |_, g, _| g[3] + 1);
+    s.cpu.msr = guest_cpu::MSR_FP;
+    s.in_native = true;
+    s.direct.thread = s.mem.read_u32(CURRENT_THREAD).unwrap();
+    s.set_native_direct_nest(true);
+    s.cpu.gpr[3] = 1;
+    s.record_link(HEADER);
+    s.slices.borrow_mut().end = s.cpu.cycles + SLICE;
+    s.native_frame = (ACTOR, STATE + 0x100, 0);
+
+    let other = BODY - (BodyFilter::SLOTS as u32 * 16);
+    let call = |s: &mut System, pc| s.call_registers(pc, &[10], &[]).unwrap().r3;
+    assert_eq!(call(&mut s, BODY), 11);
+    s.register_native(BODY, |_, g, _| g[3] + 2);
+    assert_eq!(call(&mut s, BODY), 12);
+    s.register_native(other, |_, g, _| g[3] + 3);
+    assert_eq!(call(&mut s, other), 13);
+    assert_eq!(call(&mut s, BODY), 12);
+    s.set_native_direct_nest(false);
+    assert!(s.nested_function(BODY).is_none());
+    s.set_native_direct_nest(true);
+    assert_eq!(call(&mut s, BODY), 12);
+    s.retain_native(|pc| pc == other);
+    assert!(s.nested_function(BODY).is_none());
+    assert_eq!(call(&mut s, other), 13);
+    assert_eq!(s.native_nested_calls(), 6);
+}
+
+#[test]
 fn nested_adapter_passes_registers_and_restores_the_outer_frame() {
     const PAIR: u32 = BODY + 0x100;
     const FLOAT: u32 = BODY + 0x140;

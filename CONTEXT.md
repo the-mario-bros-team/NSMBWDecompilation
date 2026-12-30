@@ -81,9 +81,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 - **Direct runtime throughput (2026-12-30)** — the baseline is the installed
   Linux release at `6a19621a`. Its muted direct 1-1 run took 105.71 s of
   emulation through field 9700. A fivefold improvement requires at most
-  21.14 s for the same replay with the same results. The memory and
-  MSR changes match this baseline through field 9700. The four-way
-  timing below covers only 241 fields.
+  21.14 s for the same replay with the same results. The release with
+  cached nested bindings matched through field 9700 in 82.66 s under
+  varying build load. See the handoff for the paired measurements.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
   a timed Rust strcmp when the whole call fits before the next slice.
@@ -451,6 +451,25 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, repeated direct calls and compiler profiles.**
+  - The direct replay makes 270,797,783 nested Rust calls. The nested
+    path caches adapter bindings by address. Rebinding invalidates
+    the slot, filtering rebuilds the table and a growing disabled set
+    makes older hits miss. Each call checks the thread, recursion,
+    polling, active observers, CPU state and checked SDK transitions.
+  - In eight alternating synthetic runs with 64 targets the median
+    lookup fell from 34.62 to 7.29 ns and a complete call from 124.98
+    to 99.23 ns. In four quiet pairs from field 7600, the 241-field
+    median fell from 2.117 s at `dc26f2c8` to 2.071 s. The two saved
+    sections matched 13 and 73 RAM and GX pairs. Direct 1-1 matched
+    all 98 pairs, 423 player samples, 2,103,819,601 instructions and
+    all native counters. The five library suites passed 10,334 tests
+    with two ignored. All eight adapter checks passed.
+  - On `dc26f2c8` alone, profile-guided compilation reduced the same
+    241-field median from 2.464 to 1.715 s over four pairs. It matched
+    the same full replay in 90.93 s with concurrent compilation.
+    Training used 241 fields from 3600 and 361 from 7600. See the
+    Linux recipe under Speed in `docs/RUST_PLAN.md`.
 - **2026-12-30, Codex, platform access costs.**
   - Moved the initial runtime borrow and dirty-local scan off the common
     path. Kept the address-width check, per-call limit, fault handling

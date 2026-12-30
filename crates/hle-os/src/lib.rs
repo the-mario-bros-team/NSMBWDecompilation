@@ -1957,6 +1957,9 @@ struct BodyFilter {
     /// Hints into the sorted table. Linking a module can shift indices,
     /// so always check the address and read the body from the live table.
     recent: Vec<Cell<usize>>,
+    /// Validated nested bindings, tagged with the PC and the size of the
+    /// append-only disabled set. Retaining a subset rebuilds the filter.
+    nested: Vec<Option<(u32, usize, NativeBody)>>,
     /// A body outside MEM1: every address there may have one.
     elsewhere: bool,
 }
@@ -1964,7 +1967,14 @@ struct BodyFilter {
 impl BodyFilter {
     const SLOTS: usize = 8192;
 
+    fn slot(pc: u32) -> usize {
+        (pc as usize >> 4) & (Self::SLOTS - 1)
+    }
+
     fn insert(&mut self, addr: u32) {
+        if let Some(slot) = self.nested.get_mut(Self::slot(addr)) {
+            *slot = None;
+        }
         let word = (addr.wrapping_sub(0x8000_0000) >> 2) as usize;
         if word >= MEM1_SIZE / 4 {
             self.elsewhere = true;
@@ -1991,7 +2001,7 @@ impl BodyFilter {
         if !self.may_contain(pc) {
             return None;
         }
-        let slot = self.recent.get((pc as usize >> 4) & (Self::SLOTS - 1));
+        let slot = self.recent.get(Self::slot(pc));
         if let Some(slot) = slot {
             if let Some(&(addr, body)) = bodies.get(slot.get()) {
                 if addr == pc {
@@ -3950,20 +3960,43 @@ impl System {
             || self.cpu.msr & guest_cpu::MSR_FP == 0
             || !self.link_calls.is_empty()
             || self.display.watching()
+            || self.direct.polling
+            || !self.direct.nest
+            || self.linked.is_empty()
+            || self.native_frame.0 == pc
             || matches!(pc, CALL_RETURN | integer_sync::LOCK | integer_sync::UNLOCK)
         {
             return None;
         }
-        let body = self.native_body(pc);
-        let Some(RegisteredBody::Function(function)) = body else {
-            return None;
+        let slot = BodyFilter::slot(pc);
+        let disabled = self.direct.off.len();
+        let function = match self.native_filter.nested.get(slot).copied().flatten() {
+            Some((addr, count, function)) if addr == pc && count == disabled => function,
+            _ => self.resolve_nested(pc, slot, disabled)?,
         };
-        if self.checked_nested_sync(pc, body)
-            || !self.direct_allowed(pc, CALL_RETURN)
+        if self.checked_nested_sync(pc, Some(RegisteredBody::Function(function)))
             || self.mem.read_u32(CURRENT_THREAD).unwrap_or(0) != self.direct.thread
         {
             return None;
         }
+        Some(function)
+    }
+
+    // The special-address list and environment filters are fixed for the run.
+    // Never cache the active thread, a caller's own address or its CPU state.
+    #[inline(never)]
+    fn resolve_nested(&mut self, pc: u32, slot: usize, disabled: usize) -> Option<NativeBody> {
+        let RegisteredBody::Function(function) = self.native_body(pc)? else {
+            return None;
+        };
+        if !self.direct_allowed(pc, CALL_RETURN) {
+            return None;
+        }
+        let nested = &mut self.native_filter.nested;
+        if nested.is_empty() {
+            nested.resize(BodyFilter::SLOTS, None);
+        }
+        nested[slot] = Some((pc, disabled, function));
         Some(function)
     }
 
