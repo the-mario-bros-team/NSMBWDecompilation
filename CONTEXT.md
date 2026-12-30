@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: RAM range lookup and nested binding cache
-  on `local/v38-verification` only. No course sweeps or game body changes.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -90,7 +88,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   integer calls brought it to 51.90 s. Returning a single word and
   dispatching checked word loads directly reached 51.15 s. Smaller
   block entries reached 50.87 s (2.08x initial throughput, 1.90x
-  against the 96.50 s baseline rerun). Installed `a001f45a`.
+  against the 96.50 s baseline rerun) at `a001f45a`.
   The interpreter took 83.90 s with the same inputs, but player
   positions and GX output diverge between these two modes.
   A shortcut for two resource checks took 51.26 s and was discarded.
@@ -99,6 +97,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   against 51.11 s on a fresh run of the previous release.
   Moving the memory scope check off cached accesses reached
   47.77 s (2.21x) with the same checkpoints.
+  The installed Linux build shares the bank table with range lookups.
+  Median emulation time was 47.71 s over three full runs (2.22x the
+  initial throughput, 2.02x against the rerun). All checkpoints matched.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -467,6 +468,50 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, RAM ranges and nested bindings.**
+  - Tested each change alone and together against `132ec6ed`.
+    Reusing the bank table for variable lengths matched 4,179,774
+    lookups. Across 24 samples the median MEM1 lookup fell from
+    3.48 to 1.99 ns. Packing a nested binding into 16 bytes halved
+    the cache size on x86-64. For 8,192 active entries the median
+    synthetic lookup fell from 1.89 to 1.80 ns. Oversized disabled
+    sets fell back to ordinary resolution.
+  - All three variants matched the 13 and 73 training pairs. The
+    4,054 active single-counter adapters had the same 19,313,177
+    calls. The busiest had 338,155 calls (1.75%). Rust tests passed
+    10,866 for each single change and 10,867 together, eight ignored.
+  - Rotated all four releases through each position once from each
+    saved field, 3600 and 7600. Eight 241-field runs per release
+    without hashes totaled 10.180 s for the control, 10.153 s for
+    ranges, 10.273 s for compact bindings and 10.251 s for both.
+    Compact bindings lost all eight against the control and the
+    combination lost seven. Their full runs took 48.156 and 47.854 s.
+    Dropped the smaller cache.
+  - Full direct 1-1 pairs ran in both orders, with no build running.
+    Control times in seconds were 47.772, 47.724 and 48.007. Ranges
+    took 47.852, 47.398 and 47.706. Ranges won two of three, with a
+    median 0.14% lower. That difference is within the observed spread.
+    Kept the shared table and boundary checks. Each run matched all
+    98 RAM and GX hash pairs, 423 player samples, 2,103,819,601 guest
+    instructions, native counters, 52,800,233 draws and 368,748,564
+    vertices. All 9,701 fields ran without skips.
+  - Installed the range build on Linux. The executable matched the
+    tested file byte for byte. Both scripts are unchanged. The muted
+    check from field 7600 matched 73 hash pairs and 31 player samples.
+    All 13 adapter and batch checks passed. Source integrity found
+    no issues. No new rustfmt or documentation diagnostics.
+  - Profiled the installed executable over the same replay with
+    no compiler running. Omitted hashing during sampling. Instructions,
+    body and draw counts and player samples matched. Of 50.328 CPU
+    seconds on the emulation thread, exclusive samples attributed
+    14.88% to `call_registers`, 14.56% to `run_field` and 6.47% to
+    `run_in_place`. The first load in the integer register snapshot
+    was the largest single sample site in `call_registers`. The
+    decoder used 10.968 CPU seconds and the transform worker used
+    11.611. Worker time overlaps the emulation thread.
+  - Next measure the cost of resolving the same PC in the field loop
+    and again in `before` through `run_native`. Preserve the recheck
+    after lockstep completion and all link, thread and polling checks.
 - **2026-12-30, Codex, guest memory scope.**
   - Use an empty context when no memory or runtime is available.
     The first access checks for a runtime. A cached loan no longer

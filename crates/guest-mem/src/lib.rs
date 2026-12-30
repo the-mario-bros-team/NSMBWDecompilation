@@ -73,15 +73,20 @@ fn is_mmio_phys(p: u32) -> bool {
 
 /// Where `len` bytes at `addr` live; `None` if unmapped or straddling a boundary.
 fn locate(addr: u32, len: usize) -> Option<Loc> {
+    let prefix = (addr >> 28) as usize;
     let low = addr & 0x0FFF_FFFF;
-    let (base, off, size) = match addr >> 28 {
-        0x8 | 0xC | 0x0 if (low as usize) < MEM1_SIZE => (0, low as usize, MEM1_SIZE),
-        0x9 | 0xD | 0x1 if (low as usize) < MEM2_SIZE => (MEM2_BASE, low as usize, MEM2_SIZE),
-        0xC | 0x0 if is_mmio_phys(low) => return Some(Loc::Mmio),
-        0xE if (low as usize) < LOCKED_CACHE_SIZE => (LOCKED_BASE, low as usize, LOCKED_CACHE_SIZE),
-        _ => return None,
-    };
-    (len <= size - off).then_some(Loc::Ram(base + off))
+    let off = low as usize;
+    let size = BANK_BYTES[prefix] as usize;
+    if off < size {
+        return (len <= size - off).then_some(Loc::Ram(off + (prefix & 1) * MEM2_BASE));
+    }
+    match prefix {
+        0xC | 0x0 if is_mmio_phys(low) => Some(Loc::Mmio),
+        0xE if off < LOCKED_CACHE_SIZE && len <= LOCKED_CACHE_SIZE - off => {
+            Some(Loc::Ram(LOCKED_BASE + off))
+        }
+        _ => None,
+    }
 }
 
 /// The RAM (MEM1, MEM2, locked cache), shared by [`Mem`] and any
@@ -1007,6 +1012,33 @@ mod tests {
             );
             assert_eq!(m.compare_ram(non_ram, ram, 1), None);
             assert_eq!(m.compare_ram(ram, non_ram, 1), None);
+        }
+    }
+
+    #[test]
+    fn range_lookup_checks_the_entire_span_in_each_bank() {
+        for prefix in 0u32..16 {
+            let addr = prefix << 28;
+            let (base, len) = match prefix {
+                0 | 8 | 12 => (0, MEM1_SIZE),
+                1 | 9 | 13 => (MEM2_BASE, MEM2_SIZE),
+                14 => (LOCKED_BASE, LOCKED_CACHE_SIZE),
+                _ => {
+                    assert!(locate(addr, 0).is_none());
+                    assert!(locate(addr, 1).is_none());
+                    continue;
+                }
+            };
+            let last = addr + len as u32 - 1;
+            assert!(matches!(locate(addr, len), Some(Loc::Ram(n)) if n == base));
+            assert!(matches!(locate(last, 1), Some(Loc::Ram(n)) if n == base + len - 1));
+            assert!(matches!(locate(last, 0), Some(Loc::Ram(_))));
+            assert!(locate(last, 2).is_none());
+            assert!(locate(last, usize::MAX).is_none());
+            assert!(locate(last + 1, 0).is_none());
+        }
+        for addr in [0x0800_0000, 0x0C00_0000, 0xC800_0000, 0xCC00_0000] {
+            assert!(matches!(locate(addr, 4), Some(Loc::Mmio)));
         }
     }
 
