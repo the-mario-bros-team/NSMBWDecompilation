@@ -292,15 +292,17 @@ const RUNAWAY_LIMIT: u64 = 20_000_000;
 #[cfg(feature = "guest-memory")]
 #[inline]
 fn count_access() {
-    if std::thread::panicking() {
+    let used = ACCESSES.get();
+    if used < RUNAWAY_LIMIT {
+        ACCESSES.set(used + 1);
         return;
     }
-    let n = ACCESSES.with(|a| {
-        let n = a.get() + 1;
-        a.set(n);
-        n
-    });
-    assert!(n <= RUNAWAY_LIMIT, "Rust body ran away: more than {RUNAWAY_LIMIT} guest accesses in one call");
+    // A frame guard can reenter the runtime during unwind. Only check
+    // for a second panic at the limit, keeping the counter saturated.
+    assert!(
+        std::thread::panicking(),
+        "Rust body ran away: more than {RUNAWAY_LIMIT} guest accesses in one call"
+    );
 }
 
 /// Runs a synchronous call with `mem` backing the platform memory helpers.
@@ -2164,6 +2166,36 @@ mod tests {
     }
 
     struct TestRuntime(Mem);
+
+    #[test]
+    fn access_limit_stops_the_next_store_and_allows_frame_cleanup() {
+        let mut outer = TestRuntime(Mem::new(Box::new(NullMmio)));
+        let mut inner = TestRuntime(Mem::new(Box::new(NullMmio)));
+        let at = 0x8000_0100;
+        with_guest_runtime(&mut outer, || {
+            ACCESSES.set(RUNAWAY_LIMIT - 1);
+            let fault = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                with_guest_runtime(&mut inner, || {
+                    assert_eq!(ACCESSES.get(), 0);
+                    ACCESSES.set(RUNAWAY_LIMIT - 2);
+                    in_frame(0x8000_2000, || unsafe {
+                        write_u32(at, 42);
+                        assert_eq!(ACCESSES.get(), RUNAWAY_LIMIT);
+                        write_u32(at, 43);
+                    });
+                });
+            }))
+            .unwrap_err();
+            let message = fault.downcast_ref::<String>().unwrap();
+            assert!(message.contains("Rust body ran away"));
+            assert_eq!(inner.0.read_u32(at as u32), Ok(42));
+            assert_eq!(FRAME_DEPTH.get(), 0);
+            assert_eq!(ACCESSES.get(), RUNAWAY_LIMIT - 1);
+            unsafe { write_u32(at, 17) };
+            assert_eq!(ACCESSES.get(), RUNAWAY_LIMIT);
+        });
+        assert_eq!(outer.0.read_u32(at as u32), Ok(17));
+    }
 
     #[test]
     fn guest_memory_is_unavailable_during_a_runtime_loan_and_after_exit() {

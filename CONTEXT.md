@@ -36,8 +36,8 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: guest access helper costs and code
-  layout in `src/platform.rs` on `local/v38-verification` only.
+- Codex, since 2026-12-30: profile the installed Linux runtime
+  on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -115,6 +115,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   with overlapping ranges. Kept the original tables and release.
   A separate address check for cached MEM1 lost seven of eight
   comparisons. Left fixed-width translation unchanged.
+  The installed build checks for unwinding only at the guest
+  access limit. Three full replays took a median of 46.461 s,
+  or 2.275x the initial throughput (2.077x against the rerun).
+  All 98 RAM and GX pairs matched. The median number of fields
+  over 16.67 ms went from 32 to 33.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -483,6 +488,67 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, guest access limit.**
+  - Check the thread's panic state only when the runtime has used
+    its 20,000,000 accesses. In the release the common word read
+    no longer loads the panic flag. The limit remains per call.
+    Unwind cleanup can count up to that limit, then the counter
+    stays saturated and cleanup cannot cause a second limit panic.
+    Returning or unwinding restores the caller's counter.
+  - A new test ran on both versions. It permits the last store,
+    blocks the next before memory changes, unwinds through the
+    frame guard and spends the caller's last access after the
+    nested panic. All 23 platform tests passed. The wider Rust
+    suites passed 10,869 with eight ignored. The 13 Node checks
+    and source integrity passed. No new formatting or doc findings.
+  - Both training runs matched 13 and 73 RAM and GX pairs. All
+    231,086,676 platform loads and stores matched by width, along
+    with 19,313,177 calls across 4,054 single-counter adapters.
+    From 3600 and 7600 the 241-field medians without hashing fell
+    from 1273.83 to 1255.24 ms and from 1254.09 to 1226.89 ms.
+    Won eight of eight alternating pairs. The total fell from
+    10.119 to 9.934 s (1.83%).
+  - Three full direct comparisons used both orders, with the
+    compiler idle, the same save and inputs and audio muted.
+    Control times were 47.481, 47.384 and 47.247 s. The release
+    took 46.461, 46.425 and 46.739 s. Median emulation time fell
+    by 1.95%. Median field time was 5.200 vs 5.303 ms and the
+    99th percentile was 7.595 vs 7.782 ms. Fields over 16.67 ms
+    rose from 32 to 33 and graphics wait from 0.630 to 0.789 s.
+    Intervals with verification totaled 63.369 vs 64.320 s.
+  - Each run matched all 98 RAM and GX pairs, 423 player samples,
+    native counters, 2,103,819,601 instructions, 52,800,233 draws
+    and 368,748,564 vertices. No skipped fields. The installed
+    executable matched byte for byte and both scripts are unchanged.
+    The installed check from 7600 matched 73 RAM and GX pairs
+    and 31 player samples. Another 25.319 s must come off the
+    median to reach 21.142 s.
+- **2026-12-30, Codex, platform memory code layout.**
+  - Measured the profile-guided x86-64 Linux build. Counting
+    references to the access limit (20,000,000 or its successor)
+    in the disassembly gave 38,257 across 13,385 functions, with
+    as many as 240 in one. This measures duplication, not execution
+    frequency. Tried keeping the generic helper out of line. The
+    address, runaway, local, borrow and fault checks are unchanged.
+  - All 22 focused platform tests and 10,868 Rust tests across
+    the wider suites passed, eight ignored. The 13 Node tests and
+    source integrity passed. No new rustfmt or doc-lint findings.
+  - Both training sections matched all 13 and 73 RAM and GX pairs.
+    The 4,054 single-counter adapters had the same 19,313,177
+    calls. All six platform access counts agreed at 231,086,676
+    combined. Include 50,283 word and 12,972 byte reads counted
+    separately under native hooks by the old compiler profile.
+  - The number of compiled copies of the generic access helper
+    fell from 93 to six. Limit references fell to 4,693 across
+    4,513 functions, at most 13 in any one. The text section
+    shrank from 47,182,643 to 43,202,611 bytes (8.4%). The file
+    shrank from 101,667,080 to 97,520,024 bytes.
+  - Smaller code lost all eight alternating pairs. Median times
+    on the sections without hashing rose from 1277.61 to 1325.77 ms
+    and 1258.16 to 1301.24 ms. The full replay took 48.908 s
+    against a 47.441 s control median. No skipped fields. All
+    98 RAM and GX pairs, 423 player samples and remaining work
+    counts matched. Dropped the inlining restriction.
 - **2026-12-30, Codex, fixed-width cached MEM1.**
   - Tried one unsigned range check for the whole access in cached
     MEM1. Other addresses still use the bank table. A temporary
