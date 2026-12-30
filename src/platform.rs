@@ -225,6 +225,13 @@ struct GuestContext {
 
 #[cfg(feature = "guest-memory")]
 impl GuestContext {
+    // A borrowed runtime leaves neither a memory loan nor a runtime here.
+    // Keep the empty check on first access, off the cached memory path.
+    const EMPTY: Self = Self {
+        memory: None,
+        runtime: None,
+    };
+
     fn runtime(runtime: NonNull<dyn GuestRuntime>) -> Self {
         Self {
             memory: None,
@@ -245,7 +252,8 @@ impl GuestContext {
 
     #[inline(never)]
     fn first_access(&mut self) -> &mut Mem {
-        let runtime = unsafe { self.runtime.as_mut().unwrap().as_mut() };
+        let runtime = self.runtime.as_mut().expect("guest memory is not in scope");
+        let runtime = unsafe { runtime.as_mut() };
         let (memory, reusable) = runtime.memory_for_access();
         // Borrowing from the runtime can poll an interrupt or switch
         // memory. Charged accesses come through here on every read.
@@ -261,7 +269,7 @@ impl GuestContext {
 
 #[cfg(feature = "guest-memory")]
 std::thread_local! {
-    static GUEST_CONTEXT: RefCell<Option<GuestContext>> = const { RefCell::new(None) };
+    static GUEST_CONTEXT: RefCell<GuestContext> = const { RefCell::new(GuestContext::EMPTY) };
     /// Guest accesses since the runtime scope began (see [`RUNAWAY_LIMIT`]).
     static ACCESSES: core::cell::Cell<u64> = const { core::cell::Cell::new(0) };
     /// Active `in_frame` recursion depth on this thread (guards cyclic guest pointers).
@@ -348,20 +356,21 @@ pub fn with_guest_runtime<T>(
 #[cfg(feature = "guest-memory")]
 fn with_guest_context<T>(context: GuestContext, f: impl FnOnce() -> T) -> T {
     struct Restore<'a> {
-        slot: &'a RefCell<Option<GuestContext>>,
-        previous: Option<GuestContext>,
+        slot: &'a RefCell<GuestContext>,
+        previous: GuestContext,
     }
 
     impl Drop for Restore<'_> {
         fn drop(&mut self) {
-            self.slot.replace(self.previous.take());
+            self.slot
+                .replace(core::mem::replace(&mut self.previous, GuestContext::EMPTY));
         }
     }
 
     GUEST_CONTEXT.with(|slot| {
         let _restore = Restore {
             slot,
-            previous: slot.replace(Some(context)),
+            previous: slot.replace(context),
         };
         f()
     })
@@ -382,8 +391,7 @@ fn access_guest_memory<T>(
     count_access();
     flush_touched_locals(addr);
     let result = GUEST_CONTEXT.with(|slot| {
-        let mut active = slot.borrow_mut();
-        let context = active.as_mut().expect("guest memory is not in scope");
+        let mut context = slot.borrow_mut();
         access(context.memory(), addr)
             .unwrap_or_else(|fault| panic!("guest memory fault: {fault:?}"))
     });
@@ -749,9 +757,7 @@ fn frame_base() -> u32 {
         let Ok(mut active) = slot.try_borrow_mut() else {
             return 0;
         };
-        let Some(context) = active.as_mut() else {
-            return 0;
-        };
+        let context = &mut *active;
         let Some(runtime) = context.runtime.as_mut() else {
             return 0;
         };
@@ -766,10 +772,10 @@ fn access_guest_runtime<T>(
     run: impl FnOnce(&mut dyn GuestRuntime) -> Result<T, String>,
 ) -> Result<T, String> {
     /// Puts the scope back when the operation returns or unwinds.
-    struct Lent<'a>(&'a RefCell<Option<GuestContext>>, NonNull<dyn GuestRuntime>);
+    struct Lent<'a>(&'a RefCell<GuestContext>, NonNull<dyn GuestRuntime>);
     impl Drop for Lent<'_> {
         fn drop(&mut self) {
-            self.0.replace(Some(GuestContext::runtime(self.1)));
+            self.0.replace(GuestContext::runtime(self.1));
         }
     }
     count_access();
@@ -778,13 +784,13 @@ fn access_guest_runtime<T>(
         let mut active = slot
             .try_borrow_mut()
             .map_err(|_| "guest runtime is already in use")?;
-        let Some(runtime) = active.as_ref().and_then(|context| context.runtime) else {
+        let Some(runtime) = active.runtime else {
             return Err("guest runtime is not in scope".into());
         };
         // The slot is empty until the operation returns, so nothing can
         // reach the runtime through it meanwhile; a guest call that comes
         // to another body opens that body's own scope in it.
-        *active = None;
+        *active = GuestContext::EMPTY;
         drop(active);
         let mut lent = Lent(slot, runtime);
         // SAFETY: the scope owns the exclusive reference, lent out here alone.
@@ -2158,6 +2164,32 @@ mod tests {
     }
 
     struct TestRuntime(Mem);
+
+    #[test]
+    fn guest_memory_is_unavailable_during_a_runtime_loan_and_after_exit() {
+        let mut runtime = TestRuntime(Mem::new(Box::new(NullMmio)));
+        let at = 0x8000_0100;
+        let check_empty = || {
+            assert_eq!(frame_base(), 0);
+            assert!(call_registers(0x8000_2000, &[], &[]).is_err());
+            let fault = std::panic::catch_unwind(|| unsafe { read_u32(at) }).unwrap_err();
+            let message = fault
+                .downcast_ref::<String>()
+                .map(String::as_str)
+                .or_else(|| fault.downcast_ref::<&str>().copied());
+            assert_eq!(message, Some("guest memory is not in scope"));
+        };
+        with_guest_runtime(&mut runtime, || {
+            unsafe { write_u32(at, 17) };
+            access_guest_runtime(|_| {
+                check_empty();
+                Ok(())
+            })
+            .unwrap();
+            assert_eq!(unsafe { read_u32(at) }, 17);
+        });
+        check_empty();
+    }
 
     #[test]
     fn memory_loans_end_before_runtime_reentry_and_unwind() {

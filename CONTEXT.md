@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: guest memory scopes and RAM range lookup
+- Codex, since 2026-12-30: RAM range lookup and nested binding cache
   on `local/v38-verification` only. No course sweeps or game body changes.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -97,6 +97,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   The separate word-return experiment also regressed and was discarded.
   Specializing the common vertex transform took 48.95 s (2.16x)
   against 51.11 s on a fresh run of the previous release.
+  Moving the memory scope check off cached accesses reached
+  47.77 s (2.21x) with the same checkpoints.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -465,6 +467,38 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, guest memory scope.**
+  - Use an empty context when no memory or runtime is available.
+    The first access checks for a runtime. A cached loan no longer
+    needs a separate scope check. Borrowing the runtime still drops
+    its cached memory and the guard still restores the previous
+    context on return or unwind. Added a test for missing access
+    both during the loan and after the scope ends.
+  - With the compiler idle, 32 samples of four million operations
+    each gave medians of 2.992 to 2.757 ns for a word read, 3.483
+    to 3.246 ns for a write and 11.796 to 10.155 ns for a call
+    into a test runtime. All 17 platform tests and 10,865 tests
+    across the affected suites passed, with eight ignored.
+  - All 13 and 73 training hash pairs matched. Across both profiles
+    the 4,054 active generated adapters with a single counter had
+    identical counts, totaling 19,313,177 calls in each build.
+    Four alternating pairs of 241 fields per section without hashes
+    won eight of eight against `3857539d`. Median time from 3600
+    fell from 1302.29 to 1285.33 ms and from 7600 it fell from
+    1288.20 to 1268.82 ms. The total fell 1.43%.
+  - The full direct replay took 47.772 s versus 48.953 s with the
+    vertex change alone. Matched 98 RAM and GX pairs, 423 player
+    samples, 2,103,819,601 instructions and work counts. No skips.
+    Field intervals totaled 64.705 s and graphics wait was 0.623 s.
+    32 fields took longer than 16.67 ms.
+- **2026-12-30, Codex, CPU profile after vertex changes.**
+  - Sampled the full direct replay on `3857539d` without hashes.
+    Instructions, player samples and work counts matched. A build
+    ran concurrently. Use percentages to choose experiments only.
+    On the emulation thread, exclusive time was 14.58% in
+    `call_registers`, 14.50% in `run_field` and 6.51% in
+    `run_in_place`. The register path included samples on the
+    cached binding lookup, register copies and return checks.
 - **2026-12-30, Codex, vertex transforms.**
   - In a sample of one in 256 draws from field 3600, 63,352 of
     72,323 vertices shared the unlit layout with a base texture and
