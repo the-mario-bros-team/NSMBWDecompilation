@@ -201,10 +201,12 @@ impl Cpu {
             self.cia = pc;
             self.pc = next;
             self.cycles += 1;
-            // The most common non-branch operation in the direct replay.
-            // Keep the same checked handler for RAM, MMIO and faults.
+            // Common straight-line operations in the direct replay. Use
+            // the same checked handlers for RAM, MMIO and faults.
             let result = match word >> 26 {
+                14 => fast::addi(self, mem, word),
                 32 => fast::lwz(self, mem, word),
+                36 => fast::stw(self, mem, word),
                 _ => handler(self, mem, word),
             };
             if let Err(e) = result {
@@ -328,6 +330,67 @@ mod tests {
             reference.snap(&mut a);
             cpu.snap(&mut b);
             assert_eq!(a.into_bytes(), b.into_bytes());
+        }
+    }
+
+    #[test]
+    fn immediate_add_and_word_store_match_single_steps() {
+        use guest_mem::snap::{Snap, Snapshot};
+
+        struct Echo(u32);
+        impl guest_mem::Mmio for Echo {
+            fn read(&mut self, addr: u32, size: u32) -> u32 {
+                assert_eq!((addr, size), (0xcc00_1000, 4));
+                self.0
+            }
+            fn write(&mut self, addr: u32, size: u32, value: u32) {
+                assert_eq!((addr, size), (0xcc00_1000, 4));
+                self.0 = value;
+            }
+        }
+
+        let start = 0x8000_4000;
+        let mut mem = Mem::new(Box::new(Echo(0)));
+        let mut blocks = Blocks::new(&[]);
+        // addi r3,r4,-7 (or li r3,-7), stw r3,-4(r5), lwz r6,-4(r5), blr.
+        mem.write_u32(start + 4, 0x9065_fffc).unwrap();
+        mem.write_u32(start + 8, 0x80c5_fffc).unwrap();
+        mem.write_u32(start + 12, 0x4e80_0020).unwrap();
+        let targets = [
+            0x8000_0200,
+            0x9000_0100,
+            0xd000_0100,
+            0xcc00_1000,
+            0x7777_0000,
+        ];
+        for add in [0x3864_fff9, 0x3860_fff9] {
+            mem.write_u32(start, add).unwrap();
+            for dest in targets {
+                let init = || {
+                    let mut cpu = Cpu::new();
+                    cpu.pc = start;
+                    cpu.lr = start + 16;
+                    cpu.gpr[0] = 99;
+                    cpu.gpr[4] = 5;
+                    cpu.gpr[5] = dest + 4;
+                    cpu
+                };
+                let (mut reference, mut cpu) = (init(), init());
+                let expected = (0..4)
+                    .try_for_each(|_| reference.step(&mut mem))
+                    .map(|()| (4, true));
+                let word = mem.read_u32(dest);
+                if expected.is_ok() {
+                    assert_eq!(word, Ok(reference.gpr[3]));
+                    mem.write_u32(dest, 0).unwrap();
+                }
+                assert_eq!(cpu.run_block(&mut mem, &mut blocks), expected);
+                assert_eq!(mem.read_u32(dest), word);
+                let (mut a, mut b) = (Snap::saver(), Snap::saver());
+                reference.snap(&mut a);
+                cpu.snap(&mut b);
+                assert_eq!(a.into_bytes(), b.into_bytes());
+            }
         }
     }
 

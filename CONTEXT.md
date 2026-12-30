@@ -36,9 +36,8 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: decoded CPU dispatch and direct call
-  profiling in `crates/guest-cpu` and `crates/hle-os`
-  on `local/v38-verification` only.
+- Codex, since 2026-12-30: native lookup and direct binding cache
+  profiling in `crates/hle-os` on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -109,6 +108,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   eight paired runs. No runtime change since the range build.
   A short argument copy changed the fresh full median by just 0.25%,
   within the observed variation. Kept the existing copy.
+  Direct dispatch for word stores and immediate adds is installed
+  on Linux. The median of three full replays was 47.484 s (2.23x
+  the original throughput). All 98 RAM and GX pairs matched.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -477,6 +479,56 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, decoded immediate adds and word stores.**
+  - Timed the guest audio callback at `0x801A5C10` in a temporary
+    diagnostic build. Its 47,724 calls spanned 369,037,077 guest steps
+    but only 1.417 s of the 48.299 s run, including any slice work.
+    The diagnostic used the previous training profile, with compiler
+    profile mismatches for edited functions. Treat the 2.9% as an
+    estimate. All 98 checkpoint pairs and work counts matched.
+    Removed the timer. Audio processing remains enabled.
+  - In a decoded straight-line prefix, dispatch `addi` and `stw`
+    directly to the existing handlers, as for `lwz`. No change to
+    the last instruction or to other opcodes. The two training
+    sections recorded 52,190,509 indirect prefix calls, down from
+    73,305,248. The difference matches all 11,512,644 word stores
+    and 9,602,095 immediate adds. Indirect calls at block ends for
+    these instructions stayed at 94,507 and 434. All 4,054 sampled
+    adapter counts matched, totaling 19,313,177 calls.
+  - Checked CPU snapshots, memory and error results against single
+    steps for two forms of add, including wraparound and a zero base,
+    followed by a store and reload. Targets cover both RAM banks,
+    a mirror, an MMIO echo device and an unmapped address. All nine
+    block tests passed. The Rust suites passed 10,868 tests with
+    eight ignored. All 13 Node checks passed and source integrity
+    found nothing. No new rustfmt or documentation diagnostics.
+  - Both training runs matched the 13 and 73 RAM and GX pairs.
+    In four alternating pairs per section without hashes, median
+    emulation fell from 1284.27 to 1278.30 ms from 3600 and from
+    1263.84 to 1257.97 ms from 7600. Won seven of eight comparisons.
+    Total time in those sections fell by 0.58%.
+  - The five full control times in seconds were 47.858, 47.731,
+    48.390, 47.690 and 47.954. The new release took 47.441,
+    47.484 and 47.488. Median emulation time fell by 0.78%.
+    Field intervals totaled 64.406 s at the median, down from 64.774.
+    No skips. All 98 RAM and GX pairs, 423 player samples, native
+    counters, 2,103,819,601 instructions, 368,748,564 vertices and
+    52,800,233 draws matched. The installed executable matched the
+    tested file. From 7600 it matched 73 pairs and 31 player samples.
+    This is 2.226x the 105.709 s baseline and 2.032x the 96.505 s
+    rerun. Another 26.342 s is needed for fivefold throughput.
+  - For the 801,346 floating-point results in the two training
+    profiles, simulated lookup over 908 generated registrations
+    took about 5 ns grouped or 18 ns mixed, versus about 1 ns with
+    an extra 768 KiB table. The order used link addresses and the
+    mixed test included misses. Left registration alone.
+  - A separate run of the installed code without hashes under the
+    host profiler matched player, instruction, native and GX totals.
+    The emulation thread used 50.205 CPU seconds. Its largest
+    exclusive shares were `run_field` (15.77%), `call_registers`
+    (14.74%) and `run_in_place` (7.37%). Sampling pointed to the
+    nested binding table and binary search over registered bodies.
+    Measure conflicts in the two hint tables before changing them.
 - **2026-12-30, Codex, short register arguments.**
   - Temporary counters on the control counted 261,526,464 calls to
     `call_in_place` through field 9700. Of these, 83,538,876 took
