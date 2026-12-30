@@ -81,9 +81,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 - **Direct runtime throughput (2026-12-30)** — the baseline is the installed
   Linux release at `6a19621a`. Its muted direct 1-1 run took 105.71 s of
   emulation through field 9700. A fivefold improvement requires at most
-  21.14 s for the same replay with the same results. The release with
-  cached nested bindings matched through field 9700 in 82.66 s under
-  varying build load. See the handoff for the paired measurements.
+  21.14 s for the same replay with the same results. The Linux release
+  with cached nested bindings, indexed mesh decoding and compiler
+  profiles took 60.60 and 65.10 s. The original also ran in 96.50 s.
+  The fivefold target remains open. See the handoff for the paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
   a timed Rust strcmp when the whole call fits before the next slice.
@@ -451,6 +452,47 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, indexed GX vertices and Linux release timing.**
+  - The CPU decoder now recognizes indexed XYZ, normal, RGBA8 and ST
+    in the layout plan. It uses the same checked array reads as the
+    general path. Matrix indices, extra attributes and other formats
+    keep the usual decoder. A regression checks 32 layouts against
+    the reference with valid RAM, a bank boundary and missing RAM.
+  - Five alternating pairs of release `gx_bench` runs using
+    `--records --digest --rounds 7` used two 12-field captures. Median decode time
+    per field fell from 3.86 to 3.25 ms near field 3600 and 1.99 to
+    1.82 ms near 7600. Wall times fell from 6.06 to 5.73 ms and 2.70
+    to 2.57 ms. Digests matched. The CPU check of shader inputs
+    (`--check-gpu`) agreed on all 791,376 triangles across both sets.
+  - The six library suites passed 10,511 tests with seven ignored.
+    All eight adapter checks passed. The release used a fresh compiler
+    profile from the two saved sections in the Linux recipe in `docs/RUST_PLAN.md`.
+    They matched 13 and 73 RAM and GX checks against the original.
+  - Four alternating pairs without hashing from field 7600 cut the
+    median for 241 fields from 2.575 s at `6a19621a` to 1.481 s.
+    The installed build matched the 73 pairs and 31 player samples
+    in a separate 361-field check. Only the executable changed.
+  - Full comparison used `scripts/1-1.press`, identical starting saves,
+    direct nested mode, `--no-audio --headless --unpaced --frames 9700`
+    and `--hash-every 100 --hash-gx --watch-player --perf times.csv`.
+    All 9,701 fields ran without skips. All 98 RAM and GX hash pairs,
+    423 player samples, 2,103,819,601 instructions, 270,797,783 direct
+    nested calls and remaining native counters matched in all four runs.
+    Draw and vertex totals held at 52,800,233 and 368,748,564.
+  - Summed emulation time was 105.71 and 96.50 s on the original,
+    60.60 and 65.10 s on the new release. The consecutive 96.50 and
+    60.60 s runs were 1.59x apart. The fastest new result was 1.74x
+    the initial throughput. Median field time fell from 10.84 to
+    6.63 ms in the consecutive pair. Their field intervals including
+    checks totaled 126.09 and 77.97 s. Other compilations overlapped
+    parts of these runs. Fields over 16.67 ms varied from 99 to 373
+    on the original and 57 to 109 on the new release. This measures
+    CPU throughput without a window or a frame rate cap.
+  - Next, profile nested dispatch and memory accesses together. In the
+    two training sections 16,109,710 of 17,597,311 generated adapter
+    calls used only integer arguments or no registers at the wrapper.
+    A wrapper alone cannot prove that its callees need no CPU state.
+    Keep live thread checks, interrupt timing and panic fallback.
 - **2026-12-30, Codex, repeated direct calls and compiler profiles.**
   - The direct replay makes 270,797,783 nested Rust calls. The nested
     path caches adapter bindings by address. Rebinding invalidates

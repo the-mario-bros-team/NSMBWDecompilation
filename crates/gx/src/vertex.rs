@@ -142,6 +142,7 @@ struct Step {
 struct Plan {
     steps: [Step; 21],
     len: u8,
+    indexed_mesh: bool,
 }
 
 /// The element bit, format and fraction for TEX0 through TEX7.
@@ -267,7 +268,11 @@ impl Layout {
         if self.nrm_index3 && self.nrm.0 >= 2 {
             return None;
         }
-        let mut p = Plan { steps: [Step::default(); 21], len: 0 };
+        let mut p = Plan {
+            steps: [Step::default(); 21],
+            len: 0,
+            indexed_mesh: false,
+        };
         let mut at = 0usize;
         let mut push = |p: &mut Plan, step: Step, bytes: usize| {
             p.steps[p.len as usize] = Step { at: at as u8, ..step };
@@ -302,6 +307,20 @@ impl Layout {
                 push(&mut p, num(Dst::Tex(t as u8), d, 4 + t, n), index_size(d, n.size()));
             }
         }
+        // Indexed XYZ, normal, RGBA8 and ST. Four steps leave no room for
+        // matrix indices or additional attributes in front of those four.
+        let (td, tn) = self.tex[0];
+        p.indexed_mesh = p.len == 4
+            && pd >= 2
+            && pn.count == 3
+            && matches!(pn.fmt, 3 | 4)
+            && nd >= 2
+            && nn.count == 3
+            && nn.fmt == 3
+            && self.color[0] == (2, 5)
+            && td >= 2
+            && tn.count == 2
+            && matches!(tn.fmt, 2 | 3);
         (at == self.size).then_some(p)
     }
 
@@ -350,21 +369,42 @@ impl Layout {
     /// fixed offset, with the same conversions as the general path.
     #[inline(always)]
     fn read_planned<'a>(plan: &Plan, v: &mut RawVertex, cp: &Cp, data: &'a [u8], arrays: &Arrays<'a>, mem: &'a dyn Ram) {
+        let indexed = |attr: &Step, array: usize, size: usize| {
+            let at = attr.at as usize;
+            let idx = if attr.desc == 2 {
+                u32::from(data[at])
+            } else {
+                u32::from(u16::from_be_bytes([data[at], data[at + 1]]))
+            };
+            let off = (idx * cp.array_stride[array]) as usize;
+            match arrays.bank[array] {
+                Some(bank) => bank.get(off..off + size),
+                None => mem.ram(cp.array_base[array].wrapping_add(off as u32), size),
+            }
+            .unwrap_or(&ZEROS[..size.min(ZEROS.len())])
+        };
+        if plan.indexed_mesh {
+            let [pos, nrm, rgba, tex, ..] = &plan.steps;
+            if pos.fmt == 4 {
+                comps(indexed(pos, 0, 12), 4, pos.scale, &mut v.pos);
+            } else {
+                comps(indexed(pos, 0, 6), 3, pos.scale, &mut v.pos);
+            }
+            comps(indexed(nrm, 1, 6), 3, nrm.scale, &mut v.nbt[0]);
+            v.color[0] = color(indexed(rgba, 2, 4), 5);
+            if tex.fmt == 3 {
+                comps(indexed(tex, 4, 4), 3, tex.scale, &mut v.tex[0]);
+            } else {
+                comps(indexed(tex, 4, 4), 2, tex.scale, &mut v.tex[0]);
+            }
+            return;
+        }
         for s in &plan.steps[..plan.len as usize] {
             let at = s.at as usize;
             let size = s.size as usize;
             let b: &[u8] = match s.desc {
                 1 => &data[at..at + size],
-                d => {
-                    let idx = if d == 2 { u32::from(data[at]) } else { u32::from(u16::from_be_bytes([data[at], data[at + 1]])) };
-                    let array = s.array as usize;
-                    let off = (idx * cp.array_stride[array]) as usize;
-                    match arrays.bank[array] {
-                        Some(bank) => bank.get(off..off + size),
-                        None => mem.ram(cp.array_base[array].wrapping_add(off as u32), size),
-                    }
-                    .unwrap_or(&ZEROS[..size.min(ZEROS.len())])
-                }
+                _ => indexed(s, s.array as usize, size),
             };
             let (fmt, count, scale) = (u32::from(s.fmt), s.count as usize, s.scale);
             match s.dst {
@@ -669,6 +709,66 @@ mod tests {
         }
         assert!(planned > checked / 2, "{planned} of {checked} formats planned");
         assert!(pulled > checked / 4, "{pulled} of {checked} formats pulled");
+    }
+
+    #[test]
+    fn indexed_mesh_matches_general_for_all_widths_and_missing_arrays() {
+        let mut mem = Mem::new(Box::new(guest_mem::NullMmio));
+        for (i, word) in [0x8040_ff01, 0x7fc0_0001, 0xbf80_0000]
+            .into_iter()
+            .enumerate()
+        {
+            mem.write_u32(0x8000_1010 + i as u32 * 4, word).unwrap();
+        }
+        // Three independently sized indices, two position formats and two ST formats.
+        for flags in 0..32u32 {
+            let widths = [
+                2 + (flags & 1),
+                2 + (flags >> 1 & 1),
+                2,
+                2 + (flags >> 2 & 1),
+            ];
+            let mut cp = Cp {
+                vcd_lo: (widths[0] << 9) | (widths[1] << 11) | (widths[2] << 13),
+                vcd_hi: widths[3],
+                array_stride: [16; 16],
+                ..Cp::default()
+            };
+            let pos = 3 + (flags >> 3 & 1);
+            let tex = 2 + (flags >> 4 & 1);
+            cp.vat_a[0] = 1
+                | (pos << 1)
+                | (5 << 4)
+                | (3 << 10)
+                | (5 << 14)
+                | (1 << 21)
+                | (tex << 22)
+                | (8 << 25);
+            let layout = Layout::new(&cp, 0);
+            assert!(layout.plan.as_ref().unwrap().indexed_mesh);
+            let mut data = Vec::new();
+            for width in widths {
+                if width == 3 {
+                    data.push(0);
+                }
+                data.push(1);
+            }
+            assert_eq!(layout.size, data.len());
+            for base in [0x8000_1000, 0x817f_fff0, 0x0d00_0000] {
+                cp.array_base = [base; 16];
+                let arrays = Arrays::new(&cp, &layout, &mem);
+                let mut v = Layout::template(5, [3; 8]);
+                layout.read_general(&mut v, &cp, &data, &arrays, &mem);
+                let got = layout.read(&cp, &data, &arrays, &mem, 5, [3; 8]);
+                assert_eq!(got.pos.map(f32::to_bits), v.pos.map(f32::to_bits));
+                assert_eq!(got.nbt, v.nbt);
+                assert_eq!(got.color, v.color);
+                assert_eq!(got.tex, v.tex);
+                assert_eq!((got.pnmtx, got.texmtx), (v.pnmtx, v.texmtx));
+            }
+            cp.vcd_lo |= 1;
+            assert!(!Layout::new(&cp, 0).plan.unwrap().indexed_mesh);
+        }
     }
 
     #[test]
