@@ -1367,6 +1367,41 @@ guest_pod_scalar! {
         |a| f64::from_bits((u64::from(read_u32(a)) << 32) | u64::from(read_u32(a + 4)));
 }
 
+// The first word uses the normal access path to acquire the memory loan.
+// Only plain RAM can combine the remaining writes without losing observers.
+#[cfg(feature = "guest-memory")]
+fn store_word_tail<T: Copy>(addr: usize, tail: &[T], encode: impl Fn(T) -> [u8; 4]) -> bool {
+    let Ok(start) = u32::try_from(addr) else {
+        return false;
+    };
+    let used = ACCESSES.get();
+    let count = tail.len() as u64;
+    if HAS_DIRTY_LOCALS.get() || count > RUNAWAY_LIMIT.saturating_sub(used) {
+        return false;
+    }
+    GUEST_CONTEXT.with(|slot| {
+        let mut context = slot.borrow_mut();
+        // Reacquiring memory can poll the runtime or switch banks.
+        if context.memory.is_none() {
+            return false;
+        }
+        let mem = context.memory();
+        let len = tail.len() * 4;
+        if !mem.is_untracked_ram_range(start, len + 4) {
+            return false;
+        }
+        let Some(dst) = mem.ram_mut(start + 4, len) else {
+            return false;
+        };
+        for (out, &word) in dst.as_chunks_mut::<4>().0.iter_mut().zip(tail) {
+            *out = encode(word);
+        }
+        ACCESSES.set(used + count);
+        GUEST_EPOCH.set(guest_epoch().wrapping_add(count));
+        true
+    })
+}
+
 impl<E: GuestPod, const N: usize> GuestPod for [E; N] {
     type Elem = E;
     const SIZE: usize = E::SIZE * N;
@@ -1374,6 +1409,21 @@ impl<E: GuestPod, const N: usize> GuestPod for [E; N] {
     unsafe fn store(&self, addr: usize) {
         for (i, e) in self.iter().enumerate() {
             e.store(addr + i * E::SIZE);
+            #[cfg(feature = "guest-memory")]
+            if N >= 12 && E::SIZE == 4 && i == 0 {
+                // Other four-byte GuestPod types can have custom encodings.
+                let values: &dyn core::any::Any = self;
+                let done = if let Some(words) = values.downcast_ref::<[u32; N]>() {
+                    store_word_tail(addr, &words[1..], u32::to_be_bytes)
+                } else if let Some(words) = values.downcast_ref::<[f32; N]>() {
+                    store_word_tail(addr, &words[1..], f32::to_be_bytes)
+                } else {
+                    false
+                };
+                if done {
+                    return;
+                }
+            }
         }
     }
     #[inline]
@@ -2410,6 +2460,80 @@ mod tests {
                 assert_ne!(guest_epoch(), epoch);
             }
         });
+    }
+
+    #[test]
+    fn word_arrays_preserve_bytes_counters_and_dirty_pages() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        mem.track_writes();
+        mem.clear_dirty();
+        let at = 0x9000_0ffbu32;
+        let words: [u32; 1030] = core::array::from_fn(|i| 0x1234_0000 + i as u32);
+        let mut floats = [-0.0f32; 12];
+        floats[11] = f32::from_bits(0xffc1_2345);
+        with_guest_memory(&mut mem, || unsafe {
+            let start = (ACCESSES.get(), guest_epoch());
+            words.store(at as usize);
+            floats.store(0x8000_0100);
+            assert_eq!(ACCESSES.get() - start.0, 1042);
+            assert_eq!(guest_epoch().wrapping_sub(start.1), 1042);
+        });
+        assert_eq!(
+            mem.dirty_pages().collect::<std::vec::Vec<_>>(),
+            [0x8000_0000, 0x9000_0000, 0x9000_1000, 0x9000_2000]
+        );
+        for (i, word) in words.into_iter().enumerate() {
+            assert_eq!(mem.read_u32(at + i as u32 * 4), Ok(word));
+        }
+        assert_eq!(mem.read_u32(at - 4), Ok(0));
+        assert_eq!(mem.read_u32(at + 4120), Ok(0));
+        assert_eq!(mem.read_u32(0x8000_0104), Ok(0x8000_0000));
+        assert_eq!(mem.read_u32(0x8000_012c), Ok(0xffc1_2345));
+    }
+
+    #[test]
+    fn word_arrays_preserve_watch_code_and_local_order() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let at = 0x8000_0100u32;
+        let view = mem.view();
+        let chunk = view.offset(at, 48).unwrap() / guest_mem::CHUNK;
+        assert!(view.watch(chunk));
+        let (page, _) = mem.mark_code(at, 48).unwrap();
+        let before = (view.chunk_gen(chunk), mem.code_gen(page));
+        with_guest_memory(&mut mem, || unsafe {
+            [17u32; 12].store(at as usize);
+            let mut local = GuestLocal::new(0u32);
+            let slot = local.as_mut_ptr() as usize;
+            *local = 42;
+            [19u32; 12].store(slot - 16);
+            assert!(!HAS_DIRTY_LOCALS.get());
+            assert_eq!(*local, 19);
+        });
+        assert_eq!(view.chunk_gen(chunk) - before.0, 12);
+        assert_eq!(mem.code_gen(page) - before.1, 12);
+    }
+
+    #[test]
+    fn word_arrays_respect_per_access_runtime_and_limit() {
+        let mut runtime = TestRuntime(Mem::new(Box::new(NullMmio)));
+        with_guest_runtime(&mut runtime, || unsafe {
+            let epoch = guest_epoch();
+            [1u32; 12].store(0x8000_0100);
+            // Every store must reacquire memory on this runtime.
+            assert_eq!(guest_epoch().wrapping_sub(epoch), 24);
+        });
+        let mut mem = Mem::new(Box::new(NullMmio));
+        with_guest_runtime(&mut runtime, || {
+            ACCESSES.set(RUNAWAY_LIMIT - 3);
+            with_guest_memory(&mut mem, || {
+                let result = std::panic::catch_unwind(|| unsafe {
+                    [7u32; 12].store(0x8000_0100);
+                });
+                assert!(result.is_err());
+            });
+        });
+        assert_eq!(mem.read_u32(0x8000_0108), Ok(7));
+        assert_eq!(mem.read_u32(0x8000_010c), Ok(0));
     }
 
     #[test]

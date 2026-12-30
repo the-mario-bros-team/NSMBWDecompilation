@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: guest-local array stores in `src/platform.rs`
-  on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -121,7 +119,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   All 98 RAM and GX pairs matched. The median number of fields
   over 16.67 ms went from 32 to 33.
   Host sampling found repeated scalar stores while exporting
-  arrays. Measure batching those stores on reusable RAM loans.
+  arrays.
+  The installed Linux build batches word and float arrays in
+  ordinary RAM. Three full runs took a median of 45.988 s
+  (2.299x initial throughput, 2.098x against the rerun).
+  All 98 RAM and GX pairs matched. No fields were skipped.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -490,6 +492,44 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, guest-local array stores.**
+  - Keep the first scalar store to acquire a memory loan. For
+    `u32` and `f32` arrays of 12 elements or more, write the rest
+    together only in contiguous RAM on a reusable loan. Keep
+    per-word access and epoch counts. Use scalar stores for
+    dirty locals, code, watches, devices, faults, charged runtimes
+    and near the access limit. Continue marking dirty pages.
+  - Three tests passed before and after the change. They cover
+    both banks, unaligned page crossings, float bits, access
+    counters, code and watch generations, overlapping locals,
+    runtime reentry and a limit reached partway through a store.
+    All 26 platform tests and the wider Rust suites passed
+    (10,872 passed, eight ignored). The 13 Node tests and source
+    integrity passed. No new formatting or doc-lint diagnostics.
+  - Both training sections matched the 13 and 73 RAM and GX
+    pairs. The same 4,054 measured adapters made 19,313,177 calls.
+    Scalar word stores fell from 77,767,603 to 54,988,812.
+    Bulk loops wrote the other 21,878,310 integers and 900,481
+    floats. Other scalar access counts matched. Without hashing
+    the 241-field medians from 3600 and 7600 fell from 1250.74 to
+    1236.92 ms and 1224.85 to 1204.79 ms. Won seven of eight.
+  - Full muted direct replay through field 9700 on Linux, compiler
+    idle, both run orders. The `8c87e354` control took 46.482,
+    46.616 and 46.540 s. The new release took 46.159, 45.941 and
+    45.988 s. Median emulation time fell 1.19%. Median field time
+    fell from 5.212 to 5.145 ms and p99 from 7.573 to 7.538 ms.
+    All six runs had 32 fields over 16.67 ms. Field 7905 rose
+    from 56.03 to 56.83 ms. GX wait rose from 0.751 to 0.841 s.
+    Field intervals with verification fell from 63.449 to 62.892 s.
+  - All 98 RAM and GX pairs, 423 player samples, native counts,
+    2,103,819,601 instructions, 52,800,233 draws and 368,748,564
+    vertices matched with no skips. The installed executable
+    matched the tested release and passed the 73 pairs and 31
+    player samples from field 7600. Launch scripts unchanged.
+    The fivefold goal still needs 24.846 s off the median.
+  - Both compiler profiles showed 5,149,051 calls to the decoded
+    `fast::or` handler and 4,993,772 for `fast::cmpi`. Measure their
+    share in block prefixes before specializing dispatch.
 - **2026-12-30, Codex, access limit profile.**
   - Sampled the installed `8c87e354` release across all 9,701
     fields on Linux with hashing off. Player, instruction, native,
