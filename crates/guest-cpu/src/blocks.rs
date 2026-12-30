@@ -194,7 +194,13 @@ impl Cpu {
             self.cia = pc;
             self.pc = next;
             self.cycles += 1;
-            if let Err(e) = handler(self, mem, word) {
+            // The most common non-branch operation in the direct replay.
+            // Keep the same checked handler for RAM, MMIO and faults.
+            let result = match word >> 26 {
+                32 => fast::lwz(self, mem, word),
+                _ => handler(self, mem, word),
+            };
+            if let Err(e) = result {
                 self.pc = pc;
                 return Err(e);
             }
@@ -282,6 +288,39 @@ mod tests {
                 assert!(a.into_bytes() == b.into_bytes(), "{first:08x} {last:08x}");
                 assert_eq!(reference.calls, cpu.calls);
             }
+        }
+    }
+
+    #[test]
+    fn dependent_word_loads_match_single_steps_including_faults() {
+        use guest_mem::snap::{Snap, Snapshot};
+
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let start = 0x8000_4000;
+        let mut blocks = Blocks::new(&[]);
+        // lwz r4,-4(r4) followed by lwz r3,0(r4) and blr.
+        mem.write_u32(start, 0x8084_fffc).unwrap();
+        mem.write_u32(start + 4, 0x8064_0000).unwrap();
+        mem.write_u32(start + 8, 0x4e80_0020).unwrap();
+        mem.write_u32(0x9000_0100, 0x1234_5678).unwrap();
+        for target in [0x9000_0100, 0xd000_0100, 0xcc00_1000, 0x7777_0000] {
+            mem.write_u32(0x8000_0200, target).unwrap();
+            let init = || {
+                let mut cpu = Cpu::new();
+                cpu.pc = start;
+                cpu.gpr[4] = 0x8000_0204;
+                cpu.lr = start + 16;
+                cpu
+            };
+            let (mut reference, mut cpu) = (init(), init());
+            let expected = (0..3)
+                .try_for_each(|_| reference.step(&mut mem))
+                .map(|()| (3, true));
+            assert_eq!(cpu.run_block(&mut mem, &mut blocks), expected);
+            let (mut a, mut b) = (Snap::saver(), Snap::saver());
+            reference.snap(&mut a);
+            cpu.snap(&mut b);
+            assert_eq!(a.into_bytes(), b.into_bytes());
         }
     }
 

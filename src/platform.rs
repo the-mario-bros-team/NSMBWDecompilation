@@ -796,8 +796,12 @@ fn access_guest_runtime<T>(
 }
 
 #[cfg(feature = "guest-memory")]
-fn call_integer_registers(addr: usize, gprs: &[u32]) -> GuestCallResult {
-    call_registers(addr, gprs, &[]).expect("guest call failed")
+fn call_word(addr: usize, gprs: &[u32]) -> u32 {
+    // Keep the full ABI at the runtime boundary. The integer helpers
+    // only need r3, so avoid passing the other registers on to callers.
+    call_registers(addr, gprs, &[])
+        .expect("guest call failed")
+        .r3
 }
 
 /// Reads one byte from a virtual address.
@@ -1021,7 +1025,7 @@ pub unsafe fn write_i32(addr: usize, value: i32) {
 pub unsafe fn call0(addr: usize) {
     #[cfg(feature = "guest-memory")]
     {
-        call_integer_registers(addr, &[]);
+        call_word(addr, &[]);
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -1044,7 +1048,7 @@ pub unsafe fn call0(addr: usize) {
 pub unsafe fn call1(addr: usize, a: u32) -> u32 {
     #[cfg(feature = "guest-memory")]
     {
-        call_integer_registers(addr, &[a]).r3
+        call_word(addr, &[a])
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -1067,7 +1071,7 @@ pub unsafe fn call1(addr: usize, a: u32) -> u32 {
 pub unsafe fn call2(addr: usize, a: u32, b: u32) -> u32 {
     #[cfg(feature = "guest-memory")]
     {
-        call_integer_registers(addr, &[a, b]).r3
+        call_word(addr, &[a, b])
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -1150,7 +1154,7 @@ pub(crate) unsafe fn list_candidate<const N: usize>(
 pub unsafe fn call3(addr: usize, a: u32, b: u32, c: u32) -> u32 {
     #[cfg(feature = "guest-memory")]
     {
-        call_integer_registers(addr, &[a, b, c]).r3
+        call_word(addr, &[a, b, c])
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -1174,7 +1178,7 @@ pub unsafe fn call3(addr: usize, a: u32, b: u32, c: u32) -> u32 {
 pub unsafe fn call4(addr: usize, a: u32, b: u32, c: u32, d: u32) -> u32 {
     #[cfg(feature = "guest-memory")]
     {
-        call_integer_registers(addr, &[a, b, c, d]).r3
+        call_word(addr, &[a, b, c, d])
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -1198,7 +1202,7 @@ pub unsafe fn call4(addr: usize, a: u32, b: u32, c: u32, d: u32) -> u32 {
 pub unsafe fn call5(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32) -> u32 {
     #[cfg(feature = "guest-memory")]
     {
-        call_integer_registers(addr, &[a, b, c, d, e]).r3
+        call_word(addr, &[a, b, c, d, e])
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -1222,7 +1226,7 @@ pub unsafe fn call5(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32) -> u32 
 pub unsafe fn call6(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32, f: u32) -> u32 {
     #[cfg(feature = "guest-memory")]
     {
-        call_integer_registers(addr, &[a, b, c, d, e, f]).r3
+        call_word(addr, &[a, b, c, d, e, f])
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -1246,7 +1250,7 @@ pub unsafe fn call6(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32, f: u32)
 pub unsafe fn call7(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32, f: u32, g: u32) -> u32 {
     #[cfg(feature = "guest-memory")]
     {
-        call_integer_registers(addr, &[a, b, c, d, e, f, g]).r3
+        call_word(addr, &[a, b, c, d, e, f, g])
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -1270,7 +1274,7 @@ pub unsafe fn call7(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32, f: u32,
 pub unsafe fn call_u64(addr: usize) -> u64 {
     #[cfg(feature = "guest-memory")]
     {
-        let result = call_integer_registers(addr, &[]);
+        let result = call_registers(addr, &[], &[]).expect("guest call failed");
         (u64::from(result.r3) << 32) | u64::from(result.r4)
     }
     #[cfg(not(feature = "guest-memory"))]

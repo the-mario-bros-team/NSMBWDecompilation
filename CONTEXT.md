@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: profiling register snapshots and nested dispatch
+- Codex, since 2026-12-30: profiling register snapshots and decoded blocks
   on `local/v38-verification` only. No course sweeps or game body changes.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -87,9 +87,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   profile brought this to 55.84 s. The guest-local and GX changes
   reached 55.56 s. Separating the last decoded instruction brought
   this to 53.60 s. Omitting unused register snapshots on nested
-  integer calls brought it to 51.90 s (2.04x initial throughput,
-  1.86x against the 96.50 s baseline rerun). The fivefold target
-  remains open. See the handoff for the paired runs.
+  integer calls brought it to 51.90 s. Returning a single word and
+  dispatching checked word loads directly reached 51.15 s (2.07x
+  initial throughput, 1.89x against the 96.50 s baseline rerun).
+  The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
   a timed Rust strcmp when the whole call fits before the next slice.
@@ -457,6 +458,33 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, word returns and decoded loads.**
+  - Sampling the main thread attributed 13.84% of its CPU time to
+    the runtime register call itself and 56.45% including children.
+    The field loop took 12.97% itself. Use these to select work,
+    as the profiler ran alongside a build. Specializing argument
+    copies lost time in a mixed-call test and was dropped.
+  - Of 17,576,657 calls to the platform integer helper in the two
+    profile sections, 301 needed the register pair. Keep those on
+    the full interface and pass only r3 back from the other helpers.
+    The decoded block loop now calls the existing checked lwz
+    handler directly. The new test compares dependent RAM, mirror,
+    MMIO and faulting reads to single steps, including CPU state.
+  - Ran all six orders of three releases over 241 fields from each
+    of 7600 and 3600, without hashing. Median emulation times for
+    nested integer inputs, then word returns, then both changes
+    here were 1309.42, 1295.17 and 1283.17 ms from 7600 and
+    1463.59, 1464.11 and 1455.36 ms from 3600. The combined build
+    won all 12 pairs against each other build. Median GX wait
+    from 3600 increased from 161.62 to 178.92 ms.
+  - Full muted direct replay through field 9700 took 51.905,
+    51.847 and 51.147 s. The last build totaled 68.051 s in field
+    intervals, 5.921 ms median and 7.971 ms p99 emulation time.
+    All 98 RAM and GX pairs, 423 player samples, instructions,
+    native counts, draws and vertices matched the fresh baseline
+    with no skips. All three had 33 fields above 16.67 ms.
+    Rust passed 10,817 tests with eight ignored. The eight adapter
+    checks and source integrity passed. No new doc lint findings.
 - **2026-12-30, Codex, nested integer inputs.**
   - The direct dispatcher copied a 512-byte floating-point register
     file and published special registers even when an adapter could
