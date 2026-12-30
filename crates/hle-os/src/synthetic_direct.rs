@@ -555,6 +555,36 @@ fn nested_integer_adapter_preserves_live_inputs_for_full_calls_and_replacement()
 }
 
 #[test]
+fn nested_argument_setup_preserves_unwritten_registers_and_paired_lanes() {
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "nested-args", |_, g, _| g[3]);
+    let words = [1, 2, 3, 4, 5, 6, 7, 8];
+    let floats = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5];
+    for n in 0..=8 {
+        for m in 0..=8 {
+            s.cpu.gpr = std::array::from_fn(|i| 100 + i as u32);
+            s.cpu.fpr = std::array::from_fn(|i| [50.0 + i as f64, -1.0 - i as f64]);
+            s.cpu.lr = PARK;
+            s.cpu.pc = ACTOR;
+            let mut gprs = s.cpu.gpr;
+            let mut fprs = s.cpu.fpr;
+            gprs[3..3 + n].copy_from_slice(&words[..n]);
+            for i in 0..m {
+                fprs[1 + i][0] = floats[i];
+            }
+            s.set_call_args(BODY, &words[..n], &floats[..m]);
+            assert_eq!(s.cpu.gpr, gprs);
+            assert_eq!(s.cpu.fpr, fprs);
+            assert_eq!((s.cpu.pc, s.cpu.lr), (BODY, CALL_RETURN));
+        }
+    }
+    let saved = (s.cpu.gpr, s.cpu.fpr, s.cpu.pc, s.cpu.lr);
+    assert!(s.call_in_place(ACTOR, &[0; 9], &[], STATE).is_err());
+    assert!(s.call_in_place(ACTOR, &[], &[0.0; 9], STATE).is_err());
+    assert_eq!(saved, (s.cpu.gpr, s.cpu.fpr, s.cpu.pc, s.cpu.lr));
+}
+
+#[test]
 fn nested_adapter_passes_registers_and_restores_the_outer_frame() {
     const PAIR: u32 = BODY + 0x100;
     const FLOAT: u32 = BODY + 0x140;

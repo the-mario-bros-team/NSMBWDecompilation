@@ -36,8 +36,9 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: register argument transfers and direct call
-  profiling in `crates/hle-os` on `local/v38-verification` only.
+- Codex, since 2026-12-30: decoded CPU dispatch and direct call
+  profiling in `crates/guest-cpu` and `crates/hle-os`
+  on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -106,6 +107,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   installed release still uses the original dispatcher.
   Retained `f83945b4` after the separate register writes lost all
   eight paired runs. No runtime change since the range build.
+  A short argument copy changed the fresh full median by just 0.25%,
+  within the observed variation. Kept the existing copy.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -474,6 +477,41 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, short register arguments.**
+  - Temporary counters on the control counted 261,526,464 calls to
+    `call_in_place` through field 9700. Of these, 83,538,876 took
+    one integer word and 79,400,201 took two. 234,884,139 took
+    no floating-point arguments. The counter build reproduced the
+    98 RAM and GX pairs and the work totals. Timings below exclude it.
+  - Compared eight ways to set the live arguments. All 147,456
+    synthetic entry and restore cases matched. With lengths sampled
+    from the observed transitions, the first and last fixed-width
+    stores took 9.92 and 9.86 ns per call in two trials, versus
+    12.61 and 12.51 ns with a variable-length copy. Overlapping
+    stores write the same word. No source or destination padding
+    is read or written. The variant kept one integer snapshot.
+  - Added a test of all 81 integer and floating-point length pairs,
+    including the inactive paired lanes, and both overlength errors.
+    All 24 nested tests passed. Wider Rust suites passed 10,867 tests
+    with eight already ignored. The 13 Node tests and source integrity
+    checks passed. No new formatting or documentation diagnostics.
+    Training matched all 13 and 73 checkpoint pairs. The 4,054
+    adapters with a single active counter recorded 19,313,177 calls.
+  - The release removed three memcpy sites from `call_registers`,
+    increasing its size from 36,901 to 37,302 bytes. It won five
+    of eight alternating short comparisons, 0.34% in total.
+    Full direct runs in seconds were 47.858, 47.731 and 48.390
+    for the control and 47.434, 47.918 and 47.738 for the variant.
+    All six runs matched the same 98 checkpoint pairs, 423 player
+    samples, 2,103,819,601 instructions, body counts and GX totals.
+    Kept the test and dropped the more complex copy. The 0.120 s
+    median reduction was smaller than variation in either series.
+  - The 47,724 calls at `0x801A5C10` spanned 369,037,077 guest
+    steps including slice work. Measure host time separately.
+    The profile of the two training sections counted 11,512,644
+    indirect word stores and 9,602,095 indirect immediate adds
+    in decoded block prefixes. Test their existing checked handlers
+    at the dispatch site with the installed release as control.
 - **2026-12-30, Codex, nested entry register copy.**
   - Isolated the general register snapshot from the earlier ABI
     experiment. Copied the caller's integer registers before setting
