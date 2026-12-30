@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: profiling register snapshots and decoded blocks
+- Codex, since 2026-12-30: profiling decoded blocks and hook dispatch
   on `local/v38-verification` only. No course sweeps or game body changes.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -88,8 +88,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   reached 55.56 s. Separating the last decoded instruction brought
   this to 53.60 s. Omitting unused register snapshots on nested
   integer calls brought it to 51.90 s. Returning a single word and
-  dispatching checked word loads directly reached 51.15 s (2.07x
-  initial throughput, 1.89x against the 96.50 s baseline rerun).
+  dispatching checked word loads directly reached 51.15 s. Smaller
+  block entries reached 50.87 s (2.08x initial throughput, 1.90x
+  against the 96.50 s baseline rerun).
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -458,6 +459,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, decoded block cache footprint.**
+  - The table had 65,536 slots of 32 bytes. A block spans at most
+    two consecutive backing pages. Store the next generation in a
+    separate table and read it only across a page boundary. The
+    16-byte hot entry plus that table saves 768 KiB per cache.
+    Tested colliding MEM2 blocks, exact boundaries and writes
+    through both mirrors. Rust passed 10,818 tests with eight
+    ignored. All eight adapter checks and source integrity passed.
+  - In four alternating pairs without hashes, median emulation
+    time for 241 fields from 3600 changed from 1457.2 to 1452.7 ms.
+    From 7600 both medians were 1283.5 ms. Full muted direct 1-1
+    took 50.872 s versus 51.147 s at `ffc855e5`. Field intervals
+    totaled 67.798 s. GX wait rose from 3.009 to 3.104 s. The
+    small time change may include run-to-run variation. All
+    98 RAM and GX pairs, 423 player samples and work counts
+    matched. No skips and 33 fields over 16.67 ms.
 - **2026-12-30, Codex, word returns and decoded loads.**
   - Sampling the main thread attributed 13.84% of its CPU time to
     the runtime register call itself and 56.45% including children.

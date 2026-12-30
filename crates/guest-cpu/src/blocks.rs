@@ -12,6 +12,8 @@ use crate::{interp, Cpu, Stop};
 
 /// Longest block, in instructions.
 const MAX_LEN: usize = 32;
+const PAGE_SIZE: u32 = 1 << guest_mem::CODE_PAGE_SHIFT;
+const _: () = assert!(MAX_LEN <= u8::MAX as usize && MAX_LEN * 4 <= PAGE_SIZE as usize);
 /// Direct-mapped block table, indexed by start address.
 const SLOTS: usize = 1 << 16;
 /// Decoded instructions kept before the whole cache is dropped.
@@ -21,14 +23,13 @@ const MAX_OPS: usize = 1 << 21;
 struct Slot {
     start: u32,
     first: u32,
-    len: u32,
+    len: u8,
     /// Whether this block contains an instruction that needs the FPU. Kept
     /// with the decoded block so FPU-disabled runs do not rescan its words.
     has_fp: bool,
-    /// First and last code page of the block and their write generations
-    /// when it was decoded.
-    pages: (u32, u32),
-    gens: (u32, u32),
+    /// First backing page and its write generation at decode time.
+    page: u16,
+    generation: u32,
 }
 
 const EMPTY: Slot = Slot {
@@ -36,12 +37,15 @@ const EMPTY: Slot = Slot {
     first: 0,
     len: 0,
     has_fp: false,
-    pages: (0, 0),
-    gens: (0, 0),
+    page: 0,
+    generation: 0,
 };
 
 pub struct Blocks {
     slots: Vec<Slot>,
+    /// Only read for blocks that cross a page. Keeping this out of Slot
+    /// fits four common lookups in a 64-byte cache line.
+    next_generation: Vec<u32>,
     /// Decoded instructions: (handler, instruction word).
     ops: Vec<(Handler, u32)>,
     /// Addresses the run loop must see as block starts.
@@ -80,6 +84,7 @@ impl Blocks {
         stops.dedup();
         Self {
             slots: vec![EMPTY; SLOTS],
+            next_generation: vec![0; SLOTS],
             ops: Vec::new(),
             stops,
             built: 0,
@@ -109,13 +114,12 @@ impl Blocks {
     fn lookup(&mut self, mem: &mut Mem, pc: u32) -> Option<(usize, usize)> {
         let slot = (pc >> 2) as usize & (SLOTS - 1);
         let s = self.slots[slot];
-        if s.start == pc {
-            let unchanged = if s.pages.0 == s.pages.1 {
-                mem.code_gen(s.pages.0) == s.gens.0
-            } else {
-                (mem.code_gen(s.pages.0), mem.code_gen(s.pages.1)) == s.gens
-            };
-            if unchanged {
+        if s.start == pc && mem.code_gen(u32::from(s.page)) == s.generation {
+            // RAM mirrors preserve the page offset. A block fits in at
+            // most two consecutive pages, both marked by mark_code.
+            if (pc & (PAGE_SIZE - 1)) + u32::from(s.len) * 4 <= PAGE_SIZE
+                || mem.code_gen(u32::from(s.page) + 1) == self.next_generation[slot]
+            {
                 return Some((s.first as usize, s.len as usize));
             }
         }
@@ -150,14 +154,17 @@ impl Blocks {
             s.insert(pc);
         }
         let pages = mem.mark_code(pc, len * 4)?;
-        let gens = (mem.code_gen(pages.0), mem.code_gen(pages.1));
+        let page = u16::try_from(pages.0).ok()?;
+        if pages.0 != pages.1 {
+            self.next_generation[slot] = mem.code_gen(pages.1);
+        }
         self.slots[slot] = Slot {
             start: pc,
             first: first as u32,
-            len: len as u32,
+            len: len as u8,
             has_fp,
-            pages,
-            gens,
+            page,
+            generation: mem.code_gen(pages.0),
         };
         Some((first, len))
     }
@@ -418,6 +425,33 @@ mod tests {
         assert!(!blocks.slots[(start >> 2) as usize & (SLOTS - 1)].has_fp);
         assert_eq!(cpu.gpr[4], 3);
         assert_eq!(cpu.gpr[5], 2);
+    }
+
+    #[test]
+    fn colliding_blocks_keep_their_own_page_checks() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let mut cpu = Cpu::new();
+        let start = 0x9000_4ffc;
+        let other = start + 4 * SLOTS as u32;
+        let mut blocks = Blocks::new(&[start + 8, other + 4]);
+        mem.write_u32(start, 0x3860_0001).unwrap();
+        mem.write_u32(start + 4, 0x3863_0002).unwrap();
+        mem.write_u32(other, 0x3860_0004).unwrap();
+        assert_eq!(run(&mut cpu, &mut mem, &mut blocks, start), 3);
+        assert_eq!(run(&mut cpu, &mut mem, &mut blocks, other), 4);
+        // The second block ends exactly at the boundary. A write to the
+        // following page must not force it to decode again.
+        mem.mark_code(other + 4, 4).unwrap();
+        mem.write_u32(other + 4, 0x3860_0005).unwrap();
+        assert_eq!(run(&mut cpu, &mut mem, &mut blocks, other), 4);
+        assert_eq!(blocks.built, 2);
+        assert_eq!(run(&mut cpu, &mut mem, &mut blocks, start), 3);
+        mem.write_u32(0xd000_5000, 0x3863_0006).unwrap();
+        assert_eq!(run(&mut cpu, &mut mem, &mut blocks, start), 7);
+        mem.write_u32(0x1000_4ffc, 0x3860_0002).unwrap();
+        assert_eq!(run(&mut cpu, &mut mem, &mut blocks, start), 8);
+        assert_eq!(blocks.built, 5);
+        assert_eq!(std::mem::size_of::<Slot>(), 16);
     }
 
     #[test]
