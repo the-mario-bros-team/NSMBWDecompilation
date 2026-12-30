@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: profiling decoded blocks and hook dispatch
+- Codex, since 2026-12-30: testing nested RAM checks for texture and palette masks
   on `local/v38-verification` only. No course sweeps or game body changes.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -90,7 +90,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   integer calls brought it to 51.90 s. Returning a single word and
   dispatching checked word loads directly reached 51.15 s. Smaller
   block entries reached 50.87 s (2.08x initial throughput, 1.90x
-  against the 96.50 s baseline rerun).
+  against the 96.50 s baseline rerun). Installed `a001f45a`.
+  The interpreter took 83.90 s with the same inputs, but player
+  positions and GX output diverge between these two modes.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -459,6 +461,40 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, Linux replay and interpreter comparison.**
+  - Installed the release from `a001f45a`. After installation the
+    muted direct replay from 7600 through 7960 took 2.005 s versus
+    2.159 s on the previous release. All 73 RAM and GX pairs,
+    31 player samples and work counters matched. Both launcher
+    scripts stayed unchanged. On the retained code 10,850 Rust
+    tests passed with eight ignored, 13 adapter and batch tests
+    passed and source integrity found zero issues in 1,049 files.
+  - Discarded a wider hook filter. A test caught the remapped
+    strcmp case before timing. Even after fixing it the filter
+    lost seven of eight alternating comparisons. It matched all
+    98 direct replay pairs but took 51.175 s versus 50.872 s.
+  - Compared the installed executable with `NSMBW_RUST_BODIES`
+    set to `direct` and `0` using otherwise identical settings.
+    In four alternating pairs per section, median emulation time
+    for 241 fields without hashes from 3600 was 1.453 s direct
+    versus 2.255 s interpreted (1.55x). GX counts matched.
+    From 7600 the medians were 1.280 s versus 2.344 s (1.83x).
+    All 25 player samples matched. Starting at 7636, direct mode
+    made 223 more draws and processed 892 more vertices across
+    171 fields. The previous direct release had the same counts.
+    Use these comparisons for timing only.
+  - Boot through 9700 with the same input and hash settings took
+    50.872 s direct versus 83.899 s interpreted. The modes follow
+    different paths. Draw counts first differ at field 27. At 100
+    both hashes differ. At 1120 the player's x position is 478.0
+    versus 477.0. The interpreter recorded 511 player samples
+    versus 423 direct. Compare optimizations within direct mode
+    against the unchanged direct reference.
+  - The 33 direct fields over 16.67 ms totaled just 1.410 s.
+    Fields 3000 through 6999 took 23.630 s with 2.200 s waiting
+    for GX. Focus next on recurring nested register transfers
+    and decoded dispatch. Measure GX wait alongside them, as
+    faster guest execution can move time into the graphics queue.
 - **2026-12-30, Codex, decoded block cache footprint.**
   - The table had 65,536 slots of 32 bytes. A block spans at most
     two consecutive backing pages. Store the next generation in a
