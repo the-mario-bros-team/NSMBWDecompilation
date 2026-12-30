@@ -36,8 +36,8 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: fixed-width cached RAM access timing
-  in `crates/guest-mem` on `local/v38-verification` only.
+- Codex, since 2026-12-30: guest access helper costs and code
+  layout in `src/platform.rs` on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -113,6 +113,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   the original throughput). All 98 RAM and GX pairs matched.
   Quadrupling the two lookup tables saved only 0.24% at the median
   with overlapping ranges. Kept the original tables and release.
+  A separate address check for cached MEM1 lost seven of eight
+  comparisons. Left fixed-width translation unchanged.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -481,6 +483,33 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, fixed-width cached MEM1.**
+  - Tried one unsigned range check for the whole access in cached
+    MEM1. Other addresses still use the bank table. A temporary
+    harness compared both versions for 4,201,920 lookups across
+    1, 2, 4 and 8 bytes. All matched. In 18 shuffled rounds, each
+    with 1,048,576 word reads, the median for a chain through
+    cached MEM1 fell from 2.481 to 1.817 ns. At a 50% mix with
+    other mappings the independent reads rose from 0.812 to 1.065 ns.
+  - The two training sections took the new path for 70,695,918
+    of 101,699,170 platform word reads. The rest included 28,456,308
+    in MEM2. The 13 and 73 RAM and GX checkpoint pairs matched.
+    Counts on the same 4,054 adapters totaled 19,313,177 calls.
+  - The 18 memory tests passed, including bank edges and mirrors.
+    Wider Rust suites passed 10,868 with eight ignored. The 13 Node
+    checks and source integrity passed. No new rustfmt or documentation
+    diagnostics.
+  - Four alternating pairs per section without hashes gave medians
+    of 1276.66 to 1289.65 ms from 3600 and 1257.33 to 1270.10 ms
+    from 7600. The only win was the first pair. The new build took
+    47.621 s through 9700 against the control median of 47.441 s.
+    All 98 RAM and GX pairs, 423 player samples, instruction, native,
+    draw and vertex counts matched without skips. Dropped the change.
+  - Also tested a checked read through the host's flat mapping in
+    isolation. At 70% cached MEM1 and 30% cached MEM2 in randomized
+    order, dependent reads rose from 2.210 to 2.686 ns. The repeat
+    was 2.197 to 2.659. Reading after a store rose from 1.588 to
+    2.097 ns and 1.595 to 2.109. Kept the contiguous mapping.
 - **2026-12-30, Codex, native lookup cache size.**
   - A temporary meter recorded 1,519,575 slow lookups out of
     138,486,853 successful table searches. Among 268,977,327
