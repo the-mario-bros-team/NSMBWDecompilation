@@ -81,7 +81,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 - **Direct runtime throughput (2026-12-30)** — the baseline is the installed
   Linux release at `6a19621a`. Its muted direct 1-1 run took 105.71 s of
   emulation through field 9700. A fivefold improvement requires at most
-  21.14 s for the same replay with the same results.
+  21.14 s for the same replay with the same results. The checked MSR
+  shortcut also matches this baseline through field 9700.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
   a timed Rust strcmp when the whole call fits before the next slice.
@@ -449,6 +450,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, nested machine-state register calls.**
+  - In 13 fields the two Rust adapters made 39,652 calls back to the
+    original two-instruction helpers. The direct E1 path now checks
+    the live instructions at both addresses, the binding, the calling
+    thread and the time remaining in the slice. It keeps the guest's
+    two retired instructions and both call counts. A patch, a new
+    binding or a due interrupt leaves execution on the ordinary path.
+  - Four alternating pairs from field 7600 took a median of 2.469 s
+    with `e236ce73` and 2.405 s with the wrappers for 241 fields.
+    Both used the same saved state and muted unpaced Linux release
+    settings. Run orders and background load matter at this scale.
+  - The 361-field transition matched 73/73 RAM and GX pairs and 31
+    player samples. Direct 1-1 through field 9700 matched 98/98 pairs,
+    all 423 player samples, 2,103,819,601 instructions and all native
+    counters. The five library suites passed 10,333 tests with two
+    ignored. All eight adapter checks passed.
 - **2026-12-30, Codex, direct memory access and frame setup.**
   - The installed release spent 2.79 s on 241 fields from field 7600,
     compared with 3.59 s for the interpreter from the same state. The

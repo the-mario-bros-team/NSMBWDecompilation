@@ -18393,6 +18393,12 @@ pub fn install(system: &mut System) {
                 generated::Kind::Word if matches!(addr, 0x801D_56C0 | 0x8022_8FF0) => {
                     system.register_native_list_next(addr, body)
                 }
+                generated::Kind::Word if addr == 0x801A_9B20 => {
+                    system.register_native_msr(addr, body)
+                }
+                generated::Kind::Void if addr == 0x801A_9B30 => {
+                    system.register_native_msr(addr, body)
+                }
                 generated::Kind::Word => system.register_native(addr, body),
                 generated::Kind::Void => system.register_native_void(addr, body),
                 generated::Kind::Float => system.register_native_float(addr, body),

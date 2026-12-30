@@ -356,6 +356,80 @@ fn nested_adapter_crosses_a_slice_without_replaying_the_call() {
 }
 
 #[test]
+fn nested_msr_matches_wrapped_guest_and_preserves_the_caller() {
+    unsafe fn read(
+        rt: &mut (dyn GuestRuntime + 'static),
+        _: &[u32; 32],
+        _: &[[f64; 2]; 32],
+    ) -> u32 {
+        rt.call_registers(MSR_GET, &[0], &[]).unwrap().r3
+    }
+    unsafe fn write(
+        rt: &mut (dyn GuestRuntime + 'static),
+        g: &[u32; 32],
+        _: &[[f64; 2]; 32],
+    ) -> u32 {
+        rt.call_registers(MSR_SET, &[g[3]], &[]).unwrap();
+        0
+    }
+    let fixture = DiscFixture::new();
+    let run = |fast| {
+        let mut s = direct(&fixture, "nested-msr", |_, _, _| 0);
+        s.record_link(HEADER);
+        s.set_native_direct_nest(true);
+        s.in_native = true;
+        s.direct.thread = s.mem.read_u32(CURRENT_THREAD).unwrap();
+        s.slices.borrow_mut().end = s.cpu.cycles + SLICE;
+        s.cpu.msr = guest_cpu::MSR_FP | MSR_EE;
+        s.cpu.gpr[4] = 0xabcd;
+        s.cpu.fpr[1][0] = 15.5;
+        for (pc, op) in [(MSR_GET, 0x7c60_00a6), (MSR_SET, 0x7c60_0124)] {
+            s.mem.write_u32(pc, op).unwrap();
+            s.mem.write_u32(pc + 4, 0x4e80_0020).unwrap();
+        }
+        if fast {
+            s.register_native_msr(MSR_GET, read);
+            s.register_native_msr(MSR_SET, write);
+        } else {
+            s.register_native(MSR_GET, read);
+            s.register_native_void(MSR_SET, write);
+        }
+        let saved = (s.cpu.gpr, s.cpu.fpr, s.cpu.lr, s.cpu.pc);
+        let start = (s.cpu.cycles, s.steps);
+        let value = s.call_registers(MSR_GET, &[], &[]).unwrap();
+        assert_eq!(value.r3, guest_cpu::MSR_FP | MSR_EE);
+        assert_eq!(value.r4, 0xabcd);
+        assert_eq!(value.f1, 15.5);
+        let written = s
+            .call_registers(MSR_SET, &[guest_cpu::MSR_FP], &[])
+            .unwrap();
+        assert_eq!(written.r3, guest_cpu::MSR_FP);
+        assert_eq!(s.cpu.msr, guest_cpu::MSR_FP);
+        assert_eq!((s.cpu.gpr, s.cpu.fpr, s.cpu.lr, s.cpu.pc), saved);
+        assert_eq!((s.cpu.cycles - start.0, s.steps - start.1), (4, 4));
+        assert_eq!(s.native_nested_calls(), 2);
+        assert_eq!(s.native_direct_report(), Some(([2, 4, 0, 0], vec![])));
+        if fast {
+            s.slices.borrow_mut().end = s.cpu.cycles + 2;
+            assert!(s.nested_msr(MSR_SET, &[0], &[]).is_none());
+            s.slices.borrow_mut().end += SLICE;
+            assert!(s.nested_msr(MSR_SET, &[0], &[1.0]).is_none());
+            assert!(s.nested_msr(MSR_GET, &[0, 1], &[]).is_none());
+            assert!(s.nested_msr(MSR_GET, &[], &[]).is_some());
+            s.mem.write_u32(MSR_GET, 0x3860_002a).unwrap();
+            assert!(s.nested_msr(MSR_GET, &[], &[]).is_none());
+            assert_eq!(s.call_registers(MSR_GET, &[], &[]).unwrap().r3, 42);
+            s.mem.write_u32(MSR_GET, 0x7c60_00a6).unwrap();
+            s.register_native(MSR_GET, |_, _, _| 99);
+            assert!(s.nested_msr(MSR_GET, &[], &[]).is_none());
+            assert_eq!(s.call_registers(MSR_GET, &[], &[]).unwrap().r3, 99);
+        }
+    };
+    run(false);
+    run(true);
+}
+
+#[test]
 fn nested_strcmp_respects_patched_guest_code() {
     let fixture = DiscFixture::new();
     let mut s = direct(&fixture, "nested-strcmp-patch", |_, _, _| 0);

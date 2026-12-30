@@ -108,6 +108,8 @@ const SQRT: E1 = E1(0x802E_8620);
 /// MSL's `strcmp`, computed natively (the first differing bytes' difference,
 /// as unsigned chars). Scene loads compare every effect name with it.
 const STRCMP: E1 = E1(0x802E_1AB4);
+const MSR_GET: u32 = 0x801A_9B20;
+const MSR_SET: u32 = 0x801A_9B30;
 /// The boot library's memcpy entry in USA revision 1.
 const MEMCPY: E1 = E1(0x8000_4364);
 /// The following routine's entry in USA revision 1.
@@ -2019,6 +2021,8 @@ struct Direct {
     nested_calls: u64,
     /// Registered word adapters with the shared NW4R/MEM list layout.
     list_next: Vec<u32>,
+    /// Generated adapters that call the original two-instruction MSR leaf.
+    msr_helpers: Vec<u32>,
     /// Verified text of the E1 comparison leaf, checked again on every use.
     strcmp_code: Option<Box<[u8]>>,
     /// Whether bodies run inside other bodies' guest calls.
@@ -2429,6 +2433,23 @@ impl System {
         self.register_native(addr, body);
         if !self.native_void.contains(&addr) && !self.native_pair.contains(&addr) {
             self.direct.list_next.push(addr);
+        }
+    }
+
+    /// Mark the E1 wrappers for the original machine-state read and write.
+    /// Retain the registered adapter for all other execution modes.
+    pub fn register_native_msr(&mut self, addr: u32, body: NativeBody) {
+        match addr {
+            MSR_GET => self.register_native(addr, body),
+            MSR_SET => self.register_native_void(addr, body),
+            _ => unreachable!("unexpected MSR helper"),
+        }
+        if self.version == Version::E1
+            && self.native_void.contains(&addr) == (addr == MSR_SET)
+            && !self.native_pair.contains(&addr)
+            && !self.native_float.contains(&addr)
+        {
+            self.direct.msr_helpers.push(addr);
         }
     }
 
@@ -3346,6 +3367,7 @@ impl System {
     fn register_body(&mut self, addr: u32, body: RegisteredBody) {
         // A new binding at the same address cannot inherit leaf eligibility.
         self.direct.list_next.retain(|&pc| pc != addr);
+        self.direct.msr_helpers.retain(|&pc| pc != addr);
         if !self.direct.rel_leaves.is_empty() {
             self.direct.rel_leaves.remove(&addr);
         }
@@ -3943,6 +3965,53 @@ impl System {
             return None;
         }
         Some(function)
+    }
+
+    // Each MSR wrapper calls its own address to execute one privileged
+    // instruction and a blr. Retire both only if the return cannot poll.
+    fn nested_msr(&mut self, pc: u32, args: &[u32], fprs: &[f64]) -> Option<GuestCallResult> {
+        if args.len() > 1
+            || !fprs.is_empty()
+            || !self.direct.msr_helpers.contains(&pc)
+            || self.cpu.cycles.saturating_add(2) >= self.slices.borrow().end
+            || self.cpu.msr & guest_cpu::MSR_FP_FORCE != 0
+            || self.recomp.is_some()
+            || !self.gx_trace_sites.is_empty()
+            || self.native_filter.may_contain(pc + 4)
+            || (self.addrs.may_be_special(pc + 4)
+                && self.addrs.special.binary_search(&(pc + 4)).is_ok())
+        {
+            return None;
+        }
+        self.nested_function(pc)?;
+        let code = match pc {
+            MSR_GET => 0x7c60_00a6_4e80_0020u64,
+            MSR_SET => 0x7c60_0124_4e80_0020u64,
+            _ => return None,
+        };
+        if self.mem.ram(pc, 8)? != code.to_be_bytes() {
+            return None;
+        }
+        let mut result = self.call_result();
+        if pc == MSR_SET {
+            result.r3 = args.first().copied().unwrap_or(result.r3);
+            self.cpu.msr = result.r3;
+        } else {
+            result.r3 = self.cpu.msr;
+        }
+        let caller_pc = self.cpu.pc;
+        self.cpu.finish_native_leaf(pc + 4);
+        self.cpu.pc = caller_pc;
+        self.cpu.cycles += 2;
+        self.steps += 2;
+        // Count the wrapper and its self-call exactly as call_in_place does.
+        let _ = take_native_f1();
+        let _ = take_native_r4();
+        self.direct.guest_calls += 2;
+        self.direct.calls += 1;
+        self.direct.nested_calls += 1;
+        self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
+        Some(result)
     }
 
     // Both list iterators take (list, previous) and only read RAM. With
@@ -6438,6 +6507,11 @@ impl GuestRuntime for System {
         fprs: &[f64],
     ) -> Result<GuestCallResult, String> {
         if self.direct_body_running() {
+            if matches!(addr, MSR_GET | MSR_SET) {
+                if let Some(result) = self.nested_msr(addr, gprs, fprs) {
+                    return Ok(result);
+                }
+            }
             if let Some(result) = self.nested_list_next(addr, gprs, fprs) {
                 return Ok(result);
             }
