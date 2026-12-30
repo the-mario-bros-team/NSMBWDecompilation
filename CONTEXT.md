@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: gather-buffer handling and its tests in
-  `crates/hw/src/{lib,register_tests}.rs` on `local/v38-verification` only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -141,6 +139,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   access. Median emulation time was 45.485 s (2.324x the initial
   throughput, 2.122x against the rerun). All 98 checkpoint pairs
   matched. The change was smaller than the run-to-run spread.
+  Separating burst completion from graphics writes saved only
+  0.15% at the median of five pairs with overlapping ranges.
+  Kept the installed release and added a mixed-width FIFO test.
+  The same installed code at `576d0073` took a median of 47.199 s
+  in those five control runs, or 2.240x the initial throughput.
   The fivefold target remains open. See the handoff for paired runs.
 
 - **Cached 1-1 transition (2026-12-30)** — direct nested E1 calls now use
@@ -509,6 +512,34 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, graphics gather queue experiment.**
+  - Added a test that starts each width at every byte offset in a
+    burst. It checks both address forms, the unflushed tail, byte
+    order, wrap and the CP link bit when each burst completes.
+    Passed before and after splitting the write path.
+  - Checked the FIFO before normalizing other devices and moved
+    burst publication out of partial writes. A page comparison
+    selected the same 16 FIFO pages out of 1,048,576. Compiled
+    word stores fell from 262 to 138 instructions in the scalar
+    slow path. Both training sections matched 13 and 73 pairs,
+    14,628,352 device writes, 14,551,097 FIFO writes, 1,305,724
+    bursts, 19,313,177 adapter calls and 208,307,885 scalar accesses.
+  - Won three of eight short comparisons and three of five full
+    pairs in both orders. Direct 1-1 emulation times in seconds
+    were 46.513, 49.378, 47.919, 47.199, 45.705 for the installed
+    release and 46.086, 47.127, 47.850, 47.629, 46.760 for the
+    candidate. The median fell just 0.15%. Median field time rose
+    from 5.178 to 5.189 ms. Both medians had 33 fields over
+    16.67 ms. All ten runs matched 98 RAM and GX pairs, 423
+    player samples and all work counts with no skips.
+  - Kept the simpler runtime. All 149 hardware tests passed.
+    The wider suites passed 10,877 with eight ignored on both
+    versions. All 13 Node tests and source integrity passed.
+    No new formatting or doc-lint diagnostics.
+  - In the installed profile, six thread-local memory helpers
+    each had 15 different accessor targets across codegen units,
+    accounting for 208,244,630 calls. A shared key that keeps
+    each thread isolated remains an untested idea.
 - **2026-12-30, Codex, scalar access to devices and locked cache.**
   - A failed fixed-width RAM lookup already rules out a valid bank
     access. Share the remaining checks with range translation.

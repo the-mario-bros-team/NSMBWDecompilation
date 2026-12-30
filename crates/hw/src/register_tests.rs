@@ -289,6 +289,46 @@ fn fifo_wraps_and_flushes_only_complete_bursts() {
 }
 
 #[test]
+fn gather_mixed_writes_keep_every_tail_and_sample_link_at_completion() {
+    let (_f, mut p, _m) = machine();
+    ring(&mut p, 0x2020);
+    let mut stream = Vec::new();
+    let mut links = Vec::new();
+    // The seven bytes per round put each width at every offset modulo 32.
+    for round in 0..32 {
+        for (width, addr) in [(4, FIFO), (2, 0x0c00_8ffe), (1, FIFO + 0xfff)] {
+            let value = 0x1234_5600u32 + round * 8 + width;
+            let linked = stream.len() & 1 != 0;
+            p.write(CP + 2, 2, if linked { 0x10 } else { 0 });
+            let before = stream.len() / 32;
+            p.write(addr, width, value);
+            stream.extend_from_slice(&value.to_be_bytes()[4 - width as usize..]);
+            let complete = stream.len() / 32;
+            if complete != before {
+                links.push(linked);
+            }
+            let wp = if complete % 2 == 0 { 0x2020 } else { 0x2000 };
+            assert_eq!(p.read(PI + 20, 4), wp);
+            let hw = p.0.borrow();
+            assert_eq!(hw.gather_in, stream.len() as u64);
+            assert_eq!(hw.gather_out, 0);
+            assert_eq!(hw.gather, stream[complete * 32..]);
+            assert_eq!(hw.bursts.len(), complete);
+        }
+    }
+    let hw = p.0.borrow();
+    assert_eq!(hw.bursts.len(), 7);
+    for (i, burst) in hw.bursts.iter().enumerate() {
+        let Burst::Fifo { addr, data, linked } = burst else {
+            panic!("expected a FIFO burst");
+        };
+        assert_eq!(*addr, if i % 2 == 0 { 0x2020 } else { 0x2000 });
+        assert_eq!(data, &stream[i * 32..(i + 1) * 32]);
+        assert_eq!(*linked, links[i]);
+    }
+}
+
+#[test]
 fn invalid_mmio_widths_leave_fifo_and_mask_unchanged() {
     let (_f, mut p, _m) = machine();
     ring(&mut p, 0x2000);
