@@ -58,6 +58,7 @@ mod transport;
 mod usb;
 mod usb_transfer;
 mod vertex;
+mod vi;
 mod voice;
 mod wpad;
 
@@ -76,7 +77,7 @@ mod wpad;
 /// texture coordinates, pixel engine, dirty state, display copy, lights,
 /// channel colors, texture objects, cache regions, indirect texture
 /// matrices, texture blending, fog, pixel settings, display lists, transforms,
-/// viewport, metrics and callee-saved registers.
+/// viewport, metrics, video initialization, retrace and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -115,6 +116,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| allocator::select(pc, words))
         .or_else(|| messages::select(pc, words))
         .or_else(|| interrupt::select(pc, words))
+        .or_else(|| vi::select(pc, words))
         .or_else(|| wpad::select(pc, words))
         .or_else(|| speaker::select(pc, words))
         .or_else(|| transport::select(pc, words))

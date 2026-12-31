@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. VI retrace, callbacks and initialization in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/vi*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  3,289 and 3,295 native blocks respectively for parts
+  3,419 and 3,425 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
@@ -101,9 +100,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   texture objects, cache regions, uploads, indirect matrices, texture
   blending, fog, pixel formats, depth and field masks, display lists,
   sphere strips, projections, matrix uploads, viewport and metrics,
+  VI retrace, pre-retrace callbacks, register uploads and initialization,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,427,887,231 standard and 2,031,992,190
-  four-player instructions. The remaining 425,248,693 and 631,129,788 ran in
+  Native helpers handled 1,431,326,344 standard and 2,035,892,344
+  four-player instructions. The remaining 421,809,580 and 627,229,634 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -558,6 +558,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 VI retrace and initialization.**
+  - Converted 86 retrace and callback blocks plus 44 timing and startup
+    blocks. Both profiles now retain only 12 single steps in
+    0x801BBBD0..0x801BCCF0. Rust owns the pending masks, scan-out values,
+    timeout counters, timing fields, filter pairs and signed trim values
+    during individual operations. Shared tables, callbacks and the
+    interrupted context remain visible in RAM. Other paths are unverified.
+  - Each recording passed 8,320 CPU comparisons and 26,656 single-bit
+    patch checks. Ten standalone tests cover interrupt order, frame
+    rollover, aliasing, mask boundaries, timing waits and late faults.
+    Passed 25 CPU, 19 memory, 149 hardware, 871 OS, two optional OS,
+    179 GX and five optional GX tests. The 475 SDK tests include 19 new
+    tests. SDK formatting, documentation lint (180 files) and whitespace
+    passed.
+  - Muted strict E1 release with 16,630 local variants matched 98 standard
+    and 111 four-player RAM and GX checkpoint pairs, 423 and 2,072 player
+    samples, steps, nested calls, disabled bodies, draws and vertices per
+    field. No skips or interpreted instructions. The new handlers replaced
+    3,439,113 and 3,900,154 generated instructions. No installation.
+  - Both profiles retain 236 multi-instruction blocks in 20 routines in
+    0x801BCCF0..0x801C04D0. Next check the 86 blocks before 0x801BE0B0
+    covering retrace waits, framebuffer registers, configuration, flush
+    and status. Other SDK families remain open.
 - **2026-12-31, Codex, E1 GX transforms and lists.**
   - Converted the 96 remaining recorded multi-instruction blocks in
     0x801C19F0..0x801CA650 across 21 routines. Both profiles still have
