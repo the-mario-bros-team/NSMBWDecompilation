@@ -30,6 +30,7 @@ mod dsp;
 mod dvd;
 mod fpu;
 mod gki;
+mod gx_fifo;
 mod heap;
 mod interrupt;
 mod ipc;
@@ -65,7 +66,7 @@ mod wpad;
 /// controller rings, thread wakeups and selection, audio tables, DSP tasks and mailboxes,
 /// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
 /// USB transfers and completion, system configuration, NAND, DVD files, queues,
-/// low-level commands, GX vertex descriptors and formats, and callee-saved registers.
+/// low-level commands, GX vertex formats, command buffers and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -91,6 +92,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| nand::select(pc, words))
         .or_else(|| dvd::select(pc, words))
         .or_else(|| vertex::select(pc, words))
+        .or_else(|| gx_fifo::select(pc, words))
         .or_else(|| disc::select(pc, words))
         .or_else(|| gki::select(pc, words))
         .or_else(|| heap::select(pc, words))
