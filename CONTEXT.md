@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. WPAD speaker control and command records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/speaker*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,17 +78,18 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  1,066 and 1,072 native blocks respectively for parts
+  1,154 and 1,160 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
-  alarms, interrupts, WPAD management and sampling, register transfers,
+  alarms, interrupts, WPAD management, speaker commands and sampling,
+  register transfers,
   thread wakeups, scheduler selection, system clocks, AX voice tables,
   service, auxiliary banks, frame callbacks, interrupts, command lists,
   DSP and output setup, remote audio cursors, studio channels, voice
   pools and priority lists,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,413,511,901 standard and 2,012,799,078
-  four-player instructions. The remaining 439,624,023 and 650,322,900 ran in
+  Native helpers handled 1,413,512,643 standard and 2,012,802,046
+  four-player instructions. The remaining 439,623,281 and 650,319,932 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -544,6 +544,32 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 WPAD speaker commands.**
+  - Converted the 88 multi-instruction blocks in `WPADControlSpeaker`
+    shared by both recordings. Each has ten single-instruction entries
+    left on the generated path in that function. Other modes and paths
+    outside these recordings remain unverified.
+  - Rust captures the connection fields, signed queue slot and entire
+    48-byte command within the current block. Preserve the stack bytes
+    outside the payload and reread the sampling mode at the register
+    write. Clearing a slot and copying into it use separate reads of
+    the base and signed head. The sign matters even for an invalid head
+    of 0x80. Interrupt calls and copies still return to dispatch.
+  - Each profile passed 5,632 CPU comparisons and 22,560 bit changes.
+    Fault retries checked clean declines. Passed 25 CPU, 19 memory,
+    149 hardware and 602 OS tests plus both optional OS tests. The
+    206 SDK tests include nine new tests. SDK formatting, documentation
+    lint (56 files) and whitespace passed.
+  - Muted headless strict E1 release with 16,630 local variants matched
+    98 and 111 RAM and GX checkpoint pairs, 423 and 2,072 player samples,
+    steps, nested calls, disabled bodies and per-field draws and vertices.
+    No skips or interpreted instructions. Native coverage grew by 742
+    and 2,968 instructions respectively. No installation or playback
+    check. Performance work remains paused.
+  - Both profiles have the same 24 generated multi-instruction blocks
+    in `__wpadSendDataSub` and 57 in `__wpadInitConnectionCallback`.
+    Next check the command consumer and attach records against
+    `src/runtime/input.rs`, including the callback and deadline stores.
 - **2026-12-31, Codex, E1 AX studio and voice pools.**
   - Added 95 checked blocks shared by both recordings and six
     `AXSetVoicePriority` blocks seen only with four players. From

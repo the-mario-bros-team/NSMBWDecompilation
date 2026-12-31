@@ -35,6 +35,7 @@ mod ptmf;
 mod registers;
 mod samples;
 mod service;
+mod speaker;
 mod threads;
 mod usb;
 mod usb_transfer;
@@ -46,7 +47,7 @@ mod wpad;
 /// # Original
 /// E1 copies, division, LZ, thread and context state, member calls, audio, interrupt
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
-/// management, controller rings, thread wakeups and selection, audio tables,
+/// management, speaker commands, controller rings, thread wakeups and selection, audio tables,
 /// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
 /// USB transfers and completion, and callee-saved registers.
 /// # Confidence
@@ -73,6 +74,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| messages::select(pc, words))
         .or_else(|| interrupt::select(pc, words))
         .or_else(|| wpad::select(pc, words))
+        .or_else(|| speaker::select(pc, words))
         .or_else(|| manager::select(pc, words))
         .or_else(|| registers::select(pc, words))
         .or_else(|| acl::select(pc, words))
