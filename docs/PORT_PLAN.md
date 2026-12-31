@@ -1698,8 +1698,10 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. It selects native Rust for 15 blocks in the delay callback,
-  voice parameter sync, member dispatch and byte copy loops. The helpers
+  tables. It selects native Rust for 25 blocks in the delay callback,
+  voice parameter sync, member dispatch and integer copy loops. Each
+  16-byte copy reads four words before writing any of them, even when
+  the source and destination overlap through RAM mirrors. The helpers
   read live big-endian fields at each call. A failed RAM check leaves the
   block for its compiled implementation. The CPU still polls at the same
   boundaries. The `native_sdk`, `compiled` and `interpreted` counters are

@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: `crates/hle-os/src/direct_sdk/copy.rs` on `local/v38-verification`, E1 copy loop entries and 16-byte groups only.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -78,10 +77,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-30)** — `NSMBW_DIRECT_SDK=1` needs local
-  E1 direct tables. The 15 native blocks cover parts of the delay and
-  voice callbacks, member dispatch and byte copies. They handled 27.7%
-  of the previously interpreted instructions in the standard 1-1 replay.
-  With 16,630 local variants, both the standard and four-player 1-1
+  E1 direct tables. The 25 native blocks cover parts of the delay and
+  voice callbacks, member dispatch, byte copies and 16-byte copy loops.
+  The installed release at `da53e7ff` still has the first 15 blocks.
+  With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
   SDK routines and data structures still depend on guest state. The
   default launcher is unchanged.
@@ -532,6 +531,25 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, native integer copies.**
+  - Six loop entries and four 16-byte blocks now use native Rust.
+    Each group reads all four words before the first store, preserves
+    store order and returns at the original branch. A partial RAM range
+    declines before any write. The tests cover 400 comparisons with
+    single steps, including overlapping RAM mirrors and counter wrap.
+  - On Linux, an isolated release benchmark replayed the ten block
+    frequencies from standard 1-1 with synthetic disjoint buffers.
+    The median of six runs for 1,589,240 calls fell from 48.28 ms to
+    40.41 ms. This measures only the copy blocks and dispatch.
+  - The muted Linux quick build used 16,359 local variants in strict
+    SDK mode. Standard 1-1 matched 98 RAM and GX pairs, 423 player
+    samples, 2,103,819,601 steps and the reference nested call counts.
+    Native SDK blocks handled 526,842,684 instructions (+13,549,122),
+    generated blocks handled 1,326,293,240 and the interpreter handled
+    zero. The quick build took 88.05 s versus 60.97 s for the installed
+    release recording, with different compiler profiles and dispatch
+    modes. No overall speedup established. No install or four-player
+    run this time. Passed 458 unit tests and both opt-in OS tests.
 - **2026-12-30, Codex, direct release and four-player coverage.**
   - Built `da53e7ff` on Linux. With the original direct tables,
     `scripts/1-1-4p.press` reached 271 more variants at 262 starts and
