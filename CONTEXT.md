@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. Checked AX auxiliary banks and frame callbacks in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/ax_frame*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -78,14 +77,15 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. Both 1-1 routes used 816 blocks for parts
+  local E1 direct tables. Both 1-1 routes used 912 blocks for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD management and sampling, register transfers,
-  thread wakeups, scheduler selection, system clocks, AX voice tables and service,
+  thread wakeups, scheduler selection, system clocks, AX voice tables,
+  service, auxiliary banks, frame callbacks and interrupts,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,391,466,250 standard and 1,987,960,206
-  four-player instructions. The remaining 461,669,674 and 675,161,772 ran in
+  Native helpers handled 1,405,826,765 standard and 2,004,286,048
+  four-player instructions. The remaining 447,309,159 and 658,835,930 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -540,6 +540,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 AX banks and frame callbacks.**
+  - Added 29 auxiliary processing and 24 output frame blocks plus 43
+    related blocks for buffer pointers, registration, command buffer
+    selection and interrupts. Both recordings have 14 single-instruction
+    entries left in these ranges. Unrecorded paths remain unverified.
+  - Rust owns bank indices, callback fields and the four route addresses
+    during each block. Tests use these values after dropping the backing
+    RAM. The callback is read after cache invalidation and the buffer
+    pointer is read again after the callback. The longer bank rotation
+    stops before the return. Restoring the link observes index stores
+    even when the stack aliases the index through a RAM mirror.
+  - Each recording passed 6,144 differential cases, 76 fault retries and
+    17,952 single-bit rejections. Passed 25 CPU, 19 memory, 149 hardware
+    and 574 OS tests plus two optional OS tests. The 178 SDK tests
+    include ten new AX tests. Formatting, whitespace and SDK documentation
+    lint on 45 files passed.
+  - Muted headless strict E1 release with 16,630 local variants. Standard
+    and four-player 1-1 matched 98 and 111 RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies
+    and per-field draws and vertices. No skips or interpreted instructions.
+    Additional native counts were 14,360,515 and 16,325,842 respectively.
+    No playback check or installation. Performance work remains paused.
+  - Both recordings still use 23 generated multi-instruction blocks for
+    `__AXNextFrame`, seven for `__AXOutInitDSP` and 15 for `__AXOutInit`.
+    Next check the command list and output setup records.
 - **2026-12-31, Codex, E1 USB requests and completion.**
   - Added 132 checked blocks for USB library and device setup, interrupt,
     bulk and control submissions, asynchronous wrappers and completion.

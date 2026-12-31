@@ -8,6 +8,7 @@ use std::cmp::Ordering;
 
 mod acl;
 mod alarms;
+mod ax_frame;
 mod buffers;
 mod callbacks;
 #[cfg(test)]
@@ -44,7 +45,7 @@ mod wpad;
 /// E1 copies, division, LZ, thread and context state, member calls, audio, interrupt
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
 /// management, controller rings, thread wakeups and selection, audio tables,
-/// IPC vectors, adjusted system time, AX voice service, USB trace frames,
+/// IPC vectors, adjusted system time, AX voice service and frames, USB trace frames,
 /// USB transfers and completion, and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
@@ -56,6 +57,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| voice::select(pc, words))
         .or_else(|| parameters::select(pc, words))
         .or_else(|| service::select(pc, words))
+        .or_else(|| ax_frame::select(pc, words))
         .or_else(|| division::select(pc, words))
         .or_else(|| lz::select(pc, words))
         .or_else(|| mutex::select(pc, words))
