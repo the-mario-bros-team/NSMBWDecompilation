@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 4,538 and 4,572
+  tables. The standard and four-player 1-1 profiles match 4,668 and 4,706
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ headers and tokens, matrix and vector math, ESP requests,
   heap registration, lookup, splitting and recycling,
@@ -1724,7 +1724,8 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   command list construction, output initialization, remote cursors,
   studio channels, voice pools and priority lists, DSP task setup,
   mailbox transfers and interrupt handling,
-  USB trace frames, host transport, Bluetooth task and event dispatch, device setup,
+  USB trace frames, host transport, Bluetooth task and event dispatch,
+  device management, HID host slots and reports, device setup,
   transfers and completion, IPC submission and vectors, system clocks,
   DVD files, queues, drive state and low-level commands, GX initialization,
   vertex descriptors, formats, command buffers, texture coordinates,
@@ -1756,6 +1757,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   eight-byte header. Keep the full transfer length when storing its
   low half in the header. Bluetooth task configuration must account
   for the task byte overlapping the pointer to the trace setting.
+  The HID host stores sixteen device slots and a reverse handle map.
+  A slot reset can resume after the first byte of the third slot.
+  On input, resolve the event pointer as it will appear after saving
+  the stack pointer and return address. Validate the derived reads
+  before writing the frame, then read report fields after the stores.
   Matrix operations keep the CPU's paired load and store checks. They
   read later rows after any earlier stores that can overlap those rows.
   Rotation restores the low lane from the saved double and the high
