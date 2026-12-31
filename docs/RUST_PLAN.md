@@ -3051,3 +3051,4 @@ were promoted to high confidence and retain their verdicts.
 | Phase 2 v38 E1 Bluetooth reset | Linux 2026-12-31 | Codex | Added 84 checked blocks with device identity, reset phase and HCI reply records. Strict routes matched 209 checkpoint pairs at 4,899 and 4,949 native blocks. The database stays in guest RAM. |
 | Phase 2 v38 E1 Bluetooth configuration | Linux 2026-12-31 | Codex | Added 199 checked blocks with controller, callback and discovery records. Strict routes matched 209 checkpoint pairs at 5,098 and 5,148 native blocks. Inquiry data stays in guest RAM. |
 | Phase 2 v38 E1 Bluetooth power | Linux 2026-12-31 | Codex | Added 143 checked blocks with name, power, command and service records. Strict routes matched 209 checkpoint pairs at 5,237 and 5,291 native blocks. Service tables stay in guest RAM. |
+| Phase 2 v38 E1 Bluetooth access | Linux 2026-12-31 | Codex | Holding connection, service access and callback records. |
