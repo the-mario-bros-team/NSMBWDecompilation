@@ -2047,6 +2047,18 @@ impl GuestArgs {
     }
 }
 
+#[cfg(feature = "guest-memory")]
+fn register_words(slots: &[GuestSlot]) -> Option<[u32; 8]> {
+    let mut gprs = [0; 8];
+    for (reg, slot) in gprs.get_mut(..slots.len())?.iter_mut().zip(slots) {
+        let GuestSlot::Word(word) = *slot else {
+            return None;
+        };
+        *reg = word;
+    }
+    Some(gprs)
+}
+
 /// Calls the guest function at `addr` with typed arguments, for
 /// [`guest_fn!`]. Panics if the call fails, like the legacy helpers.
 ///
@@ -2058,18 +2070,28 @@ impl GuestArgs {
 /// [`call_frame_with_scratch`].
 #[cfg(feature = "guest-memory")]
 pub fn guest_call<R: GuestRet>(addr: usize, slots: &[GuestSlot]) -> R {
-    let args = GuestArgs::layout(slots);
-    let gprs = &args.gprs[..args.gpr_count];
-    let fprs = &args.fprs[..args.fpr_count];
-    let result = if args.stack_len == 0 {
+    // Skip the full layout for words through r10. Keep one call_registers
+    // site so the runtime checks can still inline for mixed arguments.
+    let registers = register_words(slots);
+    let args;
+    let (gprs, fprs, stack) = if let Some(words) = &registers {
+        (&words[..slots.len()], &[][..], &[][..])
+    } else {
+        args = GuestArgs::layout(slots);
+        (
+            &args.gprs[..args.gpr_count],
+            &args.fprs[..args.fpr_count],
+            &args.stack[..args.stack_len.next_multiple_of(4)],
+        )
+    };
+    let result = if stack.is_empty() {
         call_registers(addr, gprs, fprs)
     } else {
         let mut words = [GuestWord::Immediate(0); 8];
         for (word, &value) in words.iter_mut().zip(gprs) {
             *word = GuestWord::Immediate(value);
         }
-        let stack = &args.stack[..args.stack_len.next_multiple_of(4)];
-        call_frame_with_scratch(addr, &words[..args.gpr_count], fprs, stack, &mut [])
+        call_frame_with_scratch(addr, &words[..gprs.len()], fprs, stack, &mut [])
     };
     let result = result.unwrap_or_else(|error| panic!("guest call to {addr:#010x} failed: {error}"));
     R::from_registers(result.r3, result.r4, result.f1)
@@ -2660,6 +2682,44 @@ mod tests {
             }
             assert_eq!(local.as_mut_ptr() as usize, at);
             assert_eq!([read_u32(at), read_u32(at + 4), read_u32(at + 8)], [10, 11, 12]);
+        });
+    }
+
+    #[test]
+    fn guest_call_words_fill_registers_then_spill() {
+        let mut runtime = TestRuntime(Mem::new(Box::new(NullMmio)));
+        with_guest_runtime(&mut runtime, || {
+            let entry = 0x8000_2000;
+            let slots: [GuestSlot; 9] = core::array::from_fn(|i| (i as u32 + 1).slot());
+            let epoch = guest_epoch();
+            for n in 0..=8 {
+                let weighted: u32 = (1..=n as u32).map(|i| i * i).sum();
+                let result = guest_call::<u64>(entry, &slots[..n]);
+                let expected = (u64::from(0x8000_0000 | weighted) << 32) | 0x1234_5678;
+                assert_eq!(result, expected);
+            }
+            assert_eq!(guest_call::<u64>(entry, &slots), (9 << 32) | 4);
+            assert_eq!(ACCESSES.get(), 10);
+            assert_eq!(guest_epoch().wrapping_sub(epoch), 10);
+        });
+    }
+
+    #[test]
+    fn guest_call_keeps_float_and_aligned_pair_boundaries() {
+        let mut runtime = TestRuntime(Mem::new(Box::new(NullMmio)));
+        with_guest_runtime(&mut runtime, || {
+            let entry = 0x8000_2000;
+            let mut slots = [GuestSlot::Word(1); 8];
+            slots[7] = GuestSlot::Float(2.5);
+            assert_eq!(guest_call::<f64>(entry, &slots), 2.5);
+            slots[7] = GuestSlot::Pair((2 << 32) | 3);
+            // Seven words leave only r10, so the entire pair goes on the stack.
+            assert_eq!(guest_call::<u64>(entry, &slots), (203 << 32) | 8);
+            slots[6] = slots[7];
+            // Six words leave exactly r9:r10 for the pair.
+            let expected = 0x8000_0000 | (21 + 7 * 2 + 8 * 3);
+            assert_eq!(guest_call::<u32>(entry, &slots[..7]), expected);
+            assert_eq!(ACCESSES.get(), 3);
         });
     }
 

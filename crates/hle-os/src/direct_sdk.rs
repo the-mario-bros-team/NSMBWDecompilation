@@ -10,15 +10,21 @@ mod context;
 mod copy;
 mod delay;
 mod division;
+mod gki;
+mod interrupt;
 mod lz;
+mod messages;
 mod mutex;
 mod ptmf;
+mod registers;
 mod voice;
+mod wpad;
 
 /// Select by E1 PC, instruction count and fingerprint, including branches.
 ///
 /// # Original
-/// E1 integer copies and division, LZ, thread state, member dispatch and audio.
+/// E1 copies, division, LZ, thread state, member dispatch, audio, interrupt
+/// selection, GKI messages, WPAD management and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -30,6 +36,11 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| lz::select(pc, words))
         .or_else(|| mutex::select(pc, words))
         .or_else(|| context::select(pc, words))
+        .or_else(|| gki::select(pc, words))
+        .or_else(|| messages::select(pc, words))
+        .or_else(|| interrupt::select(pc, words))
+        .or_else(|| wpad::select(pc, words))
+        .or_else(|| registers::select(pc, words))
 }
 
 // CR0 contains LT, GT, EQ and a copy of XER's summary overflow bit.
