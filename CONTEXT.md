@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. VI I2C timing, transfers and encoder records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/vi*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  3,505 and 3,511 native blocks respectively for parts
+  3,655 and 3,661 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
@@ -103,9 +102,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   sphere strips, projections, matrix uploads, viewport and metrics,
   VI retrace, pre-retrace callbacks, register uploads and initialization,
   framebuffer addresses, display configuration, flush and TV status,
+  video encoder timing, serial transfers, signalling and gamma curves,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,433,206,250 standard and 2,038,025,292
-  four-player instructions. The remaining 419,929,674 and 625,096,686 ran in
+  Native helpers handled 1,433,715,709 standard and 2,038,534,751
+  four-player instructions. The remaining 419,420,215 and 624,587,227 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -560,6 +560,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 VI timing and encoder transfers.**
+  - Converted 92 wait and I2C blocks and 58 encoder setup blocks.
+    Both recordings now retain only 33 generated single steps in
+    0x801BBBD0..0x801C04D0. The dispatcher reserves those for compiled
+    execution. Rust owns tick pairs, transfer arguments, request bytes,
+    signalling fields and gamma coefficients within each operation.
+    Callers still see shared buffers and flags in guest RAM. Other
+    inputs and hardware are unverified.
+  - Each profile passed 9,600 CPU comparisons and 30,848 single-bit
+    mutation checks. Twelve standalone tests cover rollover, signed
+    thresholds, GPIO order, aliasing and faults before writes. Passed
+    25 CPU, 19 memory, 149 hardware, 906 OS, two optional OS, 179 GX
+    and five optional GX tests. The 510 SDK tests include 18 new tests.
+    SDK formatting, documentation lint (192 files) and whitespace passed.
+  - Both muted strict E1 release replays with 16,630 local variants
+    matched 98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    The new handlers replaced 509,459 generated instructions per route.
+    No installation.
+  - Both recordings retain 19 multi-instruction matrix and vector
+    blocks in 0x801C04D0..0x801C19F0, 31 ESP and 23 CX blocks in
+    0x801D6230..0x801D8200. The controller range 0x801DDF00..0x801EFF00
+    has 111 standard and 134 four-player blocks. Other SDK families
+    remain open. Keep the existing 28 LZ selectors independently tested.
 - **2026-12-31, Codex, E1 VI framebuffer and configuration.**
   - Converted 86 recorded blocks for retrace waits, framebuffer addresses,
     display configuration, flush and status. Both profiles retain only two

@@ -1,4 +1,4 @@
-//! Checked E1 video retrace, timing, initialization and display configuration.
+//! Checked E1 video retrace, timing, display configuration and encoder transfers.
 use super::transport::{enter, finish, half, leave};
 use super::wpad::call;
 use super::{branch, byte, compare, pop, push, store, word, Cpu, Mem, Native};
@@ -6,20 +6,26 @@ use guest_cpu::XER_CA;
 
 mod burst;
 mod configure;
+mod curve;
 #[cfg(test)]
 mod display_tests;
+mod encoder;
 mod flush;
 mod frame;
 mod horizontal;
+mod i2c;
 mod init;
 mod mode;
 mod polling;
 mod retrace;
 #[cfg(test)]
+mod serial_tests;
+#[cfg(test)]
 mod tests;
 mod timing;
 mod upload;
 mod vertical;
+mod wait;
 mod window;
 
 const DEVICE: u32 = 0xcc00_0000;
@@ -310,6 +316,183 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x801b_e070, 5) => (0x9bbc_e902_7506_d227, frame::mask::<16, 31, false>),
         (0x801b_e084, 4) => (0x0dce_f553_0e21_fb1a, frame::status),
         (0x801b_e094, 6) => (0xc847_3d4f_29e2_6221, frame::result::<true>),
+        (0x801b_e480, 8) => (0x93eb_94ab_56bc_8b50, wait::begin),
+        (0x801b_e4a0, 3) => (0xf109_928b_d83a_6a80, wait::sample::<31, 30>),
+        (0x801b_e4ac, 8) => (0x4c39_4df3_3f4d_4f90, wait::elapsed::<31, 30>),
+        (0x801b_e4cc, 8) => (0x0df1_20b6_0419_cc05, wait::check::<0, 29>),
+        (0x801b_e4ec, 7) => (0xedb9_05a6_9974_103e, pop::<32, 29>),
+        (0x801b_e510, 5) => (0xc4e4_4c06_e08b_467c, enter::<48, 0x802d_cd6c>),
+        (0x801b_e524, 4) => (0x4eb9_41c0_0f15_b98f, i2c::request::<false>),
+        (0x801b_e54c, 5) => (0xceb6_66b2_2f08_0a91, i2c::edge::<0, 0x8000, false>),
+        (0x801b_e560, 5) => (0x6748_9f7b_6dae_e13d, wait::two::<27, 28, 26>),
+        (0x801b_e574, 8) => (0x0c9f_cac5_76ed_d262, wait::elapsed::<27, 28>),
+        (0x801b_e594, 7) => (0x0b6e_2b23_6d23_4089, wait::check::<25, 26>),
+        (0x801b_e5b0, 9) => (0x2e05_560b_f2ac_d273, i2c::first),
+        (0x801b_e5cc, 2) => (0x43b0_cc6f_7354_828c, i2c::test_bit::<0x801b_e604, 8>),
+        (0x801b_e5d4, 3) => (
+            0xefa3_0e25_6efb_1a23,
+            status::<0x60f8, 0, false, 0x801b_e5f0>,
+        ),
+        (0x801b_e5f0, 5) => (0x437b_33ef_bf65_a5d3, i2c::high::<0x801b_e630>),
+        (0x801b_e604, 3) => (
+            0xefa3_1a25_6efb_2e87,
+            status::<0x60f8, 0, false, 0x801b_e624>,
+        ),
+        (0x801b_e624, 4) => (0xeaa7_1696_87b6_b477, i2c::edge::<31, 0x8000, false>),
+        (0x801b_e634, 3) => (0x1bac_d844_b3de_aa20, wait::sample::<25, 26>),
+        (0x801b_e640, 8) => (0xd58f_1b00_ebce_36bb, wait::elapsed::<25, 26>),
+        (0x801b_e660, 7) => (0xb050_5645_4b5f_857e, wait::check::<28, 27>),
+        (0x801b_e67c, 5) => (0xe7d1_2422_602e_5d95, i2c::edge::<31, 0x4000, true>),
+        (0x801b_e690, 3) => (0xa0da_c0b5_c501_4970, wait::sample::<26, 25>),
+        (0x801b_e69c, 8) => (0x1822_6798_159c_354f, wait::elapsed::<26, 25>),
+        (0x801b_e6bc, 7) => (0xb050_5645_4b5f_857e, wait::check::<28, 27>),
+        (0x801b_e6d8, 7) => (0x292f_4600_adff_2dec, i2c::advance::<0x801b_e5cc>),
+        (0x801b_e6f4, 6) => (0x17ae_fca6_d09e_3a73, i2c::listen::<true>),
+        (0x801b_e70c, 5) => (0x4c39_1b82_e23e_94a5, wait::two::<30, 31, 29>),
+        (0x801b_e720, 8) => (0x89cf_a993_562d_3702, wait::elapsed::<30, 31>),
+        (0x801b_e740, 7) => (0xbcbf_f9ce_92cd_c568, wait::check::<28, 29>),
+        (0x801b_e75c, 6) => (0x0d40_ce06_e52d_c0c9, i2c::edge::<0, 0x4000, true>),
+        (0x801b_e774, 5) => (0xd67a_a775_5ee5_e483, wait::two::<31, 28, 30>),
+        (0x801b_e788, 8) => (0x424c_d6c7_68ee_4178, wait::elapsed::<31, 28>),
+        (0x801b_e7a8, 7) => (0xf483_0671_5365_800d, wait::check::<29, 30>),
+        (0x801b_e7c4, 3) => (0x1084_0edb_aded_323c, i2c::polarity::<0x801b_e7e8>),
+        (0x801b_e7d0, 4) => (0x8e6c_1d85_ddc8_4144, i2c::ack::<true>),
+        (0x801b_e7e8, 3) => (
+            0xefa3_1625_6efb_27bb,
+            status::<0x60f8, 0, false, 0x801b_e80c>,
+        ),
+        (0x801b_e80c, 15) => (0x3803_4caf_d476_8c09, i2c::accepted),
+        (0x801b_e848, 4) => (0xc36b_dfc5_aa92_96ba, finish::<48>),
+        (0x801b_e860, 5) => (0xc50d_e806_e0af_54a4, enter::<48, 0x802d_cd60>),
+        (0x801b_e874, 6) => (0x7fc1_eefa_b2fe_6b6a, i2c::request::<true>),
+        (0x801b_e88c, 4) => (0x8afe_c04d_51a6_90d9, i2c::initialize),
+        (0x801b_e89c, 13) => (0xa917_0d55_90e2_07af, i2c::drive::<true>),
+        (0x801b_e8e0, 5) => (0xb838_846b_8df2_2bb0, i2c::edge::<4, 0x8000, true>),
+        (0x801b_e8f4, 5) => (0xe362_9a19_b354_466f, wait::two::<24, 25, 23>),
+        (0x801b_e908, 8) => (0xb64f_8539_3c74_c8e8, wait::elapsed::<24, 25>),
+        (0x801b_e928, 7) => (0x13fb_81f6_a1a0_05af, wait::check::<22, 23>),
+        (0x801b_e948, 5) => (0xe362_e619_b354_c793, wait::two::<24, 25, 23>),
+        (0x801b_e95c, 8) => (0xb64f_a139_3c74_f87c, wait::elapsed::<24, 25>),
+        (0x801b_e97c, 7) => (0x13fb_81f6_a1a0_05af, wait::check::<22, 23>),
+        (0x801b_e998, 2) => (0x7c15_a542_7686_3556, i2c::address),
+        (0x801b_e9a0, 2) => (0xb0a3_2ca9_23b2_5d4a, signed::<3, 0, false, 0x801b_e9b8>),
+        (0x801b_e9b8, 8) => (0x397f_2b43_c6a7_229d, i2c::payload),
+        (0x801b_e9d8, 5) => (0x421a_fb58_a2b4_a760, i2c::fetch),
+        (0x801b_e9e4, 2) => (0x43b0_cc6f_7354_828c, i2c::test_bit::<0x801b_ea1c, 8>),
+        (0x801b_e9ec, 3) => (
+            0xefa3_0e25_6efb_1a23,
+            status::<0x60f8, 0, false, 0x801b_ea08>,
+        ),
+        (0x801b_ea08, 5) => (0x437b_33ef_bf65_a5d3, i2c::high::<0x801b_ea48>),
+        (0x801b_ea1c, 3) => (
+            0xefa3_1a25_6efb_2e87,
+            status::<0x60f8, 0, false, 0x801b_ea3c>,
+        ),
+        (0x801b_ea3c, 4) => (0xeab4_c696_87c2_69e3, i2c::edge::<31, 0x8000, false>),
+        (0x801b_ea4c, 3) => (0x0b7c_8b68_dba1_5b8e, wait::sample::<22, 23>),
+        (0x801b_ea58, 8) => (0x7294_8c4d_8d08_d879, wait::elapsed::<22, 23>),
+        (0x801b_ea78, 7) => (0x254e_dad6_2a78_ea27, wait::check::<25, 24>),
+        (0x801b_ea94, 5) => (0xe7de_cc22_603a_0569, i2c::edge::<31, 0x4000, true>),
+        (0x801b_eaa8, 3) => (0xcb44_4c5e_061e_9202, wait::sample::<23, 22>),
+        (0x801b_eab4, 8) => (0x64f4_113b_5369_3cae, wait::elapsed::<23, 22>),
+        (0x801b_ead4, 7) => (0x254e_dad6_2a78_ea27, wait::check::<25, 24>),
+        (0x801b_eaf0, 7) => (0x292f_4600_adff_2dec, i2c::advance::<0x801b_e9e4>),
+        (0x801b_eb0c, 5) => (0x36b1_b4fa_655b_6dfa, i2c::listen::<false>),
+        (0x801b_eb20, 3) => (0xf080_7053_0e86_05c5, wait::sample::<29, 30>),
+        (0x801b_eb2c, 8) => (0x36d3_e317_5877_75dc, wait::elapsed::<29, 30>),
+        (0x801b_eb4c, 7) => (0x254e_dad6_2a78_ea27, wait::check::<25, 24>),
+        (0x801b_eb68, 5) => (0xe7e2_1422_603c_b598, i2c::edge::<31, 0x4000, true>),
+        (0x801b_eb7c, 3) => (0xf07f_cc53_0e84_ef19, wait::sample::<29, 30>),
+        (0x801b_eb88, 8) => (0x36d4_1717_5877_ce38, wait::elapsed::<29, 30>),
+        (0x801b_eba8, 7) => (0x254e_dad6_2a78_ea27, wait::check::<25, 24>),
+        (0x801b_ebc4, 3) => (0x1084_22db_aded_5438, i2c::polarity::<0x801b_ebec>),
+        (0x801b_ebd0, 3) => (0x552c_3e9b_8eb4_7ff5, i2c::ack::<false>),
+        (0x801b_ebec, 3) => (
+            0xefa3_1a25_6efb_2e87,
+            status::<0x60f8, 0, false, 0x801b_ec0c>,
+        ),
+        (0x801b_ec0c, 13) => (0xd0e5_393e_9062_8c4b, i2c::next),
+        (0x801b_ec38, 2) => (0xdd4e_6ad0_96f5_b7d7, signed::<27, 0, false, 0x801b_e9d8>),
+        (0x801b_ec40, 8) => (0x601b_fca3_104f_cc40, i2c::drive::<false>),
+        (0x801b_ec74, 4) => (0xed41_a820_adf7_c2c1, i2c::edge::<3, 0x8000, false>),
+        (0x801b_ec84, 5) => (0x15a4_353f_d1b3_eb94, wait::two::<29, 30, 27>),
+        (0x801b_ec98, 8) => (0x36d0_8317_5874_9ce5, wait::elapsed::<29, 30>),
+        (0x801b_ecb8, 7) => (0x80cc_c1ce_74e0_dabe, wait::check::<26, 27>),
+        (0x801b_ecd4, 6) => (0x0d56_3a06_e540_d457, i2c::edge::<0, 0x4000, true>),
+        (0x801b_ecec, 5) => (0x15a1_613f_d1b2_0081, wait::two::<29, 30, 27>),
+        (0x801b_ed00, 8) => (0x36cd_9317_5872_823e, wait::elapsed::<29, 30>),
+        (0x801b_ed20, 7) => (0x80cc_c1ce_74e0_dabe, wait::check::<26, 27>),
+        (0x801b_ed3c, 3) => (
+            0xefa3_1a25_6efb_2e87,
+            status::<0x60f8, 0, false, 0x801b_ed5c>,
+        ),
+        (0x801b_ed5c, 7) => (0x4c6f_8ce0_c233_69ca, i2c::stop),
+        (0x801b_ed78, 3) => (0x44bc_6ad6_22f8_3b2c, i2c::done),
+        (0x801b_ed84, 4) => (0xc36b_dfc5_aa92_96ba, finish::<48>),
+        (0x801b_eda0, 7) => (0x461b_6d1f_0d96_83de, encoder::boot::<true>),
+        (0x801b_edbc, 2) => (0x893b_1779_f5b4_46ad, encoder::format::<5, 0x801b_edd8>),
+        (0x801b_edc4, 2) => (0x4cac_80e8_ad97_18d4, encoder::format::<2, 0x801b_ede4>),
+        (0x801b_edcc, 2) => (0x60a0_1f3f_c2f8_640e, signed::<0, 0, true, 0x801b_edf0>),
+        (0x801b_edf0, 3) => (0x6095_9330_232a_39f4, encoder::clear::<0>),
+        (0x801b_ee04, 9) => (0xd14b_f36b_bd3a_085d, encoder::yuv::<0, 8>),
+        (0x801b_ee28, 2) => (0x6738_c28e_93bc_ac20, encoder::delay),
+        (0x801b_ee30, 4) => (0xa871_f178_9ae4_82fa, finish::<16>),
+        (0x801b_ee40, 10) => (0xe000_2f6b_2851_2e02, encoder::filter),
+        (0x801b_ee68, 2) => (0x6738_828e_93bc_3f60, encoder::delay),
+        (0x801b_ee70, 4) => (0xa871_f178_9ae4_82fa, finish::<16>),
+        (0x801b_eee0, 19) => (0xca39_9dc2_8134_07f0, encoder::signal::<false, false>),
+        (0x801b_ef2c, 2) => (0x672e_968e_93b4_0cd7, encoder::delay),
+        (0x801b_ef34, 4) => (0xa871_f178_9ae4_82fa, finish::<16>),
+        (0x801b_ef50, 21) => (0xbed9_c2bb_9afe_7dc8, encoder::signal::<true, false>),
+        (0x801b_efa4, 2) => (0x6731_128e_93b5_6262, encoder::delay),
+        (0x801b_efac, 4) => (0xa871_f178_9ae4_82fa, finish::<16>),
+        (0x801b_fd40, 32) => (0xc817_ce77_37a3_bcbf, curve::header),
+        (0x801b_fdc0, 32) => (0xe2ac_2620_a8ed_7a3d, curve::middle),
+        (0x801b_fe40, 18) => (0x8d3b_6776_f2bc_f06d, curve::tail),
+        (0x801b_fe88, 2) => (0x66f7_328e_9384_207b, encoder::delay),
+        (0x801b_fe90, 4) => (0xc36b_dfc5_aa92_96ba, finish::<48>),
+        (0x801c_0020, 15) => (0x001a_d73d_527b_30ac, encoder::begin),
+        (0x801c_005c, 2) => (0x66fb_8a8e_9388_9eda, encoder::delay),
+        (0x801c_0064, 7) => (0x860f_de9f_ea5e_12c9, encoder::enable),
+        (0x801c_0080, 2) => (0x66f1_2e8e_937f_ae01, encoder::delay),
+        (0x801c_008c, 4) => (0x4cd8_d73b_0d67_c81d, encoder::boot::<false>),
+        (0x801c_009c, 2) => (0x893b_1779_f5b4_46ad, encoder::format::<5, 0x801c_00b8>),
+        (0x801c_00a4, 2) => (0x4cac_80e8_ad97_18d4, encoder::format::<2, 0x801c_00c4>),
+        (0x801c_00ac, 2) => (0x609f_eb3f_c2f8_0bb2, signed::<0, 0, true, 0x801c_00cc>),
+        (0x801c_00cc, 3) => (0xe463_33ca_544e_3884, encoder::clear::<28>),
+        (0x801c_00e0, 9) => (0xec9e_61b9_622f_c9ed, encoder::yuv::<28, 24>),
+        (0x801c_0104, 2) => (0x66f1_b28e_9380_8e4d, encoder::delay),
+        (0x801c_010c, 7) => (0x94db_eaa6_b24d_697a, encoder::reset),
+        (0x801c_0128, 2) => (0x66f1_868e_9380_4389, encoder::delay),
+        (0x801c_0130, 9) => (0x05f1_0a87_1ad1_7e3a, encoder::gains),
+        (0x801c_0154, 2) => (0x66f1_628e_9380_065d, encoder::delay),
+        (0x801c_015c, 8) => (0x1280_3b1a_de78_56b7, encoder::pair::<16, 2, 7>),
+        (0x801c_017c, 2) => (0x66f1_3a8e_937f_c265, encoder::delay),
+        (0x801c_0184, 11) => (0x75df_14f5_4a83_3d7f, encoder::blank),
+        (0x801c_01b0, 2) => (0x66f5_5a8e_9383_e19c, encoder::delay),
+        (0x801c_01b8, 3) => (0xc6dd_3914_4958_b2be, encoder::dirty::<0x60e9, 0x801c_01e8>),
+        (0x801c_01e8, 24) => (0x5719_7372_0b86_33d2, encoder::signal::<false, true>),
+        (0x801c_0248, 2) => (0x66f4_728e_9382_5764, encoder::delay),
+        (0x801c_0250, 3) => (0x4daa_f490_376c_38a2, encoder::dirty::<0x60e5, 0x801c_0280>),
+        (0x801c_0280, 26) => (0x3a98_f2c3_ef89_d32e, encoder::signal::<true, true>),
+        (0x801c_02e8, 2) => (0x66eb_028e_937a_f78f, encoder::delay),
+        (0x801c_02f0, 32) => (0xc010_676d_949c_635b, curve::format),
+        (0x801c_0370, 27) => (0x75c2_bf7f_9986_52fe, curve::submit),
+        (0x801c_03dc, 2) => (0x66ed_728e_937c_38b6, encoder::delay),
+        (0x801c_03e4, 3) => (
+            0x65ac_04c6_82f4_ff0b,
+            status::<0x4e00, 0, true, 0x801c_0404>,
+        ),
+        (0x801c_0404, 3) => (
+            0x3e90_73b5_2e33_7907,
+            status::<0x4df4, 3, false, 0x801c_0444>,
+        ),
+        (0x801c_0444, 8) => (0xa68f_7ec6_53de_55c4, encoder::pair::<12, 10, 0>),
+        (0x801c_0464, 2) => (0x66ed_ca8e_937c_ce3e, encoder::delay),
+        (0x801c_046c, 8) => (0xd487_98a7_dcae_e38f, encoder::pair::<8, 3, 1>),
+        (0x801c_048c, 2) => (0x66e3_328e_9373_7771, encoder::delay),
+        (0x801c_0494, 4) => (0xaf6b_8f5f_5580_a864, encoder::gamma),
+        (0x801c_04a4, 10) => (0xdad1_dd1b_7f33_3ba4, encoder::complete),
         _ => return None,
     };
     (super::fingerprint(words) == expected).then_some(run)

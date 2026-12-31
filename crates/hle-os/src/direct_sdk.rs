@@ -78,7 +78,7 @@ mod wpad;
 /// channel colors, texture objects, cache regions, indirect texture
 /// matrices, texture blending, fog, pixel settings, display lists, transforms,
 /// viewport, metrics, video initialization, retrace, framebuffer configuration,
-/// scan-out publication and callee-saved registers.
+/// scan-out publication, encoder transfers and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
