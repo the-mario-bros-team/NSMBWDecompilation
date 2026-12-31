@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. DVD files, command state and queues in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/disc*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  2,232 and 2,238 native blocks respectively for parts
+  2,455 and 2,461 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
@@ -94,10 +93,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   remote audio cursors, studio channels, voice
   pools and priority lists, system configuration reloads and lookups,
   NAND file requests, paths, callbacks and error conversion,
-  low-level DVD initialization, commands and completion,
+  DVD file lookup, reads, cancellation, waiting lists, drive state,
+  low-level commands and completion,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,425,819,437 standard and 2,029,803,567
-  four-player instructions. The remaining 427,316,487 and 633,318,411 ran in
+  Native helpers handled 1,426,279,973 standard and 2,030,162,414
+  four-player instructions. The remaining 426,855,951 and 632,959,564 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -552,6 +552,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 DVD files, queues and drive state.**
+  - Converted 223 recorded multi-instruction blocks across 24 routines.
+    Both profiles retain 26 single-instruction entries in
+    0x801CA650..0x801D1060. Unrecorded paths remain unverified.
+    Rust owns directory, request, transfer, history and waiting-list
+    fields within a block. Opening a file checks redirected size reads
+    before publishing its position. Removing a request from the queue
+    and clearing its links stay on separate sides of interrupt restore.
+  - Each recording passed 14,272 CPU comparisons and 32,352 single-bit
+    rejections. Nine standalone tests cover mirrored tables, shift carry,
+    all four queue priorities, invalid links, transfer bounds, cancellation
+    and incomplete request records. Passed 25 CPU, 19 memory, 149 hardware,
+    740 OS and both optional OS tests. The 344 SDK tests include 16 new
+    tests. SDK formatting, documentation lint (120 files) and whitespace
+    passed.
+  - Muted strict E1 release with 16,630 local variants matched 98
+    standard and 111 four-player RAM and GX checkpoint pairs, 423 and
+    2,072 player samples, steps, nested calls, disabled bodies, draws
+    and vertices per field. No skips or interpreted instructions.
+    DVD file handlers replaced 460,536 and 358,847 generated instructions
+    respectively. No installation. Performance paused.
+  - Next check 144 shared multi-instruction blocks in 26 GX vertex
+    routines in 0x801C37C0..0x801C47D0, including descriptor and format
+    records, array setup and cache invalidation.
 - **2026-12-31, Codex, E1 low-level DVD commands.**
   - Converted 53 recorded multi-instruction blocks in seven routines.
     Both profiles retain three single-instruction entries in

@@ -24,6 +24,7 @@ mod context_frames;
 mod controller;
 mod copy;
 mod delay;
+mod disc;
 mod division;
 mod dsp;
 mod dvd;
@@ -62,7 +63,8 @@ mod wpad;
 /// KPAD initialization and sampling, heap management, allocators and lists,
 /// controller rings, thread wakeups and selection, audio tables, DSP tasks and mailboxes,
 /// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
-/// USB transfers and completion, system configuration, NAND, DVD and callee-saved registers.
+/// USB transfers and completion, system configuration, NAND, DVD files, queues,
+/// low-level commands and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -87,6 +89,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| config::select(pc, words))
         .or_else(|| nand::select(pc, words))
         .or_else(|| dvd::select(pc, words))
+        .or_else(|| disc::select(pc, words))
         .or_else(|| gki::select(pc, words))
         .or_else(|| heap::select(pc, words))
         .or_else(|| allocator::select(pc, words))
