@@ -532,6 +532,25 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, E1 runtime reference measurements.**
+  - Recorded muted standard and four-player replays from the same save
+    through fields 9700 and 11000. No skips. The recordings contain
+    98 and 111 RAM and GX pairs and 423 and 2,072 player samples.
+    Combining 16,359 and 16,557 variants gave 16,630 local blocks.
+    Applying the 25 selectors at `ace8b308` to the recorded variants
+    gave 526,842,684 and 689,671,784 eligible instructions. A live RAM
+    check can still decline an eligible block.
+  - Excluding those selectors and single steps, the standard recording
+    has 56,221,050 instructions in the signed division range, 57,837,241
+    in streaming LZ, 77,605,656 in the two mutex ranges and 37,314,204
+    in context loading. Ranges are inferred from the E1 name table.
+  - Separately sampled the regular release on the standard input with
+    hashing off. Player samples, guest step count, nested call counts
+    and vertices matched the recording. Of 46.232 sampled CPU seconds
+    on the emulation thread, exclusive times including inlined code
+    were 7.185 in `call_registers`, 6.965 in `run_field` and 3.422 in
+    `run_in_place`. Vertex reads and transforms ran on other threads.
+    These are CPU samples, not a paired wall-time result.
 - **2026-12-30, Codex, native integer copies.**
   - Six loop entries and four 16-byte blocks now use native Rust.
     Each group reads all four words before the first store, preserves
