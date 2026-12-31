@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 3,839 and 3,868
+  tables. The standard and four-player 1-1 profiles match 4,009 and 4,038
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ headers and tokens, matrix and vector math, ESP requests,
   heap registration, lookup, splitting and recycling,
@@ -1716,7 +1716,8 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   command transmission, speaker commands, calibration, user reports,
   controller rings, status decoding, report comparisons, recalibration,
   channel selection, HID input, button filtering, KPAD reads,
-  initialization, sampling, events, callee-saved register transfers,
+  initialization, sampling, events, wireless setup and device callbacks,
+  callee-saved register transfers,
   wait queue wakeups, ready list selection, AX voice parameter
   synchronization and service, AX auxiliary banks, frame callbacks,
   command list construction, output initialization, remote cursors,
@@ -1737,6 +1738,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   including unwritten padding, and reloads its slot after the clear
   call. Accelerometer reports check the calibration pointer after
   accounting for any overlap with the preceding flag store.
+  Wireless setup links ten main records in ascending order and six
+  extra records in descending order. The handle clear can resume at
+  the last halfword of a slot. Validate only the stores still due
+  at that entry. Read the request channel between the first two
+  halfword stores because the channel can alias the output via a mirror.
   Matrix operations keep the CPU's paired load and store checks. They
   read later rows after any earlier stores that can overlap those rows.
   Rotation restores the low lane from the saved double and the high

@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. Wireless device setup and callbacks in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/wud*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  3,839 and 3,868 native blocks respectively for parts
+  4,009 and 4,038 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -89,7 +88,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   events, speaker commands, sampling, calibration, user reports,
   status decoding, channel selection, report queues, button filtering,
   HID dispatch, acknowledgements, accelerometer reports, KPAD reads,
-  initialization and sampling callbacks,
+  initialization and sampling callbacks, wireless discovery,
+  allocation, device lists and channel callbacks,
   command transmission, connection setup, register transfers,
   thread wakeups, scheduler selection, system clocks, AX voice tables,
   service, auxiliary banks, frame callbacks, interrupts, command lists,
@@ -108,8 +108,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   framebuffer addresses, display configuration, flush and TV status,
   video encoder timing, serial transfers, signalling and gamma curves,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,441,305,672 standard and 2,053,049,649
-  four-player instructions. The remaining 411,830,252 and 610,072,329 ran in
+  Native helpers handled 1,441,310,800 standard and 2,053,054,782
+  four-player instructions. The remaining 411,825,124 and 610,067,196 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -564,6 +564,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 wireless device setup.**
+  - Added 170 checked WUD blocks for stack discovery, device import,
+    allocation, handle clearing, slot lists, alarms and callbacks.
+    Both routes use all 170. Only 40 generated single steps remain in
+    0x801EFF00..0x801F4030 on each route. Rust owns device fields,
+    table and pool cursors, allocator hooks, request parameters and
+    completion counts for each operation. Shared tables and callback
+    targets still live in guest RAM.
+  - Each recording passed 10,880 comparisons against CPU steps and
+    rejected 31,104 single-bit changes. Four standalone tests cover
+    fault retries, a mirrored request, partial slot resumption and both
+    complete linked lists. Passed 25 CPU, 19 memory, 149 hardware,
+    972 OS, two optional OS, 179 GX and five optional GX tests. The
+    576 SDK tests include ten new tests. SDK formatting, documentation
+    lint (214 files) and whitespace passed.
+  - Muted strict release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 5,128 and 5,133 instructions respectively.
+    Other routes are unverified. No installation.
+  - Next check 0x801F4030..0x801F6AC0 for registration, device lookup,
+    list moves, stack callbacks, handle counts and HID events. Of 177
+    multi-instruction blocks, 172 occur in both recordings and five
+    only in four-player. Other SDK families and shared records remain.
 - **2026-12-31, Codex, E1 WPAD and KPAD reads.**
   - Added 134 checked controller blocks. The standard recording uses
     111 and four-player uses all 134. Only 112 and 113 generated single
