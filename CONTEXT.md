@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. GX display copy, lighting and texture size in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/gx_display*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  2,938 and 2,944 native blocks respectively for parts
+  3,029 and 3,035 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
@@ -96,10 +95,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   NAND file requests, paths, callbacks and error conversion,
   DVD file lookup, reads, cancellation, waiting lists, drive state,
   low-level commands and completion, GX initialization, vertex descriptors,
-  formats, FIFOs, texture coordinates, pixel engine and dirty state,
+  formats, FIFOs, texture coordinates, pixel engine, dirty state,
+  display copy, light vectors, channel colors and texture dimensions,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,427,848,679 standard and 2,031,953,638
-  four-player instructions. The remaining 425,287,245 and 631,168,340 ran in
+  Native helpers handled 1,427,851,133 standard and 2,031,956,092
+  four-player instructions. The remaining 425,284,791 and 631,165,886 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -554,6 +554,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 GX display and lighting.**
+  - Converted 91 recorded multi-instruction blocks across 25 routines.
+    Each profile retains five single-instruction entries in
+    0x801C5920..0x801C6D90. Rust owns the copy, filter, vector, channel
+    and tile values within each block. The render state and scale
+    frame remain in guest RAM. Both recordings have 249 generated
+    multi-instruction blocks in 69 GX routines in 0x801C1DB0..0x801CA650.
+    Other paths remain unverified.
+  - Per recording, 5,824 comparisons against CPU steps covered both
+    floating-point lanes, flags, RAM and device events. Rejected 18,848
+    single-bit changes. Nine independent tests include the corrected
+    integer save offsets below the floating-point slots. Passed 25 CPU,
+    19 memory, 149 hardware, 809 OS, two optional OS, 179 GX and five
+    optional GX tests. The 413 SDK tests include 15 new tests. SDK
+    formatting, documentation lint (148 files) and whitespace passed.
+  - Muted strict E1 release with 16,630 local variants matched 98 standard
+    and 111 four-player RAM and GX checkpoint pairs, 423 and 2,072 player
+    samples, steps, nested calls, disabled bodies, draws and vertices per
+    field. No skips or interpreted instructions. These handlers replaced
+    2,454 generated instructions on each route. No installation.
+  - Next check 81 blocks in 21 routines across 0x801C6D90..0x801C81F0,
+    including texture objects, cache regions and indirect texture state.
 - **2026-12-31, Codex, E1 GX graphics control.**
   - Converted 113 recorded multi-instruction blocks in 24 routines.
     Both profiles retain 11 single-instruction entries in
