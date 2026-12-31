@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: `local/v38-verification` only. Check E1 scheduler selection and AX voice parameter records in `crates/hle-os/src/direct_sdk/` with registration in `direct_sdk.rs`. Compare profile-guided builds from boot. No changes to installed binaries or native body policy.
+- Codex, since 2026-12-30: `local/v38-verification` only. Check E1 scheduler selection and AX voice parameter records in `crates/hle-os/src/direct_sdk/` with registration in `direct_sdk.rs`. No changes to installed binaries or native body policy.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -91,7 +91,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   SDK routines and data structures still depend on guest state. The
   default launcher is unchanged. The 341-block release took longer
   than 309 blocks in both untrained standard replay comparisons.
-  See the handoff below for timings and host load.
+  After training from boot the 341-block build split two comparisons
+  with the installed strict build. See the handoff for timings.
 
 - **Direct-mode compiled blocks (2026-12-30)** — opt in with
   `NSMBW_DIRECT_PROFILE`, `NSMBW_DIRECT_AOT` or `NSMBW_NO_INTERPRETER`.
@@ -539,6 +540,25 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, uninterrupted compiler training at 341 blocks.**
+  - Used x86-64-v3, panic unwinding and the same 16,630 local variants
+    as the installed strict release. Trained from boot through field
+    9700 with the standard input and isolated save. The instrumented
+    replay matched all 98 RAM and GX pairs, 423 player samples and work
+    counters. The timing comparison excludes that training replay.
+  - Alternating the order, muted and unpaced, the installed 15-block
+    strict build and the 341-block candidate took 46.9839 and 46.4992 s,
+    then 46.3437 for the candidate and 46.1918 s for the installed build.
+    Medians were 46.5879 and 46.4214 s. The candidate saved 0.36%
+    at the median but lost the reverse pair. The busiest thread spent
+    0.141 to 0.179 s waiting for CPU time across these four runs.
+    No reliable gain over the installed build. No deployment.
+  - All four timed standard runs matched the same reference. Four-player
+    through field 11000 took 86.1767 s and matched 111 RAM and GX pairs
+    and 2,072 player samples. No skipped fields or interpreted instructions.
+    Guest steps, nested calls, draws and vertex totals matched on both
+    routes. Moving 661,644,363 standard instructions from compiled blocks
+    to SDK helpers has not closed the gap to the 21.14 s goal.
 - **2026-12-30, Codex, thread wakeup and transfer records.**
   - Added 14 wakeup blocks, ten controller ring blocks and eight
     IPC vector blocks. The Rust records hold only the fields for the
