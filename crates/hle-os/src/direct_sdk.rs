@@ -55,6 +55,9 @@ mod gx_texture;
 mod gx_transform;
 mod heap;
 mod interrupt;
+mod ios_heap;
+mod ios_ioctl;
+mod ios_isfs;
 mod ios_requests;
 mod ipc;
 mod kpad;
@@ -100,6 +103,7 @@ mod wud_events;
 /// packet windows, ACL receive and signaling commands,
 /// peer configuration, RFCOMM registration and service discovery,
 /// service class lists, IPC replies, interrupts and IOS file operations,
+/// IOS ioctl/ioctlv requests, IOS heap allocation/freeing, IPC profiling and ISFS,
 /// local features, discovery, controller settings and events,
 /// remote names, power modes, service records, connection callbacks, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
@@ -194,6 +198,9 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| usb_host::select(pc, words))
         .or_else(|| ipc::select(pc, words))
         .or_else(|| ios_requests::select(pc, words))
+        .or_else(|| ios_ioctl::select(pc, words))
+        .or_else(|| ios_heap::select(pc, words))
+        .or_else(|| ios_isfs::select(pc, words))
 }
 
 // CR0 contains LT, GT, EQ and a copy of XER's summary overflow bit.

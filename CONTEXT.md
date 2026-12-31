@@ -78,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  6,344 and 6,471 native blocks respectively for parts
+  6,530 and 6,657 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -119,9 +119,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   channel and link events, packet scheduling, ACL receive, signaling
   commands, peer configuration, RFCOMM, service discovery, service
   class lists, GAP setup, IPC initialization, replies, interrupts,
-  submission, vectors and IOS file requests.
-  Native helpers handled 1,530,174,705 standard and 2,219,475,678
-  four-player instructions. The remaining 322,961,219 and 443,646,300 ran in
+  submission, vectors, IOS file/ioctl/ioctlv requests, IOS heap
+  allocation/freeing, IPC profiling and ISFS.
+  Native helpers handled 1,535,310,031 standard and 2,231,915,906
+  four-player instructions. The remaining 317,825,893 and 431,206,072 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -576,6 +577,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Antigravity, E1 IOS ioctl/heap/ISFS closure.**
+  - Added 186 checked blocks in 0x80225010..0x80227000 across three new
+    modules (`ios_ioctl`: 63 blocks covering `IOS_Read`, `IOS_Ioctl*`,
+    `IOS_Ioctlv*`; `ios_heap`: 66 blocks covering `iosCreateHeap`,
+    `__iosAlloc`, `iosFree`; `ios_isfs`: 57 blocks covering `IPCiProf*`,
+    `ISFS_OpenLib`, `_isfsFuncCb`, `ISFS_ReadDir`). Both routes use all
+    186 blocks, closing out 0x801F0000..0x80227000 completely (0 remaining
+    multi-instruction blocks across WPAD, KPAD, BT, BTE, IPC, IOS and ISFS).
+  - Both routes matched 11,904 CPU comparisons and rejected 30,752
+    single-bit changes. Standalone checks cover mirror-aliased pointer
+    reloads, interleaved heap tag/head/list stores, CR1 + XER[SO]
+    preservation and retryable late faults. Passed 718 SDK tests per
+    route including ten new tests, 25 CPU, 19 memory, 1,114 OS, 149
+    hardware and 179 GX tests. SDK formatting, documentation lint
+    (330 files) and whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 5,135,326 and 12,440,228 instructions.
+    Other routes are unverified. No installation.
+  - Next: remaining Revolution SDK blocks in 0x80190000..0x801F0000
+    (1,230 blocks) and MetroTRK/MSL/C++/EGG blocks in
+    0x802D0000..0x802F0000 (657 blocks).
 - **2026-12-31, Codex + Antigravity, E1 IOS requests.**
   - Added 148 checked blocks in 0x802202D0..0x80225010 (20 SDP service
     class list and registration blocks, 128 IPC initialization, reply,
