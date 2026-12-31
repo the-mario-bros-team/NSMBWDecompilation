@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. Allocators, frame and expandable heaps and list records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/allocator*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,9 +78,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  1,619 and 1,625 native blocks respectively for parts
+  1,732 and 1,738 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
-  heap lookup, registration, splitting and recycling, mutexes, CPU
+  heap lookup, registration, splitting and recycling, expandable and
+  frame heap allocation, allocator descriptors, lists, mutexes, CPU
   and FPU contexts, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD management, reset, initialization, link
   events, speaker commands, sampling, calibration, user reports,
@@ -92,8 +92,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   DSP and output setup, remote audio cursors, studio channels, voice
   pools and priority lists,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,417,016,107 standard and 2,019,943,555
-  four-player instructions. The remaining 436,119,817 and 643,178,423 ran in
+  Native helpers handled 1,417,143,446 standard and 2,020,030,410
+  four-player instructions. The remaining 435,992,478 and 643,091,568 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -548,6 +548,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 allocator, frame heap and list records.**
+  - Converted 113 shared multi-instruction blocks across 21 routines.
+    Each recording retains nine single-instruction entries in the heap
+    and list range from 0x801D3880 up to 0x801D56E0. Unrecorded paths
+    remain unverified. Rust captures allocation candidates, bounds,
+    saved state, allocator descriptors and list entries within a block.
+    Resize rereads size after locking. Tail insertion declines before
+    writes if a new link could redirect a later store.
+  - Fixed a register mismatch in backward allocation search. Both
+    recordings passed 7,232 CPU comparisons and 19,808 single-bit
+    rejections each. Eight standalone tests cover the two directions,
+    lock changes, carry, list counts, overlapping writes, failed memory
+    checks and tail calls. Passed 25 CPU, 19 memory, 149 hardware,
+    671 OS and both optional OS tests. The 275 SDK tests include 15
+    new tests. SDK formatting, documentation lint (88 files) and
+    whitespace passed.
+  - Muted strict E1 release with 16,630 local variants matched all
+    98 standard and 111 four-player RAM and GX checkpoint pairs, 423
+    and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    The handlers replaced 127,339 and 86,855 generated instructions
+    respectively. No installation or playback check. Performance paused.
+  - Next check the 74 shared blocks in 11 DSP routines, including
+    mailbox access, task setup and the interrupt handler. Keep the
+    halfword device accesses in order and preserve the polling boundary.
 - **2026-12-31, Codex, E1 heap registration, lookup, splitting and recycling.**
   - Covered all 128 recorded multi-instruction blocks in
     `MEMiInitHeapHead` (39), `FindContainHeap_` (14), `MEMFindContainHeap`

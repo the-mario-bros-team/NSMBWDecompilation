@@ -8,6 +8,7 @@ use std::cmp::Ordering;
 
 mod acl;
 mod alarms;
+mod allocator;
 mod ax_commands;
 mod ax_frame;
 mod ax_studio;
@@ -54,7 +55,7 @@ mod wpad;
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
 /// speaker commands, connection setup, command transmission, status reports,
-/// KPAD initialization and sampling, heap management,
+/// KPAD initialization and sampling, heap management, allocators and lists,
 /// controller rings, thread wakeups and selection, audio tables,
 /// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
 /// USB transfers and completion, and callee-saved registers.
@@ -80,6 +81,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| clock::select(pc, words))
         .or_else(|| gki::select(pc, words))
         .or_else(|| heap::select(pc, words))
+        .or_else(|| allocator::select(pc, words))
         .or_else(|| messages::select(pc, words))
         .or_else(|| interrupt::select(pc, words))
         .or_else(|| wpad::select(pc, words))

@@ -1705,9 +1705,10 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 1,619 and 1,625
+  tables. The standard and four-player 1-1 profiles match 1,732 and 1,738
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, heap registration, lookup, splitting and recycling,
+  expandable and frame heap allocation, allocator descriptors, lists,
   mutexes, CPU and FPU contexts, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
   management, reset, initialization, link events, connection setup,
@@ -1794,6 +1795,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   and four payload bytes. Recycling can retain a header alone. The
   Rust helpers validate RAM before stores and reload links in guest
   order when a stack or list write could overlap the next field.
+  Resizing rereads the old size after locking. Frame state writes
+  capture the back cursor and previous state after earlier stores.
+  List append reads the count after writing the links. If a new link
+  could overwrite the tail pointer or link offset before the next
+  store, the compiled block handles the entire append step.
   IPC submission keeps the interrupt, wait,
   profiling and device calls separate. Vector preparation reloads
   the table after cache service and reads the count after storing
