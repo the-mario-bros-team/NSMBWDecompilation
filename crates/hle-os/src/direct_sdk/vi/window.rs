@@ -4,10 +4,10 @@ use super::*;
 fn signed_half(m: &Mem, addr: u32) -> u32 {
     half(m, addr).unwrap() as i16 as i32 as u32
 }
-fn sign(v: u32) -> u32 {
+pub(super) fn sign(v: u32) -> u32 {
     ((v as i32) >> 31) as u32
 }
-fn shift_carry(v: u32) -> bool {
+pub(super) fn shift_carry(v: u32) -> bool {
     v > 0x8000_0000
 }
 
@@ -74,14 +74,14 @@ pub(super) fn origin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     )
 }
 
-struct Trim {
-    top: u32,
-    bottom: u32,
-    mask: u32,
+pub(super) struct Trim {
+    pub(super) top: u32,
+    pub(super) bottom: u32,
+    pub(super) mask: u32,
     positive: u32,
 }
 impl Trim {
-    fn calculate(origin: u32, extra: u32, lines: u32, height: u32, parity: u32) -> Self {
+    pub(super) fn calculate(origin: u32, extra: u32, lines: u32, height: u32, parity: u32) -> Self {
         let top = origin.wrapping_add(extra);
         let bottom = top
             .wrapping_add(height)
@@ -120,7 +120,7 @@ pub(super) fn clamp(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     Some(c.pc + 128)
 }
 // Broadway leaves the dividend sign mask for divide-by-zero or signed overflow.
-fn quotient(v: u32, scale: u32) -> u32 {
+pub(super) fn quotient(v: u32, scale: u32) -> u32 {
     (v as i32)
         .checked_div(scale as i32)
         .map_or_else(|| sign(v), |n| n as u32)

@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 3,419 and 3,425
+  tables. The standard and four-player 1-1 profiles match 3,505 and 3,511
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, heap registration, lookup, splitting and recycling,
   expandable and frame heap allocation, allocator descriptors, lists,
@@ -1727,8 +1727,12 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   pixel engine, dirty state, display copy, lighting, texture dimensions,
   texture objects, texture cache regions, indirect matrices, texture
   blending, stage routing, fog, pixel settings, display lists, sphere
-  strips, projections, matrix uploads, viewport, metrics, VI retrace and
-  initialization, NAND and configuration. VI acknowledges an asserted
+  strips, projections, matrix uploads, viewport, metrics, VI retrace,
+  initialization, framebuffer setup, display configuration, flush,
+  TV status, NAND and configuration. A flush merges the two pending
+  words into the shadow mask and clears each source bit only after
+  copying its halfword. Framebuffer pointers are shifted in order
+  because different slots may alias. VI acknowledges an asserted
   field before sampling the next status register. Each upload reads the
   current shadow halfword and calls the shift helper before clearing
   the selected bit. The pre-retrace callback swap preserves both

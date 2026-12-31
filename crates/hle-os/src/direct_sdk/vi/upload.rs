@@ -1,28 +1,50 @@
 //! Scan-out shadow masks and frame publication.
 use super::*;
 
-const HIGH: u32 = 0x4e78;
-const LOW: u32 = 0x4e74;
-struct Pending {
-    high: u32,
-    low: u32,
+// The producer and scan-out masks use the same big-endian two-word layout.
+// Distinct types keep a flush from clearing bits in the destination mask.
+pub(super) type Shadow = Mask<0x4e78>;
+pub(super) type Pending = Mask<0x4e88>;
+pub(super) struct Mask<const HIGH: u32> {
+    pub(super) high: u32,
+    pub(super) low: u32,
 }
-impl Pending {
-    fn read(c: &Cpu, m: &Mem) -> Option<Self> {
+impl<const HIGH: u32> Mask<HIGH> {
+    pub(super) fn read(c: &Cpu, m: &Mem) -> Option<Self> {
         Some(Self {
             high: get(c, m, HIGH)?,
-            low: get(c, m, LOW)?,
+            low: get(c, m, HIGH - 4)?,
         })
+    }
+    pub(super) fn publish(&self, c: &Cpu, m: &mut Mem) {
+        write(c, m, HIGH - 4, self.low);
+        write(c, m, HIGH, self.high);
     }
     fn clear(&mut self, c: &mut Cpu, m: &mut Mem) {
         let high = !c.gpr[3];
         let low = !c.gpr[4];
         self.low &= low;
         self.high &= high;
-        write(c, m, LOW, self.low);
-        write(c, m, HIGH, self.high);
+        self.publish(c, m);
         c.gpr[5] = high;
         c.gpr[4] = low;
+    }
+    pub(super) fn check(
+        mut self,
+        c: &mut Cpu,
+        m: &mut Mem,
+        clear: bool,
+        empty: u32,
+        more: u32,
+    ) -> Option<u32> {
+        if clear {
+            self.clear(c, m);
+        }
+        let active = self.high | self.low;
+        c.gpr[0] = active;
+        c.gpr[3] = self.low;
+        compare(c, (active as i32).cmp(&0));
+        Some(if active == 0 { empty } else { more })
     }
 }
 
@@ -33,7 +55,7 @@ pub(super) fn begin(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     Some(0x801b_be74)
 }
 pub(super) fn index(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let mask = Pending::read(c, m)?;
+    let mask = Shadow::read(c, m)?;
     let bit = mask.high.leading_zeros();
     c.gpr[0] = mask.low & c.gpr[31];
     c.gpr[3] = mask.low;
@@ -62,19 +84,7 @@ pub(super) fn submit<const LOW_HALF: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u
     call(c, 0x802d_d1ec, 0x801b_be54)
 }
 pub(super) fn pending<const CLEAR: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let mut mask = Pending::read(c, m)?;
-    if CLEAR {
-        mask.clear(c, m);
-    }
-    let active = mask.high | mask.low;
-    c.gpr[0] = active;
-    c.gpr[3] = mask.low;
-    compare(c, (active as i32).cmp(&0));
-    Some(if active == 0 {
-        0x801b_be84
-    } else {
-        0x801b_be10
-    })
+    Shadow::read(c, m)?.check(c, m, CLEAR, 0x801b_be84, 0x801b_be10)
 }
 struct ScanOut {
     buffer: u32,

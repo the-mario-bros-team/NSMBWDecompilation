@@ -1,9 +1,16 @@
-//! Checked E1 video retrace, timing and scan-out initialization.
+//! Checked E1 video retrace, timing, initialization and display configuration.
 use super::transport::{enter, finish, half, leave};
 use super::wpad::call;
 use super::{branch, byte, compare, pop, push, store, word, Cpu, Mem, Native};
 use guest_cpu::XER_CA;
 
+mod burst;
+mod configure;
+#[cfg(test)]
+mod display_tests;
+mod flush;
+mod frame;
+mod horizontal;
 mod init;
 mod mode;
 mod polling;
@@ -12,11 +19,13 @@ mod retrace;
 mod tests;
 mod timing;
 mod upload;
+mod vertical;
 mod window;
 
 const DEVICE: u32 = 0xcc00_0000;
 const VI: u32 = DEVICE + 0x2000;
 const SCAN: u32 = 0x8038_f9f0;
+const VALUES: u32 = SCAN + 0x78;
 const DISPLAY: u32 = SCAN + 0xf0;
 const BOOT: u32 = 0x8000_00cc;
 const COUNT: u32 = 0x4e14;
@@ -200,6 +209,107 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x801b_ccb8, 6) => (0x5043_a4aa_ecd1_164f, init::start),
         (0x801b_ccd0, 2) => (0x8fd8_97aa_df7d_2342, leave::<48, 0x802d_cdb4>),
         (0x801b_ccd8, 4) => (0xc36b_dfc5_aa92_96ba, finish::<48>),
+        (0x801b_ccf0, 6) => (0x465d_d5e4_9cfe_d86b, frame::mask::<16, 30, false>),
+        (0x801b_cd08, 4) => (0xaa69_a08b_9ab4_5fc2, frame::wait),
+        (0x801b_cd18, 3) => (0x0c36_8540_8ce5_1459, frame::changed),
+        (0x801b_cd24, 2) => (0x68b7_013d_685c_f45d, frame::restore::<31>),
+        (0x801b_cd2c, 6) => (0x0280_b9c9_e958_a81e, pop::<16, 30>),
+        (0x801b_cd50, 16) => (0xa0c1_5fbf_ca70_58a1, frame::base),
+        (0x801b_cd94, 8) => (0x8abf_d5d5_d1e3_a618, frame::second),
+        (0x801b_cdc0, 9) => (0x2b76_170c_e022_0343, frame::physical),
+        (0x801b_ce64, 4) => (0xe067_2c9a_a9b3_3271, frame::wide),
+        (0x801b_cea0, 3) => (0x5db9_8b1e_87c1_2082, frame::enable),
+        (0x801b_ceac, 32) => (0x178f_2a37_e5c6_396a, frame::upper),
+        (0x801b_cf2c, 18) => (0xbc7e_932b_2e9e_6f57, frame::lower),
+        (0x801b_cfec, 3) => (0x92db_4b04_fa6f_e47c, frame::finish),
+        (0x801b_d000, 23) => (0xd120_b41c_cbcf_69f5, horizontal::width),
+        (0x801b_d06c, 29) => (0xc923_2446_eded_d3d3, horizontal::blank),
+        (0x801b_d0e0, 10) => (0x2440_2dcf_2cab_8cca, vertical::begin),
+        (0x801b_d114, 7) => (0x649d_6154_0848_d509, vertical::parity),
+        (0x801b_d130, 14) => (0xbed0_9001_5a25_b44f, vertical::lines),
+        (0x801b_d19c, 4) => (0x1d67_ec7b_6e23_fbbc, vertical::height),
+        (0x801b_d1ac, 32) => (0x4e16_71fe_e9a9_68dc, vertical::black),
+        (0x801b_d1d8, 32) => (0x573b_cbe9_56f8_6eb8, vertical::visible),
+        (0x801b_d22c, 18) => (0x24e9_da41_3e83_99d3, vertical::end::<true>),
+        (0x801b_d258, 7) => (0xe009_ac48_abc1_8514, vertical::end::<false>),
+        (0x801b_d280, 5) => (0xc513_c806_e0b3_89f2, enter::<48, 0x802d_cd74>),
+        (0x801b_d294, 4) => (0x4fa2_f616_82f6_b4a6, configure::begin),
+        (0x801b_d2a4, 8) => (0xdeb7_3945_8bd0_860d, configure::field),
+        (0x801b_d2d0, 6) => (0x5607_8fd4_d12d_6231, configure::format),
+        (0x801b_d350, 2) => (
+            0xf583_dfa1_bc49_9114,
+            configure::equal::<27, 1, 0x801b_d370>,
+        ),
+        (0x801b_d358, 2) => (
+            0x1bf7_1ec7_c42e_a278,
+            configure::equal::<27, 5, 0x801b_d370>,
+        ),
+        (0x801b_d360, 2) => (
+            0xcff3_d9ce_47e3_a4a9,
+            configure::equal::<28, 1, 0x801b_d390>,
+        ),
+        (0x801b_d368, 2) => (
+            0x0559_324d_2242_b425,
+            configure::equal::<28, 5, 0x801b_d390>,
+        ),
+        (0x801b_d370, 2) => (
+            0xf583_cfa1_bc49_75e4,
+            configure::equal::<27, 1, 0x801b_d380>,
+        ),
+        (0x801b_d378, 2) => (0xde97_fad0_2e04_cd41, mode::is::<27, 5, 0x801b_d3ac>),
+        (0x801b_d3ac, 2) => (0x49f8_cdc0_80e4_c1be, signed::<28, 0, true, 0x801b_d3bc>),
+        (0x801b_d3bc, 4) => (0x8d31_a468_6108_fd07, configure::boot),
+        (0x801b_d3d8, 7) => (0xe9d0_747b_c858_36ee, configure::left),
+        (0x801b_d400, 20) => (0x17ae_3ec2_d973_a73b, configure::record),
+        (0x801b_d454, 2) => (0x813d_38e3_d186_c145, mode::is::<9, 3, 0x801b_d460>),
+        (0x801b_d460, 2) => (0xb0a3_30a9_23b2_6416, signed::<3, 0, false, 0x801b_d46c>),
+        (0x801b_d46c, 12) => (0x2719_8fbe_4caf_3339, configure::timing),
+        (0x801b_d49c, 11) => (0x78b6_8dfe_719a_aca7, configure::offset),
+        (0x801b_d4cc, 17) => (0xff9c_908d_b4e9_944a, configure::origin),
+        (0x801b_d510, 32) => (0x42a3_5ea3_2a7c_9488, configure::trim),
+        (0x801b_d590, 17) => (0xeb4f_d1aa_8989_a565, configure::finish),
+        (0x801b_d5d4, 2) => (0xe077_55eb_67c6_4002, configure::width),
+        (0x801b_d5e0, 26) => (0xab0d_3394_58c3_24b5, horizontal::irq),
+        (0x801b_d670, 14) => (0x218f_18ee_ae89_5851, horizontal::mode),
+        (0x801b_d6b0, 20) => (0x1feb_2d23_6eb4_38ec, horizontal::clock),
+        (0x801b_d704, 3) => (0xcd3d_834d_ccc2_c94b, horizontal::compare),
+        (0x801b_d710, 20) => (0xc768_bba8_c167_ea34, horizontal::scale),
+        (0x801b_d784, 5) => (0xf1e4_0fcf_72ea_ab9c, horizontal::update),
+        (0x801b_d798, 32) => (0x70cf_063c_d0f8_7aab, burst::first),
+        (0x801b_d818, 20) => (0x0424_a741_adb5_c970, burst::second),
+        (0x801b_d870, 29) => (0xda9a_6ba8_b4ac_20af, burst::stride),
+        (0x801b_d8f8, 13) => (0x2267_db69_292a_b160, vertical::configure),
+        (0x801b_d92c, 2) => (0x7b3f_9142_75d0_5871, frame::restore::<29>),
+        (0x801b_d934, 2) => (0x7451_18aa_cf74_cd0b, leave::<48, 0x802d_cdc0>),
+        (0x801b_d93c, 4) => (0xc36b_dfc5_aa92_96ba, finish::<48>),
+        (0x801b_dcb0, 5) => (0x2eff_f20b_8928_cdcc, enter::<32, 0x802d_cd74>),
+        (0x801b_dcc4, 3) => (0xb82c_650e_b7fe_ed83, flush::begin),
+        (0x801b_dcd0, 19) => (0x8a82_57ba_66ac_65e6, flush::merge),
+        (0x801b_dd1c, 6) => (0x3e54_80eb_c9de_d0ac, flush::index),
+        (0x801b_dd38, 9) => (0x26ff_b7e5_62e0_bc74, flush::submit::<true>),
+        (0x801b_dd40, 7) => (0x336b_cc38_b1e5_61fc, flush::submit::<false>),
+        (0x801b_dd5c, 12) => (0x62aa_263a_4682_112e, flush::pending::<true>),
+        (0x801b_dd7c, 4) => (0x39ad_bf8b_b3e8_f67c, flush::pending::<false>),
+        (0x801b_dd8c, 8) => (0x0031_1130_606f_7b53, flush::complete),
+        (0x801b_ddac, 2) => (0x2e0e_2726_edae_c217, leave::<32, 0x802d_cdc0>),
+        (0x801b_ddb4, 4) => (0x14e4_0812_7a44_b65a, finish::<32>),
+        (0x801b_ddd0, 7) => (0x9522_1b2d_56ec_1fb9, frame::mask::<16, 30, true>),
+        (0x801b_ddec, 12) => (0x1137_55cc_24f1_c974, frame::publish),
+        (0x801b_de1c, 2) => (0x68f7_f93d_6894_7dba, frame::restore::<31>),
+        (0x801b_de24, 6) => (0x0280_b9c9_e958_a81e, pop::<16, 30>),
+        (0x801b_de50, 7) => (0x5e0d_561f_8ea3_227c, frame::mask::<32, 30, true>),
+        (0x801b_de6c, 15) => (0x821d_ad37_3143_d4d0, vertical::set_black),
+        (0x801b_dea8, 2) => (0x68f4_413d_6891_0f3b, frame::restore::<31>),
+        (0x801b_deb0, 6) => (0x88f2_a3d6_20a4_1c5e, pop::<32, 30>),
+        (0x801b_ded0, 2) => (0xb08c_3d37_88de_c1f5, frame::count),
+        (0x801b_e010, 5) => (0x9bbf_ed02_7509_0eca, frame::mask::<16, 31, false>),
+        (0x801b_e024, 3) => (0x948d_5f60_d02d_d39b, frame::format),
+        (0x801b_e030, 6) => (0x0d5c_5fc4_6b40_9c33, jump::<31, 0x8034_0578>),
+        (0x801b_e048, 2) => (0x2940_1393_0319_b80e, mode::standard::<31, 0x801b_e054>),
+        (0x801b_e058, 6) => (0xf5bc_5a1d_146c_bc8b, frame::result::<false>),
+        (0x801b_e070, 5) => (0x9bbc_e902_7506_d227, frame::mask::<16, 31, false>),
+        (0x801b_e084, 4) => (0x0dce_f553_0e21_fb1a, frame::status),
+        (0x801b_e094, 6) => (0xc847_3d4f_29e2_6221, frame::result::<true>),
         _ => return None,
     };
     (super::fingerprint(words) == expected).then_some(run)
