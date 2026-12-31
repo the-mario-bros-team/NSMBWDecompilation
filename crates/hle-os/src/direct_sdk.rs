@@ -12,6 +12,7 @@ mod ax_commands;
 mod ax_frame;
 mod ax_studio;
 mod buffers;
+mod calibration;
 mod callbacks;
 #[cfg(test)]
 mod checks;
@@ -49,7 +50,8 @@ mod wpad;
 /// # Original
 /// E1 copies, division, LZ, thread and context state, member calls, audio, interrupt
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
-/// management, controller reset, link events, speaker commands, connection setup, command transmission,
+/// management, calibration, user reports, controller reset, link events,
+/// speaker commands, connection setup, command transmission,
 /// controller rings, thread wakeups and selection, audio tables,
 /// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
 /// USB transfers and completion, and callee-saved registers.
@@ -80,6 +82,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| speaker::select(pc, words))
         .or_else(|| transport::select(pc, words))
         .or_else(|| controller::select(pc, words))
+        .or_else(|| calibration::select(pc, words))
         .or_else(|| manager::select(pc, words))
         .or_else(|| registers::select(pc, words))
         .or_else(|| acl::select(pc, words))

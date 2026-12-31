@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. WPAD user reports and calibration records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/calibration*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,19 +78,19 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  1,305 and 1,311 native blocks respectively for parts
+  1,411 and 1,417 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD management, reset, initialization, link
-  events, speaker commands, sampling,
+  events, speaker commands, sampling, calibration, user reports,
   command transmission, connection setup, register transfers,
   thread wakeups, scheduler selection, system clocks, AX voice tables,
   service, auxiliary banks, frame callbacks, interrupts, command lists,
   DSP and output setup, remote audio cursors, studio channels, voice
   pools and priority lists,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,413,542,205 standard and 2,012,917,034
-  four-player instructions. The remaining 439,593,719 and 650,204,944 ran in
+  Native helpers handled 1,413,544,227 standard and 2,012,922,874
+  four-player instructions. The remaining 439,591,697 and 650,199,104 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -546,6 +545,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 WPAD calibration and user reports.**
+  - Converted all 70 recorded multi-instruction blocks in
+    `__wpadGetDevConfig` and 36 in `__a1_21_user_data`. Each profile
+    retains 24 single-instruction entries across these two ranges.
+    Rust owns the register reply and sensor corner measurements within
+    a block. Read callbacks can change the active address, so the
+    next comparison reloads it. Math calls retain their boundaries.
+  - Fixed two NaN payload mismatches and a debug overflow at the
+    wrapped stack address. Both recordings passed 6,784 CPU comparisons
+    and 24,736 single-bit rejections each. Synthetic cases cover
+    callback reloads, integer quantization, mirrored stack aliases,
+    invalid memory ranges and device addresses.
+  - Passed 25 CPU, 19 memory, 149 hardware and 634 OS tests plus both
+    optional OS tests. The 238 SDK tests include 15 new tests.
+    SDK formatting, documentation lint (72 files) and whitespace passed.
+  - Muted strict E1 release with 16,630 local variants matched all
+    98 standard and 111 four-player RAM and GX checkpoint pairs, 423
+    and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native coverage grew by 2,022 and 5,840 instructions respectively.
+    No installation or audio playback check. Performance work is paused.
+  - Next check the 22 shared status decoder blocks, 31 in `KPADInitEx`
+    and 27 in `KPADiSamplingCallback`. Keep status ring capacity reads
+    on each side of the report calls.
 - **2026-12-31, Codex, E1 controller reset, initialization and link events.**
   - Converted all 22 recorded multi-instruction blocks in
     `__wpadClearControlBlock`, 27 in `__wpadInitSub` and 21 in

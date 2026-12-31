@@ -1705,12 +1705,12 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 1,305 and 1,311
+  tables. The standard and four-player 1-1 profiles match 1,411 and 1,417
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, mutexes, CPU and FPU contexts, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
   management, reset, initialization, link events, connection setup,
-  command transmission, speaker commands,
+  command transmission, speaker commands, calibration, user reports,
   controller rings, report comparisons, recalibration,
   sampling, events, callee-saved register transfers,
   wait queue wakeups, ready list selection, AX voice parameter
@@ -1775,6 +1775,12 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   and queue destinations must still be in RAM. The recorded link path
   attaches a device and stages the register request after both payload
   copies. These recordings do not verify the disconnect path.
+  WPAD register replies and sensor corners are owned within a block.
+  The next block reloads the register address after a read callback.
+  Calibration retains the individual checksum loops and math calls.
+  Floating-point operations require an available FPU. Integer-quantized
+  frame transfers and stack writes that could redirect the controller
+  table lookup stay on the compiled path, including mirrored addresses.
   IPC submission keeps the interrupt, wait,
   profiling and device calls separate. Vector preparation reloads
   the table after cache service and reads the count after storing
