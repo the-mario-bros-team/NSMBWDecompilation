@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 2,825 and 2,831
+  tables. The standard and four-player 1-1 profiles match 2,938 and 2,944
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, heap registration, lookup, splitting and recycling,
   expandable and frame heap allocation, allocator descriptors, lists,
@@ -1723,7 +1723,12 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   USB trace frames, device setup,
   transfers and completion, IPC submission and vectors, system clocks,
   DVD files, queues, drive state and low-level commands, GX initialization,
-  vertex descriptors, formats and command buffers, NAND and configuration.
+  vertex descriptors, formats, command buffers, texture coordinates,
+  pixel engine, dirty state, NAND and configuration. Dirty state submission
+  checks both coordinate words before the first command and reloads
+  each value after writing its header when the port can alias RAM.
+  Pixel engine operations allow only the expected device window or a
+  checked RAM mirror. Interrupt callbacks keep their own dispatch boundaries.
   GX setup snapshots buffer bounds and texture regions, keeps the matrix
   and color slots visible to subsequent calls and preserves both lanes
   of each floating-point register across display mode conversions.

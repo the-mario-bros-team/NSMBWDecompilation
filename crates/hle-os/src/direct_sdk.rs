@@ -30,6 +30,7 @@ mod dsp;
 mod dvd;
 mod fpu;
 mod gki;
+mod gx_control;
 mod gx_fifo;
 mod gx_init;
 mod heap;
@@ -67,8 +68,8 @@ mod wpad;
 /// controller rings, thread wakeups and selection, audio tables, DSP tasks and mailboxes,
 /// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
 /// USB transfers and completion, system configuration, NAND, DVD files, queues,
-/// low-level commands, GX initialization, vertex formats, command buffers
-/// and callee-saved registers.
+/// low-level commands, GX initialization, vertex formats, command buffers,
+/// texture coordinates, pixel engine, dirty state and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -96,6 +97,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| vertex::select(pc, words))
         .or_else(|| gx_fifo::select(pc, words))
         .or_else(|| gx_init::select(pc, words))
+        .or_else(|| gx_control::select(pc, words))
         .or_else(|| disc::select(pc, words))
         .or_else(|| gki::select(pc, words))
         .or_else(|| heap::select(pc, words))
