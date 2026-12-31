@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. WPAD status decoding and KPAD initialization and sampling in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/kpad*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,19 +78,20 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  1,411 and 1,417 native blocks respectively for parts
+  1,491 and 1,497 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD management, reset, initialization, link
   events, speaker commands, sampling, calibration, user reports,
+  status decoding, KPAD initialization and sampling callbacks,
   command transmission, connection setup, register transfers,
   thread wakeups, scheduler selection, system clocks, AX voice tables,
   service, auxiliary banks, frame callbacks, interrupts, command lists,
   DSP and output setup, remote audio cursors, studio channels, voice
   pools and priority lists,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,413,544,227 standard and 2,012,922,874
-  four-player instructions. The remaining 439,591,697 and 650,199,104 ran in
+  Native helpers handled 1,416,868,648 standard and 2,019,843,236
+  four-player instructions. The remaining 436,267,276 and 643,278,742 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -546,6 +546,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 WPAD status and KPAD sampling.**
+  - Converted all recorded multi-instruction blocks in the status
+    decoder (22), `KPADInitEx` (31) and `KPADiSamplingCallback` (27).
+    The two recordings each retain 12 single-instruction entries here.
+    Rust owns the channel lookup, external bank, rotation inputs and
+    ring cursor within each block. Publishing reloads capacity after
+    the report and format calls. Status bytes are read in order even
+    if the packet overlaps the control record through a RAM mirror.
+  - Per recording, 5,120 single-step comparisons and 16,384 single-bit
+    rejections passed. The 10 new tests cover callback changes, inline
+    wrap, overlapping records, quantization and invalid ranges. Passed
+    25 CPU, 19 memory, 149 hardware, 644 OS and both optional OS tests.
+    The SDK subset passed all 248 tests. SDK formatting, documentation
+    lint (77 files) and whitespace passed.
+  - The muted strict release used 16,630 local E1 variants. Matched all
+    98 standard and 111 four-player RAM and GX checkpoint pairs, 423
+    and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    The handlers replaced 3,324,421 and 6,920,362 generated instructions
+    respectively. No installation or playback check. Performance paused.
+  - Next check 128 shared heap blocks across `MEMiInitHeapHead` (39),
+    `FindContainHeap_` (14), `MEMFindContainHeap` (26),
+    `AllocUsedBlockFromFreeBlock_` (31) and `RecycleRegion_` (18).
+    The corresponding heap records are used in `src/runtime/dvd.rs`.
 - **2026-12-31, Codex, E1 WPAD calibration and user reports.**
   - Converted all 70 recorded multi-instruction blocks in
     `__wpadGetDevConfig` and 36 in `__a1_21_user_data`. Each profile

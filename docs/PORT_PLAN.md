@@ -1705,14 +1705,14 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 1,411 and 1,417
+  tables. The standard and four-player 1-1 profiles match 1,491 and 1,497
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, mutexes, CPU and FPU contexts, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
   management, reset, initialization, link events, connection setup,
   command transmission, speaker commands, calibration, user reports,
-  controller rings, report comparisons, recalibration,
-  sampling, events, callee-saved register transfers,
+  controller rings, status decoding, report comparisons, recalibration,
+  KPAD initialization, sampling, events, callee-saved register transfers,
   wait queue wakeups, ready list selection, AX voice parameter
   synchronization and service, AX auxiliary banks, frame callbacks,
   command list construction, output initialization, remote cursors,
@@ -1781,6 +1781,12 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   Floating-point operations require an available FPU. Integer-quantized
   frame transfers and stack writes that could redirect the controller
   table lookup stay on the compiled path, including mirrored addresses.
+  WPAD status decoding rereads packet bytes between stores because the
+  packet can overlap the control record. KPAD keeps 16 inline slots
+  per channel. Extra slots come from the current channel's external
+  bank. Publication reads capacity again after the report and format
+  calls, once the report ID and head have been written. A saved ring
+  snapshot only describes the block that captured it.
   IPC submission keeps the interrupt, wait,
   profiling and device calls separate. Vector preparation reloads
   the table after cache service and reads the count after storing
