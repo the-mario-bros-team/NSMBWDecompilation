@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. Controller database and reset records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/bt_reset*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  4,815 and 4,865 native blocks respectively for parts
+  4,899 and 4,949 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -111,9 +110,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   USB logging, host packets, setup, transfers and completion, Bluetooth
   task and system events, device manager, HID host requests, slots
   and reports, ACL link setup, policy and feature callbacks,
-  IPC submission and vectors.
-  Native helpers handled 1,501,283,520 standard and 2,146,560,383
-  four-player instructions. The remaining 351,852,404 and 516,561,595 ran in
+  Bluetooth controller reset, device records, HCI buffer and version
+  replies, IPC submission and vectors.
+  Native helpers handled 1,504,429,460 standard and 2,149,706,323
+  four-player instructions. The remaining 348,706,464 and 513,415,655 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -568,6 +568,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 Bluetooth controller initialization.**
+  - Added 84 checked blocks for device allocation, controller reset,
+    timers, channel selection, buffer size and version replies. Both
+    routes retain 12 generated single steps in 0x80201514..0x80203000.
+    Rust records hold device identity, reset phase and reply fields.
+    The shared database and callback buffers remain in guest RAM.
+  - Each route matched 5,376 CPU comparisons and rejected 14,912
+    single-bit changes. Four standalone tests check overlapping records,
+    size and count reads, version padding and late faults. Passed 635
+    SDK tests including seven new tests, 25 CPU, 19 memory, 1,031 OS,
+    two optional OS, 149 hardware, 179 GX and five optional GX tests.
+    SDK formatting, documentation lint (258 files) and whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 3,145,940 instructions on each route.
+    Other routes are unverified. No installation.
+  - Next check 107 local feature, device configuration and controller
+    event blocks in 0x80203000..0x80204008 on both routes.
+    The residual multi-instruction profiles still map 1,700 standard
+    and 1,777 four-player addresses to src/runtime/bt.rs and 966 on
+    each route to src/runtime/os.rs. These counts describe the two
+    recordings only. They do not measure completion of either task.
 - **2026-12-31, Codex, E1 HID requests and ACL links.**
   - Added 159 checked blocks for HID host requests, event routing,
     device lookup, ACL link setup, policy and feature notifications.

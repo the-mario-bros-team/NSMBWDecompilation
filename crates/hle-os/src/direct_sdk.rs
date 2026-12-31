@@ -15,6 +15,7 @@ mod ax_studio;
 mod bt_devices;
 mod bt_events;
 mod bt_host;
+mod bt_reset;
 mod buffers;
 mod calibration;
 mod callbacks;
@@ -82,7 +83,8 @@ mod wud_events;
 /// context state, member calls, audio, interrupt
 /// selection, GKI messages, buffer pools, queues and timers, Bluetooth task
 /// and system events, device management, HID host requests and reports,
-/// ACL queues, link setup, feature callbacks, alarms, WPAD
+/// ACL queues, link setup, feature callbacks, controller reset and HCI replies,
+/// alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
 /// speaker commands, connection setup, command transmission, status reports,
 /// WPAD reads, HID input, KPAD initialization and sampling, heap management, allocators and lists,
@@ -156,6 +158,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| bt_events::select(pc, words))
         .or_else(|| bt_devices::select(pc, words))
         .or_else(|| bt_host::select(pc, words))
+        .or_else(|| bt_reset::select(pc, words))
         .or_else(|| mailbox::select(pc, words))
         .or_else(|| alarms::select(pc, words))
         .or_else(|| samples::select(pc, words))

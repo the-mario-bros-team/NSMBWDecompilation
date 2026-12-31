@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 4,815 and 4,865
+  tables. The standard and four-player 1-1 profiles match 4,899 and 4,949
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ headers and tokens, matrix and vector math, ESP requests,
   heap registration, lookup, splitting and recycling,
@@ -1727,6 +1727,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   USB trace frames, host transport, Bluetooth task and event dispatch,
   device management, HID host slots, requests and reports,
   ACL link setup, policy and remote feature callbacks, device setup,
+  Bluetooth controller reset, device records, HCI buffer and version replies,
   transfers and completion, IPC submission and vectors, system clocks,
   DVD files, queues, drive state and low-level commands, GX initialization,
   vertex descriptors, formats, command buffers, texture coordinates,
@@ -1768,6 +1769,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   use little-endian handles while the slot stores a big-endian handle.
   Copy the eight feature bytes in forward order, reading each byte
   after earlier writes in case the buffers overlap.
+  For a new Bluetooth device, store the handle before reading the next
+  device ID, then publish both IDs before restoring the stack frame.
+  For HCI buffer replies, publish the size before reading the count
+  and store the limit afterwards. Version replies preserve the two
+  padding bytes between the one-byte and two-byte fields.
   Matrix operations keep the CPU's paired load and store checks. They
   read later rows after any earlier stores that can overlap those rows.
   Rotation restores the low lane from the saved double and the high
