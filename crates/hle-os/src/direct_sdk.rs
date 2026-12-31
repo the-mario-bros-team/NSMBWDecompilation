@@ -10,6 +10,7 @@ mod acl;
 mod alarms;
 mod ax_commands;
 mod ax_frame;
+mod ax_studio;
 mod buffers;
 mod callbacks;
 #[cfg(test)]
@@ -46,7 +47,7 @@ mod wpad;
 /// E1 copies, division, LZ, thread and context state, member calls, audio, interrupt
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
 /// management, controller rings, thread wakeups and selection, audio tables,
-/// IPC vectors, adjusted system time, AX voice service, frames and commands, USB trace frames,
+/// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
 /// USB transfers and completion, and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
@@ -60,6 +61,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| service::select(pc, words))
         .or_else(|| ax_frame::select(pc, words))
         .or_else(|| ax_commands::select(pc, words))
+        .or_else(|| ax_studio::select(pc, words))
         .or_else(|| division::select(pc, words))
         .or_else(|| lz::select(pc, words))
         .or_else(|| mutex::select(pc, words))

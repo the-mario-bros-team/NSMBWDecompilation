@@ -80,22 +80,22 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     (super::fingerprint(words) == expected).then_some(run)
 }
 
-fn sda(c: &Cpu, off: u32) -> u32 {
+pub(super) fn sda(c: &Cpu, off: u32) -> u32 {
     c.gpr[13].wrapping_sub(off)
 }
 
-fn call(c: &mut Cpu, target: u32, bytes: u32) -> Option<u32> {
+pub(super) fn call(c: &mut Cpu, target: u32, bytes: u32) -> Option<u32> {
     c.lr = c.pc + bytes;
     c.calls += 1;
     Some(target)
 }
 
-fn half(m: &Mem, addr: u32) -> Option<u32> {
+pub(super) fn half(m: &Mem, addr: u32) -> Option<u32> {
     let b = m.ram(addr, 2)?;
     Some(u16::from_be_bytes([b[0], b[1]]) as u32)
 }
 
-fn save<const N: usize>(c: &mut Cpu, m: &mut Mem, size: u32) -> Option<()> {
+pub(super) fn save<const N: usize>(c: &mut Cpu, m: &mut Mem, size: u32) -> Option<()> {
     let sp = c.gpr[1].wrapping_sub(size);
     m.ram(sp, size as usize + 8)?;
     m.write_u32(sp, c.gpr[1]).unwrap();
@@ -108,7 +108,7 @@ fn save<const N: usize>(c: &mut Cpu, m: &mut Mem, size: u32) -> Option<()> {
     Some(())
 }
 
-fn restore<const N: usize>(c: &mut Cpu, m: &Mem, size: u32) -> Option<u32> {
+pub(super) fn restore<const N: usize>(c: &mut Cpu, m: &Mem, size: u32) -> Option<u32> {
     let top = c.gpr[1].wrapping_add(size);
     let first = top.wrapping_sub(4 * N as u32);
     m.ram(first, 4 * N + 8)?;

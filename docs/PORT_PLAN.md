@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles each match 971
+  tables. The standard and four-player 1-1 profiles match 1,066 and 1,072
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, mutexes, CPU and FPU contexts, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
@@ -1714,6 +1714,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   wait queue wakeups, ready list selection, AX voice parameter
   synchronization and service, AX auxiliary banks, frame callbacks,
   command list construction, output initialization, remote cursors,
+  studio channels, voice pools and priority lists,
   USB trace frames, device setup,
   transfers and completion, IPC submission and vectors
   and system clocks. AX service reads and writes one field at a time
@@ -1729,6 +1730,12 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   path. The route command pauses after the third address's high half.
   The next block publishes the pending cursor and reads the low half
   from live RAM. Output clearing retires one loop iteration at a time.
+  AX processes each studio channel separately. The eight remote channels
+  use alternating slots in two groups of four. Pool initialization samples
+  the three adjusted addresses before writing a voice and rereads the
+  count afterwards because the record can alias that field. Priority
+  changes snapshot the list ends and node links in their respective
+  blocks. Interrupt calls and free-list updates remain separate.
   USB samples its logging flag before
   saving arguments, even with logging disabled. The floating-point
   save and reporting paths remain separate. USB request records own

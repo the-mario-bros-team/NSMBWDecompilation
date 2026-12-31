@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. AX studio, pools and voice stacks in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/ax_studio*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -78,16 +77,18 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. Both 1-1 routes used 971 blocks for parts
+  local E1 direct tables. The standard and four-player 1-1 routes used
+  1,066 and 1,072 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD management and sampling, register transfers,
   thread wakeups, scheduler selection, system clocks, AX voice tables,
   service, auxiliary banks, frame callbacks, interrupts, command lists,
-  DSP and output setup, remote audio cursors,
+  DSP and output setup, remote audio cursors, studio channels, voice
+  pools and priority lists,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,407,272,318 standard and 2,005,729,243
-  four-player instructions. The remaining 445,863,606 and 657,392,735 ran in
+  Native helpers handled 1,413,511,901 standard and 2,012,799,078
+  four-player instructions. The remaining 439,624,023 and 650,322,900 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -542,6 +543,32 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 AX studio and voice pools.**
+  - Added 95 checked blocks shared by both recordings and six
+    `AXSetVoicePriority` blocks seen only with four players. From
+    0x801A0000 to 0x801A4000 (exclusive), each recording has 29
+    single-instruction entries left on the generated path. This only
+    measures the two recorded routes.
+  - Rust owns the adjusted voice, parameter and pair addresses, priority
+    list ends and neighboring links within each block. Tests drop RAM
+    before checking the captured values. Record initialization rereads
+    the count after stores through a possible alias. Channel calls,
+    interrupt boundaries and stack clear resumptions remain separate.
+  - Standard and four-player profiles passed 6,080 and 6,464 differential
+    cases, 55 and 60 fault retries, and 20,960 and 22,080 single-bit
+    rejections. Passed 25 CPU, 19 memory, 149 hardware and 593 OS tests
+    plus both optional OS tests. The 197 SDK tests include ten new tests.
+    SDK formatting, documentation lint (53 files) and whitespace passed.
+  - Muted headless strict E1 release with 16,630 local variants matched
+    all 98 and 111 RAM and GX checkpoint pairs, 423 and 2,072 player
+    samples, steps, nested calls, disabled bodies and per-field draws
+    and vertices. No skips or interpreted instructions. Native coverage
+    grew by 6,239,583 and 7,069,835 instructions. No installation or
+    audio playback check. Performance work remains paused.
+  - Both profiles have the same 88 generated multi-instruction blocks
+    for `WPADControlSpeaker`. Next check command records against
+    `src/runtime/input.rs`, preserving stack bytes outside each payload
+    and the interrupt and callback boundaries.
 - **2026-12-31, Codex, E1 AX command lists and output setup.**
   - Added 23 checked command construction blocks, 22 DSP and output
     setup blocks and 14 for list initialization, levels and remote
