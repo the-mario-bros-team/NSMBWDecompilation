@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles each match 608
+  tables. The standard and four-player 1-1 profiles each match 684
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, mutexes, CPU and FPU contexts, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
@@ -1728,8 +1728,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   after the output store. WPAD captures a signed pair for each comparison
   and reads the last sample time and bus clock together when computing
   elapsed time. It reloads the period after storing the counter because
-  the two fields can share RAM. Copies and callbacks run separately.
-  IPC submission keeps the interrupt, wait,
+  the two fields can share RAM. The controller manager takes a fresh
+  signed cursor and payload address for each fetch or clear. It owns
+  the 48-byte message during a transfer and reloads the controller
+  slot between the first two destination stores. Copies and callbacks
+  run separately. IPC submission keeps the interrupt, wait,
   profiling and device calls separate. Vector preparation reloads
   the table after cache service and reads the count after storing
   each pointer. Reply handling reloads the vector table after adjusting

@@ -1,7 +1,7 @@
 //! Checked E1 WPAD reports and management. Field widths follow WPADControlBlock
 //! in src/game/layouts.rs. Load the current slot again at each guest read.
 //! Calls stop at the target and the dispatcher handles every poll.
-//! Leave the surrounding setup, payload copies and uncommon paths compiled.
+//! The manager module handles setup and queue transfers between calls.
 
 use super::{compare, word, Native};
 use guest_cpu::{Cpu, XER_CA};
@@ -12,9 +12,9 @@ mod sample;
 #[cfg(test)]
 mod validation;
 
-const TABLE: u32 = 0x8039_e330;
-const CURSORS_160: u32 = 0x160;
-const CURSORS_5EC: u32 = 0x5ec;
+pub(super) const TABLE: u32 = 0x8039_e330;
+pub(super) const CURSORS_160: u32 = 0x160;
+pub(super) const CURSORS_5EC: u32 = 0x5ec;
 
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (expected, run): (u64, Native) = match (pc, words.len()) {
@@ -48,7 +48,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     (super::fingerprint(words) == expected).then_some(run)
 }
 
-fn call(cpu: &mut Cpu, target: u32, resume: u32) -> Option<u32> {
+pub(super) fn call(cpu: &mut Cpu, target: u32, resume: u32) -> Option<u32> {
     cpu.lr = resume;
     cpu.calls += 1;
     Some(target)
@@ -74,7 +74,7 @@ impl ControllerState {
     }
 }
 
-fn channel<const FIRST: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+pub(super) fn channel<const FIRST: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let slot = if FIRST { TABLE } else { cpu.gpr[23] };
     let state = ControllerState::load(mem, slot, 0x8d8)?;
     if FIRST {
@@ -100,7 +100,10 @@ fn check_tick(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     Some(if tick == 5 { 0x801d_ed80 } else { 0x801d_f070 })
 }
 
-fn difference<const REG: usize, const OFFSET: u32>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+pub(super) fn difference<const REG: usize, const OFFSET: u32>(
+    cpu: &mut Cpu,
+    mem: &mut Mem,
+) -> Option<u32> {
     let pair = mem.ram(cpu.gpr[REG].wrapping_add(OFFSET), 2)?;
     let first = u32::from(pair[0]);
     let delta = u32::from(pair[1]).wrapping_sub(first);
@@ -130,7 +133,7 @@ fn check_result<const ZERO: u32>(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
     Some(if result == 0 { ZERO } else { cpu.pc + 8 })
 }
 
-fn increment_tick(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+pub(super) fn increment_tick(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let tick = u32::from(mem.ram(cpu.gpr[22], 1)?[0]);
     cpu.gpr[3] = tick;
     cpu.gpr[0] = tick + 1;

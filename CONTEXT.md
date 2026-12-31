@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. WPAD manager and typed queue records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/manager*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -78,14 +77,14 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. Both 1-1 routes used 608 blocks for parts
+  local E1 direct tables. Both 1-1 routes used 684 blocks for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD management and sampling, register transfers,
   thread wakeups, scheduler selection, system clocks, AX voice tables and service,
   USB logging frames, IPC submission and vector handling.
-  Native helpers handled 1,366,301,373 standard and 1,936,696,623
-  four-player instructions. The remaining 486,834,551 and 726,425,355 ran in
+  Native helpers handled 1,371,192,090 standard and 1,942,362,946
+  four-player instructions. The remaining 481,943,834 and 720,759,032 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -540,6 +539,32 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 WPAD manager and queue records.**
+  - Added 76 checked blocks for initialization, callbacks, settings,
+    channel state, queue transfers and cleanup in `__wpadManageHandler`.
+    The two recordings now have only 19 single-instruction entries
+    left in generated code for that routine. Unrecorded paths remain
+    outside this check.
+  - RingEntry owns the signed cursor and payload base. Message owns
+    48 bytes including the unused fields. Both survive the source RAM
+    being dropped. Each clear rereads the header after the consumer.
+    Staging reads the controller slot between the first two writes.
+    The CPU comparisons caught a different nonempty branch target
+    after the second queue count. Both queues have a regression test.
+  - Both recordings passed 4,864 differential states, 42 fault retries
+    and 13,056 bit changes each. Passed 25 CPU, 19 memory and 556 OS
+    tests plus two optional OS tests. The 160 SDK tests include six
+    new manager tests. Formatting, whitespace and SDK documentation
+    lint on 38 files passed.
+  - Strict E1 release with 16,630 local variants, muted and headless.
+    Standard and four-player 1-1 matched all 98 and 111 RAM and GX
+    checkpoint pairs, 423 and 2,072 player samples, steps, nested
+    calls, disabled bodies and per-field draws and vertices. No skips
+    or interpreted instructions. Native counts increased by 4,890,717
+    and 5,666,323 instructions. No installation. Performance work paused.
+  - Next, both recordings have 23 generated multi-instruction blocks
+    in `__IntrBlkMsgInt` and 20 in `_intrBlkCtrlIsoCb`. Keep USB request
+    and completion records separate across asynchronous dispatch.
 - **2026-12-31, Codex, E1 WPAD report comparison and sampling.**
   - Added 27 report blocks, four recalibration blocks and 17 sampling
     blocks. SamplePair owns the signed readings and SampleClock owns

@@ -24,6 +24,7 @@ mod interrupt;
 mod ipc;
 mod lz;
 mod mailbox;
+mod manager;
 mod messages;
 mod mutex;
 mod parameters;
@@ -65,6 +66,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| messages::select(pc, words))
         .or_else(|| interrupt::select(pc, words))
         .or_else(|| wpad::select(pc, words))
+        .or_else(|| manager::select(pc, words))
         .or_else(|| registers::select(pc, words))
         .or_else(|| acl::select(pc, words))
         .or_else(|| buffers::select(pc, words))
