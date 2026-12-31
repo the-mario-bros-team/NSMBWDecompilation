@@ -13,7 +13,7 @@ use crate::{interp, Cpu, Stop};
 /// Longest block, in instructions.
 const MAX_LEN: usize = 32;
 const PAGE_SIZE: u32 = 1 << guest_mem::CODE_PAGE_SHIFT;
-const _: () = assert!(MAX_LEN <= u8::MAX as usize && MAX_LEN * 4 <= PAGE_SIZE as usize);
+const _: () = assert!(MAX_LEN <= (u8::MAX >> 1) as usize && MAX_LEN * 4 <= PAGE_SIZE as usize);
 /// Direct-mapped block table, indexed by start address.
 pub(crate) const SLOTS: usize = 1 << 16;
 /// Decoded instructions kept before the whole cache is dropped.
@@ -23,7 +23,9 @@ const MAX_OPS: usize = 1 << 21;
 struct Slot {
     start: u32,
     first: u32,
-    len: u8,
+    // The low bit records whether the last word is a polling branch.
+    // Store it with the length to keep the slot at 16 bytes.
+    len_branch: u8,
     /// Whether this block contains an instruction that needs the FPU. Kept
     /// with the decoded block so FPU-disabled runs do not rescan its words.
     has_fp: bool,
@@ -35,7 +37,7 @@ struct Slot {
 const EMPTY: Slot = Slot {
     start: 1,
     first: 0,
-    len: 0,
+    len_branch: 0,
     has_fp: false,
     page: 0,
     generation: 0,
@@ -117,24 +119,25 @@ impl Blocks {
         self.ops.clear();
     }
 
-    /// (first op, length) of the valid block at `pc`, decoding it if needed;
+    /// Slot of the valid block at `pc`, decoding it if needed;
     /// `None` when `pc` is not in RAM.
-    fn lookup(&mut self, mem: &mut Mem, pc: u32) -> Option<(usize, usize)> {
+    #[inline]
+    fn lookup(&mut self, mem: &mut Mem, pc: u32) -> Option<Slot> {
         let slot = (pc >> 2) as usize & (SLOTS - 1);
         let s = self.slots[slot];
         if s.start == pc && mem.code_gen(u32::from(s.page)) == s.generation {
             // RAM mirrors preserve the page offset. A block fits in at
             // most two consecutive pages, both marked by mark_code.
-            if (pc & (PAGE_SIZE - 1)) + u32::from(s.len) * 4 <= PAGE_SIZE
+            if (pc & (PAGE_SIZE - 1)) + u32::from(s.len_branch >> 1) * 4 <= PAGE_SIZE
                 || mem.code_gen(u32::from(s.page) + 1) == self.next_generation[slot]
             {
-                return Some((s.first as usize, s.len as usize));
+                return Some(s);
             }
         }
         self.build(mem, pc, slot)
     }
 
-    fn build(&mut self, mem: &mut Mem, pc: u32, slot: usize) -> Option<(usize, usize)> {
+    fn build(&mut self, mem: &mut Mem, pc: u32, slot: usize) -> Option<Slot> {
         if self.ops.len() + MAX_LEN > MAX_OPS {
             self.clear();
         }
@@ -170,12 +173,12 @@ impl Blocks {
         self.slots[slot] = Slot {
             start: pc,
             first: first as u32,
-            len: len as u8,
+            len_branch: (len as u8) << 1 | u8::from(crate::is_branch(self.ops[first + len - 1].1)),
             has_fp,
             page,
             generation: mem.code_gen(pages.0),
         };
-        Some((first, len))
+        Some(self.slots[slot])
     }
 }
 
@@ -187,15 +190,17 @@ impl Cpu {
     /// [`Cpu::step`].
     pub fn run_block(&mut self, mem: &mut Mem, blocks: &mut Blocks) -> Result<(u32, bool), Stop> {
         let start = self.pc;
-        let Some((first, len)) = blocks.lookup(mem, start) else {
+        let Some(block) = blocks.lookup(mem, start) else {
             let branch = mem.read_u32(start).is_ok_and(crate::is_branch);
             self.step(mem)?;
             return Ok((1, branch));
         };
         // FPU off (after a thread switch): a block with an FP instruction
         // runs one step at a time so the instruction traps where it is.
+        let first = block.first as usize;
+        let len = (block.len_branch >> 1) as usize;
         let slot = (start >> 2) as usize & (SLOTS - 1);
-        if self.msr & (crate::MSR_FP | crate::MSR_FP_FORCE) == 0 && blocks.slots[slot].has_fp {
+        if self.msr & (crate::MSR_FP | crate::MSR_FP_FORCE) == 0 && block.has_fp {
             let branch = crate::is_branch(blocks.ops[first].1);
             self.step(mem)?;
             return Ok((1, branch));
@@ -212,7 +217,7 @@ impl Cpu {
         } else {
             self.run_decoded(mem, ops)?;
         }
-        Ok((len as u32, crate::is_branch(ops[len - 1].1)))
+        Ok((len as u32, block.len_branch & 1 != 0))
     }
 
     /// Interpret a complete block only after direct dispatch has declined it.
@@ -277,6 +282,39 @@ mod tests {
         cpu.lr = 0x8000_1000;
         cpu.run_block(mem, blocks).unwrap();
         cpu.gpr[3]
+    }
+
+    #[test]
+    fn cached_poll_flag_follows_the_last_word_and_new_stops() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let mut blocks = Blocks::new(&[]);
+        let mut cpu = Cpu::new();
+        let start = 0x8000_4ffc;
+        let last = start + 4 * (MAX_LEN as u32 - 1);
+        let nop = 24 << 26;
+        for i in 0..MAX_LEN as u32 {
+            mem.write_u32(start + 4 * i, nop).unwrap();
+        }
+        cpu.lr = start;
+        // A full block may end in a branch or an ordinary instruction.
+        // Patch only the second page, through the uncached mirror.
+        for (tail, branch) in [(nop, false), (0x4e80_0020, true), (nop, false)] {
+            mem.write_u32(last | 0x4000_0000, tail).unwrap();
+            let built = blocks.built;
+            for _ in 0..2 {
+                cpu.pc = start;
+                let result = cpu.run_block(&mut mem, &mut blocks).unwrap();
+                assert_eq!(result, (MAX_LEN as u32, branch));
+                assert_eq!(blocks.built, built + 1);
+            }
+        }
+        mem.write_u32(last, 0x4e80_0020).unwrap();
+        cpu.pc = start;
+        assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (32, true));
+        blocks.add_stops(&[last]);
+        cpu.pc = start;
+        assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (31, false));
+        assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (1, true));
     }
 
     #[test]

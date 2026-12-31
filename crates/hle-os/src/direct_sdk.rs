@@ -9,6 +9,7 @@ use std::cmp::Ordering;
 mod acl;
 mod alarms;
 mod buffers;
+mod callbacks;
 mod context;
 mod copy;
 mod delay;
@@ -27,7 +28,7 @@ mod wpad;
 /// Select by E1 PC, instruction count and fingerprint, including branches.
 ///
 /// # Original
-/// E1 copies, division, LZ, thread state, member dispatch, audio, interrupt
+/// E1 copies, division, LZ, thread state, member calls and frames, audio, interrupt
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
 /// management and callee-saved registers.
 /// # Confidence
@@ -36,6 +37,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
     copy::select(pc, words)
         .or_else(|| delay::select(pc, words))
         .or_else(|| ptmf::select(pc, words))
+        .or_else(|| callbacks::select(pc, words))
         .or_else(|| voice::select(pc, words))
         .or_else(|| division::select(pc, words))
         .or_else(|| lz::select(pc, words))

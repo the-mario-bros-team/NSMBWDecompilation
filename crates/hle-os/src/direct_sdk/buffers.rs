@@ -1,4 +1,4 @@
-//! E1 GKI_getbuf and GKI_freebuf. Field layout follows src/runtime/input.rs.
+//! E1 GKI buffer pools and event masks. Field layout follows src/runtime/input.rs.
 //! Every call, failed guard and loop branch returns to the dispatcher. Only
 //! the current block's live registers supply its pool and header addresses.
 
@@ -9,6 +9,7 @@ use guest_mem::Mem;
 const DEPTH: u32 = 0x803a_52c8;
 const MASK_END: u32 = 0x803a_531c;
 const FREE_BASE: u32 = DEPTH + 0x3_0000;
+const EVENTS: u32 = 0x803c_dad0;
 const GUARD: u32 = 0xddba_ddba;
 
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -29,6 +30,13 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x801f_7120, 4) => (0x022b_7648_5c70_90a5, allocation_limit::<true>),
         (0x801f_7124, 3) => (0x178a_7bf7_0621_5358, allocation_limit::<false>),
         (0x801f_7138, 6) => (0x0280_b9c9_e958_a81e, leave::<true>),
+        (0x801f_7150, 11) => (0x88f5_800a_ea79_b474, enter_indexed::<false>),
+        (0x801f_7188, 7) => (0xda0f_1971_7254_628e, pool_capacity),
+        (0x801f_71a4, 5) => (0xcb3e_eda7_64a2_b05d, pop_indexed),
+        (0x801f_71c0, 7) => (0xb5bb_2e56_957d_9dd1, increment_indexed),
+        (0x801f_71dc, 3) => (0x61e7_dacf_b2fa_2b49, raise_indexed),
+        (0x801f_71ec, 8) => (0xff95_73db_44d4_3a87, mark_indexed),
+        (0x801f_7220, 6) => (0x0280_b9c9_e958_a81e, leave::<true>),
         (0x801f_7240, 8) => (0xa9e3_e5ce_76b2_6350, enter::<false>),
         (0x801f_7260, 3) => (0x51c7_6d12_a085_8252, locate_header),
         (0x801f_7274, 3) => (0x08fe_a9c6_d750_1ec7, check_pool::<true>),
@@ -42,6 +50,9 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x801f_736c, 9) => (0x9390_3e61_38b9_7e48, mark_free),
         (0x801f_7390, 3) => (0x70d8_f038_d1b4_f51b, decrement_used),
         (0x801f_739c, 5) => (0x9c74_ea87_8186_0f2a, leave::<false>),
+        (0x801f_8670, 9) => (0xf5ab_7d73_f65d_856d, enter_indexed::<true>),
+        (0x801f_86a0, 22) => (0xf53e_46cf_512c_bf61, send_event),
+        (0x801f_86f8, 7) => (0x1aeb_5ca2_dd2c_e4c6, leave_event),
         _ => return None,
     };
     (super::fingerprint(words) == expected).then_some(run)
@@ -101,16 +112,21 @@ fn half(mem: &Mem, addr: u32) -> Option<u32> {
     Some(u16::from_be_bytes(mem.ram(addr, 2)?.try_into().ok()?) as u32)
 }
 
-fn enter<const GET: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+fn save_frame(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let sp = cpu.gpr[1];
     let frame = sp.wrapping_sub(16);
     mem.ram(frame, 24)?;
     mem.write_u32(frame, sp).unwrap();
     mem.write_u32(frame + 20, cpu.lr).unwrap();
     mem.write_u32(frame + 12, cpu.gpr[31]).unwrap();
-    let argument = cpu.gpr[3];
     cpu.gpr[0] = cpu.lr;
     cpu.gpr[1] = frame;
+    Some(frame)
+}
+
+fn enter<const GET: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    let frame = save_frame(cpu, mem)?;
+    let argument = cpu.gpr[3];
     compare(cpu, (argument as i32).cmp(&0));
     if GET {
         mem.write_u32(frame + 8, cpu.gpr[30]).unwrap();
@@ -241,8 +257,73 @@ fn check_exclusion(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     })
 }
 
+fn enter_indexed<const EVENT: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    let frame = save_frame(cpu, mem)?;
+    mem.write_u32(frame + 8, cpu.gpr[30]).unwrap();
+    let index = cpu.gpr[3];
+    if EVENT {
+        cpu.gpr[30] = index;
+        cpu.gpr[31] = cpu.gpr[4];
+        compare(cpu, index.cmp(&8));
+        Some(if index < 8 { 0x801f_869c } else { 0x801f_8694 })
+    } else {
+        cpu.gpr[4] = DEPTH;
+        cpu.gpr[30] = MASK_END;
+        cpu.gpr[31] = index;
+        compare(cpu, index.cmp(&9));
+        Some(if index < 9 { 0x801f_7184 } else { 0x801f_717c })
+    }
+}
+
+fn send_event(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    // The mask stack, the depth byte and the event slots are disjoint.
+    // A byte index can wrap on push and pop, including at depth 255.
+    let depth = mem.ram(DEPTH, 1)?[0];
+    let offset = u32::from(depth) * 4;
+    let saved = DEPTH + 4 + offset;
+    let index = (cpu.gpr[30] & 255) * 2;
+    let slot = EVENTS + index;
+    mem.ram(saved, 4)?;
+    let mask = half(mem, slot)? | cpu.gpr[31];
+    mem.write_u32(saved, cpu.gpr[3]).unwrap();
+    mem.write_u8(DEPTH, depth.wrapping_add(1)).unwrap();
+    mem.write_u16(slot, mask as u16).unwrap();
+    mem.write_u8(DEPTH, depth).unwrap();
+    cpu.gpr[0] = offset;
+    cpu.gpr[4] = FREE_BASE + index;
+    cpu.gpr[5] = DEPTH + offset;
+    cpu.gpr[6] = DEPTH;
+    cpu.gpr[7] = DEPTH & 0xffff_0000;
+    // r3 is still the interrupt mask just pushed and popped.
+    cpu.lr = 0x801f_86f8;
+    cpu.calls += 1;
+    Some(0x801b_1180)
+}
+
+fn leave_event(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    let next = leave::<true>(cpu, mem)?;
+    cpu.gpr[3] = 0;
+    Some(next)
+}
+
+fn pool_capacity(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    let offset = (cpu.gpr[31] & 255) * 16;
+    let base = cpu.gpr[30].wrapping_add(0x3_0000 + offset);
+    let available = capacity(cpu, mem, base)?;
+    cpu.gpr[31] = offset;
+    Some(if available { 0x801f_71a4 } else { 0x801f_720c })
+}
+
 fn check_capacity(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let base = cpu.gpr[6].wrapping_add((cpu.gpr[4] & 0xff) * 16);
+    Some(if capacity(cpu, mem, base)? {
+        0x801f_70b8
+    } else {
+        0x801f_7120
+    })
+}
+
+fn capacity(cpu: &mut Cpu, mem: &Mem, base: u32) -> Option<bool> {
     let pool = Pool::for_get(base);
     let used = half(mem, pool.used)?;
     let capacity = half(mem, pool.capacity)?;
@@ -250,25 +331,47 @@ fn check_capacity(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     cpu.gpr[3] = used;
     cpu.gpr[4] = base;
     compare(cpu, used.cmp(&capacity));
-    Some(if used < capacity {
-        0x801f_70b8
-    } else {
-        0x801f_7120
-    })
+    Some(used < capacity)
 }
 
 fn pop_head(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    let empty = unlink(cpu, mem, 30)?;
+    Some(if empty { 0x801f_70cc } else { 0x801f_70d4 })
+}
+
+fn pop_indexed(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    let empty = unlink(cpu, mem, 31)?;
+    Some(if empty { 0x801f_71b8 } else { 0x801f_71c0 })
+}
+
+fn unlink(cpu: &mut Cpu, mem: &mut Mem, register: usize) -> Option<bool> {
     let pool = Pool::for_get(cpu.gpr[4]);
     let block = word(mem, pool.head)?;
     let next = word(mem, block)?;
     mem.write_u32(pool.head, next).unwrap();
     cpu.gpr[0] = next;
-    cpu.gpr[30] = block;
+    cpu.gpr[register] = block;
     compare(cpu, (next as i32).cmp(&0));
-    Some(if next == 0 { 0x801f_70cc } else { 0x801f_70d4 })
+    Some(next == 0)
 }
 
 fn increment_used(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    Some(if increment(cpu, mem)? {
+        0x801f_70f0
+    } else {
+        0x801f_70f8
+    })
+}
+
+fn increment_indexed(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    Some(if increment(cpu, mem)? {
+        0x801f_71dc
+    } else {
+        0x801f_71e4
+    })
+}
+
+fn increment(cpu: &mut Cpu, mem: &mut Mem) -> Option<bool> {
     let pool = Pool::for_get(cpu.gpr[4]);
     mem.ram(pool.used, 4)?;
     let used = mem.read_u16(pool.used).unwrap().wrapping_add(1);
@@ -277,11 +380,7 @@ fn increment_used(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     cpu.gpr[0] = u32::from(high);
     cpu.gpr[3] = u32::from(used);
     compare(cpu, used.cmp(&high));
-    Some(if used > high {
-        0x801f_70f0
-    } else {
-        0x801f_70f8
-    })
+    Some(used > high)
 }
 
 fn call_enable(cpu: &mut Cpu, resume: u32) -> Option<u32> {
@@ -291,16 +390,31 @@ fn call_enable(cpu: &mut Cpu, resume: u32) -> Option<u32> {
 }
 
 fn raise_high_water(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    raise(cpu, mem, 0x801f_70fc)
+}
+
+fn raise_indexed(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    raise(cpu, mem, 0x801f_71e8)
+}
+
+fn raise(cpu: &mut Cpu, mem: &mut Mem, resume: u32) -> Option<u32> {
     let pool = Pool::for_get(cpu.gpr[4]);
     mem.ram(pool.used, 4)?;
     let used = mem.read_u16(pool.used).unwrap();
     mem.write_u16(pool.high, used).unwrap();
     cpu.gpr[0] = u32::from(used);
-    call_enable(cpu, 0x801f_70fc)
+    call_enable(cpu, resume)
 }
 
 fn mark_allocated(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let header = Header::at(cpu.gpr[30]);
+    mark(cpu, mem, Header::at(cpu.gpr[30]), 0x801f_7138)
+}
+
+fn mark_indexed(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    mark(cpu, mem, Header::at(cpu.gpr[31]), 0x801f_7220)
+}
+
+fn mark(cpu: &mut Cpu, mem: &mut Mem, header: Header, next: u32) -> Option<u32> {
     mem.ram(header.next, 8)?;
     mem.write_u8(header.owner, cpu.gpr[3] as u8).unwrap();
     mem.write_u8(header.state, 1).unwrap();
@@ -309,7 +423,7 @@ fn mark_allocated(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     cpu.gpr[0] = 0;
     cpu.gpr[3] = header.next + 8;
     cpu.gpr[4] = 1;
-    Some(0x801f_7138)
+    Some(next)
 }
 
 fn locate_header(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
@@ -885,5 +999,151 @@ mod tests {
             compare_steps(pc, words.len(), run, &mut mem, &mut oracle);
         }
         assert_eq!(seen.len(), 29);
+    }
+
+    #[test]
+    fn indexed_pool_watches_use_live_headers_and_reject_partial_records() {
+        let mut mem = memory();
+        let mut cpu = registers();
+        cpu.gpr[31] = 0x100;
+        mem.write_u32(POOL, BLOCK).unwrap();
+        mem.write_u16(POOL + 10, 1).unwrap();
+        mem.write_u32(BLOCK, POOL).unwrap();
+        assert_eq!(pool_capacity(&mut cpu, &mut mem), Some(0x801f_71a4));
+        assert_eq!(pop_indexed(&mut cpu, &mut mem), Some(0x801f_71c0));
+        assert_eq!(word(&mem, POOL), Some(POOL));
+        assert_eq!(cpu.gpr[31], BLOCK);
+        assert_eq!(increment_indexed(&mut cpu, &mut mem), Some(0x801f_71dc));
+        assert_eq!(raise_indexed(&mut cpu, &mut mem), Some(0x801f_8730));
+        assert_eq!(cpu.lr, 0x801f_71e8);
+        assert_eq!(half(&mem, POOL + 14), Some(1));
+        cpu.gpr[3] = 0x4321;
+        cpu.gpr[31] = OTHER;
+        assert_eq!(mark_indexed(&mut cpu, &mut mem), Some(0x801f_7220));
+        assert_eq!(mem.ram(OTHER + 5, 3).unwrap(), &[0x21, 1, 0]);
+        assert_eq!(word(&mem, BLOCK), Some(POOL));
+        mem.clear_dirty();
+        cpu.gpr[31] = 0x817f_fff9;
+        decline(mark_indexed, &mut cpu, &mut mem);
+        cpu.gpr[4] = 0x8180_0000 + 0x7666;
+        decline(increment_indexed, &mut cpu, &mut mem);
+        cpu.gpr[1] = 0x817f_fffc;
+        decline(enter_indexed::<false>, &mut cpu, &mut mem);
+        decline(enter_indexed::<true>, &mut cpu, &mut mem);
+        cpu.gpr[1] = 0xcc00_0100;
+        decline(leave_event, &mut cpu, &mut mem);
+    }
+
+    #[test]
+    fn event_mask_wraps_depth_and_preserves_both_watched_writes() {
+        let mut mem = memory();
+        let view = mem.view();
+        let chunk = view.offset(DEPTH, 1).unwrap() / CHUNK;
+        view.watch(chunk);
+        let mut cpu = registers();
+        cpu.gpr[30] = 0x107;
+        cpu.gpr[31] = 0xaabb_0060;
+        let mask = cpu.gpr[3];
+        mem.write_u8(DEPTH, 255).unwrap();
+        mem.write_u16(EVENTS + 14, 0x8101).unwrap();
+        let generation = view.chunk_gen(chunk);
+        assert_eq!(send_event(&mut cpu, &mut mem), Some(0x801b_1180));
+        assert_eq!(cpu.gpr[3], mask);
+        assert_eq!(cpu.lr, 0x801f_86f8);
+        assert_eq!(word(&mem, DEPTH + 1024), Some(mask));
+        assert_eq!(mem.read_u8(DEPTH), Ok(255));
+        assert_eq!(half(&mem, EVENTS + 14), Some(0x8161));
+        let same = |addr| u32::from(view.offset(addr, 1).unwrap() / CHUNK == chunk);
+        assert_eq!(
+            view.chunk_gen(chunk),
+            generation + 2 + same(DEPTH + 1024) + same(EVENTS + 14)
+        );
+    }
+
+    #[test]
+    fn recorded_indexed_pool_and_event_blocks_match_steps() {
+        let Some(path) = std::env::var_os("NSMBW_TEST_DIRECT_PROFILE") else {
+            return;
+        };
+        let profile = std::fs::read_to_string(path).expect("direct profile unavailable");
+        let mut lines = profile.lines();
+        assert!(lines.next() == Some("ppc-direct-v1\tE1"));
+        let mut mem = memory();
+        let mut oracle = memory();
+        let mut seen = std::collections::BTreeSet::new();
+        for line in lines {
+            let mut fields = line.split('\t');
+            let pc = u32::from_str_radix(fields.next().unwrap(), 16).unwrap();
+            if !(0x801f_7150..0x801f_7240).contains(&pc)
+                && !(0x801f_8670..0x801f_8714).contains(&pc)
+            {
+                continue;
+            }
+            let mut words: Vec<_> = fields
+                .skip(1)
+                .take(33)
+                .map(|s| u32::from_str_radix(s, 16).unwrap())
+                .collect();
+            let Some(run) = select(pc, &words) else {
+                continue;
+            };
+            assert!(seen.insert(pc));
+            assert!(select(pc + 4, &words).is_none());
+            assert!(select(pc, &words[1..]).is_none());
+            for i in 0..words.len() {
+                for m in [&mut mem, &mut oracle] {
+                    m.write_u32(pc + 4 * i as u32, words[i]).unwrap();
+                }
+                for bit in 0..32 {
+                    words[i] ^= 1 << bit;
+                    assert!(select(pc, &words).is_none());
+                    words[i] ^= 1 << bit;
+                }
+            }
+            for case in 0..32u32 {
+                let mut cpu = registers();
+                cpu.pc = pc;
+                let seed = case.wrapping_mul(0x9e37_79b9);
+                let depth = [0, 1, 254, 255][case as usize % 4];
+                cpu.xer = if case & 1 == 0 { XER_CA } else { XER_SO };
+                cpu.gpr[3] = [0, 1, 7, 8, 9, 255, u32::MAX, seed][case as usize % 8];
+                cpu.gpr[30] = if pc == 0x801f_86a0 { seed } else { MASK_END };
+                let slot = EVENTS + (cpu.gpr[30] & 255) * 2;
+                cpu.gpr[31] = match pc {
+                    0x801f_7188 => seed,
+                    0x801f_71ec => (BLOCK + (case & 3)) | 0x4000_0000,
+                    _ => !seed,
+                };
+                let record = if pc == 0x801f_7188 {
+                    POOL + (seed & 255) * 16
+                } else {
+                    POOL
+                };
+                for m in [&mut mem, &mut oracle] {
+                    m.write_u8(DEPTH, depth).unwrap();
+                    m.write_u16(slot, seed as u16).unwrap();
+                    m.write_u32(record, BLOCK | 0x4000_0000).unwrap();
+                    m.write_u32(BLOCK, if case % 3 == 0 { 0 } else { seed })
+                        .unwrap();
+                    m.write_u16(record + 10, case as u16).unwrap();
+                    m.write_u16(record + 12, [0, 1, 65535, seed as u16][case as usize % 4])
+                        .unwrap();
+                    m.write_u16(record + 14, case as u16).unwrap();
+                    m.write_u32(SP + 20, seed).unwrap();
+                    m.clear_dirty();
+                }
+                let mut expected = cpu.clone();
+                for _ in &words {
+                    assert!(expected.step(&mut oracle).is_ok());
+                }
+                assert_eq!(run(&mut cpu, &mut mem), Some(expected.pc));
+                expected.finish_native_leaf(0);
+                expected.pc = pc;
+                expected.cycles -= words.len() as u64;
+                check_cpu(&cpu, &expected);
+                check_writes(&mem, &oracle);
+            }
+        }
+        assert_eq!(seen.len(), 10);
     }
 }

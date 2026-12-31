@@ -1698,11 +1698,13 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles each match 279
+  tables. The standard and four-player 1-1 profiles each match 309
   blocks across audio, member dispatch, integer copies and division,
   streaming LZ, mutexes, context restore, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
-  management and callee-saved register transfers. Register transfers
+  management, events and callee-saved register transfers. Member
+  arguments are staged in guest order, including when frames overlap.
+  Each callback runs separately and may suspend. Register transfers
   check every instruction field through the return. The profiles use 26 of
   the 28 supported save and restore entries. Watched frames still
   receive one notification per store in address order. Each
