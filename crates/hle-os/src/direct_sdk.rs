@@ -24,6 +24,7 @@ mod bt_packets;
 mod bt_power;
 mod bt_reports;
 mod bt_reset;
+mod bt_service;
 mod buffers;
 mod calibration;
 mod callbacks;
@@ -96,6 +97,7 @@ mod wud_events;
 /// HID configuration, report delivery and transmission,
 /// L2CAP service registration, channel states and link events,
 /// packet windows, ACL receive and signaling commands,
+/// peer configuration, RFCOMM registration and service discovery,
 /// local features, discovery, controller settings and events,
 /// remote names, power modes, service records, connection callbacks, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
@@ -177,6 +179,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| bt_power::select(pc, words))
         .or_else(|| bt_reports::select(pc, words))
         .or_else(|| bt_reset::select(pc, words))
+        .or_else(|| bt_service::select(pc, words))
         .or_else(|| bt_config::select(pc, words))
         .or_else(|| bt_access::select(pc, words))
         .or_else(|| bt_commands::select(pc, words))

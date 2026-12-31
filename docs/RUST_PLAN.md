@@ -3057,4 +3057,4 @@ were promoted to high confidence and retain their verdicts.
 | Phase 2 v38 E1 HID reports | Linux 2026-12-31 | Codex | Added 101 checked blocks with configuration and report records. Strict routes matched 209 checkpoint pairs at 5,757 and 5,865 native blocks. |
 | Phase 2 v38 E1 L2CAP | Linux 2026-12-31 | Codex | Added 158 checked blocks with callback, channel event and frame records. Strict routes matched 209 checkpoint pairs at 5,915 and 6,023 native blocks. |
 | Phase 2 v38 E1 L2CAP packets | Linux 2026-12-31 | Codex | Added 141 checked blocks with window, completion, header and configuration records. Strict routes matched 209 checkpoint pairs at 6,047 and 6,164 native blocks. |
-| Phase 2 v38 E1 Bluetooth services | Linux 2026-12-31 | Codex | Holding L2CAP peer commands and Bluetooth service discovery. |
+| Phase 2 v38 E1 Bluetooth services | Linux 2026-12-31 | Codex | Added 159 checked blocks with signaling header, discovery and attribute records. Strict routes matched 209 checkpoint pairs at 6,196 and 6,323 native blocks. |

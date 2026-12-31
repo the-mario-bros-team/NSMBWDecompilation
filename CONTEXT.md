@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. L2CAP peer commands and Bluetooth service discovery in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/bt_service*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  6,047 and 6,164 native blocks respectively for parts
+  6,196 and 6,323 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -118,9 +117,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   queues and replies, controller commands, HID channel setup,
   configuration and data callbacks, L2CAP service registration,
   channel and link events, packet scheduling, ACL receive, signaling
-  commands, GAP setup, IPC submission and vectors.
-  Native helpers handled 1,518,593,834 standard and 2,191,915,897
-  four-player instructions. The remaining 334,542,090 and 471,206,081 ran in
+  commands, peer configuration, RFCOMM, service discovery, GAP setup,
+  IPC submission and vectors.
+  Native helpers handled 1,518,599,234 standard and 2,191,949,747
+  four-player instructions. The remaining 334,536,690 and 471,172,231 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -575,6 +575,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 Bluetooth services.**
+  - Added 159 checked blocks in 0x80216AAC..0x802202D0. The standard
+    route uses 149 and four-player uses all 159. Both retain two
+    generated single steps. Rust records hold signaling headers,
+    discovery space and attributes. Shared service tables, packets and
+    callback addresses stay in guest RAM.
+  - Standard and four-player matched 9,536 and 10,176 CPU comparisons
+    and rejected 27,520 and 28,384 single-bit changes. Standalone checks
+    cover stack saves, overlapping attributes, UUID pairs and late faults.
+    Passed 700 SDK tests per route including seven new tests, 25 CPU,
+    19 memory, 1,096 OS, two optional OS, 149 hardware, 179 GX and
+    five optional GX tests. SDK formatting, documentation lint (313 files)
+    and whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 5,400 and 33,850 instructions.
+    Other routes are unverified. No installation.
+  - Next check 20 SDP and 128 IPC and IOS blocks in
+    0x802202D0..0x80225010. The routes share all 148. Each has
+    456 remaining multi-instruction addresses mapped to src/runtime/bt.rs
+    (including IOS, filesystem and utility routines) and 966 to src/runtime/os.rs.
 - **2026-12-31, Codex, E1 L2CAP packets.**
   - Added 141 checked blocks in 0x80214F04..0x80216AAC. The standard
     route uses 132 and four-player uses all 141. Both retain seven
