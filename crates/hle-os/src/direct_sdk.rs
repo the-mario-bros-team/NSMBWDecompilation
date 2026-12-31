@@ -2,17 +2,23 @@
 //! runs once on private compiled tables. The CPU rechecks all live words
 //! before binding a decoded slot and invalidates it when the code changes.
 
-use guest_cpu::direct::Native;
+use guest_cpu::{direct::Native, Cpu};
+use guest_mem::Mem;
+use std::cmp::Ordering;
 
+mod context;
 mod copy;
 mod delay;
+mod division;
+mod lz;
+mod mutex;
 mod ptmf;
 mod voice;
 
 /// Select by E1 PC, instruction count and fingerprint, including branches.
 ///
 /// # Original
-/// The E1 copy, delay, member dispatch and voice parameter routines.
+/// E1 integer copies and division, LZ, thread state, member dispatch and audio.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -20,6 +26,30 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| delay::select(pc, words))
         .or_else(|| ptmf::select(pc, words))
         .or_else(|| voice::select(pc, words))
+        .or_else(|| division::select(pc, words))
+        .or_else(|| lz::select(pc, words))
+        .or_else(|| mutex::select(pc, words))
+        .or_else(|| context::select(pc, words))
+}
+
+// CR0 contains LT, GT, EQ and a copy of XER's summary overflow bit.
+fn compare(cpu: &mut Cpu, order: Ordering) {
+    let code = match order {
+        Ordering::Less => 8,
+        Ordering::Greater => 4,
+        Ordering::Equal => 2,
+    };
+    cpu.cr = (cpu.cr & 0x0fff_ffff) | ((code | (cpu.xer >> 31)) << 28);
+}
+
+fn word(mem: &Mem, addr: u32) -> Option<u32> {
+    Some(u32::from_be_bytes(mem.ram(addr, 4)?.try_into().ok()?))
+}
+
+// Decline devices before the first store. Keep code and watch notifications.
+fn store(mem: &mut Mem, addr: u32, value: u32) -> Option<()> {
+    mem.ram(addr, 4)?;
+    mem.write_u32(addr, value).ok()
 }
 
 // FNV-1a of the full guest-order block, following nested_strcmp.

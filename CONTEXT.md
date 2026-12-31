@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: `local/v38-verification` only, `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/` for E1 integer division, decompression, mutex and context blocks, plus the isolated dispatcher benchmarks. No changes to nested bodies or `native-hooks`.
 - Codex, since 2026-12-30: `local/v38-verification` only, cached array reads in `src/platform.rs` and the two input matrices and product in `src/runtime/dvd.rs` (`psmtx_concat`).
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -79,8 +78,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-30)** — `NSMBW_DIRECT_SDK=1` needs local
-  E1 direct tables. The 25 native blocks cover parts of the delay and
-  voice callbacks, member dispatch, byte copies and 16-byte copy loops.
+  E1 direct tables. The 107 native blocks cover parts of the delay and
+  voice callbacks, member dispatch, copies, signed division, streaming
+  LZ, mutex operations and context restore. Strict standard and four-player
+  1-1 used 755,820,500 and 985,847,632 native SDK instructions respectively.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
@@ -533,6 +534,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, checked E1 SDK operations.**
+  - Added 17 signed division, 28 streaming LZ, 30 mutex and seven context
+    blocks. The Rust records for signs, copy state, lock links, priorities
+    and saved control registers last one block. Registers and guest RAM
+    remain authoritative across interrupts, scheduling and fallback.
+  - With the same 16,630 local variants, strict SDK release runs moved
+    228,977,816 standard and 296,175,848 four-player instructions from the
+    generated code to these helpers. The generated blocks still executed
+    1,097,315,424 and 1,677,274,346 instructions. Both inputs retired zero
+    interpreted instructions. This covers the two recordings only.
+  - Muted standard through field 9700 and four-player through 11000 matched
+    98 and 111 RAM and GX pairs, 423 and 2,072 player samples, step and
+    nested call counts, draws and vertices. Neither skipped fields.
+    All 44 direct SDK tests passed with the standard profile. The four-player
+    profile passed the CPU, memory and HLE suites (480 tests). Both optional
+    HLE tests passed separately.
+  - Untrained Linux release, standard 1-1, control / SDK / SDK / control
+    emulation seconds: 89.97, 75.31, 71.03, 71.17. Other host work varied.
+    The four-player control ran during compilation, for correctness only.
+    Neither installed launcher changed.
 - **2026-12-30, Codex, E1 runtime reference measurements.**
   - Recorded muted standard and four-player replays from the same save
     through fields 9700 and 11000. No skips. The recordings contain
