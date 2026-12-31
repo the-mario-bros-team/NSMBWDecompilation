@@ -606,7 +606,7 @@ pub unsafe fn d_iggy_wan_kusari_remove(this: usize) {
 /// high - the subtraction, the word-to-float idiom and the single multiply are
 /// literal; Ghidra prints the `f1` result as `double`.
 pub unsafe fn d_iggy_wan_kusari_get_length(this: usize) -> f32 {
-    let count = ((DIggyWanKusari::at(this).node_count() as i32) as u32).wrapping_sub(2);
+    let count = (DIggyWanKusari::at(this).node_count() as i32).wrapping_sub(2);
     count as f32 * read_f32(W94_F_STEP_SCALE)
 }
 

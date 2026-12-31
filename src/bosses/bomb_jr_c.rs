@@ -1453,9 +1453,9 @@ pub unsafe fn push_actors_apart_80656d20(this: usize, event: usize) {
 pub unsafe fn da_bomb_jr_c_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x7B0) as usize;
     if object != 0 {
-        abi_call1!(crate::platform::rel(0x8065_6F60), object);
+        return abi_call1!(crate::platform::rel(0x8065_6F60), object) as usize;
     }
-    object // r3: the new actor (the constructor returns it), or 0
+    0
 }
 
 /// Forwards the contact to the other actor's `+0x3F4` receiver and its `0x12A`

@@ -234,12 +234,14 @@ pub unsafe fn copy_key_position_8066c6a0(actor: usize) {
 /// # Confidence
 /// high - the three stores and the constant load are literal.
 pub unsafe fn copy_position_with_y_offset_8066c720(dst: usize, actor: usize) {
-    platform::write_u32(dst, DBaseActor::at(actor).pos().x().to_bits());
-    platform::write_f32(
-        dst + 4,
-        DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x807C_8EE8)),
-    );
-    platform::write_u32(dst + 8, DBaseActor::at(actor).pos().z().to_bits());
+    let pos = DBaseActor::at(actor).pos();
+    let y = pos.y();
+    let z = pos.z();
+    let x = pos.x();
+    let y_out = y + platform::read_f32(crate::platform::rel(0x807C_8EE8));
+    platform::write_u32(dst, x.to_bits());
+    platform::write_u32(dst + 8, z.to_bits());
+    platform::write_f32(dst + 4, y_out);
 }
 
 /// Plays the key actor's one-shot `0x300` sound at its position, once.
@@ -791,9 +793,9 @@ pub unsafe fn destroy_and_free_object_8066d410(object: usize, free: i32) -> usiz
 pub unsafe fn da_castle_boss_key_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x970) as usize;
     if object != 0 {
-        abi_call1!(crate::platform::rel(0x8066_BF80), object);
+        return abi_call1!(crate::platform::rel(0x8066_BF80), object) as usize;
     }
-    object // r3: the new actor (the constructor returns it), or 0
+    0
 }
 
 /// Forwards both register arguments to the interface embedded at

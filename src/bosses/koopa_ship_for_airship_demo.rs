@@ -464,9 +464,9 @@ pub unsafe fn init_ship_position_and_collision_806bf080(this: usize) -> u32 {
 pub unsafe fn da_koopa_ship_for_airship_demo_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x630) as usize;
     if object != 0 {
-        abi_call1!(crate::platform::rel(0x806B_EB60), object);
+        return abi_call1!(crate::platform::rel(0x806B_EB60), object) as usize;
     }
-    object // r3: the new actor (the constructor returns it), or 0
+    0
 }
 
 /// Releases the class object through `0x8015F800` and, when asked, `0x802B9280`.

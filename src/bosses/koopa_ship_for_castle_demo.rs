@@ -721,9 +721,9 @@ pub unsafe fn return_data_80377a04_806bf670() -> u32 {
 pub unsafe fn da_koopa_ship_for_castle_demo_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x948) as usize;
     if object != 0 {
-        abi_call1!(crate::platform::rel(0x806B_F680), object);
+        return abi_call1!(crate::platform::rel(0x806B_F680), object) as usize;
     }
-    object // r3: the new actor (the constructor returns it), or 0
+    0
 }
 
 /// Copies the `Position_Jr` bone of the ship model into `+0x910`.

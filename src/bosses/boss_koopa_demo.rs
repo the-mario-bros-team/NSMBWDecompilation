@@ -404,10 +404,10 @@ pub unsafe fn normalise_sample_in_window_8065e4e0(value: usize, from: usize, to:
         if sample <= low {
             return platform::read_f32(crate::platform::rel(0x807C_8AE8));
         }
-        if sample < high {
-            return (sample - low) / (high - low);
+        if sample >= high {
+            return platform::read_f32(crate::platform::rel(0x807C_8AF4));
         }
-        return platform::read_f32(crate::platform::rel(0x807C_8AF4));
+        return (sample - low) / (high - low);
     }
 
     // observed: the `from > to` half repeats the same ladder with the two
@@ -415,10 +415,10 @@ pub unsafe fn normalise_sample_in_window_8065e4e0(value: usize, from: usize, to:
     if low <= sample {
         return platform::read_f32(crate::platform::rel(0x807C_8AE8));
     }
-    if high < sample {
-        return (sample - low) / (high - low);
+    if sample <= high {
+        return platform::read_f32(crate::platform::rel(0x807C_8AF4));
     }
-    platform::read_f32(crate::platform::rel(0x807C_8AF4))
+    (sample - low) / (high - low)
 }
 
 /// Snaps a target value onto the `[centre - radius, centre + radius]` window.

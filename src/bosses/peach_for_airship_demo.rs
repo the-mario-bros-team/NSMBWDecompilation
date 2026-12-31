@@ -875,7 +875,7 @@ pub unsafe fn aim_angles_at_target_80721800(this: usize) {
         + delta_y * DaPeachForAirshipDemo::at(this).node_axis_y()
         + delta_z * DaPeachForAirshipDemo::at(this).node_axis_z();
 
-    if dot >= window {
+    if !(dot < window) {
         DaPeachForAirshipDemo::at(this).set_in_window(1);
 
         // observed: `0x802BE470` is the single-precision square root helper.
@@ -896,18 +896,21 @@ pub unsafe fn aim_angles_at_target_80721800(this: usize) {
         let mut yaw = (call_f32x2(0x8016_11C0, delta_x, delta_z) as u16 as i16 as i32
             - (DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32)
             as i16;
-        // observed: the four halfwords staged on the stack are
-        // `{ (i8)byte[0x8042C1A1], 0x3000, 0xD000, (i8)byte[0x8042C1A0] }`;
-        // face 0 uses window `[+2]..[0]`, face 1 `[3]..[1]`.
-        let face = DActor::at(this as usize).facing() as usize;
-        let bounds = [
-            platform::read_u8(0x8042_C1A1) as i8 as i16,
-            0x3000i16,
-            -0x3000i16,
-            platform::read_u8(0x8042_C1A0) as i8 as i16,
-        ];
-        let lower = bounds[face + 2];
-        let upper = bounds[face];
+        // observed: the four halfwords staged on the stack at r1+8..r1+0xE are
+        // `{ (i8)byte[0x8042C1A1], 0x3000, 0xD000, (i8)byte[0x8042C1A0] }`.
+        let face = DActor::at(this as usize).facing() as u32;
+        let bounds = crate::platform::GuestLocal::at_frame(
+            0x08,
+            [
+                platform::read_u8(0x8042_C1A1) as i8 as i16,
+                0x3000i16,
+                -0x3000i16,
+                platform::read_u8(0x8042_C1A0) as i8 as i16,
+            ],
+        );
+        let bounds_base = bounds.as_ptr() as u32;
+        let lower = platform::read_u16(bounds_base.wrapping_add(4).wrapping_add(face << 1) as usize) as i16;
+        let upper = platform::read_u16(bounds_base.wrapping_add(face << 1) as usize) as i16;
         if yaw < lower {
             yaw = lower;
         } else if yaw > upper {

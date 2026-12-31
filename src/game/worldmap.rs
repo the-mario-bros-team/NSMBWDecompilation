@@ -6843,9 +6843,9 @@ pub(crate) const W92_R2_5D38_1_1: usize = SDA2_BASE - 0x5D38;
 pub unsafe fn d_small_score_manager_c_class_init() -> usize {
     let object = platform::call1(FUN_801628C0, 0x4A18) as usize;
     if object != 0 {
-        platform::call1(W92_FUN_8010CA00, object as u32);
+        return platform::call1(W92_FUN_8010CA00, object as u32) as usize;
     }
-    object // r3: the new object (the constructor returns it), or 0
+    0
 }
 
 /// Allocates `0xB94` bytes and runs the four-subobject controller constructor.
@@ -6872,9 +6872,9 @@ pub unsafe fn d_small_score_manager_c_class_init() -> usize {
 pub unsafe fn d_warning_manager_c_class_init() -> usize {
     let object = platform::call1(FUN_801628C0, 0xB94) as usize;
     if object != 0 {
-        platform::call1(W92_FUN_8010D1A0, object as u32);
+        return platform::call1(W92_FUN_8010D1A0, object as u32) as usize;
     }
-    object // r3: the new object (the constructor returns it), or 0
+    0
 }
 
 /// Runs one sub-object destructor and optionally frees the base.

@@ -1477,25 +1477,32 @@ pub unsafe fn classify_threshold_806a22c0(value: f64) -> u32 {
 /// pointers is inferred from the effect-call argument position, and the strings
 /// themselves are not reproduced here.
 pub unsafe fn play_misshit_effect_806a2300(actor: usize, variant: i32) {
-    let mut slot = [0u32; 6];
-    slot[0] = 0x5B7;
-    slot[1] = 0x5B8;
-    slot[2] = 0x5B9;
-    slot[3] = platform::read_u32(crate::platform::rel(0x807C_A384));
-    slot[4] = platform::read_u32(crate::platform::rel(0x807C_A388));
-    slot[5] = platform::read_u32(crate::platform::rel(0x807C_A38C));
+    let slot = crate::platform::GuestLocal::at_frame(
+        0x10,
+        [
+            0x5B7u32,
+            0x5B8,
+            0x5B9,
+            platform::read_u32(crate::platform::rel(0x807C_A384)),
+            platform::read_u32(crate::platform::rel(0x807C_A388)),
+            platform::read_u32(crate::platform::rel(0x807C_A38C)),
+        ],
+    );
+    let slot_base = slot.as_ptr() as u32;
+    let offset = (variant as u32).wrapping_shl(2);
 
-    let index = variant as usize;
-    abi_call5!(0x8016_C890, slot[index + 3], 0, actor, 0, 0);
+    let effect_name = platform::read_u32(slot_base.wrapping_add(0x0C).wrapping_add(offset) as usize);
+    abi_call5!(0x8016_C890, effect_name, 0, actor, 0, 0);
 
     // observed: `addi r3,r1,8` -- the record is the original's `r1+8` slot,
     // filled by `0x8006A4B0` and handed on in `r5`.
     let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
     abi_call2!(0x8006_A4B0, record.as_mut_ptr() as u32, actor);
+    let sound_id = platform::read_u32(slot_base.wrapping_add(offset) as usize);
     abi_call4!(
         0x8019_7F00,
         platform::read_u32(0x8042_9D5C),
-        slot[index],
+        sound_id,
         record.as_mut_ptr() as u32,
         0
     );

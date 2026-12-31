@@ -839,7 +839,10 @@ pub unsafe fn check_query_and_flag_gate_8066daf0(actor: usize) -> u32 {
 /// medium - the ids, the subtraction and the virtual call are literal; the
 /// manager's role is `// inferred:` from the `0x2C` slot.
 pub unsafe fn send_variant_id_value_8066dcf0(actor: usize) {
-    const IDS: [u32; 7] = [0x314, 0x315, 0x316, 0x317, 0x318, 0x319, 0x31A];
+    let ids = crate::platform::GuestLocal::at_frame(
+        0x08,
+        [0x314u32, 0x315, 0x316, 0x317, 0x318, 0x319, 0x31A],
+    );
 
     let clock = call0_f32(0x800B_30C0) as f64;
     let first = DaCastleKokoopaDemo1st::at(actor).left_actor() as usize;
@@ -848,10 +851,10 @@ pub unsafe fn send_variant_id_value_8066dcf0(actor: usize) {
     // rounded to single before the truncation.
     let value = (clock as f32 - origin as f32) as i32;
 
-    let index = (DaCastleKokoopaDemo1st::at(actor).variant() as u32) as usize;
-    // observed: the original indexes its seven-word stack array without a
-    // bounds check; callers only take this path for variants 0..6.
-    let sprite = *IDS.get_unchecked(index);
+    let index = DaCastleKokoopaDemo1st::at(actor).variant();
+    let sprite = platform::read_u32(
+        (ids.as_ptr() as u32).wrapping_add((index as u32).wrapping_shl(2)) as usize,
+    );
 
     let manager = platform::read_u32(0x8042_9D64) as usize;
     let function = ptr_at(ptr_at(manager) + 0x2C);

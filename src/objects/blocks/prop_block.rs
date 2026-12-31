@@ -1409,9 +1409,9 @@ pub unsafe fn delete_prop_state_807280e0(state: usize, free: i32) -> usize {
 pub unsafe fn class_init_807262c0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x890) as usize;
     if object != 0 {
-        abi_call1!(crate::platform::rel(0x8072_62F0), object);
+        return abi_call1!(crate::platform::rel(0x8072_62F0), object) as usize;
     }
-    object // r3: the new actor (the constructor returns it), or 0
+    0
 }
 
 /// Forwards both register arguments to the interface embedded at

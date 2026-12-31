@@ -602,9 +602,9 @@ pub unsafe fn class_init_806f7400() -> usize {
     if object != 0 {
         // unknown: 0x806F7430 is the in-place constructor for this class; it is
         // still untranslated, so it stays an address-only call.
-        abi_call1!(crate::platform::rel(0x806F_7430), object);
+        return abi_call1!(crate::platform::rel(0x806F_7430), object) as usize;
     }
-    object // r3: the new actor (the constructor returns it), or 0
+    0
 }
 
 /// Forwards an in-place destruction request through the interface at

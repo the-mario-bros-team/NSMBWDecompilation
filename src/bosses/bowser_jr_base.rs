@@ -155,7 +155,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_get_dir_for_atk_target(this: usize) -> u32
     if player == 0 {
         return 0;
     }
-    if DBaseActor::at(player).pos().x() <= DBaseActor::at(this as usize).pos().x() {
+    if !(DBaseActor::at(this as usize).pos().x() < DBaseActor::at(player).pos().x()) {
         return 1;
     }
     0
@@ -459,7 +459,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_set_star_dead(this: usize, other: usize) {
     let threshold = read_f32(W92_F_FALL_STEP);
     DBaseActor::at(this as usize).set_flags_120(DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
     let target = platform::call1(actor_method(this, 0x3F4), this as u32);
-    platform::call3(0x800A_4C40, target, (threshold <= x - offset) as u32, 2);
+    platform::call3(0x800A_4C40, target, (!((x - offset) < threshold)) as u32, 2);
 }
 
 // ---------------------------------------------------------------------------

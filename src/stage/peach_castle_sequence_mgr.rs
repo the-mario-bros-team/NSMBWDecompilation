@@ -41,9 +41,9 @@ pub unsafe fn da_peach_castle_sequence_mgr_c_class_init() -> usize {
     if actor != 0 {
         // observed: the C prints `FUN_80720630()` with no arguments, but the
         // callee's body uses its first argument as the newly allocated object.
-        abi_call1!(crate::platform::rel(0x8072_0630), actor);
+        return abi_call1!(crate::platform::rel(0x8072_0630), actor) as usize;
     }
-    actor // r3: the new actor (the constructor returns it), or 0
+    0
 }
 
 /// Finishes the in-place constructor and publishes the helper object.

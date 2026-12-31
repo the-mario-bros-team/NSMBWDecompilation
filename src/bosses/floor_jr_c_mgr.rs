@@ -743,9 +743,9 @@ pub unsafe fn replace_record_actor_if_adjacent_80686240(this: usize, other: usiz
 pub unsafe fn da_floor_jr_c_mgr_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x500) as usize;
     if object != 0 {
-        abi_call1!(crate::platform::rel(0x8068_56E0), object);
+        return abi_call1!(crate::platform::rel(0x8068_56E0), object) as usize;
     }
-    object // r3: the new actor (the constructor returns it), or 0
+    0
 }
 
 /// Constructs the `0x14`-stride array manager described by the two arguments.

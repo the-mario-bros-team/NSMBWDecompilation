@@ -1507,9 +1507,9 @@ pub unsafe fn da2_d_player_load_player(this: usize) {
 pub unsafe fn da2_d_player_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x384) as usize;
     if object != 0 {
-        abi_call1!(crate::platform::rel(0x8075_7AB0), object);
+        return abi_call1!(crate::platform::rel(0x8075_7AB0), object) as usize;
     }
-    object // r3: the new actor (the constructor returns it), or 0
+    0
 }
 
 /// Clears `+0x380` and dispatches slot `+0x18` of the `+0x26C` interface.

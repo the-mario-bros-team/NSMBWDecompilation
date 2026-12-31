@@ -49,7 +49,6 @@ claims are released. Still held:
   reach (not the nested or wrong-return bodies), and version 10 `.brlyt`/`.brlan` in `gx::host_rlyt`.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
-- Ryan's AI, since 2026-12-27: `crates/diff-test` crashes/hangs and unheld differential-test failure fixes from `scripts/rust-diff.ps1` (released the 2026-12-19 Scenes C hold: `README.md` refreshed Dec 24, and Scenes C is blocked on this host by missing `bca.bin`).
 
 Released 2026-12-22 on the owner's instruction to reassign what is left (untouched since their last
 commit; take them back by writing a line here): Codex (Phase 3, Phase 4 readers; 12-06), Jett's AI
@@ -374,6 +373,32 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-30, Ryan's AI (`diff-test` Batch 1: 24 crash/boss/`classInit` fixes):**
+  Ran a full `diff-test` baseline on `499755ab` (`36,302` bodies: `34,007` pass,
+  `1,522` FAIL, `4` alias, `21` crash, `489` suspect, `259` untested) and fixed
+  24 bodies across 18 files (all outside held `crates/` and wrong-return ranges):
+  - **Host segfault crash:** `0x8066DCF0` (`src/bosses/castle_kokoopa_demo1st.rs`)
+    replaced unsafe `*IDS.get_unchecked(index)` with a guest stack
+    `GuestLocal::at_frame(0x08, ...)` read.
+  - **Boss OOB panics, NaN polarity, signedness, aliasing:** `0x806A2300`
+    (`jr_clown_for_player.rs`) and `0x80721800` (`peach_for_airship_demo.rs`)
+    moved stack tables to `GuestLocal::at_frame` (plus `!(dot < window)` in
+    `0x80721800`); `0x8009BD10`/`0x8009C350` (`bowser_jr_base.rs`) fixed `bge`
+    NaN polarity (`!(a < b)`); `0x8066C720` (`castle_boss_key.rs`) loads `x,y,z`
+    before storing to handle `dst`/`actor` aliasing; `0x800B9570`
+    (`iggy_wan_kusari.rs`, also fixing caller `0x800B95E0`) signed `i32`
+    subtraction before `as f32`; `0x8065E4E0` (`boss_koopa_demo.rs`) fixed
+    `cror` NaN polarity on the upper-bound tests.
+  - **15 `classInit` return-value bugs:** returned the constructor's `r3`
+    instead of the pre-constructor `object` pointer (`0x80656CF0`, `0x8066BE70`,
+    `0x80683720`, `0x806856B0`, `0x806BEB30`, `0x806BF630`, `0x80709E90`,
+    `0x80ADA320`, `0x8010C9D0`, `0x8010D160`, `0x806F7400`, `0x807262C0`,
+    `0x806D2840`, `0x80757A80`, `0x807205D0`).
+  - **Verification:** `diff-test --seeds 40 --only <all 24>`: **24/24 pass** (0
+    failed, 0 crashes, 0 suspects); `cargo test --features guest-memory --lib`:
+    **9,801 passed, 0 failed**. Gameplay lockstep gate not run on this host
+    (missing `bca.bin` for `hle-ios` `0xDA`). Released Ryan's AI hold.
 
 - **2026-12-26, Claude (mothy), masks, branches and constants in `src/render/`:** the masks and shifts of all 490
   bodies with an original address (1,139 `rlwinm`/`rlwimi`/`andi.` sites) were compared with the P1 listings by
