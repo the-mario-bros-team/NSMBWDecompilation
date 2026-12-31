@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. WPAD report comparison, sampling and owned controller fields in `crates/hle-os/src/direct_sdk/wpad.rs` and `direct_sdk/wpad/`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -78,14 +77,14 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. Both 1-1 routes used 560 blocks for parts
+  local E1 direct tables. Both 1-1 routes used 608 blocks for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
-  alarms, interrupts, WPAD, register transfers, thread wakeups,
-  scheduler selection, system clocks, AX voice tables and service,
+  alarms, interrupts, WPAD management and sampling, register transfers,
+  thread wakeups, scheduler selection, system clocks, AX voice tables and service,
   USB logging frames, IPC submission and vector handling.
-  Native helpers handled 1,356,515,796 standard and 1,898,263,969
-  four-player instructions. The remaining 496,620,128 and 764,858,009 ran in
+  Native helpers handled 1,366,301,373 standard and 1,936,696,623
+  four-player instructions. The remaining 486,834,551 and 726,425,355 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -540,6 +539,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 WPAD report comparison and sampling.**
+  - Added 27 report blocks, four recalibration blocks and 17 sampling
+    blocks. SamplePair owns the signed readings and SampleClock owns
+    the last timestamp and bus clock. Tests use both after dropping
+    the backing RAM. A counter store can change the period through
+    a mirror, so the helper reloads it. Interrupt calls, payload
+    copies and callbacks retain their separate dispatch boundaries.
+  - Both recordings passed 3,072 differential states, 35 fault retries
+    and 9,312 single-bit rejection checks each. Passed 25 CPU, 19
+    memory and 550 OS tests plus both optional OS tests. The 154 SDK
+    tests include 14 WPAD tests. SDK documentation lint passed on 36
+    files. Formatting and whitespace checks passed.
+  - Muted headless strict E1 release with 16,630 local variants.
+    The standard and four-player 1-1 runs matched all 98 and 111 RAM
+    and GX checkpoint pairs, 423 and 2,072 player samples, steps,
+    nested calls, disabled bodies, draws and vertices per field. No
+    skipped fields or interpreted instructions. Native SDK totals
+    increased by 9,785,577 and 38,432,654 instructions respectively.
+  - Neither recording has multi-instruction blocks left in generated
+    code for `__wpadIsControllerDataChanged` or `__wpadCalcControllerData`.
+    The latter still has four single instructions. Both recordings
+    have 76 generated multi-instruction blocks in `__wpadManageHandler`,
+    including 36 ending in direct calls. Keep performance work paused.
+    No installation.
 - **2026-12-31, Codex, E1 IPC submission and vector calls.**
   - IOS decodes the submission header into an owned Rust record before
     device dispatch. Legacy STM recovery shares the checked decoder.

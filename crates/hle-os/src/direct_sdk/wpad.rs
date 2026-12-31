@@ -1,4 +1,4 @@
-//! Checked E1 WPAD management loop. Field widths follow WPADControlBlock
+//! Checked E1 WPAD reports and management. Field widths follow WPADControlBlock
 //! in src/game/layouts.rs. Load the current slot again at each guest read.
 //! Calls stop at the target and the dispatcher handles every poll.
 //! Leave the surrounding setup, payload copies and uncommon paths compiled.
@@ -6,6 +6,11 @@
 use super::{compare, word, Native};
 use guest_cpu::{Cpu, XER_CA};
 use guest_mem::Mem;
+
+mod report;
+mod sample;
+#[cfg(test)]
+mod validation;
 
 const TABLE: u32 = 0x8039_e330;
 const CURSORS_160: u32 = 0x160;
@@ -38,7 +43,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x801d_f480, 4) => (0xcfc2_0c41_db7f_55bd, check_991),
         (0x801d_f4ac, 6) => (0x8ed2_fc18_f635_2967, next_channel),
         (0x801d_f4c4, 28) => (0x39d4_c570_8bc0_c0dc, advance_counters),
-        _ => return None,
+        _ => return report::select(pc, words).or_else(|| sample::select(pc, words)),
     };
     (super::fingerprint(words) == expected).then_some(run)
 }

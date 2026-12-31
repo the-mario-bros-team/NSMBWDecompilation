@@ -1705,11 +1705,12 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles each match 560
+  tables. The standard and four-player 1-1 profiles each match 608
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, mutexes, CPU and FPU contexts, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
-  management, controller rings, events, callee-saved register transfers,
+  management, controller rings, report comparisons, recalibration,
+  sampling, events, callee-saved register transfers,
   wait queue wakeups, ready list selection, AX voice parameter
   synchronization and service, USB trace frames, IPC submission and vectors
   and system clocks. AX service reads and writes one field at a time
@@ -1724,7 +1725,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   for the tick phase of each read. A rollover returns to the poll
   boundary before retrying. Recording or replaying timer values
   leaves those reads to the original CPU handlers. The ring size is read
-  after the output store. IPC submission keeps the interrupt, wait,
+  after the output store. WPAD captures a signed pair for each comparison
+  and reads the last sample time and bus clock together when computing
+  elapsed time. It reloads the period after storing the counter because
+  the two fields can share RAM. Copies and callbacks run separately.
+  IPC submission keeps the interrupt, wait,
   profiling and device calls separate. Vector preparation reloads
   the table after cache service and reads the count after storing
   each pointer. Reply handling reloads the vector table after adjusting
