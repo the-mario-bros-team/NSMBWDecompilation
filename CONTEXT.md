@@ -78,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  6,530 and 6,657 native blocks respectively for parts
+  7,134 and 7,261 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -120,9 +120,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   commands, peer configuration, RFCOMM, service discovery, service
   class lists, GAP setup, IPC initialization, replies, interrupts,
   submission, vectors, IOS file/ioctl/ioctlv requests, IOS heap
-  allocation/freeing, IPC profiling and ISFS.
-  Native helpers handled 1,535,310,031 standard and 2,231,915,906
-  four-player instructions. The remaining 317,825,893 and 431,206,072 ran in
+  allocation/freeing, IPC profiling, ISFS, sound manager/playback/scene
+  helpers, AI/AX/PPC/OS initialization, OS cache/context/alarm/font,
+  OS interrupt dispatch/masking and REL relocation.
+  Native helpers handled 1,614,107,467 standard and 2,341,687,258
+  four-player instructions. The remaining 239,028,457 and 321,434,720 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -577,6 +579,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Antigravity, E1 Revolution SDK Wave 2A (sound, AI/OS init, OS core, OS IRQ/REL).**
+  - Added 604 checked blocks in 0x80190F00..0x801B1C30 across four new
+    modules (`sdk_snd`: 153 blocks; `sdk_ai_os`: 155 blocks; `sdk_os_core`:
+    154 blocks; `sdk_os_irq`: 142 blocks including `__OSDispatchInterrupt`,
+    `ExternalInterruptHandler`, `Relocate`, `LCLoadBlocks`/`LCStoreBlocks`,
+    audio PLL/DSP reset MMIO, and PPC SPR/MSR helpers). Both routes use all
+    604 blocks.
+  - Both routes matched 38,656 CPU comparisons and rejected 95,104
+    single-bit changes. Standalone checks cover FP availability, `mtdec`
+    cycle sampling, `MSR_FP_FORCE` masking, locked-cache DMA bounds,
+    MMIO validation/ordering, CR1/XER preservation, mirror aliasing and
+    retryable late faults. Passed 731 SDK tests per route including 13 new
+    tests, 25 CPU, 19 memory, 1,127 OS, 149 hardware and 179 GX tests.
+    SDK formatting, documentation lint (357 files) and whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 78,797,436 and 109,771,352 instructions.
+    Other routes are unverified. No installation.
+  - Next: Wave 2B (`0x801B1C30..0x801F0000`, 626 blocks across OS link/reset,
+    RTC/SRAM, EXI and SI) and Wave 3 (`0x802D0000..0x802F0000`, 657 blocks).
 - **2026-12-31, Antigravity, E1 IOS ioctl/heap/ISFS closure.**
   - Added 186 checked blocks in 0x80225010..0x80227000 across three new
     modules (`ios_ioctl`: 63 blocks covering `IOS_Read`, `IOS_Ioctl*`,
