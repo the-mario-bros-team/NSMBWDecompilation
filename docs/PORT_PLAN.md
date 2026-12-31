@@ -1705,11 +1705,12 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 1,235 and 1,241
+  tables. The standard and four-player 1-1 profiles match 1,305 and 1,311
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, mutexes, CPU and FPU contexts, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
-  management, connection setup, command transmission, speaker commands,
+  management, reset, initialization, link events, connection setup,
+  command transmission, speaker commands,
   controller rings, report comparisons, recalibration,
   sampling, events, callee-saved register transfers,
   wait queue wakeups, ready list selection, AX voice parameter
@@ -1767,6 +1768,13 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   interrupt lock. It reads the callback after marking the payload because
   the two addresses can alias. Deadline stores write the low word first
   and retain the carry from the high word.
+  Controller reset preserves the connection callback, stops at both
+  clock reads and reloads each ring's address and capacity after locking.
+  Initialization sets bit 8 of the fixed emulated device word at
+  0xCD0000C0 using one guest bus read and one write. Controller records
+  and queue destinations must still be in RAM. The recorded link path
+  attaches a device and stages the register request after both payload
+  copies. These recordings do not verify the disconnect path.
   IPC submission keeps the interrupt, wait,
   profiling and device calls separate. Vector preparation reloads
   the table after cache service and reads the count after storing

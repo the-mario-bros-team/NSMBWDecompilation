@@ -101,7 +101,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     (super::fingerprint(words) == expected).then_some(run)
 }
 
-fn enter<const SIZE: u32, const SAVE: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+pub(super) fn enter<const SIZE: u32, const SAVE: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let top = c.gpr[1];
     let sp = top.wrapping_sub(SIZE);
     m.ram(sp, SIZE as usize + 8)?;
@@ -113,12 +113,12 @@ fn enter<const SIZE: u32, const SAVE: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u
     call(c, SAVE, c.pc + 20)
 }
 
-fn leave<const SIZE: u32, const LOAD: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+pub(super) fn leave<const SIZE: u32, const LOAD: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     c.gpr[11] = c.gpr[1].wrapping_add(SIZE);
     call(c, LOAD, c.pc + 8)
 }
 
-fn finish<const SIZE: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+pub(super) fn finish<const SIZE: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let top = c.gpr[1].wrapping_add(SIZE);
     let saved = word(m, top.wrapping_add(4))?;
     c.gpr[0] = saved;
@@ -127,6 +127,6 @@ fn finish<const SIZE: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     Some(saved & !3)
 }
 
-fn half(m: &Mem, addr: u32) -> Option<u16> {
+pub(super) fn half(m: &Mem, addr: u32) -> Option<u16> {
     Some(u16::from_be_bytes(m.ram(addr, 2)?.try_into().ok()?))
 }
