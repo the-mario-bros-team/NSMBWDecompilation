@@ -2,14 +2,14 @@
 //! outside the selected fields, including padding copied into the queue.
 use super::{call, Cpu, Mem, COPY, DISABLE};
 
-struct Command {
-    id: u32,
-    body: [u32; 10],
-    callback: u32,
+pub(in super::super) struct Command {
+    pub(in super::super) id: u32,
+    pub(in super::super) body: [u32; 10],
+    pub(in super::super) callback: u32,
 }
 
 impl Command {
-    fn read(m: &Mem, address: u32) -> Option<Self> {
+    pub(in super::super) fn read(m: &Mem, address: u32) -> Option<Self> {
         let bytes = m.ram(address, 48)?;
         let at = |i: usize| u32::from_be_bytes(bytes[4 * i..4 * i + 4].try_into().unwrap());
         Some(Self {
@@ -20,7 +20,7 @@ impl Command {
     }
 
     // The caller has checked the whole destination before touching RAM.
-    fn publish(&self, m: &mut Mem, dst: u32) {
+    pub(in super::super) fn publish(&self, m: &mut Mem, dst: u32) {
         m.write_u32(dst, self.id).unwrap();
         for (i, value) in self.body.iter().enumerate() {
             m.write_u32(dst + 4 + 4 * i as u32, *value).unwrap();

@@ -5,6 +5,7 @@ use super::{compare, word, Cpu, Mem, Native};
 use guest_cpu::XER_CA;
 
 mod command;
+pub(super) use command::Command;
 use command::{completion, copy, prepare, simple, stage};
 #[cfg(test)]
 mod tests;
@@ -190,13 +191,21 @@ fn mode<const MODE: u32, const TARGET: u32>(c: &mut Cpu, _: &mut Mem) -> Option<
     Some(if value == MODE { TARGET } else { c.pc + 8 })
 }
 
-fn lock<const TOKEN: usize>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+pub(super) fn lock<const TOKEN: usize>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     c.gpr[TOKEN] = c.gpr[3];
     call(c, DISABLE, c.pc + 8)
 }
 
 fn count<const REG: usize>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let pair = m.ram(c.gpr[31].wrapping_add(0x160), 2)?;
+    queue_count::<31, REG>(c, m)
+}
+
+// Speaker commands keep the controller in r31, connection setup in r29.
+pub(super) fn queue_count<const CTRL: usize, const REG: usize>(
+    c: &mut Cpu,
+    m: &mut Mem,
+) -> Option<u32> {
+    let pair = m.ram(c.gpr[CTRL].wrapping_add(0x160), 2)?;
     let tail = u32::from(pair[0]);
     let delta = u32::from(pair[1]).wrapping_sub(tail);
     let signed = delta as i8 as i32;
@@ -223,7 +232,14 @@ fn reserve(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 fn room<const REG: usize>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let capacity = word(m, c.gpr[31].wrapping_add(0x168))?;
+    queue_room::<31, REG>(c, m)
+}
+
+pub(super) fn queue_room<const CTRL: usize, const REG: usize>(
+    c: &mut Cpu,
+    m: &mut Mem,
+) -> Option<u32> {
+    let capacity = word(m, c.gpr[CTRL].wrapping_add(0x168))?;
     let limit = capacity.wrapping_sub(1);
     let used = c.gpr[REG];
     c.gpr[3] = capacity;
@@ -259,7 +275,14 @@ impl QueueSlot {
 }
 
 fn transfer<const SOURCE: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let slot = QueueSlot::read(m, c.gpr[31])?;
+    queue_transfer::<31, SOURCE>(c, m)
+}
+
+pub(super) fn queue_transfer<const CTRL: usize, const SOURCE: u32>(
+    c: &mut Cpu,
+    m: &mut Mem,
+) -> Option<u32> {
+    let slot = QueueSlot::read(m, c.gpr[CTRL])?;
     c.gpr[0] = slot.offset;
     c.gpr[3] = slot.destination;
     c.gpr[4] = if SOURCE == 0 {
@@ -272,7 +295,14 @@ fn transfer<const SOURCE: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 fn advance(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let control = c.gpr[31];
+    queue_advance::<31, 30>(c, m)
+}
+
+pub(super) fn queue_advance<const CTRL: usize, const TOKEN: usize>(
+    c: &mut Cpu,
+    m: &mut Mem,
+) -> Option<u32> {
+    let control = c.gpr[CTRL];
     let address = control.wrapping_add(0x161);
     let head = m.ram(address, 1)?[0] as i8 as i32 as u32;
     let limit = word(m, control.wrapping_add(0x168))?.wrapping_sub(1);
@@ -283,7 +313,7 @@ fn advance(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let next = head.wrapping_add(1) & !mask;
     m.write_u8(address, next as u8).unwrap();
     c.gpr[0] = next;
-    c.gpr[3] = c.gpr[30];
+    c.gpr[3] = c.gpr[TOKEN];
     c.gpr[4..7].copy_from_slice(&[mask, delta, head]);
     c.xer = (c.xer & !XER_CA) | (mask & XER_CA);
     call(c, RESTORE, c.pc + 52)
