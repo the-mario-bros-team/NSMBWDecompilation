@@ -2463,6 +2463,81 @@ mod tests {
     }
 
     #[test]
+    fn matrix_loads_preserve_bits_epochs_and_dirty_locals() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let mut words: [u32; 12] = core::array::from_fn(|i| i as u32);
+        words[4] = 0x8000_0000;
+        words[11] = 0xffc1_2345;
+        with_guest_memory(&mut mem, || unsafe {
+            for addr in [0x8000_0ffd, 0x9000_0ffd, 0xc000_0ffd] {
+                words.store(addr);
+                let start = (ACCESSES.get(), guest_epoch());
+                let mut values = [0.0f32; 12];
+                values.load(addr);
+                assert_eq!(values.map(f32::to_bits), words);
+                assert_eq!(ACCESSES.get() - start.0, 12);
+                let epochs = if addr == 0xc000_0ffd { 12 } else { 0 };
+                assert_eq!(guest_epoch().wrapping_sub(start.1), epochs);
+            }
+            let mut local = GuestLocal::new(0u32);
+            let slot = local.as_mut_ptr() as usize;
+            *local = 42;
+            let mut result = [0u32; 12];
+            result.load(slot - 16);
+            assert_eq!(result[4], 42);
+            assert!(!HAS_DIRTY_LOCALS.get());
+        });
+    }
+
+    #[test]
+    fn matrix_loads_preserve_polling_and_partial_faults() {
+        let mut runtime = TestRuntime(Mem::new(Box::new(NullMmio)));
+        with_guest_runtime(&mut runtime, || unsafe {
+            let epoch = guest_epoch();
+            [0u32; 12].load(0x8000_0100);
+            assert_eq!(guest_epoch().wrapping_sub(epoch), 12);
+            let mut mem = Mem::new(Box::new(NullMmio));
+            with_guest_memory(&mut mem, || {
+                for (addr, limit) in [(0x817f_fff4, 0), (0x8000_0100, RUNAWAY_LIMIT - 3)] {
+                    ACCESSES.set(limit);
+                    let mut words = [7u32; 12];
+                    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        words.load(addr);
+                    }));
+                    assert!(result.is_err());
+                    assert_eq!(words[..3], [0; 3]);
+                    assert_eq!(words[3..], [7; 9]);
+                }
+            });
+        });
+    }
+
+    #[test]
+    fn matrix_concat_reads_both_operands_before_overlapping_stores() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let a = 0x8000_0101;
+        let b = 0x9000_0ff5;
+        with_guest_memory(&mut mem, || unsafe {
+            write_f32(0x8042_95a0, 0.0);
+            write_f32(0x8042_95a4, 1.0);
+            for out in [a, b, a + 4] {
+                [1f32, 0., 0., 2., 0., 2., 0., 3., 0., 0., 3., 4.].store(a);
+                [1f32, 2., 3., 4., 5., 6., 7., 8., 9., 10., 11., 12.].store(b);
+                let start = (ACCESSES.get(), guest_epoch());
+                crate::runtime::dvd::psmtx_concat(a, b, out);
+                assert_eq!(ACCESSES.get() - start.0, 38);
+                assert_eq!(guest_epoch().wrapping_sub(start.1), 12);
+                let mut product = [0f32; 12];
+                product.load(out);
+                assert_eq!(
+                    product,
+                    [1., 2., 3., 6., 10., 12., 14., 19., 27., 30., 33., 40.]
+                );
+            }
+        });
+    }
+
+    #[test]
     fn word_arrays_preserve_bytes_counters_and_dirty_pages() {
         let mut mem = Mem::new(Box::new(NullMmio));
         mem.track_writes();

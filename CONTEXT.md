@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: `local/v38-verification` only, cached array reads in `src/platform.rs` and the two input matrices and product in `src/runtime/dvd.rs` (`psmtx_concat`).
+- Codex, since 2026-12-30: `local/v38-verification` only, `direct_sdk.rs` and its GKI interrupt masks, message queue, OS interrupt dispatch and WPAD management blocks in `crates/hle-os/src/direct_sdk/`. Also the word-only `guest_call` experiment in `src/platform.rs`. No changes to `native-hooks` or nested body policy.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -534,6 +534,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, matrix transfer experiment.**
+  - Kept the scalar implementation of `psmtx_concat` at `a5b1b906`.
+    A prototype batched cached RAM reads after the first loan and
+    reused the array store for twelve results. In 35 paired synthetic
+    batches of 30,000 calls the median dropped from 264 to 139 ns per
+    call. All 2,560 differential cases matched, including 768 faults.
+  - Linux release, strict SDK, identical seed, muted and unpaced.
+    Standard 1-1 emulation seconds for the scalar code were 75.31,
+    71.03 and 74.14 (median 74.14). The prototype took 83.08, 80.76
+    and 84.31 (median 83.08). Four-player took 153.92 and 151.52
+    respectively. Host load varied. The full standard replay showed no
+    reliable gain, so the prototype was dropped. Both builds matched all
+    RAM and GX pairs, player samples, guest steps, nested calls, draws
+    and vertices, with zero interpreter fallback and no skipped fields.
+  - Three regression tests cover overlapping output, float payloads,
+    dirty locals, charged reads, access limits and partial bank faults.
+    The 9,814 guest-memory tests passed with the retained implementation.
+  - After removing the 107 selectors from the recordings, the inferred
+    GKI mask pair had three multistep variants covering 40,840,758 and
+    61,715,682 instructions. GKI message send had 15, OS interrupt
+    dispatch 38 and WPAD management 101. Inspect device and polling
+    boundaries before changing any of these paths.
 - **2026-12-30, Codex, checked E1 SDK operations.**
   - Added 17 signed division, 28 streaming LZ, 30 mutex and seven context
     blocks. The Rust records for signs, copy state, lock links, priorities
