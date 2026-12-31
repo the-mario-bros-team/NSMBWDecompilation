@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: `local/v38-verification` only, measuring profile-guided Linux builds of the 279 checked SDK blocks. No edits to `native-hooks` or nested body policy.
+- Codex, since 2026-12-30: `local/v38-verification` only, checked E1 callback frames and member descriptors, scheduler and wake records, IPC completion, GKI pools and AX ring buffers in `crates/hle-os/src/direct_sdk/` with registration in `direct_sdk.rs`. Measure cached lookups in `crates/guest-cpu/src/blocks.rs` and call overhead in `src/platform.rs`. Read-only native ownership review. No changes to `native-hooks` or nested body policy.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -88,7 +88,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
   SDK routines and data structures still depend on guest state. The
-  default launcher is unchanged.
+  default launcher is unchanged. The 279-block trained candidate
+  matched both recordings but lost both standard timing pairs
+  against the installed strict build. See the handoff below.
 
 - **Direct-mode compiled blocks (2026-12-30)** — opt in with
   `NSMBW_DIRECT_PROFILE`, `NSMBW_DIRECT_AOT` or `NSMBW_NO_INTERPRETER`.
@@ -536,6 +538,37 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, Linux profile-guided SDK release at `323f72a9`.**
+  - Used x86-64-v3 with panic unwinding. Trained in strict mode from
+    fields 3600 and 7600 for 240 and 360 additional fields. Both
+    sections matched their control instruction totals and nested calls.
+    The optimized binary matched all 13 and 73 RAM and GX pairs from
+    those snapshots. Only uninterrupted runs from boot count below.
+  - Muted headless 1-1 through field 9700, same save and inputs.
+    In run order the installed strict build took 50.3799 s, regular
+    51.0868 s, the strict candidate 68.4381 and 50.7434 s, regular
+    48.9839 s and installed strict 46.9550 s. The first candidate
+    spent 27.642 s on fields 0-3599 versus 17.232 s on the repeat.
+    The game thread spent 5.102 s queued on the first run and
+    0.399 s on the second. The difference explains only part of
+    the spread. The candidate lost both pairs against
+    each installed build. The untrained comparison below does not
+    establish an improvement over either installed release.
+    No binaries or launchers were replaced. The 5x target is 21.14 s.
+  - All six standard runs matched the 98 RAM and GX checkpoint
+    pairs and 423 player samples. The four-player candidate matched
+    111 pairs and 2,072 player samples through field 11000 in 93.43 s.
+    No skipped fields or changes to guest steps, nested calls, draws
+    or vertex totals. Both strict routes used zero interpretation.
+    For the next comparison, train from boot like the installed
+    strict release and repeat with the same training on both sides.
+  - Of the remaining standard generated instructions, the multiword
+    blocks in the three common, execute and draw callback ranges
+    accounted for 50,069,356, 26,673,738 and 26,673,738. The same
+    ranges accounted for 57,340,042, 30,343,992 and 30,343,992 with
+    four players. Keep the existing exclusions for calls that can
+    sleep. Check argument transfers inside each block without moving
+    any call, interrupt poll or scheduler boundary.
 - **2026-12-30, Codex, checked dispatch and SDK queue records.**
   - Added 72 checked E1 blocks. Fourteen handle ACL queue fields,
     29 handle GKI buffer allocation and release, six read mailboxes
