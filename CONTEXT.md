@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. HCI event packets, command queues and initialization in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/bt_hci*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  5,397 and 5,455 native blocks respectively for parts
+  5,541 and 5,599 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -114,9 +113,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   Bluetooth controller reset, device records, HCI buffer and version
   replies, local features, vendor commands, event delivery, discovery,
   scan settings, remote names, power mode changes, service registration,
-  service access, connection callbacks, IPC submission and vectors.
-  Native helpers handled 1,505,677,936 standard and 2,151,105,555
-  four-player instructions. The remaining 347,457,988 and 512,016,423 ran in
+  service access, connection callbacks, HCI event dispatch, command
+  queues and replies, GAP setup, IPC submission and vectors.
+  Native helpers handled 1,510,064,460 standard and 2,156,121,590
+  four-player instructions. The remaining 343,071,464 and 507,000,388 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -571,6 +571,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 controller event and command queues.**
+  - Added 144 checked blocks for HCI events, command queues, status
+    and completion replies, controller initialization and GAP callbacks.
+    Both recordings retain 49 generated single steps in
+    0x8020A6C0..0x8020CFE8. Rust records hold packet header fields,
+    mode changes and command copy offsets. Shared packets and callback
+    tables remain in guest RAM.
+  - Each route matched 9,216 CPU comparisons and rejected 21,952
+    single-bit changes. Four standalone tests check saved packet offsets,
+    credit ordering, overlapping addresses and late faults. Passed 667
+    SDK tests including eight new tests, 25 CPU, 19 memory, 1,063 OS,
+    two optional OS, 149 hardware, 179 GX and five optional GX tests.
+    SDK formatting, documentation lint (286 files) and whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 4,386,524 and 5,016,035 instructions.
+    Other routes are unverified. No installation.
+  - Next check 165 controller command builder and HID blocks in
+    0x8020CFE8..0x80211000. The routes share 151. Remaining recorded
+    multi-instruction addresses include 1,058 standard and 1,127
+    four-player in src/runtime/bt.rs and 966 in src/runtime/os.rs
+    on each route. These counts do not cover unrecorded paths.
 - **2026-12-31, Codex, E1 Bluetooth access and connection events.**
   - Added 164 checked blocks for service searches, access requests,
     device procedures, connection results, remote names and clock offsets.
