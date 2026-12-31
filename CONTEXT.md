@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. System configuration reload, parsing and item reads in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/config*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  1,806 and 1,812 native blocks respectively for parts
+  1,997 and 2,003 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
@@ -92,10 +91,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   service, auxiliary banks, frame callbacks, interrupts, command lists,
   DSP mailbox, task and interrupt handling, output setup,
   remote audio cursors, studio channels, voice
-  pools and priority lists,
+  pools and priority lists, system configuration reloads and lookups,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,422,759,560 standard and 2,026,400,782
-  four-player instructions. The remaining 430,376,364 and 636,721,196 ran in
+  Native helpers handled 1,425,662,049 standard and 2,029,685,771
+  four-player instructions. The remaining 427,473,875 and 633,436,207 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -550,6 +549,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 system configuration.**
+  - Converted all 191 recorded multi-instruction blocks across 27
+    configuration routines. Both profiles retain 14 single-instruction
+    entries in 0x801DB840..0x801DD6D0. Unrecorded paths remain unverified.
+    Rust owns the file parameters, directory metadata, item header and
+    copy arguments for one block. Completion callbacks reread the active
+    file and capacity. A mirrored header store can change the slot before
+    the first open, and a descriptor write can change the saved return PC.
+  - Each recording passed 12,224 CPU comparisons and 29,024 single-bit
+    rejections. Seven standalone tests cover lengths, callbacks, mirrored
+    writes, array sizes, partial records, signed offsets and publication.
+    Passed 25 CPU, 19 memory, 149 hardware, 698 OS and both optional OS
+    tests. The 302 SDK tests include 13 new tests. SDK formatting,
+    documentation lint (99 files) and whitespace passed.
+  - Muted strict E1 release with 16,630 local variants matched all 98
+    standard and 111 four-player RAM and GX checkpoint pairs, 423 and
+    2,072 player samples, steps, nested calls, disabled bodies, draws
+    and vertices per field. No skips or interpreted instructions.
+    Configuration handlers replaced 2,902,489 and 3,284,989 generated
+    instructions respectively. No installation. Performance paused.
+  - Next check 182 shared multi-instruction blocks in 23 NAND routines,
+    including open, read and close callbacks, paths and file records.
 - **2026-12-31, Codex, E1 DSP mailboxes, tasks and interrupt handling.**
   - Converted 74 shared multi-instruction blocks in 11 DSP routines.
     Each recording retains 24 single-instruction entries between
