@@ -37,6 +37,7 @@ The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is fi
 claims are released. Still held:
 
 - Codex, since 2026-12-30: `local/v38-verification` only, `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/` for E1 integer division, decompression, mutex and context blocks, plus the isolated dispatcher benchmarks. No changes to nested bodies or `native-hooks`.
+- Codex, since 2026-12-30: `local/v38-verification` only, cached array reads in `src/platform.rs` and the two input matrices and product in `src/runtime/dvd.rs` (`psmtx_concat`).
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
