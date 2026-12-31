@@ -12,6 +12,7 @@ mod buffers;
 mod callbacks;
 #[cfg(test)]
 mod checks;
+mod clock;
 mod context;
 mod copy;
 mod delay;
@@ -37,7 +38,7 @@ mod wpad;
 /// E1 copies, division, LZ, thread state, member calls and frames, audio, interrupt
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
 /// management, controller rings, thread wakeups and selection, audio tables,
-/// IPC vectors and callee-saved registers.
+/// IPC vectors, adjusted system time and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -51,6 +52,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| lz::select(pc, words))
         .or_else(|| mutex::select(pc, words))
         .or_else(|| context::select(pc, words))
+        .or_else(|| clock::select(pc, words))
         .or_else(|| gki::select(pc, words))
         .or_else(|| messages::select(pc, words))
         .or_else(|| interrupt::select(pc, words))

@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: `local/v38-verification` only. Measure scalar guest memory loans in `src/platform.rs` and check E1 system time in `crates/hle-os/src/direct_sdk/` and `direct_sdk.rs`. No launcher changes.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -78,22 +77,21 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-30)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. Both 1-1 routes used 402 blocks for parts
+  local E1 direct tables. Both 1-1 routes used 411 blocks for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, context restore, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD, register transfers, thread wakeups,
-  scheduler selection, AX voice tables and IPC vectors. Native helpers
-  handled 1,226,517,868 standard and 1,696,632,756 four-player
-  instructions. The remaining 626,618,056 and 966,489,222 ran in
+  scheduler selection, system clocks, AX voice tables and IPC vectors.
+  Native helpers handled 1,259,516,893 standard and 1,737,058,238
+  four-player instructions. The remaining 593,619,031 and 926,063,740 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
   SDK routines and data structures still depend on guest state. The
-  default launcher is unchanged. The 402-block release took 2.57%
-  less median emulation time than 341 blocks in two untrained pairs.
-  The 341-block build trained from boot split two comparisons with
-  the installed strict build. See the handoff for timings.
+  default launcher is unchanged. In two untrained standard pairs,
+  median emulation time rose 0.65% from 402 to 411 blocks. The
+  memory inlining experiment was discarded. See the handoff for timings.
 
 - **Direct-mode compiled blocks (2026-12-30)** — opt in with
   `NSMBW_DIRECT_PROFILE`, `NSMBW_DIRECT_AOT` or `NSMBW_NO_INTERPRETER`.
@@ -541,6 +539,58 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, E1 system clocks and memory loans.**
+  - Added nine checked clock blocks. A transient Rust offset record
+    reads the high and low halves from live RAM. The addition preserves
+    the final carry, including overflow of the high half. Both frames
+    check RAM before writes. The interrupt transitions remain calls.
+  - Time-base reads account for the tick phase of each retired
+    instruction. A high-half rollover returns to dispatch for the
+    original retry. Recording and playback leave timer reads on
+    the CPU path. The dispatcher still owns the clock and next PC.
+  - With each local profile the new tests checked 592 CPU states,
+    four late fault retries and 1,728 one-bit mutations. Passed all
+    seven focused tests and 121 SDK tests. Broader runs passed 25 CPU,
+    19 memory and 516 OS tests plus both optional OS checks. All 32
+    platform tests and 9,817 core tests passed. No new formatting
+    diagnostics. SDK documentation lint passed on 25 files.
+  - Strict unpaced release, same 16,630 local variants, isolated saves,
+    muted and headless from boot. Standard and four-player 1-1 matched
+    all 209 RAM and GX checkpoint pairs, 2,495 player samples, guest
+    steps, nested calls, draw counts and vertices. No skipped fields
+    or interpreted instructions. The helpers handled another 32,999,025
+    and 40,425,482 instructions respectively.
+  - Compared memory loans over 24 rotated synthetic runs. Allowing
+    the compiler to inline the first access after a runtime call
+    reduced median ns per access from 9.53 to 7.56 with one access,
+    5.34 to 4.72 with four and 4.73 to 4.55 with sixteen. These batches
+    won 24, 19 and 18 comparisons respectively. Long runs on a cached
+    loan had mixed results. The change did not alter the borrow rules.
+  - Initial release comparison without compiler training. Through
+    field 9700 the old and new builds took 111.2702 and 101.3019 s,
+    then 72.5668 new and 66.3644 s old. The busiest thread waited
+    5.12 and 15.13 s for CPU in the first pair and 0.72 and 0.35 s
+    in the second. Other compilation overlapped the first pair.
+    Through field 11000, four-player took 122.6245 s before and
+    124.9126 s after. Keep these timings separate from the installed
+    profile-guided release.
+  - Two more alternating standard pairs took 65.5500 s on the
+    control, 66.6834 and 66.7499 s on the candidate and 65.6617 s
+    on the control. The median rose 1.69%. All four had 43 fields
+    over 16.67 ms. These repeats have no CPU wait data. Reverted
+    the first-access inlining experiment and rebuilt the clocks alone.
+  - Clock-only untrained release in alternating order. Standard took
+    66.6148 s new, 65.8005 and 65.8353 s old, then 65.8767 s new.
+    Median rose from 65.8179 to 66.2457 s (0.65%). All four had
+    43 fields over 16.67 ms and 0.10 to 0.13 s of CPU wait on the
+    busiest thread. Four-player took 123.1208 s. Keep the clocks
+    opt-in for SDK coverage. No installation or speedup claim.
+    The 5x target remains 21.14 s.
+  - Next examine the live AX voice service and USB trace frames.
+    Inferred ranges account for 20,604,496 and 13,233,176 standard
+    instructions, 29,085,006 and 29,394,156 with four players.
+    For throughput, measure the cost of entering and leaving
+    `execute_direct` before attempting more scalar inlining.
 - **2026-12-30, Codex, E1 scheduler selection and AX voice tables.**
   - Added 32 scheduler blocks and 29 voice parameter blocks. The
     ready list shares the wakeup code's thread layout and frame restore.

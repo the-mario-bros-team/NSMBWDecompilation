@@ -1698,13 +1698,18 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles each match 402
+  tables. The standard and four-player 1-1 profiles each match 411
   blocks across audio, member dispatch, integer copies and division,
   streaming LZ, mutexes, context restore, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
   management, controller rings, events, callee-saved register transfers,
   wait queue wakeups, ready list selection, AX voice parameter
-  synchronization and IPC reply vectors. The ring size is read
+  synchronization, IPC reply vectors and system clocks. The clock
+  helpers read the offset after disabling interrupts and return to
+  the dispatcher before restoring them. Time-base samples account
+  for the tick phase of each read. A rollover returns to the poll
+  boundary before retrying. Recording or replaying timer values
+  leaves those reads to the original CPU handlers. The ring size is read
   after the output store. IPC reloads the vector table after adjusting
   each entry, even when that write overlaps the pointer. The thread
   scheduler returns to the dispatcher at each idle poll, interrupt
