@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. Heap lookup, initialization, allocation and recycling in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/heap*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,9 +78,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  1,491 and 1,497 native blocks respectively for parts
+  1,619 and 1,625 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
-  mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
+  heap lookup, registration, splitting and recycling, mutexes, CPU
+  and FPU contexts, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD management, reset, initialization, link
   events, speaker commands, sampling, calibration, user reports,
   status decoding, KPAD initialization and sampling callbacks,
@@ -91,8 +91,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   DSP and output setup, remote audio cursors, studio channels, voice
   pools and priority lists,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,416,868,648 standard and 2,019,843,236
-  four-player instructions. The remaining 436,267,276 and 643,278,742 ran in
+  Native helpers handled 1,417,016,107 standard and 2,019,943,555
+  four-player instructions. The remaining 436,119,817 and 643,178,423 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -547,6 +547,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 heap registration, lookup, splitting and recycling.**
+  - Covered all 128 recorded multi-instruction blocks in
+    `MEMiInitHeapHead` (39), `FindContainHeap_` (14), `MEMFindContainHeap`
+    (26), `AllocUsedBlockFromFreeBlock_` (31) and `RecycleRegion_` (18).
+    Six single-instruction entries remain in these ranges per recording.
+    Rust owns the search frame, heap head, links, block fields and
+    returned region within individual blocks. The lower and upper
+    bound checks, child calls and lock operations remain separate.
+  - Both profiles passed 8,192 CPU comparisons and 15,904 single-bit
+    rejections each. Seven standalone cases include exclusive upper
+    bounds, split thresholds, mirrored stack writes and late faults.
+    Passed 25 CPU, 19 memory, 149 hardware, 656 OS and both optional
+    OS tests. The 260 SDK tests include 12 new tests. SDK formatting,
+    documentation lint (82 files) and whitespace passed.
+  - The muted strict release with 16,630 local E1 variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs, 423
+    and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    The heap handlers replaced 147,459 and 100,319 generated instructions
+    respectively. No installation or playback check. Performance paused.
+  - Next check the 113 shared multi-instruction blocks across the
+    remaining 21 allocator, heap and list routines before 0x801D56E0.
+    The two DSP mailbox checks starting there belong to the next range.
 - **2026-12-31, Codex, E1 WPAD status and KPAD sampling.**
   - Converted all recorded multi-instruction blocks in the status
     decoder (22), `KPADInitEx` (31) and `KPADiSamplingCallback` (27).
