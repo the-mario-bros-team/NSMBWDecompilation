@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 2,179 and 2,185
+  tables. The standard and four-player 1-1 profiles match 2,232 and 2,238
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, heap registration, lookup, splitting and recycling,
   expandable and frame heap allocation, allocator descriptors, lists,
@@ -1722,7 +1722,13 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   mailbox transfers and interrupt handling,
   USB trace frames, device setup,
   transfers and completion, IPC submission and vectors, system clocks,
-  NAND and configuration. NAND paths stay in guest RAM. File callbacks
+  low-level DVD commands, NAND and configuration. DVD commands use a
+  separate cursor from their completion contexts. Read requests check
+  the tag, length and offset destinations before writing, including
+  changes to the command pointer or index through mirrored RAM. IOS
+  receives the final command address. Completion releases the slot
+  after the callback returns.
+  NAND paths stay in guest RAM. File callbacks
   check how each pending store affects the next file pointer, including
   through RAM mirrors, before changing memory. Error conversion copies
   one pair at a time and preserves loop and reporting boundaries.

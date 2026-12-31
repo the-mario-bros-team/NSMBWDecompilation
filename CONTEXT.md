@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. Low-level DVD command and completion records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/dvd*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  2,179 and 2,185 native blocks respectively for parts
+  2,232 and 2,238 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
@@ -94,9 +93,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   remote audio cursors, studio channels, voice
   pools and priority lists, system configuration reloads and lookups,
   NAND file requests, paths, callbacks and error conversion,
+  low-level DVD initialization, commands and completion,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,425,668,014 standard and 2,029,691,736
-  four-player instructions. The remaining 427,467,910 and 633,430,242 ran in
+  Native helpers handled 1,425,819,437 standard and 2,029,803,567
+  four-player instructions. The remaining 427,316,487 and 633,318,411 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -551,6 +551,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 low-level DVD commands.**
+  - Converted 53 recorded multi-instruction blocks in seven routines.
+    Both profiles retain three single-instruction entries in
+    0x801D1060..0x801D3870. Unrecorded paths remain unverified.
+    Rust owns the slot indices and addresses for each block. Read
+    submission checks each destination after accounting for earlier
+    stores through RAM mirrors. The command and completion rings wrap
+    separately. Callbacks reload from RAM after the last-read update.
+  - Each recording passed 3,392 CPU comparisons and 12,512 single-bit
+    rejections. Seven standalone tests cover context padding, independent
+    ring wraps, redirected writes, late faults, busy and corrupt slots,
+    callback order and invalid addresses. Passed 25 CPU, 19 memory,
+    149 hardware, 724 OS and both optional OS tests. The 328 SDK tests
+    include 12 new tests. SDK formatting, documentation lint (111 files)
+    and whitespace passed.
+  - Muted strict E1 release with 16,630 local variants matched 98
+    standard and 111 four-player RAM and GX checkpoint pairs, 423 and
+    2,072 player samples, steps, nested calls, disabled bodies, draws
+    and vertices per field. No skips or interpreted instructions.
+    DVD handlers replaced 151,423 and 111,831 generated instructions
+    respectively. No installation. Performance paused.
+  - Next check 223 shared multi-instruction blocks across 24 higher-level
+    DVD routines from 0x801CA650 to 0x801D1060, including file lookup,
+    read requests, state transitions, queue links and cancellation.
 - **2026-12-31, Codex, E1 NAND file operations.**
   - Converted 182 recorded multi-instruction blocks in 23 routines.
     Both profiles retain 22 single-instruction entries in
