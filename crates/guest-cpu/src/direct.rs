@@ -68,12 +68,12 @@ impl Bindings {
         }
     }
 
-    fn slot(&mut self, id: u64, slot: usize) -> &mut Option<Target> {
+    fn bind(&mut self, id: u64, slot: usize, target: Target) {
         if self.session != id {
             self.runs = vec![None; crate::blocks::SLOTS];
             self.session = id;
         }
-        &mut self.runs[slot]
+        self.runs[slot] = Some(target);
     }
 }
 
@@ -212,34 +212,19 @@ pub fn enabled() -> bool {
     ACTIVE.get()
 }
 
-/// Resolve only after the ordinary cache, stop and FPU checks. A patched
-/// instruction or a shorter block at a new hook must get a new decision.
-pub(crate) fn dispatch(
-    cpu: &mut Cpu,
-    mem: &mut Mem,
+// Only an unbound slot or single step needs a table lookup.
+fn resolve(
+    pc: u32,
     cache: Option<(&mut Bindings, usize)>,
     words: impl ExactSizeIterator<Item = u32> + Clone,
-    fallback: impl FnOnce(&mut Cpu, &mut Mem) -> Result<(), Stop>,
-) -> Result<(), Stop> {
-    let pc = cpu.pc;
-    let run = STATE.with_borrow_mut(|s| {
+) -> Result<Option<Target>, Stop> {
+    STATE.with_borrow_mut(|s| {
         let state = s.as_mut().unwrap();
-        if let Some(miss) = state.totals.first_miss {
-            return Err(Stop::Interpreter { pc: miss });
-        }
-        let binding = if state.code.is_empty() {
-            None
-        } else {
-            cache.map(|(bindings, slot)| bindings.slot(state.id, slot))
-        };
-        if let Some(&Some(run)) = binding.as_deref() {
-            return Ok(Some(run));
-        }
         if let Some(entries) = state.code.get(&pc) {
             for &(expected, target) in entries {
                 if expected.len() == words.len() && words.clone().eq(expected.iter().copied()) {
-                    if let Some(binding) = binding {
-                        *binding = Some(target);
+                    if let Some((bindings, slot)) = cache {
+                        bindings.bind(state.id, slot, target);
                     }
                     return Ok(Some(target));
                 }
@@ -250,7 +235,54 @@ pub(crate) fn dispatch(
             return Err(Stop::Interpreter { pc });
         }
         Ok(None)
+    })
+}
+
+fn record_interpreted(pc: u32, words: impl Iterator<Item = u32> + Clone, len: usize) {
+    STATE.with_borrow_mut(|s| {
+        let state = s.as_mut().unwrap();
+        state.totals.interpreted += len as u64;
+        if let Some(counts) = &mut state.counts {
+            let variants = counts.entry(pc).or_default();
+            for (seq, hits) in variants.iter_mut() {
+                if seq.len() == len && words.clone().take(len).eq(seq.iter().copied()) {
+                    *hits += 1;
+                    return;
+                }
+            }
+            variants.push((words.take(len).collect(), 1));
+        }
+    });
+}
+
+/// Resolve only after the ordinary cache, stop and FPU checks. A patched
+/// instruction or a shorter block at a new hook must get a new decision.
+pub(crate) fn dispatch(
+    cpu: &mut Cpu,
+    mem: &mut Mem,
+    cache: Option<(&mut Bindings, usize)>,
+    words: impl ExactSizeIterator<Item = u32> + Clone,
+    fallback: impl FnOnce(&mut Cpu, &mut Mem) -> Result<(), Stop>,
+) -> Result<(), Stop> {
+    let pc = cpu.pc;
+    // Check the latch even on a cache hit. Only non-strict sessions
+    // without any generated code can skip resolution altogether.
+    let session = STATE.with_borrow(|s| {
+        let state = s.as_ref().unwrap();
+        if let Some(miss) = state.totals.first_miss {
+            return Err(Stop::Interpreter { pc: miss });
+        }
+        Ok((state.strict || !state.code.is_empty()).then_some(state.id))
     })?;
+    let cached = match &cache {
+        Some((bindings, slot)) if session == Some(bindings.session) => bindings.runs[*slot],
+        _ => None,
+    };
+    let run = if cached.is_none() && session.is_some() {
+        resolve(pc, cache, words.clone())?
+    } else {
+        cached
+    };
     let result = match run {
         Some(target) => {
             if let Some(next) = target.native.and_then(|native| native(cpu, mem)) {
@@ -271,24 +303,11 @@ pub(crate) fn dispatch(
         Ok(()) => words.len(),
         Err(stop) => (stop.pc().wrapping_sub(pc) as usize / 4).min(words.len()),
     };
-    STATE.with_borrow_mut(|s| {
-        let state = s.as_mut().unwrap();
-        if run.is_some() {
-            state.totals.compiled += len as u64;
-        } else if len != 0 {
-            state.totals.interpreted += len as u64;
-            if let Some(counts) = &mut state.counts {
-                let variants = counts.entry(pc).or_default();
-                for (seq, hits) in variants.iter_mut() {
-                    if seq.len() == len && words.clone().take(len).eq(seq.iter().copied()) {
-                        *hits += 1;
-                        return;
-                    }
-                }
-                variants.push((words.take(len).collect(), 1));
-            }
-        }
-    });
+    if run.is_some() {
+        STATE.with_borrow_mut(|s| s.as_mut().unwrap().totals.compiled += len as u64);
+    } else if len != 0 {
+        record_interpreted(pc, words, len);
+    }
     result
 }
 
@@ -348,6 +367,52 @@ mod tests {
         m.write_u32(PC, ADD).unwrap();
         m.write_u32(PC + 4, BLR).unwrap();
         (c, m, Blocks::new(&[]))
+    }
+
+    #[test]
+    fn nested_strict_miss_stops_an_already_bound_block() {
+        let (mut c, mut m, mut blocks) = fixture();
+        let session = Session::start_with_native(&[CODE], false, true, |_, _| {
+            Some(|c, m| {
+                let mut nested = Cpu::new();
+                nested.pc = PC + 4;
+                assert_eq!(nested.step(m), Err(Stop::Interpreter { pc: PC + 4 }));
+                c.gpr[3] = c.gpr[3].wrapping_add(1);
+                Some(c.lr)
+            })
+        })
+        .unwrap();
+        assert_eq!(c.run_block(&mut m, &mut blocks), Ok((2, true)));
+        c.pc = PC;
+        assert_eq!(
+            c.run_block(&mut m, &mut blocks),
+            Err(Stop::Interpreter { pc: PC + 4 })
+        );
+        assert_eq!((blocks.built, c.pc, c.cycles, c.gpr[3]), (1, PC, 2, 1));
+        assert_eq!(session.native_instructions(), 2);
+        assert_eq!(session.totals().first_miss, Some(PC + 4));
+    }
+
+    #[test]
+    fn empty_sessions_respect_strict_mode_with_a_previously_bound_slot() {
+        let (mut c, mut m, mut blocks) = fixture();
+        let session = Session::start(&[CODE], false, true).unwrap();
+        c.run_block(&mut m, &mut blocks).unwrap();
+        drop(session);
+        c.pc = PC;
+        let strict = Session::start(&[], false, true).unwrap();
+        assert_eq!(
+            c.run_block(&mut m, &mut blocks),
+            Err(Stop::Interpreter { pc: PC })
+        );
+        assert_eq!(strict.totals().first_miss, Some(PC));
+        assert_eq!((c.pc, c.cycles, c.gpr[3]), (PC, 2, 1));
+        drop(strict);
+        let fallback = Session::start(&[], true, false).unwrap();
+        assert_eq!(c.run_block(&mut m, &mut blocks), Ok((2, true)));
+        assert_eq!(fallback.totals().interpreted, 2);
+        assert_eq!(fallback.totals().compiled, 0);
+        assert_eq!(blocks.built, 1);
     }
 
     #[test]

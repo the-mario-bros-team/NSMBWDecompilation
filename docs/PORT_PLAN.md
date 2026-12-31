@@ -1698,19 +1698,20 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles each match 207
+  tables. The standard and four-player 1-1 profiles each match 279
   blocks across audio, member dispatch, integer copies and division,
-  streaming LZ, mutexes, context restore, GKI critical sections and
-  message queues, interrupt dispatch, controller management and
-  callee-saved register transfers. Register transfers check every
-  instruction field through the return. The two profiles use 26 of
+  streaming LZ, mutexes, context restore, GKI critical sections,
+  buffer pools, message queues, alarms, interrupt dispatch, controller
+  management and callee-saved register transfers. Register transfers
+  check every instruction field through the return. The profiles use 26 of
   the 28 supported save and restore entries. Watched frames still
   receive one notification per store in address order. Each
   16-byte copy reads four words before writing any of them, even when
   the source and destination overlap through RAM mirrors. The helpers
-  read live big-endian fields at each call. Mutex, context, mailbox
-  and controller records only live for one block, so a scheduler call
-  or interrupt can change their contents before the next read.
+  read live big-endian fields at each call. Mutex, context, mailbox,
+  GKI buffer, ACL queue, alarm and controller records only live for
+  one block. A scheduler call or interrupt can change their contents
+  before the next read. Nineteen alarm variants still use generated code.
   A failed RAM check leaves the block for its compiled implementation.
   The CPU still polls at the same boundaries.
   The `native_sdk`, `compiled` and `interpreted` counters are

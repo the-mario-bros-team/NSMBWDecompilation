@@ -297,6 +297,13 @@ fn count_access() {
         ACCESSES.set(used + 1);
         return;
     }
+    check_access_limit();
+}
+
+#[cfg(feature = "guest-memory")]
+#[cold]
+#[inline(never)]
+fn check_access_limit() {
     // A frame guard can reenter the runtime during unwind. Only check
     // for a second panic at the limit, keeping the counter saturated.
     assert!(
@@ -378,8 +385,9 @@ fn with_guest_context<T>(context: GuestContext, f: impl FnOnce() -> T) -> T {
     })
 }
 
+// Keep the thread-local key visible to the optimizer at each scalar access.
 #[cfg(feature = "guest-memory")]
-#[inline]
+#[inline(always)]
 fn access_guest_memory<T>(
     addr: usize,
     write: bool,
@@ -2267,6 +2275,28 @@ mod tests {
             assert_eq!(ACCESSES.get(), RUNAWAY_LIMIT);
         });
         assert_eq!(outer.0.read_u32(at as u32), Ok(17));
+    }
+
+    #[test]
+    fn access_limit_stops_a_read_before_flushing_a_dirty_local() {
+        let mut runtime = TestRuntime(Mem::new(Box::new(NullMmio)));
+        let slot = with_guest_runtime(&mut runtime, || {
+            let mut local = GuestLocal::new(1u32);
+            let slot = local.as_mut_ptr() as usize;
+            *local = 2;
+            let epoch = guest_epoch();
+            ACCESSES.set(RUNAWAY_LIMIT);
+            let fault =
+                std::panic::catch_unwind(|| access_guest_memory(slot, false, Mem::read_u32))
+                    .unwrap_err();
+            let message = fault.downcast_ref::<String>().unwrap();
+            assert!(message.contains("Rust body ran away"));
+            assert_eq!(ACCESSES.get(), RUNAWAY_LIMIT);
+            assert_eq!(guest_epoch(), epoch);
+            assert!(HAS_DIRTY_LOCALS.get());
+            slot
+        });
+        assert_eq!(runtime.0.read_u32(slot as u32), Ok(1));
     }
 
     #[test]

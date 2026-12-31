@@ -6,6 +6,9 @@ use guest_cpu::{direct::Native, Cpu};
 use guest_mem::Mem;
 use std::cmp::Ordering;
 
+mod acl;
+mod alarms;
+mod buffers;
 mod context;
 mod copy;
 mod delay;
@@ -13,6 +16,7 @@ mod division;
 mod gki;
 mod interrupt;
 mod lz;
+mod mailbox;
 mod messages;
 mod mutex;
 mod ptmf;
@@ -24,7 +28,8 @@ mod wpad;
 ///
 /// # Original
 /// E1 copies, division, LZ, thread state, member dispatch, audio, interrupt
-/// selection, GKI messages, WPAD management and callee-saved registers.
+/// selection, GKI messages and buffers, ACL queues, alarms, WPAD
+/// management and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -41,6 +46,10 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| interrupt::select(pc, words))
         .or_else(|| wpad::select(pc, words))
         .or_else(|| registers::select(pc, words))
+        .or_else(|| acl::select(pc, words))
+        .or_else(|| buffers::select(pc, words))
+        .or_else(|| mailbox::select(pc, words))
+        .or_else(|| alarms::select(pc, words))
 }
 
 // CR0 contains LT, GT, EQ and a copy of XER's summary overflow bit.
