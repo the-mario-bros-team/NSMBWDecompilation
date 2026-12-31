@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. GX callbacks, display lists, sphere, matrices, viewport and metrics in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/gx_transform*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  3,193 and 3,199 native blocks respectively for parts
+  3,289 and 3,295 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
@@ -99,10 +98,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   formats, FIFOs, texture coordinates, pixel engine, dirty state,
   display copy, light vectors, channel colors, texture dimensions,
   texture objects, cache regions, uploads, indirect matrices, texture
-  blending, fog, pixel formats, depth and field masks,
+  blending, fog, pixel formats, depth and field masks, display lists,
+  sphere strips, projections, matrix uploads, viewport and metrics,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,427,870,229 standard and 2,031,975,188
-  four-player instructions. The remaining 425,265,695 and 631,146,790 ran in
+  Native helpers handled 1,427,887,231 standard and 2,031,992,190
+  four-player instructions. The remaining 425,248,693 and 631,129,788 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -557,6 +557,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 GX transforms and lists.**
+  - Converted the 96 remaining recorded multi-instruction blocks in
+    0x801C19F0..0x801CA650 across 21 routines. Both profiles still have
+    56 single steps in this range. The dispatcher binds native handlers
+    only to multi-instruction blocks. Other routes remain unverified.
+    Rust owns the list buffer description, saved lanes, sphere vertices,
+    matrix pairs and viewport fields during individual operations.
+    Shared state and guest-visible stack slots remain in RAM.
+  - Each recording passed 6,144 CPU comparisons and 25,728 single-bit
+    patch checks. Nine standalone tests cover aliases, faults, paired
+    writes, quantized fallback, viewport continuation, register saves
+    and counter reset. Passed 25 CPU, 19 memory, 149 hardware, 852 OS,
+    two optional OS, 179 GX and five optional GX tests. The 456 SDK
+    tests include 15 new tests. SDK formatting, documentation lint
+    (171 files) and whitespace passed.
+  - Muted strict E1 release with 16,630 local variants matched 98 standard
+    and 111 four-player RAM and GX checkpoint pairs, 423 and 2,072 player
+    samples, steps, nested calls, disabled bodies, draws and vertices per
+    field. No skips or interpreted instructions. The new handlers replaced
+    17,002 generated instructions on each route. No installation.
+  - Both profiles have 366 generated multi-instruction blocks across 26
+    routines in 0x801BBBD0..0x801C04D0. Next check the 86 retrace and
+    pre-retrace callback blocks before 0x801BC430, including the pending
+    register masks and the scan-out shadow. Other SDK families remain open.
 - **2026-12-31, Codex, E1 GX texture blending, fog and pixels.**
   - Converted 83 blocks in 29 routines. Neither recording has generated
     entries left in 0x801C81F0..0x801C90A0. Rust owns the stage, color

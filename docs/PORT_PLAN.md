@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 3,193 and 3,199
+  tables. The standard and four-player 1-1 profiles match 3,289 and 3,295
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, heap registration, lookup, splitting and recycling,
   expandable and frame heap allocation, allocator descriptors, lists,
@@ -1726,7 +1726,13 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   vertex descriptors, formats, command buffers, texture coordinates,
   pixel engine, dirty state, display copy, lighting, texture dimensions,
   texture objects, texture cache regions, indirect matrices, texture
-  blending, stage routing, fog, pixel settings, NAND and configuration.
+  blending, stage routing, fog, pixel settings, display lists, sphere
+  strips, projections, matrix uploads, viewport, metrics, NAND and
+  configuration. Paired matrix stores send the second lane four bytes
+  after the first. Normal matrices skip the translation column and send
+  the last component of each row as a scalar. Integer quantization
+  defers before the first command. Viewport submission keeps the
+  boundary between the first and last three coefficients.
   The color combiner reloads its alpha input after the color store in
   case the two addresses alias. Fog comparisons preserve FPSCR when an
   integer test replaces CR0. The frame restores the high lane of f31
