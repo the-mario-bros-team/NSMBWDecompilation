@@ -1,11 +1,16 @@
-//! E1 IPC reply vectors, as in src/runtime/bt.rs::ipc_reply_handler.
-//! Only the loop over RAM descriptors is handled here. Each invalidation
-//! call returns to dispatch before another descriptor or bound is read.
+//! E1 IPC request submission, vector preparation and reply vectors.
+//! Device calls, interrupt changes and cache maintenance return to dispatch.
 
 use super::{compare, store, word, Native};
 use guest_cpu::Cpu;
 use guest_mem::Mem;
 
+mod submit;
+#[cfg(test)]
+mod validation;
+mod vectors;
+
+const FLUSH: u32 = 0x801a_c470;
 const TABLE: u32 = 0x8022_44d0;
 const INIT: u32 = 0x8022_44e8;
 const FETCH: u32 = 0x8022_44f4;
@@ -27,9 +32,33 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (UPDATE, 7) => (0xab78_39ff_106b_1094, update::<false>),
         (ADVANCE, 7) => (0x24af_00a5_eb3a_54c4, bound::<true>),
         (CHECK, 5) => (0xac50_4a5e_bef8_ac24, bound::<false>),
-        _ => return None,
+        _ => return submit::select(pc, words).or_else(|| vectors::select(pc, words)),
     };
     (super::fingerprint(words) == expected).then_some(run)
+}
+
+fn call(cpu: &mut Cpu, target: u32, link: u32) -> Option<u32> {
+    cpu.lr = link;
+    cpu.calls += 1;
+    Some(target)
+}
+
+fn begin_frame(cpu: &mut Cpu, mem: &mut Mem) -> Option<()> {
+    let sp = cpu.gpr[1].wrapping_sub(32);
+    mem.ram(sp, 40)?;
+    mem.write_u32(sp, cpu.gpr[1]).unwrap();
+    mem.write_u32(sp + 36, cpu.lr).unwrap();
+    cpu.gpr[0] = cpu.lr;
+    cpu.gpr[1] = sp;
+    Some(())
+}
+
+fn end_frame(cpu: &mut Cpu, mem: &Mem) -> Option<u32> {
+    let lr = word(mem, cpu.gpr[1].wrapping_add(36))?;
+    cpu.gpr[0] = lr;
+    cpu.gpr[1] = cpu.gpr[1].wrapping_add(32);
+    cpu.lr = lr;
+    Some(lr & !3)
 }
 
 struct VectorCounts {

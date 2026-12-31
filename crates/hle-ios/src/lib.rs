@@ -121,6 +121,26 @@ enum Handle {
 #[derive(Clone, Copy)]
 struct Buf(u32, u32);
 
+/// A submission owns its five arguments. Held requests keep their address
+/// so device completion can still observe the live reply header.
+struct RequestHeader {
+    cmd: u32,
+    fd: i32,
+    arg: [u32; 5],
+}
+
+impl RequestHeader {
+    fn read(mem: &Mem, address: u32) -> Option<Self> {
+        let words: &[[u8; 4]; 8] = mem.ram(address, 32)?.as_chunks::<4>().0.try_into().ok()?;
+        let [cmd, _, fd, arg @ ..] = words.map(u32::from_be_bytes);
+        Some(Self {
+            cmd,
+            fd: fd as i32,
+            arg,
+        })
+    }
+}
+
 fn ioctl_vectors<const N: usize>(mem: &Mem, address: u32) -> Option<[Buf; N]> {
     if address == 0 {
         return None;
@@ -611,15 +631,12 @@ impl Ios {
     /// device holds it or the request is outside RAM.
     pub fn execute(&mut self, mem: &mut Mem, req: u32) -> bool {
         // Validate all five argument words before any device can change state.
-        if mem.ram(req, 0x20).is_none() {
+        let Some(header) = RequestHeader::read(mem, req) else {
             return false;
-        }
+        };
         self.recover_stm_hook(mem);
-        let cmd = rd32(mem, req);
-        let fd = rd32(mem, req + 8) as i32;
-        let arg: [u32; 5] = std::array::from_fn(|i| rd32(mem, req + 0xC + 4 * i as u32));
         self.note.clear();
-        let (what, result) = self.dispatch(mem, req, cmd, fd, arg);
+        let (what, result) = self.dispatch(mem, req, header);
         if self.trace {
             match result {
                 Some(r) => println!("  [ios] {what} -> {r}{}", self.note),
@@ -764,19 +781,18 @@ impl Ios {
             return;
         }
         self.stm_hook = self.held.iter().find_map(|(_, request)| {
-            let words = mem.ram(*request, 32)?.as_chunks::<4>().0;
-            let [cmd, _, fd, ioctl, _, _, out, len] = words else {
+            let RequestHeader {
+                cmd: CMD_IOCTL,
+                fd,
+                arg: [0x1000, _, _, event_out, len],
+            } = RequestHeader::read(mem, *request)?
+            else {
                 return None;
             };
-            let fd = u32::from_be_bytes(*fd) as usize;
-            if u32::from_be_bytes(*cmd) != CMD_IOCTL
-                || u32::from_be_bytes(*ioctl) != 0x1000
-                || !matches!(self.fds.get(fd), Some(Some(Handle::StmEventHook)))
-            {
+            if !matches!(self.fds.get(fd as usize), Some(Some(Handle::StmEventHook))) {
                 return None;
             }
-            let event_out = u32::from_be_bytes(*out);
-            Self::stm_event_output(mem, *request, Buf(event_out, u32::from_be_bytes(*len)))?;
+            Self::stm_event_output(mem, *request, Buf(event_out, len))?;
             Some(StmHook {
                 request: *request,
                 event_out,
@@ -866,9 +882,7 @@ impl Ios {
         &mut self,
         mem: &mut Mem,
         req: u32,
-        cmd: u32,
-        fd: i32,
-        arg: [u32; 5],
+        RequestHeader { cmd, fd, arg }: RequestHeader,
     ) -> (String, Option<i32>) {
         if cmd == CMD_OPEN {
             let Some(bytes) = mem
@@ -2938,6 +2952,40 @@ mod tests {
     use super::*;
     use guest_mem::NullMmio;
     use std::fs;
+
+    #[test]
+    fn request_and_vectors_outlive_their_big_endian_frame() {
+        let (request, [Buf(start, size)]) = {
+            let mut mem = Mem::new(Box::new(NullMmio));
+            let frame = 0x8000_1401;
+            let table = 0x8000_1603;
+            let words = [CMD_IOCTLV, 33, u32::MAX, 77, 1, 0, table, 99];
+            for (i, value) in words.into_iter().enumerate() {
+                mem.write_u32(frame + 4 * i as u32, value).unwrap();
+            }
+            mem.write_u32(table, 0x1234).unwrap();
+            mem.write_u32(table + 4, 72).unwrap();
+            let header = RequestHeader::read(&mem, frame | 0x4000_0000).unwrap();
+            let vectors = ioctl_vectors(&mem, header.arg[3]).unwrap();
+            mem.write_u32(frame, CMD_REPLY).unwrap();
+            mem.write_u32(table, 0).unwrap();
+            assert!(ioctl_vectors::<1>(&mem, table).is_none());
+            (header, vectors)
+        };
+        assert_eq!(request.cmd, CMD_IOCTLV);
+        assert_eq!(request.fd, -1);
+        assert_eq!(request.arg, [77, 1, 0, 0x8000_1603, 99]);
+        assert_eq!((start, size), (0x1234, 72));
+    }
+
+    #[test]
+    fn submission_requires_the_entire_header_in_ram() {
+        let mem = Mem::new(Box::new(NullMmio));
+        assert!(RequestHeader::read(&mem, 0x817f_ffe0).is_some());
+        for address in [0x817f_ffe1, 0xcc00_0000, u32::MAX] {
+            assert!(RequestHeader::read(&mem, address).is_none());
+        }
+    }
 
     pub(super) struct Fixture(pub(super) PathBuf);
 

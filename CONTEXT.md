@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. Checked E1 IPC submission and vector calls in `crates/hle-os/src/direct_sdk/` and owned IPC request headers in `crates/hle-ios/src/`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -78,14 +77,14 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. Both 1-1 routes used 514 blocks for parts
+  local E1 direct tables. Both 1-1 routes used 560 blocks for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD, register transfers, thread wakeups,
   scheduler selection, system clocks, AX voice tables and service,
-  USB logging frames and IPC vectors.
-  Native helpers handled 1,339,811,789 standard and 1,859,659,609
-  four-player instructions. The remaining 513,324,135 and 803,462,369 ran in
+  USB logging frames, IPC submission and vector handling.
+  Native helpers handled 1,356,515,796 standard and 1,898,263,969
+  four-player instructions. The remaining 496,620,128 and 764,858,009 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -540,6 +539,36 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 IPC submission and vector calls.**
+  - IOS decodes the submission header into an owned Rust record before
+    device dispatch. Legacy STM recovery shares the checked decoder.
+    The new tests drop the source RAM after capturing the header and
+    vector and reject truncated and device-backed submissions.
+    Held requests still use the live reply address.
+  - Added 25 checked submission blocks and 21 vector blocks. A queue
+    publication reloads the descriptor after all stores, including
+    through a RAM mirror. The wait, interrupt and device calls remain
+    separate. The vector loop reads the table again after a cache
+    call and the count after a pointer store. No descriptor survives
+    across a call in the direct path.
+  - Each reference passed 2,944 differential states, 23 fault retries
+    and 7,040 single-bit rejections. Passed 105 IOS, 149 hardware,
+    25 CPU, 19 memory and 542 OS tests plus both optional OS checks.
+    The 146 SDK tests include nine IPC tests. SDK documentation lint
+    passed on 33 files. IOS documentation diagnostics were unchanged.
+    Formatting and whitespace checks passed.
+  - Strict E1 release with 16,630 local variants, muted and headless
+    from boot. Standard and four-player 1-1 matched all 98 and 111
+    RAM and GX pairs, 423 and 2,072 player samples, steps, nested
+    calls, disabled bodies and per-field draws and vertices. No
+    skips or interpreted instructions. The additional SDK counts
+    were 16,704,007 and 38,604,360 respectively. No installation.
+  - The two inferred IPC ranges now have only one single-instruction
+    entry left in the recordings. Other SDK calls and device buffers
+    still use guest state. Next check the 27 recorded multi-instruction
+    blocks in `__wpadIsControllerDataChanged` and 17 in
+    `__wpadCalcControllerData`. Preserve the per-sample comparisons,
+    counter stores and changes across callbacks and interrupt calls.
 - **2026-12-31, Codex, E1 copy and context records.**
   - Paused performance work at the owner's request. No dispatch
     instrumentation retained. The current priorities are SDK replacement

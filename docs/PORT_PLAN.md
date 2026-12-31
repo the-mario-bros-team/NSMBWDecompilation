@@ -187,6 +187,13 @@ every function the game executes, and on random inputs for leaf functions.
 
 ### 2.4 IOS layer (`hle-ios`) — one boundary: the IPC registers at `0xCD000000`
 
+IOS decodes the first 32 bytes of each submission into an owned
+`RequestHeader` before dispatch. This includes the command, descriptor
+and five argument words. Legacy STM recovery uses the same decoder.
+Vector descriptors hold addresses and lengths, not copies of payloads.
+Deferred requests keep their guest address so the reply still updates
+the live header after the device completes.
+
 | Device | Behaviour |
 |---|---|
 | `/dev/di` | Disc reads, served from the extracted `files/` tree by mapping partition offsets back through `fst.bin`. |
@@ -1698,13 +1705,13 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles each match 514
+  tables. The standard and four-player 1-1 profiles each match 560
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, mutexes, CPU and FPU contexts, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
   management, controller rings, events, callee-saved register transfers,
   wait queue wakeups, ready list selection, AX voice parameter
-  synchronization and service, USB trace frames, IPC reply vectors
+  synchronization and service, USB trace frames, IPC submission and vectors
   and system clocks. AX service reads and writes one field at a time
   through live CPU and DSP pointers. A write can change the next
   source through a RAM mirror. If earlier stores could redirect the
@@ -1717,7 +1724,10 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   for the tick phase of each read. A rollover returns to the poll
   boundary before retrying. Recording or replaying timer values
   leaves those reads to the original CPU handlers. The ring size is read
-  after the output store. IPC reloads the vector table after adjusting
+  after the output store. IPC submission keeps the interrupt, wait,
+  profiling and device calls separate. Vector preparation reloads
+  the table after cache service and reads the count after storing
+  each pointer. Reply handling reloads the vector table after adjusting
   each entry, even when that write overlaps the pointer. The thread
   scheduler returns to the dispatcher at each idle poll, interrupt
   transition, switch callback and context transfer. AX rereads the
