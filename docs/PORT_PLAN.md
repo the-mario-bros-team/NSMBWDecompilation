@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 6,196 and 6,323
+  tables. The standard and four-player 1-1 profiles match 6,344 and 6,471
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ headers and tokens, matrix and vector math, ESP requests,
   heap registration, lookup, splitting and recycling,
@@ -1735,8 +1735,9 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   construction, HID device and channel setup, configuration and reports,
   L2CAP registration, channel state transitions, link events, packet
   scheduling, ACL receive and signaling commands, peer configuration,
-  RFCOMM registration, service discovery, GAP setup,
-  transfers and completion, IPC submission and vectors, system clocks,
+  RFCOMM registration, service discovery, service class lists, GAP setup,
+  transfers and completion, IPC initialization, replies, interrupts,
+  submission, vectors and IOS file requests, system clocks,
   DVD files, queues, drive state and low-level commands, GX initialization,
   vertex descriptors, formats, command buffers, texture coordinates,
   pixel engine, dirty state, display copy, lighting, texture dimensions,
@@ -1824,6 +1825,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   the frame. Service discovery copies each UUID as two pairs of words
   and a final word. Reload the used capacity after publishing an
   attribute pointer because the fields can overlap.
+  IPC register helpers validate the index before touching the hardware
+  bus, and interrupt acknowledgement validates the credit slot before
+  clearing the IRQ register. IOS file request initialization reloads
+  the request pointer after storing callback fields and validates all
+  destination addresses before committing so late faults remain retryable.
   Matrix operations keep the CPU's paired load and store checks. They
   read later rows after any earlier stores that can overlap those rows.
   Rotation restores the low lane from the saved double and the high

@@ -3058,4 +3058,4 @@ were promoted to high confidence and retain their verdicts.
 | Phase 2 v38 E1 L2CAP | Linux 2026-12-31 | Codex | Added 158 checked blocks with callback, channel event and frame records. Strict routes matched 209 checkpoint pairs at 5,915 and 6,023 native blocks. |
 | Phase 2 v38 E1 L2CAP packets | Linux 2026-12-31 | Codex | Added 141 checked blocks with window, completion, header and configuration records. Strict routes matched 209 checkpoint pairs at 6,047 and 6,164 native blocks. |
 | Phase 2 v38 E1 Bluetooth services | Linux 2026-12-31 | Codex | Added 159 checked blocks with signaling header, discovery and attribute records. Strict routes matched 209 checkpoint pairs at 6,196 and 6,323 native blocks. |
-| Phase 2 v38 E1 IOS requests | Linux 2026-12-31 | Codex | Holding service class lists, IPC replies and IOS file requests. |
+| Phase 2 v38 E1 IOS requests | Linux 2026-12-31 | Codex + Antigravity | Added 148 checked blocks with SDP service class lists, IPC arena/reply/interrupt handling and IOS file requests. Strict routes matched 209 checkpoint pairs at 6,344 and 6,471 native blocks. |

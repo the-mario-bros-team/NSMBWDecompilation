@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. Service class lists, IPC replies and IOS file requests in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/ios_requests*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  6,196 and 6,323 native blocks respectively for parts
+  6,344 and 6,471 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -118,10 +117,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   queues and replies, controller commands, HID channel setup,
   configuration and data callbacks, L2CAP service registration,
   channel and link events, packet scheduling, ACL receive, signaling
-  commands, peer configuration, RFCOMM, service discovery, GAP setup,
-  IPC submission and vectors.
-  Native helpers handled 1,518,599,234 standard and 2,191,949,747
-  four-player instructions. The remaining 334,536,690 and 471,172,231 ran in
+  commands, peer configuration, RFCOMM, service discovery, service
+  class lists, GAP setup, IPC initialization, replies, interrupts,
+  submission, vectors and IOS file requests.
+  Native helpers handled 1,530,174,705 standard and 2,219,475,678
+  four-player instructions. The remaining 322,961,219 and 443,646,300 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -576,6 +576,35 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex + Antigravity, E1 IOS requests.**
+  - Added 148 checked blocks in 0x802202D0..0x80225010 (20 SDP service
+    class list and registration blocks, 128 IPC initialization, reply,
+    interrupt and IOS open/close/read request blocks). Both standard
+    and four-player routes use all 148 and retain ten generated single
+    steps. Rust records hold IPC arena bounds and ring state while
+    shared request rings, callback pointers and hardware registers
+    remain on guest RAM and the existing MMIO bus.
+  - Both routes matched 9,472 CPU comparisons and rejected 23,136
+    single-bit changes. Standalone checks cover MMIO register index
+    bounds, interrupt credit validation before acknowledgement,
+    overlapping request pointers after callback stores, ring credit
+    sampling order and retryable late faults. Passed 708 SDK tests per
+    route including eight new tests, 25 CPU, 19 memory, 1,104 OS, two
+    optional OS, 149 hardware, 179 GX and five optional GX tests
+    (2,907 test executions). SDK formatting, documentation lint
+    (319 files) and whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 11,575,471 and 27,525,931 instructions.
+    Other routes are unverified. No installation.
+  - Next check 144 recorded multi-instruction blocks in
+    0x80225010..0x80226490 (IOS reads, ioctl/ioctlv requests, IOS heap
+    management and IPC profiling). Each route has 308 remaining
+    multi-instruction addresses mapped to src/runtime/bt.rs and 966 to
+    src/runtime/os.rs (8,757 standard and 8,802 four-player total across
+    all remaining files).
 - **2026-12-31, Codex, E1 Bluetooth services.**
   - Added 159 checked blocks in 0x80216AAC..0x802202D0. The standard
     route uses 149 and four-player uses all 159. Both retain two

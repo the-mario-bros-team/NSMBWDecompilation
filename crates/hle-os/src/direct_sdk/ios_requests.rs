@@ -1,0 +1,193 @@
+//! Checked E1 SDP setup, IPC replies and IOS file requests.
+use super::transport::{enter, finish, half};
+use super::wpad::call;
+use super::{branch, byte, pop, push, result, store, word, Cpu, Mem, Native};
+mod files;
+mod interrupt;
+mod ipc;
+mod sdp;
+#[cfg(test)]
+mod tests;
+const READ: u32 = 0x8022_4340;
+const WRITE: u32 = 0x8022_4350;
+const IRQ: u32 = 0x4000_0000;
+const INVALIDATE: u32 = 0x801a_c440;
+const RING: u32 = 0x803d_9e80;
+
+pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
+    let (expected, run): (u64, Native) = match (pc, words.len()) {
+        (0x8022_02d0, 15) => (0x1734_38be_fb65_9db7, sdp::sequence),
+        (0x8022_030c, 10) => (0x860d_73d0_80ee_4bf5, sdp::item),
+        (0x8022_0368, 3) => (0x0817_19aa_c73f_db8e, sdp::next),
+        (0x8022_0374, 6) => (0xc0e4_497a_da35_e2de, sdp::add::<false>),
+        (0x8022_038c, 7) => (0xef9a_2d8e_043f_56de, pop::<192, 29>),
+        (0x8022_03a8, 7) => (0x2462_9495_3b9a_0472, sdp::classes),
+        (0x8022_03c4, 4) => (0xeb4a_48f6_4a9b_0edb, sdp::groups),
+        (0x8022_04c0, 6) => (0x3179_a969_b9f5_ee3e, sdp::remaining),
+        (0x8022_04d8, 10) => (0x4b12_0786_a5c9_eeae, sdp::class),
+        (0x8022_0500, 5) => (0x80b9_223e_f427_135d, sdp::add::<true>),
+        (0x8022_0514, 4) => (0xfa52_2a18_9d11_b3ba, finish::<176>),
+        (0x8022_19d8, 13) => (0x46a6_f75a_baf5_b097, sdp::init),
+        (0x8022_1a0c, 22) => (0xc37f_c312_9ac8_9928, sdp::defaults),
+        (0x8022_1a64, 2) => (0x1fb6_3902_a378_bda0, sdp::ok::<0x8022_1a88>),
+        (0x8022_1a88, 8) => (0xe6e7_a81f_4b4b_1663, sdp::client),
+        (0x8022_1aa8, 2) => (0x1fb6_3902_a378_bda0, sdp::ok::<0x8022_1acc>),
+        (0x8022_1acc, 28) => (0x6ee2_97f5_9d2e_52ae, sdp::register),
+        (0x8022_1b3c, 2) => (0x1fb6_3502_a378_b6d4, sdp::ok::<0x8022_1b5c>),
+        (0x8022_1b5c, 7) => (0xedb9_05a6_9974_103e, pop::<32, 29>),
+        (0x8022_4244, 2) => (0x9f80_d693_b382_6828, sdp::sort),
+        (0x8022_42a0, 6) => (0xc27c_dd45_55db_048e, ipc::init),
+        (0x8022_42bc, 2) => (0x2590_1a71_cc51_f84b, ipc::cache),
+        (0x8022_42c4, 10) => (0xb012_dbc9_17bc_e12b, ipc::publish),
+        (0x8022_4340, 4) => (0x1f4c_a0e0_7c7b_a07b, ipc::read),
+        (0x8022_4350, 4) => (0x4d8a_c265_037b_31a6, ipc::write),
+        (0x8022_4360, 2) => (0xfd1c_1c31_fc6f_3a3d, ipc::get::<0x4ad8>),
+        (0x8022_4370, 2) => (0x9823_5dc2_0f9c_09d9, ipc::get::<0x4adc>),
+        (0x8022_4380, 2) => (0x5174_930e_9bee_5789, ipc::set),
+        (0x8022_4390, 2) => (0xc097_fdc0_8b9a_20c1, ipc::start_length),
+        (0x8022_4398, 4) => (0x0801_e147_8a13_12b5, scan::<5, true, 0x8022_43b4>),
+        (0x8022_439c, 3) => (0xa474_234f_fc14_c0a1, scan::<5, false, 0x8022_43b4>),
+        (0x8022_43a8, 3) => (0x8761_7d79_3807_e3c2, remaining::<0x8022_4398>),
+        (0x8022_43b4, 2) => (0x0502_3c0a_45db_231e, ipc::length),
+        (0x8022_43c0, 10) => (0x47d4_5e31_7218_9127, ipc::reply),
+        (0x8022_43e8, 2) => (0xd76c_28b6_4e41_1175, result::<true, 0x8022_45f8>),
+        (0x8022_43f0, 3) => (0x5e61_9cf4_ffe5_a966, ipc::message),
+        (0x8022_43fc, 4) => (0x6087_5b14_dc41_2d14, ipc::control::<4>),
+        (0x8022_440c, 6) => (0x9d57_e390_2e0f_17d0, ipc::invalidate),
+        (0x8022_4424, 3) => (0xfc79_1985_a309_1199, ipc::kind),
+        (0x8022_4434, 2) => (0x015d_b5d5_cbd4_0397, ipc::is_read),
+        (0x8022_4440, 2) => (0x54bb_909b_f9d6_a0d0, ipc::other),
+        (0x8022_444c, 3) => (0xaab1_991e_8357_aab2, ipc::buffer::<12, 0x8022_4460>),
+        (0x8022_4458, 2) => (0x98b2_c182_9245_7878, ipc::translate::<0x8022_4464>),
+        (0x8022_4464, 4) => (0x74f9_edb2_4277_223f, ipc::read_reply),
+        (0x8022_4474, 2) => (0xaa4e_24ec_c10b_478b, ipc::read_buffer),
+        (0x8022_4480, 3) => (0xdd25_96f6_674e_4cb6, ipc::buffer::<24, 0x8022_4494>),
+        (0x8022_448c, 2) => (0x98b2_c182_9245_7878, ipc::translate::<0x8022_4498>),
+        (0x8022_4494, 5) => (0x5057_d9bc_7fea_4f3f, ipc::ioctl::<true>),
+        (0x8022_4498, 4) => (0x9888_8dd7_65a1_04d7, ipc::ioctl::<false>),
+        (0x8022_44a8, 3) => (0x3865_2974_a405_ccba, ipc::output),
+        (0x8022_44b8, 3) => (0xdd25_96f6_674e_4cb6, ipc::buffer::<24, 0x8022_44cc>),
+        (0x8022_44c4, 2) => (0x99c4_6da3_e2d6_6658, ipc::vectors),
+        (0x8022_4548, 3) => (0x06f3_793f_6cfb_956c, ipc::waiting::<0x8022_457c>),
+        (0x8022_457c, 3) => (0x4ca8_aee9_83b2_80af, ipc::callback),
+        (0x8022_4588, 2) => (0x700c_a505_ffbf_a577, ipc::clear),
+        (0x8022_4590, 2) => (0x7006_f105_ffbb_baed, ipc::switch),
+        (0x8022_4598, 5) => (0x4cee_ebfe_d71a_eae7, ipc::invoke),
+        (0x8022_45ac, 2) => (0x700c_8105_ffbf_684b, ipc::clear),
+        (0x8022_45b4, 2) => (0x8165_fd28_f684_2b7b, ipc::restore),
+        (0x8022_45bc, 3) => (0x647f_3ea9_0477_5669, ipc::free),
+        (0x8022_45cc, 2) => (0x5375_2cc4_2971_5048, ipc::wake),
+        (0x8022_45d4, 2) => (0x9f27_3510_b2af_8c66, ipc::status),
+        (0x8022_45dc, 4) => (0xe69b_d0b6_2673_2b86, ipc::control::<8>),
+        (0x8022_45ec, 3) => (0xdcfa_7939_61b0_49b8, ipc::profile),
+        (0x8022_45f8, 8) => (0x89b0_6182_fe7c_8f06, pop::<736, 28>),
+        (0x8022_4620, 9) => (0xeec6_f760_fdc7_d33a, interrupt::begin),
+        (0x8022_4644, 3) => (0xb646_c011_b4b7_f2d7, interrupt::mask::<20, 0x8022_465c>),
+        (0x8022_4650, 3) => (0xf36e_2d31_1822_9078, interrupt::reply),
+        (0x8022_465c, 2) => (0x9f23_d910_b2ac_ba3b, ipc::status),
+        (0x8022_4664, 3) => (0xeab8_b793_db35_2406, interrupt::mask::<34, 0x8022_47b4>),
+        (0x8022_4670, 2) => (0x9f23_f510_b2ac_e9cf, ipc::status),
+        (0x8022_4678, 4) => (0x8544_3d2c_af60_2051, ipc::control::<2>),
+        (0x8022_4688, 6) => (0x0d0e_2465_f237_73e9, interrupt::ack),
+        (0x8022_46a0, 3) => (0xce52_35a1_14f1_8234, interrupt::credit),
+        (0x8022_46ac, 2) => (0x914f_2629_dcb4_23ea, interrupt::empty),
+        (0x8022_46b4, 3) => (0x06f3_853f_6cfb_a9d0, ipc::waiting::<0x8022_46f4>),
+        (0x8022_46f4, 6) => (0x3e03_cb61_35ae_09ee, interrupt::counts),
+        (0x8022_4714, 5) => (0xfca6_ee26_728e_c9d0, interrupt::same),
+        (0x8022_4728, 8) => (0x9b65_7427_b3fe_5962, interrupt::front),
+        (0x8022_4748, 3) => (0xaa41_615e_e5e5_1042, interrupt::pending),
+        (0x8022_4760, 3) => (0x259a_1305_c05e_1a87, interrupt::message),
+        (0x8022_476c, 14) => (0xc6d4_7e11_96d6_2c04, interrupt::advance),
+        (0x8022_47a4, 4) => (0x6a1e_3ef8_04df_2837, ipc::control::<1>),
+        (0x8022_47b4, 6) => (0x0280_b9c9_e958_a81e, pop::<16, 30>),
+        (0x8022_47d0, 10) => (0xcb7a_6bf2_f29d_f119, interrupt::init),
+        (0x8022_47f8, 3) => (0x5351_ed3a_00ce_7a53, interrupt::set),
+        (0x8022_4808, 3) => (0x6a43_ce6d_fc23_0bfd, interrupt::arena),
+        (0x8022_4814, 2) => (0x4e5b_a4ab_28b7_6f0b, interrupt::fits),
+        (0x8022_4824, 3) => (0x3c25_8b0d_e91d_1222, interrupt::heap),
+        (0x8022_4830, 3) => (0x6fd6_9d7f_2aac_a283, interrupt::publish),
+        (0x8022_483c, 4) => (0x8792_1336_a7e2_9f79, interrupt::handler),
+        (0x8022_484c, 2) => (0x1b2d_aaa4_0513_ac68, interrupt::unmask),
+        (0x8022_4854, 3) => (0x87c0_1dbc_63d9_cc7d, interrupt::enable),
+        (0x8022_4864, 3) => (0x2c39_63f3_0fcc_71de, interrupt::profile),
+        (0x8022_4870, 8) => (0xf5bc_f4c2_d6e3_c7d7, interrupt::done),
+        (0x8022_4b50, 5) => (0x1b38_8e07_115c_12cc, enter::<48, 0x802d_cd74>),
+        (0x8022_4b64, 7) => (0x2345_1b59_dfbe_bac8, files::async_args::<false>),
+        (0x8022_4b88, 4) => (0x2ccc_c2dd_fdb6_2b1e, files::allocate),
+        (0x8022_4b98, 3) => (0x0dad_9206_6fd2_3965, files::allocated::<0x8022_4bac>),
+        (0x8022_4bac, 11) => (0xb63f_b14b_b054_2f5b, files::init::<1, true, 0x8022_4c50>),
+        (0x8022_4bd8, 4) => (0xd83a_d437_dd58_1829, files::request::<0x8022_4bf0>),
+        (0x8022_4bf0, 3) => (0x1783_1270_936d_e500, files::path::<27>),
+        (0x8022_4c00, 4) => (0x3d1f_b210_9a20_e315, scan::<3, true, 0x8022_4c1c>),
+        (0x8022_4c04, 3) => (0x9fb9_8689_48f5_0a7b, scan::<3, false, 0x8022_4c1c>),
+        (0x8022_4c10, 3) => (0x8761_7d79_3807_e3c2, remaining::<0x8022_4c00>),
+        (0x8022_4c1c, 4) => (0x3143_a162_1dd8_4446, files::flush::<27>),
+        (0x8022_4c2c, 5) => (0x44c0_1ae1_f7d4_f117, files::args::<27, 0x8022_4c50>),
+        (0x8022_4c40, 3) => (0x1648_4113_31eb_6ec3, files::submit::<true>),
+        (0x8022_4c4c, 4) => (0x07fa_da5f_1e51_94f0, files::done::<0x802d_cdc0>),
+        (0x8022_4c5c, 4) => (0xc36b_dfc5_aa92_96ba, finish::<48>),
+        (0x8022_4c70, 12) => (0x7849_c874_e35c_af53, files::open),
+        (0x8022_4ca8, 4) => (0x2cc6_dedd_fdb1_ef04, files::allocate),
+        (0x8022_4cb8, 3) => (0x0dad_9206_6fd2_3965, files::allocated::<0x8022_4ccc>),
+        (0x8022_4ccc, 11) => (0x499a_3560_a981_b2a7, files::init::<1, false, 0x8022_4d70>),
+        (0x8022_4cf8, 4) => (0xd83a_d437_dd58_1829, files::request::<0x8022_4d10>),
+        (0x8022_4d10, 3) => (0x9eba_0250_bee5_6108, files::path::<28>),
+        (0x8022_4d20, 4) => (0x3d1f_b210_9a20_e315, scan::<3, true, 0x8022_4d3c>),
+        (0x8022_4d24, 3) => (0x9fb9_8689_48f5_0a7b, scan::<3, false, 0x8022_4d3c>),
+        (0x8022_4d30, 3) => (0x8761_7d79_3807_e3c2, remaining::<0x8022_4d20>),
+        (0x8022_4d3c, 4) => (0xf9e3_c039_e427_a08c, files::flush::<28>),
+        (0x8022_4d4c, 5) => (0x8da0_2c6f_07a1_e1b2, files::args::<28, 0x8022_4d70>),
+        (0x8022_4d60, 3) => (0x85ff_ea99_b361_82cc, files::submit::<false>),
+        (0x8022_4d6c, 10) => (0x9cee_b319_6d48_2e62, pop::<32, 28>),
+        (0x8022_4da0, 13) => (0x3679_200c_6f8b_eab6, files::close::<true>),
+        (0x8022_4ddc, 4) => (0x2cc2_d6dd_fdad_f895, files::allocate),
+        (0x8022_4dec, 3) => (0x0dad_9206_6fd2_3965, files::allocated::<0x8022_4e00>),
+        (0x8022_4e00, 11) => (0x4989_7700_283c_cf8a, files::init::<2, true, 0x8022_4e3c>),
+        (0x8022_4e2c, 3) => (0x165c_3913_31fc_0a35, files::submit::<true>),
+        (0x8022_4e38, 10) => (0x2397_678a_baf0_9b79, pop::<32, 28>),
+        (0x8022_4e60, 9) => (0xbbb7_4f71_9f91_ab15, files::close::<false>),
+        (0x8022_4e8c, 4) => (0x2cc2_86dd_fdad_70a5, files::allocate),
+        (0x8022_4e9c, 3) => (0x0dad_9206_6fd2_3965, files::allocated::<0x8022_4eb0>),
+        (0x8022_4eb0, 11) => (0x06e2_7b31_0200_805a, files::init::<2, false, 0x8022_4eec>),
+        (0x8022_4edc, 3) => (0x85fd_0a99_b35f_8355, files::submit::<false>),
+        (0x8022_4ee8, 8) => (0x5ab4_f110_b753_c86d, pop::<32, 30>),
+        (0x8022_4f10, 5) => (0x1d80_d207_134c_3ecc, enter::<48, 0x802d_cd70>),
+        (0x8022_4f24, 8) => (0xf9b3_dac5_c27f_f919, files::async_args::<true>),
+        (0x8022_4f4c, 4) => (0x2cbf_7edd_fdab_2d36, files::allocate),
+        (0x8022_4f5c, 3) => (0x0dad_9206_6fd2_3965, files::allocated::<0x8022_4f70>),
+        (0x8022_4f70, 11) => (0xe6ca_63b8_30e4_c2ea, files::init::<3, true, 0x8022_4ff4>),
+        (0x8022_4f9c, 4) => (0xd83a_d437_dd58_1829, files::request::<0x8022_4fb4>),
+        (0x8022_4fb4, 3) => (0x1216_ef29_87e3_ff6c, files::invalidate),
+        (0x8022_4fc0, 2) => (0x04b0_ccdd_c207_261f, files::null),
+        (0x8022_4fc8, 2) => (0xaf06_0ffe_3b8b_9ad0, files::address),
+        (0x8022_4fd4, 4) => (0x8ca9_c242_3602_ba3a, files::args::<0, 0x8022_4ff4>),
+        (0x8022_4fe4, 3) => (0x1658_e113_31f9_3ed6, files::submit::<true>),
+        (0x8022_4ff0, 4) => (0x08c7_6a5f_1eff_f004, files::done::<0x802d_cdbc>),
+        (0x8022_5000, 4) => (0xc36b_dfc5_aa92_96ba, finish::<48>),
+        _ => return None,
+    };
+    (super::fingerprint(words) == expected).then_some(run)
+}
+
+fn scan<const REG: usize, const ADVANCE: bool, const TARGET: u32>(
+    c: &mut Cpu,
+    m: &mut Mem,
+) -> Option<u32> {
+    let p = c.gpr[REG].wrapping_add(ADVANCE as u32);
+    let ch = byte(m, p)?;
+    c.gpr[REG] = p;
+    c.gpr[0] = ch;
+    branch(
+        c,
+        ch.cmp(&0),
+        ch == 0,
+        TARGET,
+        if ADVANCE { 16 } else { 12 },
+    )
+}
+
+fn remaining<const TARGET: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+    let n = c.gpr[4];
+    c.gpr[4] = n.wrapping_sub(1);
+    branch(c, (n as i32).cmp(&0), n != 0, TARGET, 12)
+}
