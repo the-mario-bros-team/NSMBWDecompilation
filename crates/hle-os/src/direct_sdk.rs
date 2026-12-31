@@ -68,6 +68,7 @@ mod vi;
 mod voice;
 mod wpad;
 mod wud;
+mod wud_events;
 
 /// Select by E1 PC, instruction count and fingerprint, including branches.
 ///
@@ -78,7 +79,7 @@ mod wud;
 /// management, calibration, user reports, controller reset, link events,
 /// speaker commands, connection setup, command transmission, status reports,
 /// WPAD reads, HID input, KPAD initialization and sampling, heap management, allocators and lists,
-/// controller rings, wireless device setup and callbacks, thread wakeups and
+/// controller rings, wireless setup, registration and HID events, thread wakeups and
 /// selection, audio tables, DSP tasks and mailboxes,
 /// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
 /// USB transfers and completion, system configuration, NAND, DVD files, queues,
@@ -133,6 +134,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| vi::select(pc, words))
         .or_else(|| wpad::select(pc, words))
         .or_else(|| wud::select(pc, words))
+        .or_else(|| wud_events::select(pc, words))
         .or_else(|| speaker::select(pc, words))
         .or_else(|| transport::select(pc, words))
         .or_else(|| controller::select(pc, words))

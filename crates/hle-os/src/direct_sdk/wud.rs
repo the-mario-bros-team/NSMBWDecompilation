@@ -12,13 +12,13 @@ mod stack;
 #[cfg(test)]
 mod tests;
 
-const STATE: u32 = 0x803a_3120;
-const STRINGS: u32 = 0x8034_5fb8;
-const MAIN: u32 = 0xe4;
-const EXTRA: u32 = 0x4a4;
-const STRIDE: u32 = 96;
-const DISABLE: u32 = 0x801b_1140;
-const RESTORE: u32 = 0x801b_1180;
+pub(super) const STATE: u32 = 0x803a_3120;
+pub(super) const STRINGS: u32 = 0x8034_5fb8;
+pub(super) const MAIN: u32 = 0xe4;
+pub(super) const EXTRA: u32 = 0x4a4;
+pub(super) const STRIDE: u32 = 96;
+pub(super) const DISABLE: u32 = 0x801b_1140;
+pub(super) const RESTORE: u32 = 0x801b_1180;
 
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (expected, run): (u64, Native) = match (pc, words.len()) {
@@ -212,19 +212,19 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     (super::fingerprint(words) == expected).then_some(run)
 }
 
-fn trace(c: &mut Cpu, label: u32, bytes: u32) -> Option<u32> {
+pub(super) fn trace(c: &mut Cpu, label: u32, bytes: u32) -> Option<u32> {
     c.gpr[3] = label;
     c.cr &= !(1 << 25);
     Some(c.pc + bytes)
 }
-fn repeat(c: &mut Cpu, target: u32, bytes: u32) -> Option<u32> {
+pub(super) fn repeat(c: &mut Cpu, target: u32, bytes: u32) -> Option<u32> {
     c.ctr = c.ctr.wrapping_sub(1);
     Some(if c.ctr == 0 { c.pc + bytes } else { target })
 }
 fn carry(c: &mut Cpu, set: bool) {
     c.xer = (c.xer & !XER_CA) | if set { XER_CA } else { 0 };
 }
-fn ticks_per_ms(m: &Mem) -> Option<u32> {
+pub(super) fn ticks_per_ms(m: &Mem) -> Option<u32> {
     let clock = word(m, 0x8000_00f8)?;
     Some(((u64::from(clock >> 2) * 0x1062_4dd3) >> 38) as u32)
 }
