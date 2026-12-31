@@ -32,6 +32,7 @@ mod dvd;
 mod esp;
 mod fpu;
 mod gki;
+mod gki_records;
 mod gx_control;
 mod gx_display;
 mod gx_fifo;
@@ -75,7 +76,7 @@ mod wud_events;
 /// # Original
 /// E1 copies, division, LZ headers and tokens, ESP requests, thread and
 /// context state, member calls, audio, interrupt
-/// selection, GKI messages and buffers, ACL queues, alarms, WPAD
+/// selection, GKI messages, buffer pools, queues and timers, ACL queues, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
 /// speaker commands, connection setup, command transmission, status reports,
 /// WPAD reads, HID input, KPAD initialization and sampling, heap management, allocators and lists,
@@ -127,6 +128,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| matrix::select(pc, words))
         .or_else(|| disc::select(pc, words))
         .or_else(|| gki::select(pc, words))
+        .or_else(|| gki_records::select(pc, words))
         .or_else(|| heap::select(pc, words))
         .or_else(|| allocator::select(pc, words))
         .or_else(|| messages::select(pc, words))

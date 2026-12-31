@@ -1705,13 +1705,13 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 4,181 and 4,215
+  tables. The standard and four-player 1-1 profiles match 4,297 and 4,331
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ headers and tokens, matrix and vector math, ESP requests,
   heap registration, lookup, splitting and recycling,
   expandable and frame heap allocation, allocator descriptors, lists,
   mutexes, CPU and FPU contexts, GKI critical sections,
-  buffer pools, message queues, alarms, interrupt dispatch, controller
+  buffer pools, message queues, timer lists, alarms, interrupt dispatch, controller
   management, reset, initialization, link events, connection setup,
   command transmission, speaker commands, calibration, user reports,
   controller rings, status decoding, report comparisons, recalibration,
@@ -1748,6 +1748,10 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   A device promotion reloads the list head after updating the forward
   link. Resolve overlapping stores before committing any link changes
   so a bad final pointer leaves the operation safe to retry.
+  GKI queues store payload addresses at both ends but link the
+  eight-byte headers internally. A dequeue clears the link before
+  returning ownership. Timer tails record a delay relative to the
+  previous tail while the list keeps the total delay.
   Matrix operations keep the CPU's paired load and store checks. They
   read later rows after any earlier stores that can overlap those rows.
   Rotation restores the low lane from the saved double and the high

@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. GKI pools, queues and timers in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/gki_records*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,12 +78,12 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  4,181 and 4,215 native blocks respectively for parts
+  4,297 and 4,331 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
-  and FPU contexts, GKI queues, events and buffer pools,
+  and FPU contexts, GKI queues, events, buffer pools and timer lists,
   alarms, interrupts, WPAD management, reset, initialization, link
   events, speaker commands, sampling, calibration, user reports,
   status decoding, channel selection, report queues, button filtering,
@@ -109,8 +108,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   framebuffer addresses, display configuration, flush and TV status,
   video encoder timing, serial transfers, signalling and gamma curves,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,452,081,113 standard and 2,071,400,357
-  four-player instructions. The remaining 401,054,811 and 591,721,621 ran in
+  Native helpers handled 1,454,922,292 standard and 2,074,737,977
+  four-player instructions. The remaining 398,213,632 and 588,384,001 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -565,6 +564,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 GKI pools, queues and timers.**
+  - Added 116 checked blocks shared by both routes. In
+    0x801F6AC0..0x801F8BC0 only 20 generated single steps remain on
+    each route. Rust records hold arena ranges, pool descriptors, free
+    block headers, queue updates and relative deadlines during each
+    operation. Shared storage and list ownership remain in guest RAM.
+  - Each recording matched 7,424 CPU comparisons and rejected 29,600
+    single-bit changes. Four standalone tests check late faults,
+    block ownership, relative deadlines and aligned stride rollover.
+    Passed 595 SDK tests including ten new ones, 25 CPU, 19 memory,
+    991 OS, two optional OS, 149 hardware, 179 GX and five optional GX
+    tests. SDK formatting, documentation lint (227 files) and
+    whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 2,841,179 and 3,337,620 instructions.
+    Other routes are unverified. No installation.
+  - Next check the 131 USB transport and callback blocks common to
+    both recordings in 0x801F8BC0..0x801F9E10. The wider inventory
+    still includes generated Bluetooth and OS routines. Recording
+    coverage alone cannot establish full SDK or memory independence.
 - **2026-12-31, Codex, E1 wireless events.**
   - Added 177 WUD blocks for command framing, device registration,
     list moves, stack callbacks and HID events. The standard route
