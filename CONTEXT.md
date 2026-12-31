@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: `local/v38-verification` only. Check E1 scheduler selection and AX voice parameter records in `crates/hle-os/src/direct_sdk/` with registration in `direct_sdk.rs`. No changes to installed binaries or native body policy.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -78,21 +77,22 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-30)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. Both 1-1 routes used 341 blocks for parts
+  local E1 direct tables. Both 1-1 routes used 402 blocks for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, context restore, GKI queues, events and buffer pools,
-  alarms, interrupts, WPAD, register transfers, thread wakeups and
-  IPC vectors. Native helpers handled 1,174,937,925 standard and
-  1,631,653,649 four-player instructions. The remaining 678,197,999
-  and 1,031,468,329 ran in generated blocks.
+  alarms, interrupts, WPAD, register transfers, thread wakeups,
+  scheduler selection, AX voice tables and IPC vectors. Native helpers
+  handled 1,226,517,868 standard and 1,696,632,756 four-player
+  instructions. The remaining 626,618,056 and 966,489,222 ran in
+  generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
   SDK routines and data structures still depend on guest state. The
-  default launcher is unchanged. The 341-block release took longer
-  than 309 blocks in both untrained standard replay comparisons.
-  After training from boot the 341-block build split two comparisons
-  with the installed strict build. See the handoff for timings.
+  default launcher is unchanged. The 402-block release took 2.57%
+  less median emulation time than 341 blocks in two untrained pairs.
+  The 341-block build trained from boot split two comparisons with
+  the installed strict build. See the handoff for timings.
 
 - **Direct-mode compiled blocks (2026-12-30)** — opt in with
   `NSMBW_DIRECT_PROFILE`, `NSMBW_DIRECT_AOT` or `NSMBW_NO_INTERPRETER`.
@@ -540,6 +540,60 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, E1 scheduler selection and AX voice tables.**
+  - Added 32 scheduler blocks and 29 voice parameter blocks. The
+    ready list shares the wakeup code's thread layout and frame restore.
+    Reading the saved frame now needs one RAM range check. The scheduler
+    preserves the old ready mask in the caller register and stores the
+    updated mask in RAM. Queue redirection through a RAM mirror declines
+    before any store. The idle loop still polls and dispatches interrupts.
+  - Voice cache operations read the current table and count on each
+    call. The channel cost record reads four indices from one checked
+    table. Cache service, callbacks and context switches still execute
+    separately. These transient records do not own guest storage.
+  - On each recording the new tests covered 3,904 synthetic states,
+    18 fault retries and 9,248 single-bit patch rejections. Passed 114
+    SDK tests with the standard profile, then 25 CPU, 19 memory, 509 OS
+    and two optional OS tests with the four-player profile. The SDK
+    directory passed formatting and documentation checks.
+  - In the isolated dispatch timing fixture the first comparison
+    reused state 2 from the previous thread switch instead of the
+    initial 0. Discarded that run. With fresh thread state and 16
+    alternating pairs of recorded visit counts, the initial native
+    helpers took 230.646 versus 221.881 ms compiled on standard input
+    and 281.787 versus 269.472 ms on four-player. With the frame and
+    table changes, native took 238.339 versus 239.546 ms compiled
+    (ten wins), and 279.087 versus 272.976 ms (one win). The four-player
+    fixture still costs more with the native path.
+  - Standard 1-1 through field 9700 from boot, untrained x86-64-v3
+    release, strict, muted, unpaced, same isolated save and 16,630
+    local variants. The 341-block controls took 67.4166 and 69.7597 s,
+    with the 402-block runs between them at 66.2434 and 67.4117 s.
+    Median emulation time fell from 68.5882 to 66.8275 s (2.57%).
+    The new runs both had 43 fields over 16.67 ms versus 43 and 44
+    on the controls. This compares untrained builds only.
+    On the busiest thread the controls waited 0.167 and 0.637 s
+    to run, the candidates 0.172 and 0.166 s. Four-player reached
+    field 11000 in 125.5713 s.
+  - All four standard runs matched 98 RAM and GX pairs and 423
+    player samples. Four-player matched 111 pairs and 2,072 samples.
+    Guest steps, nested calls, draws and vertex counts matched with
+    zero skipped fields and zero interpretation. The new helpers
+    handled another 51,579,943 and 64,979,107 instructions respectively.
+    Other routes still need separate verification. The installed
+    binaries and launchers are unchanged. The 21.14 s goal stays open.
+  - A separate sampled standard replay matched the same outputs and
+    work counters. Of 83.708 s sampled on the emulation thread,
+    14.832 s were exclusive to graphics verification in `Output::digest`.
+    The frontend records emulation time before that digest. Keep it
+    enabled for comparisons. The word load and store closures in
+    `access_guest_memory` used 5.002 and 2.835 s exclusive. Next measure
+    the cost of the runtime memory loan on these paths. Preserve access
+    charging, local invalidation, device reads and fault handling.
+  - Next SDK candidates by inferred range include `__OSGetSystemTime`
+    (23,379,825 standard and 28,301,200 four-player instructions)
+    and `__AXServiceVPB` (20,604,496 and 29,085,006). Keep time base
+    access, cache service and interrupt polling observable.
 - **2026-12-30, Codex, uninterrupted compiler training at 341 blocks.**
   - Used x86-64-v3, panic unwinding and the same 16,630 local variants
     as the installed strict release. Trained from boot through field

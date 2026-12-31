@@ -23,6 +23,7 @@ mod lz;
 mod mailbox;
 mod messages;
 mod mutex;
+mod parameters;
 mod ptmf;
 mod registers;
 mod samples;
@@ -35,7 +36,8 @@ mod wpad;
 /// # Original
 /// E1 copies, division, LZ, thread state, member calls and frames, audio, interrupt
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
-/// management, controller rings, thread wakeups, IPC vectors and callee-saved registers.
+/// management, controller rings, thread wakeups and selection, audio tables,
+/// IPC vectors and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -44,6 +46,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| ptmf::select(pc, words))
         .or_else(|| callbacks::select(pc, words))
         .or_else(|| voice::select(pc, words))
+        .or_else(|| parameters::select(pc, words))
         .or_else(|| division::select(pc, words))
         .or_else(|| lz::select(pc, words))
         .or_else(|| mutex::select(pc, words))

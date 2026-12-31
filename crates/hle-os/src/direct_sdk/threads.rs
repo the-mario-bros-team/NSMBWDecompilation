@@ -6,6 +6,8 @@ use super::{compare, store, word, Native};
 use guest_cpu::{Cpu, XER_CA};
 use guest_mem::Mem;
 
+mod scheduler;
+
 const WAKE: u32 = 0x801b_5d80;
 const BEGIN: u32 = 0x801b_5d9c;
 const POP: u32 = 0x801b_5db8;
@@ -38,7 +40,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (SCHEDULE, 2) => (0xe89a_b876_66ee_bdd8, schedule),
         (RESTORE, 2) => (0x6aaa_b53d_6a05_9eae, restore),
         (FINISH, 6) => (0x0280_b9c9_e958_a81e, finish),
-        _ => return None,
+        _ => return scheduler::select(pc, words),
     };
     (super::fingerprint(words) == expected).then_some(run)
 }
@@ -213,9 +215,12 @@ fn restore(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 
 fn finish(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let sp = cpu.gpr[1];
-    let lr = word(mem, sp.wrapping_add(20))?;
-    let r31 = word(mem, sp.wrapping_add(12))?;
-    let r30 = word(mem, sp.wrapping_add(8))?;
+    // The three saved words share one frame. Check it once and do
+    // not update registers until the entire restore is available.
+    let frame = mem.ram(sp.wrapping_add(8), 16)?;
+    let lr = u32::from_be_bytes(frame[12..16].try_into().unwrap());
+    let r31 = u32::from_be_bytes(frame[4..8].try_into().unwrap());
+    let r30 = u32::from_be_bytes(frame[..4].try_into().unwrap());
     cpu.gpr[0] = lr;
     cpu.gpr[1] = sp.wrapping_add(16);
     cpu.gpr[30] = r30;
