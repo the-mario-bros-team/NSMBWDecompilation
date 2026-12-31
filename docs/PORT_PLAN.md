@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 5,915 and 6,023
+  tables. The standard and four-player 1-1 profiles match 6,047 and 6,164
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ headers and tokens, matrix and vector math, ESP requests,
   heap registration, lookup, splitting and recycling,
@@ -1733,7 +1733,8 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   connection requests, service access and device procedure callbacks,
   HCI event dispatch, command queues, controller replies, command
   construction, HID device and channel setup, configuration and reports,
-  L2CAP registration, channel state transitions and link events, GAP setup,
+  L2CAP registration, channel state transitions, link events, packet
+  scheduling, ACL receive and signaling commands, GAP setup,
   transfers and completion, IPC submission and vectors, system clocks,
   DVD files, queues, drive state and low-level commands, GX initialization,
   vertex descriptors, formats, command buffers, texture coordinates,
@@ -1813,6 +1814,10 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   read. Resolve both reads against the pending length, offset and low
   byte stores before committing anything. Check physical overlap across
   RAM mirrors. A bad second address must leave the original frame intact.
+  Reload the global credit count after clearing the link load, including
+  when those fields alias. On receive, read the ACL length before advancing
+  the buffer offset and the channel header afterwards. The channel free
+  list spans two dispatch steps. Keep the live links between them.
   Matrix operations keep the CPU's paired load and store checks. They
   read later rows after any earlier stores that can overlap those rows.
   Rotation restores the low lane from the saved double and the high
