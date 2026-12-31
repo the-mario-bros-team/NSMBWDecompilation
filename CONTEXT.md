@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. HID host and ACL records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/bt_host*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  4,668 and 4,706 native blocks respectively for parts
+  4,815 and 4,865 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -109,10 +108,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   framebuffer addresses, display configuration, flush and TV status,
   video encoder timing, serial transfers, signalling and gamma curves,
   USB logging, host packets, setup, transfers and completion, Bluetooth
-  task and system events, device manager, HID host slots and reports,
+  task and system events, device manager, HID host requests, slots
+  and reports, ACL link setup, policy and feature callbacks,
   IPC submission and vectors.
-  Native helpers handled 1,491,767,537 standard and 2,132,653,394
-  four-player instructions. The remaining 361,368,387 and 530,468,584 ran in
+  Native helpers handled 1,501,283,520 standard and 2,146,560,383
+  four-player instructions. The remaining 351,852,404 and 516,561,595 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -567,6 +567,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 HID requests and ACL links.**
+  - Added 159 checked blocks for HID host requests, event routing,
+    device lookup, ACL link setup, policy and feature notifications.
+    Both routes use 147 and four-player adds 12. Only 13 single
+    steps remain generated on each route in 0x801FF5A0..0x80201514.
+    Rust records hold request fields, transitions, device settings,
+    handles and packet types. Shared slots remain in guest RAM.
+  - Matched 9,408 and 10,176 CPU comparisons and rejected 22,912 and
+    24,096 single-bit changes. Four standalone tests cover state
+    aliasing, overlapping feature bytes, byte order and late faults.
+    Passed 628 SDK tests including seven new tests, 25 CPU, 19 memory,
+    1,024 OS, two optional OS, 149 hardware, 179 GX and five optional
+    GX tests. SDK formatting, documentation lint (253 files) and
+    whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 9,515,983 and 13,906,989 instructions.
+    Other routes are unverified. No installation.
+  - Next check 84 controller database, reset and response blocks in
+    0x80201514..0x80203000 on both routes.
 - **2026-12-31, Codex, E1 Bluetooth devices and HID host.**
   - Added 134 checked blocks for device manager callbacks, link
     searches, HID slots, device opening, input and output reports.
