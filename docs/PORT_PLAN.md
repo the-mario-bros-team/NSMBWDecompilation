@@ -1698,13 +1698,20 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles each match 411
+  tables. The standard and four-player 1-1 profiles each match 469
   blocks across audio, member dispatch, integer copies and division,
   streaming LZ, mutexes, context restore, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
   management, controller rings, events, callee-saved register transfers,
   wait queue wakeups, ready list selection, AX voice parameter
-  synchronization, IPC reply vectors and system clocks. The clock
+  synchronization and service, USB trace frames, IPC reply vectors
+  and system clocks. AX service reads and writes one field at a time
+  through live CPU and DSP pointers. A write can change the next
+  source through a RAM mirror. If earlier stores could redirect the
+  clear pointer, the helper declines before writing. Each copy call
+  still returns to dispatch. USB samples its logging flag before
+  saving arguments, even with logging disabled. The floating-point
+  save and reporting paths remain separate. The clock
   helpers read the offset after disabling interrupts and return to
   the dispatcher before restoring them. Time-base samples account
   for the tick phase of each read. A rollover returns to the poll

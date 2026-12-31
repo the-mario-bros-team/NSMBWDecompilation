@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: `local/v38-verification` only. Measure `execute_direct` in `crates/hle-os/src/lib.rs` and check E1 USB trace and AX voice service blocks in `crates/hle-os/src/direct_sdk/` and `direct_sdk.rs`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -78,21 +77,22 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-30)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. Both 1-1 routes used 411 blocks for parts
+  local E1 direct tables. Both 1-1 routes used 469 blocks for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, context restore, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD, register transfers, thread wakeups,
-  scheduler selection, system clocks, AX voice tables and IPC vectors.
-  Native helpers handled 1,259,516,893 standard and 1,737,058,238
-  four-player instructions. The remaining 593,619,031 and 926,063,740 ran in
+  scheduler selection, system clocks, AX voice tables and service,
+  USB logging frames and IPC vectors.
+  Native helpers handled 1,293,354,565 standard and 1,795,537,400
+  four-player instructions. The remaining 559,781,359 and 867,584,578 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
   SDK routines and data structures still depend on guest state. The
   default launcher is unchanged. In two untrained standard pairs,
-  median emulation time rose 0.65% from 402 to 411 blocks. The
-  memory inlining experiment was discarded. See the handoff for timings.
+  median emulation time fell 1.00% from 411 to 469 blocks with
+  direct call inlining. See the handoff for timings.
 
 - **Direct-mode compiled blocks (2026-12-30)** — opt in with
   `NSMBW_DIRECT_PROFILE`, `NSMBW_DIRECT_AOT` or `NSMBW_NO_INTERPRETER`.
@@ -540,6 +540,55 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, E1 AX voice service, USB logging and direct calls.**
+  - Added 55 AX voice service blocks and three USB logging blocks.
+    The short-lived Rust records hold live CPU and DSP addresses and
+    the USB stack layout. Transfers preserve mirrored write order.
+    A possible change to the clear pointer declines before writing.
+    USB reads its logging flag before saving arguments. Floating-point
+    saves, reporting and AX copy calls remain dispatch boundaries.
+  - With each profile, the seven new tests exercised 3,712 differential
+    inputs, 10 late faults with retries and 10,272 one-bit changes.
+    Passed 95 focused tests, 128 SDK tests, 25 CPU, 19 memory, 523 OS
+    and both optional OS tests. SDK formatting and documentation lint
+    passed. No change in existing OS library diagnostics.
+  - Compared the full nested call with invoking the adapter alone.
+    Splitting integer and full frames, extracting the call and moving
+    fallback work out of line did not beat inlining just
+    `System::execute_direct`. With 12 rotating synthetic trials,
+    median nested integer time fell from 48.36 to 43.46 ns and full
+    adapter time from 62.46 to 57.53 ns. Both won all 12 trials.
+    Standalone dispatch regressed from 13.81 to 14.89 ns and 26.23
+    to 29.14 ns. Kept the single attribute after checking the replay.
+  - Untrained release on Linux, strict SDK mode with 16,630 local
+    variants, muted and unpaced from boot. The inlining change alone
+    took 66.1296 s before, 65.8844 and 65.7287 s after, 66.0358 s
+    before. Median standard emulation time fell 0.42%.
+    With both changes through field 9700 the times were 66.4471 s
+    before, 65.4258 and 66.1082 s after, 66.4195 s before. The median
+    fell from 66.4333 to 65.7670 s (1.00%). Both pairs improved,
+    by 1.54% and 0.47%. All eight runs had 43 fields over 16.67 ms.
+  - Through field 11000 one four-player comparison took 124.3419 s
+    before and 123.2080 s after. Fields over 16.67 ms fell from 3,018
+    to 2,795. A single comparison cannot establish a repeatable gain.
+    The busiest thread waited 0.11 to 0.14 s on standard and at most
+    0.30 s on four-player in the combined comparison.
+  - Both routes matched all 209 RAM and GX pairs, 2,495 player samples,
+    step counts, nested calls, disabled adapters and per-field draw
+    and vertex counts. No skipped fields or interpreted instructions.
+    The new helpers handled another 33,837,672 standard and 58,479,162
+    four-player instructions. After the standard comparison and cleanup,
+    a redundant summary could not reopen its logs. Recomputed the
+    medians from the recorded times and repeated the four-player checks.
+  - Next, measure how often the same-address guard handles child calls.
+    The two pane matrix and draw ranges still account for 25,117,948
+    and 17,272,545 standard instructions despite registered adapters.
+    This is inferred attribution, not proof of a fallback reason.
+    Keep the guard for self-forwarding wrappers. For SDK work, the
+    remaining multi-instruction copy blocks account for 12,293,262
+    standard and 23,186,677 four-player instructions by range.
+    Guest state and generated blocks remain. No installation or
+    comparison to a trained build. The 21.14 s target is still open.
 - **2026-12-30, Codex, E1 system clocks and memory loans.**
   - Added nine checked clock blocks. A transient Rust offset record
     reads the high and low halves from live RAM. The addition preserves

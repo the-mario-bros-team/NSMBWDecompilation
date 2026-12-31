@@ -28,7 +28,9 @@ mod parameters;
 mod ptmf;
 mod registers;
 mod samples;
+mod service;
 mod threads;
+mod usb;
 mod voice;
 mod wpad;
 
@@ -38,7 +40,8 @@ mod wpad;
 /// E1 copies, division, LZ, thread state, member calls and frames, audio, interrupt
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
 /// management, controller rings, thread wakeups and selection, audio tables,
-/// IPC vectors, adjusted system time and callee-saved registers.
+/// IPC vectors, adjusted system time, AX voice service, USB trace frames
+/// and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -48,6 +51,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| callbacks::select(pc, words))
         .or_else(|| voice::select(pc, words))
         .or_else(|| parameters::select(pc, words))
+        .or_else(|| service::select(pc, words))
         .or_else(|| division::select(pc, words))
         .or_else(|| lz::select(pc, words))
         .or_else(|| mutex::select(pc, words))
@@ -64,6 +68,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| alarms::select(pc, words))
         .or_else(|| samples::select(pc, words))
         .or_else(|| threads::select(pc, words))
+        .or_else(|| usb::select(pc, words))
         .or_else(|| ipc::select(pc, words))
 }
 

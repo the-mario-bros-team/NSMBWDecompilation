@@ -3898,6 +3898,7 @@ impl System {
         true
     }
 
+    #[inline(always)]
     fn execute_direct(&mut self, pc: u32, body: RegisteredBody, thread: u32) -> bool {
         self.direct.calls += 1;
         self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
