@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: `local/v38-verification` only. E1 thread wakeups, IPC reply vectors and controller ring transfers in `crates/hle-os/src/direct_sdk/` and registration in `direct_sdk.rs`. Keep scheduler and device calls separate. No changes to installed builds or native body policy.
+- Codex, since 2026-12-30: `local/v38-verification` only. Check E1 scheduler selection and AX voice parameter records in `crates/hle-os/src/direct_sdk/` with registration in `direct_sdk.rs`. Compare profile-guided builds from boot. No changes to installed binaries or native body policy.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -77,21 +77,21 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
-- **Direct SDK blocks (2026-12-30)** — `NSMBW_DIRECT_SDK=1` needs local
-  E1 direct tables. The 309 blocks observed on both 1-1 routes cover
-  parts of audio, member dispatch and argument frames, copies,
-  signed division, streaming LZ, mutexes, context restore, GKI messages,
-  buffers, events and critical sections, controller queues, alarms,
-  interrupt dispatch, WPAD and register transfers. Strict standard
-  and four-player runs used
-  1,146,767,654 and 1,567,697,143 native SDK instructions respectively.
+- **Direct SDK blocks (2026-12-30)** — `NSMBW_DIRECT_SDK=1` requires
+  local E1 direct tables. Both 1-1 routes used 341 blocks for parts
+  of audio, member calls, copies, signed division, streaming LZ,
+  mutexes, context restore, GKI queues, events and buffer pools,
+  alarms, interrupts, WPAD, register transfers, thread wakeups and
+  IPC vectors. Native helpers handled 1,174,937,925 standard and
+  1,631,653,649 four-player instructions. The remaining 678,197,999
+  and 1,031,468,329 ran in generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
   SDK routines and data structures still depend on guest state. The
-  default launcher is unchanged. The 279-block trained candidate
-  matched both recordings but lost both standard timing pairs
-  against the installed strict build. See the handoff below.
+  default launcher is unchanged. The 341-block release took longer
+  than 309 blocks in both untrained standard replay comparisons.
+  See the handoff below for timings and host load.
 
 - **Direct-mode compiled blocks (2026-12-30)** — opt in with
   `NSMBW_DIRECT_PROFILE`, `NSMBW_DIRECT_AOT` or `NSMBW_NO_INTERPRETER`.
@@ -539,6 +539,44 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-30, Codex, thread wakeup and transfer records.**
+  - Added 14 wakeup blocks, ten controller ring blocks and eight
+    IPC vector blocks. The Rust records hold only the fields for the
+    current operation. Thread selection, mask changes, cache service
+    and devices remain separate. A store through the old queue tail
+    that could redirect the next pointer declines before any write.
+    The IPC code checks where a partial pointer store will redirect
+    the next read, including through RAM mirrors.
+  - With each local recording the new tests compared 2,048 states
+    and 13 late faults against single stepping, including a retry
+    after every fault. All 106 SDK tests passed with the standard
+    input. Four-player passed 25 CPU, 19 memory, 501 OS tests and
+    the two optional OS tests. No skipped tests after the second pass.
+  - Strict SDK release, muted and unpaced, same seed and 16,630
+    variants. Standard and four-player 1-1 matched all 209 RAM and GX
+    checkpoint pairs, 2,495 player samples, guest steps, nested calls,
+    draws and vertices. No skipped fields or interpreter fallback.
+    This moved 28,170,271 and 63,956,506 instructions from generated
+    code to checked Rust helpers. It does not remove live guest RAM
+    or establish coverage of other inputs.
+  - Next inspect scheduler selection and AX parameter synchronization.
+    The residual profiles attribute 26,001,388 and 26,709,048 standard
+    instructions to these ranges, 33,225,446 and 33,258,065 with four
+    players. The address ranges are inferred.
+  - Untuned x86-64-v3 release with local tables, standard to field
+    9700. In run order, emulation seconds were 75.1200 at 309 blocks,
+    83.3012 and 113.4576 at 341, then 107.7832 at 309. Median rose
+    from 91.4516 to 98.3794 s (7.58%). Both comparisons were slower.
+    Host load varied, including a concurrent compiler. Four-player
+    verification through field 11000 took 138.2826 s.
+  - Isolated the 32 additions in one executable using the release
+    dispatcher, synthetic RAM and recorded visit counts. Compared
+    compiled and native CPU states and totals. With 16 alternating
+    pairs after warmup, median standard time was 89.995 versus
+    88.222 ms (native won 15), four-player 201.782 versus 202.510 ms
+    (native won nine). This does not reproduce the seconds of extra
+    time seen between processes. Keep the opt-in SDK coverage. No
+    deployment or overall speed claim. The 21.14 s target remains open.
 - **2026-12-30, Codex, cached branch status and E1 callback frames.**
   - The block cache keeps the final branch flag with the length and
     returns the validated slot. A second-page patch through a RAM
