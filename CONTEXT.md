@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. Matrix, vector, ESP and CX records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/{matrix,esp,cx}*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,8 +78,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  3,655 and 3,661 native blocks respectively for parts
-  of audio, member calls, copies, signed division, streaming LZ,
+  3,728 and 3,734 native blocks respectively for parts
+  of audio, member calls, copies, signed division, streaming LZ headers
+  and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
   and FPU contexts, GKI queues, events and buffer pools,
@@ -105,8 +105,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   framebuffer addresses, display configuration, flush and TV status,
   video encoder timing, serial transfers, signalling and gamma curves,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,433,715,709 standard and 2,038,534,751
-  four-player instructions. The remaining 419,420,215 and 624,587,227 ran in
+  Native helpers handled 1,433,759,993 standard and 2,038,579,035
+  four-player instructions. The remaining 419,375,931 and 624,542,943 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -561,6 +561,33 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 math, ESP and CX.**
+  - Added 19 matrix and vector blocks, 31 service request blocks and
+    23 streaming header, size and return blocks. The original 28 LZ
+    token handlers have separate tests. Both profiles retain no generated
+    blocks in 0x801C04D0..0x801C19F0 or 0x801D6880..0x801D8200 and only
+    one single step in 0x801D6230..0x801D6880. Local Rust records hold
+    vectors, rows, projection constants, titles, descriptors and stream
+    cursors. Shared buffers, service calls and the stack stay visible to
+    guest code. Other inputs and architectures are unverified.
+  - Each recording passed 4,672 CPU comparisons and 16,032 single-bit
+    mutation checks. Comparisons caught NaN sign differences in projection,
+    normalization and matrix multiplication. Keep the first NaN payload
+    and negate after the fused subtraction. Sixteen standalone tests
+    cover rounding, mirrored overlaps, invalid outputs and state changes.
+    Passed 25 CPU, 19 memory, 149 hardware, 936 OS, two optional OS,
+    179 GX and five optional GX tests. The 540 SDK tests include 30 new
+    tests. SDK formatting, documentation lint (198 files) and whitespace
+    passed.
+  - Muted strict E1 release with 16,630 local variants matched 98 standard
+    and 111 four-player RAM and GX checkpoint pairs, 423 and 2,072 player
+    samples, steps, nested calls, disabled bodies, draws and vertices per
+    field. No skips or interpreted instructions. Each replay moved 44,284
+    instructions from generated code to native handlers. No installation.
+  - Next check 0x801DDF00..0x801EFF00. Of 134 remaining controller
+    blocks, 111 appear on both routes and 23 only on four-player. All
+    four-player additions are before 0x801E4C50. Other SDK families and
+    shared memory records still need work.
 - **2026-12-31, Codex, E1 VI timing and encoder transfers.**
   - Converted 92 wait and I2C blocks and 58 encoder setup blocks.
     Both recordings now retain only 33 generated single steps in

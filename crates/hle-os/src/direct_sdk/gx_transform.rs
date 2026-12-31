@@ -142,22 +142,22 @@ fn bp(m: &mut Mem, value: u32) {
     m.write_u8(FIFO, 97).unwrap();
     m.write_u32(FIFO, value).unwrap();
 }
-fn available(c: &Cpu) -> Option<()> {
+pub(super) fn available(c: &Cpu) -> Option<()> {
     (c.msr & (guest_cpu::MSR_FP | guest_cpu::MSR_FP_FORCE) != 0).then_some(())
 }
-fn paired(c: &Cpu, load: bool, save: bool) -> Option<()> {
+pub(super) fn paired(c: &Cpu, load: bool, save: bool) -> Option<()> {
     available(c)?;
     let format = c.gqr(0);
     // Integer quantization changes the field size and scale.
     ((!load || ((format >> 16) & 7) < 4) && (!save || format & 7 < 4)).then_some(())
 }
-fn single(bits: u32) -> f64 {
+pub(super) fn single(bits: u32) -> f64 {
     f64::from_bits(fp::single_to_double(bits))
 }
-fn double(m: &Mem, addr: u32) -> Option<f64> {
+pub(super) fn double(m: &Mem, addr: u32) -> Option<f64> {
     Some(f64::from_be_bytes(m.ram(addr, 8)?.try_into().ok()?))
 }
-fn emit(m: &mut Mem, addr: u32, v: f64) {
+pub(super) fn emit(m: &mut Mem, addr: u32, v: f64) {
     m.write_u32(addr, fp::double_to_single(v.to_bits()))
         .unwrap();
 }

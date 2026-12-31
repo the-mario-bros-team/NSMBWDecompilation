@@ -1705,9 +1705,10 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 3,655 and 3,661
+  tables. The standard and four-player 1-1 profiles match 3,728 and 3,734
   blocks across audio, member dispatch, copies and integer division,
-  streaming LZ, heap registration, lookup, splitting and recycling,
+  streaming LZ headers and tokens, matrix and vector math, ESP requests,
+  heap registration, lookup, splitting and recycling,
   expandable and frame heap allocation, allocator descriptors, lists,
   mutexes, CPU and FPU contexts, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
@@ -1730,6 +1731,13 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   strips, projections, matrix uploads, viewport, metrics, VI retrace,
   initialization, framebuffer setup, display configuration, flush,
   TV status, video encoder transfers, NAND and configuration.
+  Matrix operations keep the CPU's paired load and store checks. They
+  read later rows after any earlier stores that can overlap those rows.
+  Rotation restores the low lane from the saved double and the high
+  lane from the truncated single. ESP output handlers predict the saved
+  stack pointer after overlapping writes and validate its return slots
+  before publishing either word. CX headers retain the partially decoded
+  size and input count across calls.
   Each serial wait keeps its separate time samples. The encoder
   rereads the output port after switching direction. Gamma and format
   transfers retain the order of reads and writes when a source overlaps

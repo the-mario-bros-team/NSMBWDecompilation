@@ -23,11 +23,13 @@ mod context;
 mod context_frames;
 mod controller;
 mod copy;
+mod cx;
 mod delay;
 mod disc;
 mod division;
 mod dsp;
 mod dvd;
+mod esp;
 mod fpu;
 mod gki;
 mod gx_control;
@@ -44,12 +46,15 @@ mod kpad;
 mod lz;
 mod mailbox;
 mod manager;
+mod matrix;
 mod messages;
 mod mutex;
 mod nand;
 mod parameters;
 mod ptmf;
 mod registers;
+#[cfg(test)]
+mod request_tests;
 mod samples;
 mod service;
 mod speaker;
@@ -65,7 +70,8 @@ mod wpad;
 /// Select by E1 PC, instruction count and fingerprint, including branches.
 ///
 /// # Original
-/// E1 copies, division, LZ, thread and context state, member calls, audio, interrupt
+/// E1 copies, division, LZ headers and tokens, ESP requests, thread and
+/// context state, member calls, audio, interrupt
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
 /// speaker commands, connection setup, command transmission, status reports,
@@ -78,7 +84,8 @@ mod wpad;
 /// channel colors, texture objects, cache regions, indirect texture
 /// matrices, texture blending, fog, pixel settings, display lists, transforms,
 /// viewport, metrics, video initialization, retrace, framebuffer configuration,
-/// scan-out publication, encoder transfers and callee-saved registers.
+/// scan-out publication, encoder transfers, matrix and vector operations
+/// and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -95,6 +102,8 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| dsp::select(pc, words))
         .or_else(|| division::select(pc, words))
         .or_else(|| lz::select(pc, words))
+        .or_else(|| cx::select(pc, words))
+        .or_else(|| esp::select(pc, words))
         .or_else(|| mutex::select(pc, words))
         .or_else(|| context::select(pc, words))
         .or_else(|| context_frames::select(pc, words))
@@ -111,6 +120,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| gx_texture::select(pc, words))
         .or_else(|| gx_tev::select(pc, words))
         .or_else(|| gx_transform::select(pc, words))
+        .or_else(|| matrix::select(pc, words))
         .or_else(|| disc::select(pc, words))
         .or_else(|| gki::select(pc, words))
         .or_else(|| heap::select(pc, words))
