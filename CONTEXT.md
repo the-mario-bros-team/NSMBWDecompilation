@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. GX vertex descriptors and formats in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/vertex*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  2,455 and 2,461 native blocks respectively for parts
+  2,599 and 2,605 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
@@ -95,17 +94,17 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   pools and priority lists, system configuration reloads and lookups,
   NAND file requests, paths, callbacks and error conversion,
   DVD file lookup, reads, cancellation, waiting lists, drive state,
-  low-level commands and completion,
+  low-level commands and completion, GX vertex descriptors and formats,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,426,279,973 standard and 2,030,162,414
-  four-player instructions. The remaining 426,855,951 and 632,959,564 ran in
+  Native helpers handled 1,426,287,883 standard and 2,030,170,324
+  four-player instructions. The remaining 426,848,041 and 632,951,654 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
   SDK routines and data structures still depend on guest state. The
-  default launcher is unchanged. Finish SDK and guest data conversion
-  before resuming performance work.
+  default launcher is unchanged. The two current tasks are native SDK
+  and data conversion. Stop after those tasks, with no performance work.
 
 - **Direct-mode compiled blocks (2026-12-30)** — opt in with
   `NSMBW_DIRECT_PROFILE`, `NSMBW_DIRECT_AOT` or `NSMBW_NO_INTERPRETER`.
@@ -553,6 +552,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 GX vertex state.**
+  - Converted 144 multi-instruction blocks in 26 routines. Both profiles
+    retain one single-instruction entry in 0x801C37C0..0x801C47D0.
+    Rust owns descriptor and attribute fields for the current block.
+    Shared GX state still lives in guest RAM. Across 0x801C1DB0..0x801CA650
+    each profile still has 679 generated multi-instruction blocks in
+    129 routines. Unrecorded paths remain unverified.
+  - Per recording, 9,216 CPU comparisons included ordered FIFO writes,
+    RAM and registers. All 26,784 single-bit mutations were rejected.
+    Eight standalone tests include a regression for preserving bit 31
+    in VAT B when texture coordinate four writes its fraction to VAT C.
+    Passed 25 CPU, 19 memory, 149 hardware, 757 OS, two optional OS,
+    179 GX and five optional GX tests. The 361 SDK tests include 17 new
+    tests. SDK formatting, documentation lint (125 files) and whitespace
+    passed.
+  - Muted strict E1 release with 16,630 local variants matched 98
+    standard and 111 four-player RAM and GX checkpoint pairs, 423 and
+    2,072 player samples, steps, nested calls, disabled bodies, draws
+    and vertices per field. No skips or interpreted instructions.
+    The vertex handlers replaced 7,910 generated instructions on each
+    route. No installation.
+  - Next check 55 shared multi-instruction blocks in eight GX FIFO
+    routines in 0x801C2D70..0x801C37C0, including CPU and GPU buffer
+    setup, link checks and saved cursor records.
 - **2026-12-31, Codex, E1 DVD files, queues and drive state.**
   - Converted 223 recorded multi-instruction blocks across 24 routines.
     Both profiles retain 26 single-instruction entries in

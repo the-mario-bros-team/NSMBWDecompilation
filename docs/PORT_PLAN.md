@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 2,455 and 2,461
+  tables. The standard and four-player 1-1 profiles match 2,599 and 2,605
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, heap registration, lookup, splitting and recycling,
   expandable and frame heap allocation, allocator descriptors, lists,
@@ -1722,8 +1722,12 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   mailbox transfers and interrupt handling,
   USB trace frames, device setup,
   transfers and completion, IPC submission and vectors, system clocks,
-  DVD files, queues, drive state and low-level commands, NAND and
-  configuration. File lookup reads the directory subtree limit and
+  DVD files, queues, drive state and low-level commands, GX vertex
+  descriptors and formats, NAND and configuration. GX validates RAM
+  before sending any FIFO writes. Format getters reread the packed
+  word after each output store because the output can alias the input.
+  Texture coordinate four keeps its count and type in VAT B and its
+  fractional bits in VAT C. File lookup reads the directory subtree limit and
   name table for the current component. Reads track the destination
   in bytes and the disc position in words. The four waiting lists
   reload their links after interrupt calls. DVD commands use a

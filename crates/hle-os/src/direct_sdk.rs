@@ -50,6 +50,7 @@ mod threads;
 mod transport;
 mod usb;
 mod usb_transfer;
+mod vertex;
 mod voice;
 mod wpad;
 
@@ -64,7 +65,7 @@ mod wpad;
 /// controller rings, thread wakeups and selection, audio tables, DSP tasks and mailboxes,
 /// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
 /// USB transfers and completion, system configuration, NAND, DVD files, queues,
-/// low-level commands and callee-saved registers.
+/// low-level commands, GX vertex descriptors and formats, and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -89,6 +90,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| config::select(pc, words))
         .or_else(|| nand::select(pc, words))
         .or_else(|| dvd::select(pc, words))
+        .or_else(|| vertex::select(pc, words))
         .or_else(|| disc::select(pc, words))
         .or_else(|| gki::select(pc, words))
         .or_else(|| heap::select(pc, words))
@@ -182,6 +184,20 @@ fn pop<const SIZE: u32, const FIRST: usize>(c: &mut Cpu, m: &mut Mem) -> Option<
         c.gpr[r] = word(m, top - (32 - r) as u32 * 4).unwrap();
     }
     transport::finish::<SIZE>(c, m)
+}
+
+// Predict an address reload after one store before committing either
+// change. Physical byte identity covers mirrors and partial overlap.
+fn after_store(m: &Mem, source: u32, dest: u32, value: u32) -> Option<u32> {
+    let src = m.ram(source, 4)?;
+    let dst = m.ram(dest, 4)?;
+    let mut bytes: [u8; 4] = src.try_into().ok()?;
+    for (i, b) in dst.iter().enumerate() {
+        if let Some(j) = src.iter().position(|p| std::ptr::eq(p, b)) {
+            bytes[j] = value.to_be_bytes()[i];
+        }
+    }
+    Some(u32::from_be_bytes(bytes))
 }
 
 // FNV-1a of the full guest-order block, following nested_strcmp.

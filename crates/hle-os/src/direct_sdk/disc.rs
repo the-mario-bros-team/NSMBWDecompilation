@@ -2,7 +2,7 @@
 //! handler stops at the recorded boundary, including interrupt transitions.
 use super::transport::{enter, finish, leave};
 use super::wpad::call;
-use super::{branch, byte, compare, pop, push, result, store, word, Cpu, Mem, Native};
+use super::{after_store, branch, byte, compare, pop, push, result, store, word, Cpu, Mem, Native};
 
 mod completion;
 mod file;
@@ -347,18 +347,4 @@ fn return_value<const SIZE: u32, const FIRST: usize, const VALUE: u32>(
     let target = pop::<SIZE, FIRST>(c, m)?;
     c.gpr[3] = VALUE;
     Some(target)
-}
-
-// Predict an address reload after one store before committing either
-// change. Physical byte identity covers mirrors and partial overlap.
-fn after_store(m: &Mem, source: u32, dest: u32, value: u32) -> Option<u32> {
-    let src = m.ram(source, 4)?;
-    let dst = m.ram(dest, 4)?;
-    let mut bytes: [u8; 4] = src.try_into().ok()?;
-    for (i, b) in dst.iter().enumerate() {
-        if let Some(j) = src.iter().position(|p| std::ptr::eq(p, b)) {
-            bytes[j] = value.to_be_bytes()[i];
-        }
-    }
-    Some(u32::from_be_bytes(bytes))
 }
