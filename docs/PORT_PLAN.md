@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 4,297 and 4,331
+  tables. The standard and four-player 1-1 profiles match 4,538 and 4,572
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ headers and tokens, matrix and vector math, ESP requests,
   heap registration, lookup, splitting and recycling,
@@ -1724,7 +1724,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   command list construction, output initialization, remote cursors,
   studio channels, voice pools and priority lists, DSP task setup,
   mailbox transfers and interrupt handling,
-  USB trace frames, device setup,
+  USB trace frames, host transport, Bluetooth task and event dispatch, device setup,
   transfers and completion, IPC submission and vectors, system clocks,
   DVD files, queues, drive state and low-level commands, GX initialization,
   vertex descriptors, formats, command buffers, texture coordinates,
@@ -1752,6 +1752,10 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   eight-byte headers internally. A dequeue clears the link before
   returning ownership. Timer tails record a delay relative to the
   previous tail while the list keeps the total delay.
+  Host USB payloads start on the first 32-byte boundary after the
+  eight-byte header. Keep the full transfer length when storing its
+  low half in the header. Bluetooth task configuration must account
+  for the task byte overlapping the pointer to the trace setting.
   Matrix operations keep the CPU's paired load and store checks. They
   read later rows after any earlier stores that can overlap those rows.
   Rotation restores the low lane from the saved double and the high

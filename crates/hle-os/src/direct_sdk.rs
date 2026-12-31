@@ -12,6 +12,7 @@ mod allocator;
 mod ax_commands;
 mod ax_frame;
 mod ax_studio;
+mod bt_events;
 mod buffers;
 mod calibration;
 mod callbacks;
@@ -63,6 +64,7 @@ mod speaker;
 mod threads;
 mod transport;
 mod usb;
+mod usb_host;
 mod usb_transfer;
 mod vertex;
 mod vi;
@@ -76,14 +78,15 @@ mod wud_events;
 /// # Original
 /// E1 copies, division, LZ headers and tokens, ESP requests, thread and
 /// context state, member calls, audio, interrupt
-/// selection, GKI messages, buffer pools, queues and timers, ACL queues, alarms, WPAD
+/// selection, GKI messages, buffer pools, queues and timers, Bluetooth task
+/// and system events, ACL queues, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
 /// speaker commands, connection setup, command transmission, status reports,
 /// WPAD reads, HID input, KPAD initialization and sampling, heap management, allocators and lists,
 /// controller rings, wireless setup, registration and HID events, thread wakeups and
 /// selection, audio tables, DSP tasks and mailboxes,
 /// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
-/// USB transfers and completion, system configuration, NAND, DVD files, queues,
+/// USB transfers, host transport and completion, system configuration, NAND, DVD files, queues,
 /// low-level commands, GX initialization, vertex formats, command buffers,
 /// texture coordinates, pixel engine, dirty state, display copy, lights,
 /// channel colors, texture objects, cache regions, indirect texture
@@ -147,12 +150,14 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| registers::select(pc, words))
         .or_else(|| acl::select(pc, words))
         .or_else(|| buffers::select(pc, words))
+        .or_else(|| bt_events::select(pc, words))
         .or_else(|| mailbox::select(pc, words))
         .or_else(|| alarms::select(pc, words))
         .or_else(|| samples::select(pc, words))
         .or_else(|| threads::select(pc, words))
         .or_else(|| usb::select(pc, words))
         .or_else(|| usb_transfer::select(pc, words))
+        .or_else(|| usb_host::select(pc, words))
         .or_else(|| ipc::select(pc, words))
 }
 

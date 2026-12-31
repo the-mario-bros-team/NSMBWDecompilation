@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. USB host transport and completion records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/usb_host*`.
-- Codex, since 2026-12-31: `local/v38-verification` only. Bluetooth event dispatch, timers and records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/bt_events*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -80,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  4,297 and 4,331 native blocks respectively for parts
+  4,538 and 4,572 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -109,9 +107,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   VI retrace, pre-retrace callbacks, register uploads and initialization,
   framebuffer addresses, display configuration, flush and TV status,
   video encoder timing, serial transfers, signalling and gamma curves,
-  USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,454,922,292 standard and 2,074,737,977
-  four-player instructions. The remaining 398,213,632 and 588,384,001 ran in
+  USB logging, host packets, setup, transfers and completion, Bluetooth
+  task and system events, IPC submission and vectors.
+  Native helpers handled 1,483,216,141 standard and 2,118,727,019
+  four-player instructions. The remaining 369,919,783 and 544,394,959 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -566,6 +565,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 USB host and Bluetooth events.**
+  - Added 131 USB and 110 Bluetooth blocks on both routes. Only 13 and
+    23 generated single steps remain respectively in the ranges
+    0x801F8BC0..0x801F9E10 and 0x801F9E10..0x801FAE00. Rust records
+    hold packet offsets, request arguments, device IDs, event fields,
+    ticks and timer settings. Transfer storage and callback tables
+    remain in guest RAM across asynchronous calls.
+  - Each recording matched 15,424 CPU comparisons and rejected 37,600
+    single-bit changes. A callback resume address was four bytes late
+    in the first pass. Fixed the handler and reran the same tests.
+    Eight standalone tests cover all payload alignments, counters,
+    deadlines, mirrored stores, event routing and late faults.
+    Passed 613 SDK tests including 18 new tests, 25 CPU, 19 memory,
+    1,009 OS, two optional OS, 149 hardware, 179 GX and five optional GX
+    tests. SDK formatting, documentation lint (238 files) and
+    whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 28,293,849 and 43,989,042 instructions.
+    Other routes are unverified. No installation.
+  - Next check 134 more device manager and HID host blocks in
+    0x801FC398..0x801FF5A0. Four are specific to four-player.
 - **2026-12-31, Codex, E1 GKI pools, queues and timers.**
   - Added 116 checked blocks shared by both routes. In
     0x801F6AC0..0x801F8BC0 only 20 generated single steps remain on
