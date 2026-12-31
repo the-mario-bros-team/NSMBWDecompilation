@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. L2CAP service, channel and link records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/bt_l2cap*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  5,757 and 5,865 native blocks respectively for parts
+  5,915 and 6,023 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -116,9 +115,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   scan settings, remote names, power mode changes, service registration,
   service access, connection callbacks, HCI event dispatch, command
   queues and replies, controller commands, HID channel setup,
-  configuration and data callbacks, GAP setup, IPC submission and vectors.
-  Native helpers handled 1,512,864,120 standard and 2,169,392,307
-  four-player instructions. The remaining 340,271,804 and 493,729,671 ran in
+  configuration and data callbacks, L2CAP service registration,
+  channel and link events, GAP setup, IPC submission and vectors.
+  Native helpers handled 1,514,466,511 standard and 2,175,690,049
+  four-player instructions. The remaining 338,669,413 and 487,431,929 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -573,6 +573,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 L2CAP channels and links.**
+  - Added 158 checked blocks in 0x80212674..0x80214F04. The standard
+    and four-player routes both use all 158 and retain 21 generated
+    single steps. Rust records hold pairs of callbacks, channel events
+    and frame updates. Shared service tables and queues stay in guest RAM.
+  - Each route matched 10,112 CPU comparisons and rejected 25,312
+    single-bit changes. Standalone checks cover overlapping callbacks,
+    a redirected handle read, an invalid second handle and late faults.
+    Passed 686 SDK tests including seven new tests, 25 CPU, 19 memory,
+    1,082 OS, two optional OS, 149 hardware, 179 GX and five optional
+    GX tests. SDK formatting, documentation lint (302 files) and
+    whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 1,602,391 and 6,297,742 instructions.
+    Other routes are unverified. No installation.
+  - Next check 141 L2CAP packet scheduling, receive and command blocks
+    in 0x80214F04..0x80216AAC. The routes share 132. Remaining recorded
+    multi-instruction addresses include 737 standard and 756 four-player
+    in src/runtime/bt.rs and 966 in src/runtime/os.rs on each route.
+    The file map alone does not identify every SDK dependency.
 - **2026-12-31, Codex, E1 HID configuration and reports.**
   - Added 101 checked blocks in 0x80211000..0x80212674. The standard
     route uses 65 and four-player uses all 101. Both retain one generated
