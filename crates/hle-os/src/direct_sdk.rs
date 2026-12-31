@@ -13,6 +13,7 @@ mod ax_commands;
 mod ax_frame;
 mod ax_studio;
 mod bt_access;
+mod bt_commands;
 mod bt_config;
 mod bt_devices;
 mod bt_events;
@@ -88,7 +89,7 @@ mod wud_events;
 /// selection, GKI messages, buffer pools, queues and timers, Bluetooth task
 /// and system events, device management, HID host requests and reports,
 /// ACL queues, link setup, feature callbacks, controller reset, HCI queues,
-/// event packets, status and command replies,
+/// event packets, status and command replies, command builders and HID channels,
 /// local features, discovery, controller settings and events,
 /// remote names, power modes, service records, connection callbacks, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
@@ -169,6 +170,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| bt_reset::select(pc, words))
         .or_else(|| bt_config::select(pc, words))
         .or_else(|| bt_access::select(pc, words))
+        .or_else(|| bt_commands::select(pc, words))
         .or_else(|| mailbox::select(pc, words))
         .or_else(|| alarms::select(pc, words))
         .or_else(|| samples::select(pc, words))
