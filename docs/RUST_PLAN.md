@@ -3045,3 +3045,4 @@ were promoted to high confidence and retain their verdicts.
 | Phase 2 v38 E1 wireless events | Linux 2026-12-31 | Codex | Added 177 WUD blocks with registration, link, callback and HID records. Strict routes matched 209 checkpoint pairs with 4,181 and 4,215 native blocks. Shared lists and handle tables remain in guest RAM. |
 | Phase 2 v38 E1 GKI records | Linux 2026-12-31 | Codex | Added 116 checked GKI blocks with pool, buffer, queue and deadline records. Strict routes matched 209 checkpoint pairs with 4,297 and 4,331 native blocks. Shared lists remain in guest RAM. |
 | Phase 2 v38 E1 USB host | Linux 2026-12-31 | Codex | Holding USB host transport, packets and callback records. |
+| Phase 2 v38 E1 Bluetooth events | Linux 2026-12-31 | Codex | Holding task messages, timers, device events and registration. |

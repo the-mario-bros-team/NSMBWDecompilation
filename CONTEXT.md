@@ -37,6 +37,7 @@ The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is fi
 claims are released. Still held:
 
 - Codex, since 2026-12-31: `local/v38-verification` only. USB host transport and completion records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/usb_host*`.
+- Codex, since 2026-12-31: `local/v38-verification` only. Bluetooth event dispatch, timers and records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/bt_events*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
