@@ -2,7 +2,7 @@
 //! data or decoded record is kept across calls or interrupt transitions.
 use super::transport::{enter, finish, half, leave};
 use super::wpad::call;
-use super::{compare, store, word, Cpu, Mem, Native};
+use super::{branch, byte, compare, pop, push, put, result, store, word, Cpu, Mem, Native};
 
 mod find;
 mod item;
@@ -219,54 +219,4 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         _ => return None,
     };
     (super::fingerprint(words) == expected).then_some(run)
-}
-
-fn byte(m: &Mem, addr: u32) -> Option<u32> {
-    Some(m.ram(addr, 1)?[0].into())
-}
-
-fn put(m: &mut Mem, addr: u32, value: u32) -> Option<()> {
-    m.ram(addr, 1)?;
-    m.write_u8(addr, value as u8).ok()
-}
-
-fn branch(
-    c: &mut Cpu,
-    order: std::cmp::Ordering,
-    taken: bool,
-    target: u32,
-    next: u32,
-) -> Option<u32> {
-    compare(c, order);
-    Some(if taken { target } else { c.pc + next })
-}
-
-fn result<const ZERO: bool, const TARGET: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
-    let v = c.gpr[3] as i32;
-    branch(c, v.cmp(&0), (v == 0) == ZERO, TARGET, 8)
-}
-
-// In-line save sequences have no external register helper call.
-fn push<const SIZE: u32, const FIRST: usize>(c: &mut Cpu, m: &mut Mem) -> Option<()> {
-    let top = c.gpr[1];
-    let sp = top.wrapping_sub(SIZE);
-    m.ram(sp, SIZE as usize + 8)?;
-    m.write_u32(sp, top).unwrap();
-    m.write_u32(top + 4, c.lr).unwrap();
-    for r in (FIRST..32).rev() {
-        m.write_u32(top - (32 - r) as u32 * 4, c.gpr[r]).unwrap();
-    }
-    c.gpr[1] = sp;
-    c.gpr[0] = c.lr;
-    Some(())
-}
-
-fn pop<const SIZE: u32, const FIRST: usize>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let sp = c.gpr[1];
-    m.ram(sp, SIZE as usize + 8)?;
-    let top = sp + SIZE;
-    for r in (FIRST..32).rev() {
-        c.gpr[r] = word(m, top - (32 - r) as u32 * 4).unwrap();
-    }
-    finish::<SIZE>(c, m)
 }

@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 1,997 and 2,003
+  tables. The standard and four-player 1-1 profiles match 2,179 and 2,185
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, heap registration, lookup, splitting and recycling,
   expandable and frame heap allocation, allocator descriptors, lists,
@@ -1721,8 +1721,12 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   studio channels, voice pools and priority lists, DSP task setup,
   mailbox transfers and interrupt handling,
   USB trace frames, device setup,
-  transfers and completion, IPC submission and vectors, system clocks
-  and configuration. Configuration reloads read the current slot at
+  transfers and completion, IPC submission and vectors, system clocks,
+  NAND and configuration. NAND paths stay in guest RAM. File callbacks
+  check how each pending store affects the next file pointer, including
+  through RAM mirrors, before changing memory. Error conversion copies
+  one pair at a time and preserves loop and reporting boundaries.
+  Configuration reloads read the current slot at
   each callback. Parsing validates the offset table before publishing
   the reverse directory. Item headers and copy arguments are local to
   a block. The guest stack holds the descriptor across calls.

@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. NAND file operations, paths and callback records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/nand*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  1,997 and 2,003 native blocks respectively for parts
+  2,179 and 2,185 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
@@ -93,9 +92,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   DSP mailbox, task and interrupt handling, output setup,
   remote audio cursors, studio channels, voice
   pools and priority lists, system configuration reloads and lookups,
+  NAND file requests, paths, callbacks and error conversion,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,425,662,049 standard and 2,029,685,771
-  four-player instructions. The remaining 427,473,875 and 633,436,207 ran in
+  Native helpers handled 1,425,668,014 standard and 2,029,691,736
+  four-player instructions. The remaining 427,467,910 and 633,430,242 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -550,6 +550,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 NAND file operations.**
+  - Converted 182 recorded multi-instruction blocks in 23 routines.
+    Both profiles retain 22 single-instruction entries in
+    0x801D89F0..0x801DB840. Unrecorded paths remain unverified.
+    Rust owns request fields, path buffer addresses and error pairs
+    for one block. File completion checks redirected destinations
+    before writing and rereads the callback after the stores. NAND
+    and configuration share checked stack, byte and branch helpers.
+  - Each recording passed 11,648 CPU comparisons and 24,928 single-bit
+    rejections. Seven standalone tests cover redirected writes, late
+    faults, path terminators, overlapping error pairs, stack alignment,
+    safe file handles and initialization. Passed 25 CPU, 19 memory,
+    149 hardware, 712 OS and both optional OS tests. The 316 SDK tests
+    include 14 new tests. SDK formatting, documentation lint (106 files)
+    and whitespace passed.
+  - Muted strict E1 release with 16,630 local variants matched all 98
+    standard and 111 four-player RAM and GX checkpoint pairs, 423 and
+    2,072 player samples, steps, nested calls, disabled bodies, draws
+    and vertices per field. No skips or interpreted instructions.
+    NAND handlers replaced 5,965 generated instructions on each route.
+    No installation. Performance paused.
+  - Next check 53 shared multi-instruction blocks in seven low-level
+    DVD routines, including command slots and completion records.
 - **2026-12-31, Codex, E1 system configuration.**
   - Converted all 191 recorded multi-instruction blocks across 27
     configuration routines. Both profiles retain 14 single-instruction
