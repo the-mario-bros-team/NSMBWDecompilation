@@ -3046,3 +3046,4 @@ were promoted to high confidence and retain their verdicts.
 | Phase 2 v38 E1 GKI records | Linux 2026-12-31 | Codex | Added 116 checked GKI blocks with pool, buffer, queue and deadline records. Strict routes matched 209 checkpoint pairs with 4,297 and 4,331 native blocks. Shared lists remain in guest RAM. |
 | Phase 2 v38 E1 USB host | Linux 2026-12-31 | Codex | Added 131 checked USB blocks with aligned buffers, packets and callback requests. Both strict routes matched 209 checkpoint pairs with the Bluetooth change. |
 | Phase 2 v38 E1 Bluetooth events | Linux 2026-12-31 | Codex | Added 110 checked task, event, timer and device manager blocks. Strict routes matched 209 checkpoint pairs at 4,538 and 4,572 native blocks. Shared callback tables remain in guest RAM. |
+| Phase 2 v38 E1 Bluetooth devices | Linux 2026-12-31 | Codex | Holding device manager, links, host slot and report records. |
