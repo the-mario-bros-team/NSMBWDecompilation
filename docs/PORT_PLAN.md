@@ -1705,14 +1705,15 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles each match 912
+  tables. The standard and four-player 1-1 profiles each match 971
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, mutexes, CPU and FPU contexts, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
   management, controller rings, report comparisons, recalibration,
   sampling, events, callee-saved register transfers,
   wait queue wakeups, ready list selection, AX voice parameter
-  synchronization and service, AX auxiliary banks and frame callbacks,
+  synchronization and service, AX auxiliary banks, frame callbacks,
+  command list construction, output initialization, remote cursors,
   USB trace frames, device setup,
   transfers and completion, IPC submission and vectors
   and system clocks. AX service reads and writes one field at a time
@@ -1723,6 +1724,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   and four ring routes for the current block. It reloads the callback
   after cache invalidation and the buffer pointer after the callback.
   The dirty-bank exit stops at the block limit before the return.
+  AX checks each command destination before the first store. An output
+  overlapping the cursor through either RAM alias stays on the generated
+  path. The route command pauses after the third address's high half.
+  The next block publishes the pending cursor and reads the low half
+  from live RAM. Output clearing retires one loop iteration at a time.
   USB samples its logging flag before
   saving arguments, even with logging disabled. The floating-point
   save and reporting paths remain separate. USB request records own

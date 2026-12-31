@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. AX command lists, DSP and output setup and ring cursors in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/ax_commands*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -78,15 +77,16 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. Both 1-1 routes used 912 blocks for parts
+  local E1 direct tables. Both 1-1 routes used 971 blocks for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD management and sampling, register transfers,
   thread wakeups, scheduler selection, system clocks, AX voice tables,
-  service, auxiliary banks, frame callbacks and interrupts,
+  service, auxiliary banks, frame callbacks, interrupts, command lists,
+  DSP and output setup, remote audio cursors,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,405,826,765 standard and 2,004,286,048
-  four-player instructions. The remaining 447,309,159 and 658,835,930 ran in
+  Native helpers handled 1,407,272,318 standard and 2,005,729,243
+  four-player instructions. The remaining 445,863,606 and 657,392,735 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -541,6 +541,33 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 AX command lists and output setup.**
+  - Added 23 checked command construction blocks, 22 DSP and output
+    setup blocks and 14 for list initialization, levels and remote
+    cursors. Both recordings now have just 21 single-instruction
+    entries left on the generated path from 0x801A06D0 to 0x801A2180
+    (exclusive). Unrecorded cases still need separate verification.
+  - Rust owns DSP task parameters and the sampled remote cursor.
+    The writer checks every destination before the first store and
+    declines command data that could redirect its own cursor through
+    a RAM mirror. The third route address spans two blocks. The second
+    block rereads its low half from live RAM. Clear loops and the DSP
+    startup poll retain their original dispatch boundaries.
+  - Each recording passed 3,776 differential cases, 47 fault retries and
+    19,872 single-bit rejections. Passed 25 CPU, 19 memory, 149 hardware
+    and 583 OS tests plus both optional OS tests. The 187 SDK tests
+    include nine new tests. Formatting, whitespace and SDK documentation
+    lint on 49 files passed.
+  - Muted headless strict E1 release with 16,630 local variants. Standard
+    and four-player 1-1 matched all 98 and 111 RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies
+    and per-field draws and vertices. No skips or interpreted instructions.
+    Additional native counts were 1,445,553 and 1,443,195 respectively.
+    No installation or playback check. Performance work remains paused.
+  - Next check the 22 generated multi-instruction blocks in
+    `__AXPrintStudio` and 23 in `init_record_pools_801a2ea0`. Both
+    recordings include these. Only the four-player recording has
+    the six remaining `AXSetVoicePriority` blocks.
 - **2026-12-31, Codex, E1 AX banks and frame callbacks.**
   - Added 29 auxiliary processing and 24 output frame blocks plus 43
     related blocks for buffer pointers, registration, command buffer
