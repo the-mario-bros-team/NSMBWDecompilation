@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 3,029 and 3,035
+  tables. The standard and four-player 1-1 profiles match 3,110 and 3,116
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, heap registration, lookup, splitting and recycling,
   expandable and frame heap allocation, allocator descriptors, lists,
@@ -1725,7 +1725,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   DVD files, queues, drive state and low-level commands, GX initialization,
   vertex descriptors, formats, command buffers, texture coordinates,
   pixel engine, dirty state, display copy, lighting, texture dimensions,
-  NAND and configuration. Display copy submission preserves the boundary
+  texture objects, texture cache regions, indirect matrices, NAND and
+  configuration. A preloaded texture upload starts with the command byte
+  in one block and emits the payload in the next. Matrix uploads round
+  products to single precision before conversion to integer fields.
+  Display copy submission preserves the boundary
   between the command byte and its separately loaded control word.
   The Y scale frame stores four integer registers at offsets 32 through
   44, followed by four double and paired-single slots starting at 48.

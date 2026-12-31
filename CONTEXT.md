@@ -78,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  3,029 and 3,035 native blocks respectively for parts
+  3,110 and 3,116 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
@@ -96,10 +96,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   DVD file lookup, reads, cancellation, waiting lists, drive state,
   low-level commands and completion, GX initialization, vertex descriptors,
   formats, FIFOs, texture coordinates, pixel engine, dirty state,
-  display copy, light vectors, channel colors and texture dimensions,
+  display copy, light vectors, channel colors, texture dimensions,
+  texture objects, cache regions, uploads and indirect matrices,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,427,851,133 standard and 2,031,956,092
-  four-player instructions. The remaining 425,284,791 and 631,165,886 ran in
+  Native helpers handled 1,427,861,516 standard and 2,031,966,475
+  four-player instructions. The remaining 425,274,408 and 631,155,503 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -554,6 +555,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 GX textures.**
+  - Converted 81 recorded multi-instruction blocks across 21 routines.
+    Each profile retains three single-instruction entries in
+    0x801C6D90..0x801C81F0. Rust owns the image, cache bank, register
+    IDs, coordinate dimensions and matrix values for each block. Shared
+    state remains in guest RAM. Both recordings retain 168 generated
+    multi-instruction blocks in 48 GX routines in 0x801C1DB0..0x801CA650.
+    Other paths remain unverified.
+  - Per recording, 5,184 comparisons against CPU steps covered both
+    floating-point lanes, memory, flags and ordered device writes.
+    Rejected 22,176 single-bit changes. Nine standalone tests cover
+    split command writes, aliases, bad addresses and matrix rounding.
+    Passed 25 CPU, 19 memory, 149 hardware, 825 OS, two optional OS,
+    179 GX and five optional GX tests. The 429 SDK tests include 16 new
+    tests. SDK formatting, documentation lint (156 files) and whitespace
+    passed.
+  - Muted strict E1 release with 16,630 local variants matched 98 standard
+    and 111 four-player RAM and GX checkpoint pairs, 423 and 2,072 player
+    samples, steps, nested calls, disabled bodies, draws and vertices per
+    field. No skips or interpreted instructions. These handlers replaced
+    10,383 generated instructions on each route. No installation.
+  - Next check 83 blocks in 29 routines in 0x801C81F0..0x801C90A0
+    covering texture blending, fog and pixel state.
 - **2026-12-31, Codex, E1 GX display and lighting.**
   - Converted 91 recorded multi-instruction blocks across 25 routines.
     Each profile retains five single-instruction entries in

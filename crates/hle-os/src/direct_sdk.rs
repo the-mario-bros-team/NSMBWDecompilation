@@ -34,6 +34,7 @@ mod gx_control;
 mod gx_display;
 mod gx_fifo;
 mod gx_init;
+mod gx_texture;
 mod heap;
 mod interrupt;
 mod ipc;
@@ -71,7 +72,8 @@ mod wpad;
 /// USB transfers and completion, system configuration, NAND, DVD files, queues,
 /// low-level commands, GX initialization, vertex formats, command buffers,
 /// texture coordinates, pixel engine, dirty state, display copy, lights,
-/// channel colors, texture size and callee-saved registers.
+/// channel colors, texture objects, cache regions, indirect texture
+/// matrices and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -101,6 +103,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| gx_init::select(pc, words))
         .or_else(|| gx_control::select(pc, words))
         .or_else(|| gx_display::select(pc, words))
+        .or_else(|| gx_texture::select(pc, words))
         .or_else(|| disc::select(pc, words))
         .or_else(|| gki::select(pc, words))
         .or_else(|| heap::select(pc, words))
