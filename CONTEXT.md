@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. DSP mailboxes, interrupts and task records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/dsp*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  1,732 and 1,738 native blocks respectively for parts
+  1,806 and 1,812 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ,
   heap lookup, registration, splitting and recycling, expandable and
   frame heap allocation, allocator descriptors, lists, mutexes, CPU
@@ -90,11 +89,12 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   command transmission, connection setup, register transfers,
   thread wakeups, scheduler selection, system clocks, AX voice tables,
   service, auxiliary banks, frame callbacks, interrupts, command lists,
-  DSP and output setup, remote audio cursors, studio channels, voice
+  DSP mailbox, task and interrupt handling, output setup,
+  remote audio cursors, studio channels, voice
   pools and priority lists,
   USB logging, setup, transfers and completion, IPC submission and vectors.
-  Native helpers handled 1,417,143,446 standard and 2,020,030,410
-  four-player instructions. The remaining 435,992,478 and 643,091,568 ran in
+  Native helpers handled 1,422,759,560 standard and 2,026,400,782
+  four-player instructions. The remaining 430,376,364 and 636,721,196 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -549,6 +549,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 DSP mailboxes, tasks and interrupt handling.**
+  - Converted 74 shared multi-instruction blocks in 11 DSP routines.
+    Each recording retains 24 single-instruction entries between
+    0x801D56E0 and 0x801D6230. Unrecorded paths remain unverified.
+    Rust captures mailbox halves, saved task registers, queue addresses
+    and callback records within a block. Only the fixed device halfwords
+    use MMIO. Polls return to dispatch and boot reloads task fields.
+  - Each recording passed 4,736 CPU comparisons including bus events
+    and 8,736 single-bit rejections. Seven standalone tests cover poll
+    behavior, ordered mailbox transfers, control register rereads,
+    invalid addresses, task updates and callback aliasing. Passed 25 CPU,
+    19 memory, 149 hardware, 685 OS and both optional OS tests. The
+    289 SDK tests include 14 new tests. SDK formatting, documentation
+    lint (92 files) and whitespace passed.
+  - Muted strict E1 release with 16,630 local variants matched all
+    98 standard and 111 four-player RAM and GX checkpoint pairs, 423
+    and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    DSP handlers replaced 5,616,114 and 6,370,372 generated instructions
+    respectively. No installation or playback check. Performance paused.
+  - Next check 191 shared multi-instruction blocks across 27 system
+    configuration routines, including reload callbacks, buffer parsing,
+    descriptor unpacking and typed item reads.
 - **2026-12-31, Codex, E1 allocator, frame heap and list records.**
   - Converted 113 shared multi-instruction blocks across 21 routines.
     Each recording retains nine single-instruction entries in the heap

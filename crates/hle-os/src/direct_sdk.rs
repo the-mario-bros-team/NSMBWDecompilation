@@ -24,6 +24,7 @@ mod controller;
 mod copy;
 mod delay;
 mod division;
+mod dsp;
 mod fpu;
 mod gki;
 mod heap;
@@ -56,7 +57,7 @@ mod wpad;
 /// management, calibration, user reports, controller reset, link events,
 /// speaker commands, connection setup, command transmission, status reports,
 /// KPAD initialization and sampling, heap management, allocators and lists,
-/// controller rings, thread wakeups and selection, audio tables,
+/// controller rings, thread wakeups and selection, audio tables, DSP tasks and mailboxes,
 /// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
 /// USB transfers and completion, and callee-saved registers.
 /// # Confidence
@@ -72,6 +73,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| ax_frame::select(pc, words))
         .or_else(|| ax_commands::select(pc, words))
         .or_else(|| ax_studio::select(pc, words))
+        .or_else(|| dsp::select(pc, words))
         .or_else(|| division::select(pc, words))
         .or_else(|| lz::select(pc, words))
         .or_else(|| mutex::select(pc, words))

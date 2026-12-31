@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 1,732 and 1,738
+  tables. The standard and four-player 1-1 profiles match 1,806 and 1,812
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ, heap registration, lookup, splitting and recycling,
   expandable and frame heap allocation, allocator descriptors, lists,
@@ -1718,7 +1718,8 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   wait queue wakeups, ready list selection, AX voice parameter
   synchronization and service, AX auxiliary banks, frame callbacks,
   command list construction, output initialization, remote cursors,
-  studio channels, voice pools and priority lists,
+  studio channels, voice pools and priority lists, DSP task setup,
+  mailbox transfers and interrupt handling,
   USB trace frames, device setup,
   transfers and completion, IPC submission and vectors
   and system clocks. AX service reads and writes one field at a time
@@ -1800,6 +1801,12 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   List append reads the count after writing the links. If a new link
   could overwrite the tail pointer or link offset before the next
   store, the compiled block handles the entire append step.
+  DSP mailbox checks read only the high half. A receive consumes the
+  message on the low read, and a send delivers it on the low write.
+  Each half uses the guest bus in order. Initialization reads the
+  control register again after its first write. Task fields are
+  reloaded across polls. The interrupt handler checks the stack before
+  acknowledging the device and returns to dispatch at each callback.
   IPC submission keeps the interrupt, wait,
   profiling and device calls separate. Vector preparation reloads
   the table after cache service and reads the count after storing
