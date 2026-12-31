@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. Checked USB requests, control transfers, completion and typed records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/usb_transfer*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -78,14 +77,14 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 ## Current state (keep this true)
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. Both 1-1 routes used 684 blocks for parts
+  local E1 direct tables. Both 1-1 routes used 816 blocks for parts
   of audio, member calls, copies, signed division, streaming LZ,
   mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD management and sampling, register transfers,
   thread wakeups, scheduler selection, system clocks, AX voice tables and service,
-  USB logging frames, IPC submission and vector handling.
-  Native helpers handled 1,371,192,090 standard and 1,942,362,946
-  four-player instructions. The remaining 481,943,834 and 720,759,032 ran in
+  USB logging, setup, transfers and completion, IPC submission and vectors.
+  Native helpers handled 1,391,466,250 standard and 1,987,960,206
+  four-player instructions. The remaining 461,669,674 and 675,161,772 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -540,6 +539,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 USB requests and completion.**
+  - Added 132 checked blocks for USB library and device setup, interrupt,
+    bulk and control submissions, asynchronous wrappers and completion.
+    Both profiles have 16 single-instruction entries and no generated
+    multi-instruction blocks left in the range 0x801EEB00 to 0x801EFEF0
+    (exclusive). Unrecorded paths remain unverified.
+  - Rust records own the request vectors and callback fields within
+    a block. The payload remains in guest memory. Each control setup
+    halfword uses little endian. The descriptor retains its full length.
+    Completion reloads the count, buffer pointers and callback across
+    calls. Device memory and incomplete writes decline before mutation.
+  - Each recording passed 10,560 differential states, 60 fault retries
+    and 18,944 single-bit rejections. Passed 25 CPU, 19 memory, 105 IOS
+    and 564 OS tests plus two optional OS tests. The 168 SDK tests
+    include eight new USB tests. Formatting, whitespace and SDK
+    documentation lint on 41 files passed.
+  - Muted headless strict E1 release with 16,630 local variants.
+    Standard and four-player 1-1 matched 98 and 111 RAM and GX checkpoint
+    pairs, 423 and 2,072 player samples, steps, nested calls, disabled
+    bodies and per-field draws and vertices. No skips or interpreted
+    instructions. Additional native counts were 20,274,160 and
+    45,597,260 respectively. No installation. Performance work paused.
+  - Both recordings still have 29 generated multi-instruction blocks
+    in `__AXProcessAux` and 24 in `__AXOutNewFrame`. Next check the
+    audio bank records and frame callback boundaries.
 - **2026-12-31, Codex, E1 WPAD manager and queue records.**
   - Added 76 checked blocks for initialization, callbacks, settings,
     channel state, queue transfers and cleanup in `__wpadManageHandler`.

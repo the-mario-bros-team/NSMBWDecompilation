@@ -34,6 +34,7 @@ mod samples;
 mod service;
 mod threads;
 mod usb;
+mod usb_transfer;
 mod voice;
 mod wpad;
 
@@ -43,8 +44,8 @@ mod wpad;
 /// E1 copies, division, LZ, thread and context state, member calls, audio, interrupt
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
 /// management, controller rings, thread wakeups and selection, audio tables,
-/// IPC vectors, adjusted system time, AX voice service, USB trace frames
-/// and callee-saved registers.
+/// IPC vectors, adjusted system time, AX voice service, USB trace frames,
+/// USB transfers and completion, and callee-saved registers.
 /// # Confidence
 /// Differential tests compare registers, branches and RAM with single steps.
 pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -75,6 +76,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| samples::select(pc, words))
         .or_else(|| threads::select(pc, words))
         .or_else(|| usb::select(pc, words))
+        .or_else(|| usb_transfer::select(pc, words))
         .or_else(|| ipc::select(pc, words))
 }
 
