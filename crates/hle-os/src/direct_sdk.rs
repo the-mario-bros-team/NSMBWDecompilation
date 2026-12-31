@@ -50,6 +50,7 @@ mod matrix;
 mod messages;
 mod mutex;
 mod nand;
+mod pad_io;
 mod parameters;
 mod ptmf;
 mod registers;
@@ -75,7 +76,7 @@ mod wpad;
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
 /// speaker commands, connection setup, command transmission, status reports,
-/// KPAD initialization and sampling, heap management, allocators and lists,
+/// WPAD reads, HID input, KPAD initialization and sampling, heap management, allocators and lists,
 /// controller rings, thread wakeups and selection, audio tables, DSP tasks and mailboxes,
 /// IPC vectors, adjusted system time, AX voice service, pools, studio, frames and commands, USB trace frames,
 /// USB transfers and completion, system configuration, NAND, DVD files, queues,
@@ -132,6 +133,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| speaker::select(pc, words))
         .or_else(|| transport::select(pc, words))
         .or_else(|| controller::select(pc, words))
+        .or_else(|| pad_io::select(pc, words))
         .or_else(|| calibration::select(pc, words))
         .or_else(|| kpad::select(pc, words))
         .or_else(|| manager::select(pc, words))
