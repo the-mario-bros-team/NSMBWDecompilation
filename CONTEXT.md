@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-31: `local/v38-verification` only. Remote name, power mode and service records in `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/bt_power*`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -79,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  5,098 and 5,148 native blocks respectively for parts
+  5,237 and 5,291 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -113,9 +112,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   and reports, ACL link setup, policy and feature callbacks,
   Bluetooth controller reset, device records, HCI buffer and version
   replies, local features, vendor commands, event delivery, discovery,
-  scan settings, IPC submission and vectors.
-  Native helpers handled 1,505,674,080 standard and 2,151,097,556
-  four-player instructions. The remaining 347,461,844 and 512,024,422 ran in
+  scan settings, remote names, power mode changes, service registration,
+  IPC submission and vectors.
+  Native helpers handled 1,505,676,911 standard and 2,151,101,740
+  four-player instructions. The remaining 347,459,013 and 512,020,238 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -570,6 +570,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 remote names, power and registration.**
+  - Added 143 checked blocks for remote name requests, power ranges,
+    mode changes, synchronous links, callbacks and service registration.
+    Standard uses 139 and four-player uses 143. Both recordings retain
+    six generated single steps in 0x80205088..0x80208000. Rust records
+    hold pending names, range pairs, command fields and service identity.
+    Shared buffers and service tables remain in guest RAM.
+  - Matched 8,896 and 9,152 CPU comparisons and rejected 23,584 and
+    24,000 single-bit changes. Four standalone tests check overlapping
+    pairs, copy boundaries, callback order and late faults. Passed 652
+    SDK tests including seven new tests, 25 CPU, 19 memory, 1,048 OS,
+    two optional OS, 149 hardware, 179 GX and five optional GX tests.
+    SDK formatting, documentation lint (274 files) and whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 2,831 and 4,184 instructions.
+    Other routes are unverified. No installation.
+  - Next check 164 connection, service access and completion blocks
+    in 0x80208000..0x8020A6C0. The routes share 160. Remaining
+    multi-instruction addresses include 1,362 standard and 1,435
+    four-player in src/runtime/bt.rs and 966 in src/runtime/os.rs on
+    each route. These counts describe only the recorded paths.
 - **2026-12-31, Codex, E1 controller configuration and discovery.**
   - Added 107 checked blocks for feature replies, settings, vendor
     commands and events plus 92 for discovery and scan modes. Both

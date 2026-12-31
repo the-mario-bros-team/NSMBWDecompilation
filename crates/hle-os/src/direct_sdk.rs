@@ -16,6 +16,7 @@ mod bt_config;
 mod bt_devices;
 mod bt_events;
 mod bt_host;
+mod bt_power;
 mod bt_reset;
 mod buffers;
 mod calibration;
@@ -85,7 +86,8 @@ mod wud_events;
 /// selection, GKI messages, buffer pools, queues and timers, Bluetooth task
 /// and system events, device management, HID host requests and reports,
 /// ACL queues, link setup, feature callbacks, controller reset and HCI replies,
-/// local features, discovery, controller settings and events, alarms, WPAD
+/// local features, discovery, controller settings and events,
+/// remote names, power modes, service records, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
 /// speaker commands, connection setup, command transmission, status reports,
 /// WPAD reads, HID input, KPAD initialization and sampling, heap management, allocators and lists,
@@ -159,6 +161,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| bt_events::select(pc, words))
         .or_else(|| bt_devices::select(pc, words))
         .or_else(|| bt_host::select(pc, words))
+        .or_else(|| bt_power::select(pc, words))
         .or_else(|| bt_reset::select(pc, words))
         .or_else(|| bt_config::select(pc, words))
         .or_else(|| mailbox::select(pc, words))
