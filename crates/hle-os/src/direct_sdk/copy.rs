@@ -1,9 +1,11 @@
-//! One iteration of the E1 memcpy integer loops in integer_copy::INTEGER_CODE.
-//! Return at every bdnz so the dispatcher can retire the block and poll.
+//! E1 memcpy setup and loops. Return at each branch so the dispatcher
+//! can retire the block and poll before the next transfer.
 
 use super::Native;
 use guest_cpu::Cpu;
 use guest_mem::Mem;
+
+mod transitions;
 
 // FNV-1a of the complete big-endian E1 blocks, including the branch.
 // The backward alignment, tail and short-copy loops have identical bodies.
@@ -19,7 +21,7 @@ fn block(pc: u32) -> Option<(usize, u64, Native)> {
 
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (len, expected, run): (usize, u64, Native) = match pc {
-        0x8000_4440 => (10, 0x07a7_7761_7280_c8e7, begin_alignment),
+        0x8000_4440 => (10, 0x07a7_7761_7280_c8e7, begin_alignment::<4>),
         0x8000_4468 => (13, 0xa75c_fea7_ac8b_1c6a, words_forward::<true>),
         0x8000_4470 => (11, 0xde68_433c_2a2d_381d, words_forward::<false>),
         0x8000_44a4 => (6, 0xc28e_634b_e223_d507, begin_forward::<false>),
@@ -29,7 +31,10 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         0x8000_45a8 => (10, 0xfcc3_95c8_2928_3943, words_backward::<false>),
         0x8000_45d8 => (4, 0x43aa_96a1_a011_ae7a, begin_backward::<6>),
         0x8000_45ec => (4, 0x6ef5_ef78_a957_691a, begin_backward::<5>),
-        _ => block(pc)?,
+        _ => match block(pc) {
+            Some(entry) => entry,
+            None => return transitions::select(pc, words),
+        },
     };
     if words.len() != len {
         return None;
@@ -57,15 +62,15 @@ fn bdnz(cpu: &mut Cpu, start: u32, bytes: u32) -> u32 {
 
 // The first iteration includes the loop setup. Defer its register writes
 // until the transfer succeeds so the compiled fallback sees the entry state.
-fn begin_alignment(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let count = 4u32.wrapping_sub(cpu.gpr[9]);
+fn begin_alignment<const WIDTH: u32>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    let count = WIDTH.wrapping_sub(cpu.gpr[9]);
     cpu.gpr[9] = transfer(mem, cpu.gpr[4], cpu.gpr[3])?;
-    cpu.gpr[6] = 4;
+    cpu.gpr[6] = WIDTH;
     cpu.gpr[5] = cpu.gpr[5].wrapping_sub(count);
     cpu.gpr[4] = cpu.gpr[4].wrapping_add(1);
     cpu.gpr[8] = cpu.gpr[3].wrapping_add(1);
     cpu.ctr = count;
-    Some(bdnz(cpu, 0x8000_4454, 20))
+    Some(bdnz(cpu, cpu.pc + 20, 20))
 }
 
 fn begin_forward<const SHORT: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {

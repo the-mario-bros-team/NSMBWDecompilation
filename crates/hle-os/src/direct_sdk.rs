@@ -14,9 +14,11 @@ mod callbacks;
 mod checks;
 mod clock;
 mod context;
+mod context_frames;
 mod copy;
 mod delay;
 mod division;
+mod fpu;
 mod gki;
 mod interrupt;
 mod ipc;
@@ -37,7 +39,7 @@ mod wpad;
 /// Select by E1 PC, instruction count and fingerprint, including branches.
 ///
 /// # Original
-/// E1 copies, division, LZ, thread state, member calls and frames, audio, interrupt
+/// E1 copies, division, LZ, thread and context state, member calls, audio, interrupt
 /// selection, GKI messages and buffers, ACL queues, alarms, WPAD
 /// management, controller rings, thread wakeups and selection, audio tables,
 /// IPC vectors, adjusted system time, AX voice service, USB trace frames
@@ -56,6 +58,8 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| lz::select(pc, words))
         .or_else(|| mutex::select(pc, words))
         .or_else(|| context::select(pc, words))
+        .or_else(|| context_frames::select(pc, words))
+        .or_else(|| fpu::select(pc, words))
         .or_else(|| clock::select(pc, words))
         .or_else(|| gki::select(pc, words))
         .or_else(|| messages::select(pc, words))

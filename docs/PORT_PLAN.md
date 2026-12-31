@@ -1698,9 +1698,9 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles each match 469
-  blocks across audio, member dispatch, integer copies and division,
-  streaming LZ, mutexes, context restore, GKI critical sections,
+  tables. The standard and four-player 1-1 profiles each match 514
+  blocks across audio, member dispatch, copies and integer division,
+  streaming LZ, mutexes, CPU and FPU contexts, GKI critical sections,
   buffer pools, message queues, alarms, interrupt dispatch, controller
   management, controller rings, events, callee-saved register transfers,
   wait queue wakeups, ready list selection, AX voice parameter
@@ -1726,9 +1726,15 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   Each callback runs separately and may suspend. Register transfers
   check every instruction field through the return. The profiles use 26 of
   the 28 supported save and restore entries. Watched frames still
-  receive one notification per store in address order. Each
-  16-byte copy reads four words before writing any of them, even when
-  the source and destination overlap through RAM mirrors. The helpers
+  receive one notification per store in guest order. Each 16-byte
+  or 32-byte copy reads the entire group before writing any of it,
+  even when the source and destination overlap through RAM mirrors.
+  The 32-byte path requires an available FPU and transfers raw bits.
+  Paired context transfers with integer quantization still use the
+  compiled path. Restoring scalar doubles preserves each second lane.
+  The accounted cooperative context loader owns its checked register
+  values and only needs the final return instruction from shadow RAM.
+  In direct mode, each block reads its inputs again. The helpers
   read live big-endian fields at each call. Mutex, context, mailbox,
   GKI buffer, ACL queue, alarm and controller records only live for
   one block. A scheduler call or interrupt can change their contents

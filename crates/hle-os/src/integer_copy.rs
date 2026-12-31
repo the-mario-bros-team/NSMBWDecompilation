@@ -35,7 +35,7 @@ pub(super) const INTEGER_CODE: &[(usize, &[u32])] = &[
     ]),
 ];
 
-fn set_cr(cr: &mut u32, field: u32, a: u32, b: u32, so: u32) {
+pub(super) fn set_cr(cr: &mut u32, field: u32, a: u32, b: u32, so: u32) {
     let shift = 28 - 4 * field;
     let cmp = if a < b {
         8

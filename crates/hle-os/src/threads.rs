@@ -15,10 +15,10 @@ const THREADS_TAG: &[u8; 4] = b"THR1";
 const PARKED_THREADS_TAG: &[u8; 4] = b"THR2";
 const WAIT_QUEUE_THREADS_TAG: &[u8; 4] = b"THR3";
 
-const CURRENT_CONTEXT: u32 = 0x8000_00d4;
-const PHYSICAL_CONTEXT: u32 = 0x8000_00c0;
+pub(super) const CURRENT_CONTEXT: u32 = 0x8000_00d4;
+pub(super) const PHYSICAL_CONTEXT: u32 = 0x8000_00c0;
 pub(super) const FPU_OWNER: u32 = 0x8000_00d8;
-const SAVED_CONTEXT_BYTES: usize = 0x1c4;
+pub(super) const SAVED_CONTEXT_BYTES: usize = 0x1c4;
 pub(super) const INSTALL_CONTEXT: u32 = 0x801a_cd40;
 #[rustfmt::skip]
 pub(super) const INSTALL_CODE: &[u32] = &[
@@ -29,7 +29,7 @@ pub(super) const INSTALL_CODE: &[u32] = &[
 ];
 pub(super) const CONTEXT_INSTALL_BOUND: u32 = (INSTALL_CODE.len() as u32 - 1) * 4;
 pub(super) const CONTEXT_CLEAR_MAX_CYCLES: u64 = 9;
-const CONTEXT_INIT_ZERO_OFFSETS: [u32; 36] = [
+pub(super) const CONTEXT_INIT_ZERO_OFFSETS: [u32; 36] = [
     0x0c, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24, 0x28, 0x2c, 0x30, 0x38, 0x3c, 0x40, 0x44, 0x48, 0x4c,
     0x50, 0x54, 0x58, 0x5c, 0x60, 0x64, 0x68, 0x6c, 0x70, 0x74, 0x78, 0x7c, 0x1a4, 0x1a8, 0x1ac,
     0x1b0, 0x1b4, 0x1b8, 0x1bc, 0x1c0,
@@ -560,7 +560,20 @@ pub(super) fn init_guest_context(
 ) -> Option<u32> {
     let context = gpr[3];
     let (flags, was_owner) = context_init_inputs(mem, entry, context, lr)?;
-    for (offset, value) in [
+    for (offset, value) in initial_context_words(gpr)
+        .into_iter()
+        .chain(CONTEXT_INIT_ZERO_OFFSETS.map(|offset| (offset, 0)))
+    {
+        mem.write_u32(context + offset, value)
+            .expect("validated saved context");
+    }
+    write_context_clear(mem, flags, was_owner);
+    Some(context)
+}
+
+/// The first seven saved words, in publication order before the zero fills.
+pub(super) fn initial_context_words(gpr: &[u32; 32]) -> [(u32, u32); 7] {
+    [
         (0x198, gpr[4]),
         (0x04, gpr[5]),
         (0x19c, 0x9032),
@@ -569,14 +582,6 @@ pub(super) fn init_guest_context(
         (0x08, gpr[2]),
         (0x34, gpr[13]),
     ]
-    .into_iter()
-    .chain(CONTEXT_INIT_ZERO_OFFSETS.map(|offset| (offset, 0)))
-    {
-        mem.write_u32(context + offset, value)
-            .expect("validated saved context");
-    }
-    write_context_clear(mem, flags, was_owner);
-    Some(context)
 }
 
 /// Checks the no-frame `OSSaveContext` from dolsdk2004 and the checked-in
@@ -612,6 +617,12 @@ pub(super) fn context_save_inputs(mem: &Mem, entry: u32, cpu: &Cpu) -> Option<()
 /// Writes the saved register image from the CPU as it entered `OSSaveContext`.
 pub(super) fn save_guest_context(mem: &mut Mem, entry: u32, cpu: &Cpu) -> Option<u32> {
     context_save_inputs(mem, entry, cpu)?;
+    write_context_save(mem, cpu, cpu.msr);
+    Some(0)
+}
+
+/// Write a validated cooperative frame with the caller's visible MSR.
+pub(super) fn write_context_save(mem: &mut Mem, cpu: &Cpu, msr: u32) {
     let context = cpu.gpr[3];
     let mut save_word = |offset, value| {
         mem.write_u32(context + offset, value)
@@ -627,7 +638,7 @@ pub(super) fn save_guest_context(mem: &mut Mem, entry: u32, cpu: &Cpu) -> Option
         (0x80, cpu.cr),
         (0x84, cpu.lr),
         (0x198, cpu.lr),
-        (0x19c, cpu.msr),
+        (0x19c, msr),
         (0x88, cpu.ctr),
         (0x8c, cpu.xer),
         (4, cpu.gpr[1]),
@@ -636,19 +647,26 @@ pub(super) fn save_guest_context(mem: &mut Mem, entry: u32, cpu: &Cpu) -> Option
     ] {
         save_word(offset, value);
     }
-    Some(0)
 }
 
 /// An eligible `OSLoadContext` that restores a cooperative frame without
 /// rewriting the frame. The full exception and RAS paths stay in PowerPC.
-pub(super) struct CooperativeContextLoad<'a> {
-    frame: &'a [u8],
+pub(super) struct CooperativeContextLoad {
+    low: [u32; 5],
+    nonvolatile: [u32; 19],
+    gqr1_to_7: [u32; 7],
+    cr: u32,
+    lr: u32,
+    ctr: u32,
+    xer: u32,
+    saved_pc: u32,
+    saved_msr: u32,
     pub(super) rfi_pc: u32,
     pub(super) cycles: u64,
 }
 
-impl<'a> CooperativeContextLoad<'a> {
-    pub(super) fn check(mem: &'a Mem, entry: u32, context: u32) -> Option<Self> {
+impl CooperativeContextLoad {
+    pub(super) fn check(mem: &Mem, entry: u32, context: u32) -> Option<Self> {
         if context == 0 || (entry | context) & 3 != 0 {
             return None;
         }
@@ -673,9 +691,11 @@ impl<'a> CooperativeContextLoad<'a> {
             return None;
         }
         let frame = mem.ram(context, SAVED_CONTEXT_BYTES)?;
-        let saved_pc = u32::from_be_bytes(frame[0x198..0x19c].try_into().unwrap());
+        let word =
+            |offset: usize| u32::from_be_bytes(frame[offset..offset + 4].try_into().unwrap());
+        let saved_pc = word(0x198);
         let resume = mem.ram(saved_pc & !3, 4)?;
-        let stack = u32::from_be_bytes(frame[4..8].try_into().unwrap());
+        let stack = word(4);
         let state = u16::from_be_bytes(frame[0x1a2..0x1a4].try_into().unwrap());
         if state & 2 != 0
             || stack & 7 != 0
@@ -696,35 +716,38 @@ impl<'a> CooperativeContextLoad<'a> {
             return None;
         };
         Some(Self {
-            frame,
+            low: std::array::from_fn(|i| word(4 * i)),
+            nonvolatile: std::array::from_fn(|i| word(4 * (i + 13))),
+            gqr1_to_7: std::array::from_fn(|i| word(0x1a8 + 4 * i)),
+            cr: word(0x80),
+            lr: word(0x84),
+            ctr: word(0x88),
+            xer: word(0x8c),
+            saved_pc,
+            saved_msr: word(0x19c),
             rfi_pc: entry.checked_add(4 * (CONTEXT_LOAD_CODE.len() as u32 - 1))?,
             cycles,
         })
-    }
-
-    fn word(&self, offset: usize) -> u32 {
-        u32::from_be_bytes(self.frame[offset..offset + 4].try_into().unwrap())
     }
 
     /// Restores the cooperative registers, then retires the real RFI so its
     /// PC, MSR and instruction address follow the CPU's normal semantics.
     pub(super) fn restore(&self, cpu: &Cpu, mem: &mut Mem) -> Option<Cpu> {
         let mut next = cpu.clone();
-        for i in (0..5).chain(13..32) {
-            next.gpr[i] = self.word(4 * i);
-        }
+        next.gpr[..5].copy_from_slice(&self.low);
+        next.gpr[13..].copy_from_slice(&self.nonvolatile);
         next.gpr[5] = 0; // result of the exception-state bit test
-        next.gpr[6] = self.word(0x198);
-        for i in 1..8 {
-            next.spr[guest_cpu::SPR_GQR0 + i] = self.word(0x1a4 + 4 * i);
-        }
-        next.cr = self.word(0x80);
-        next.lr = self.word(0x84);
-        next.ctr = self.word(0x88);
-        next.xer = self.word(0x8c);
-        next.msr &= !(guest_cpu::MSR_EE | 2); // RI
+        next.gpr[6] = self.saved_pc;
+        next.spr[guest_cpu::SPR_GQR0 + 1..guest_cpu::SPR_GQR0 + 8].copy_from_slice(&self.gqr1_to_7);
+        next.cr = self.cr;
+        next.lr = self.lr;
+        next.ctr = self.ctr;
+        next.xer = self.xer;
+        // As in the direct restore, mfmsr hides the host FP override
+        // before the guest clears EE and RI and writes the MSR back.
+        next.msr &= !(guest_cpu::MSR_FP_FORCE | guest_cpu::MSR_EE | 2);
         next.spr[guest_cpu::SPR_SRR0] = next.gpr[6];
-        next.spr[guest_cpu::SPR_SRR1] = self.word(0x19c);
+        next.spr[guest_cpu::SPR_SRR1] = self.saved_msr;
         next.pc = self.rfi_pc;
         next.cycles = cpu.cycles.checked_add(self.cycles - 1)?;
         next.step(mem).ok()?;
@@ -1186,6 +1209,60 @@ mod tests {
     fn write_program(mem: &mut Mem, pc: u32, words: &[u32]) {
         for (i, &word) in words.iter().enumerate() {
             mem.write_u32(pc + 4 * i as u32, word).unwrap();
+        }
+    }
+
+    #[test]
+    fn cooperative_restore_owns_registers_and_matches_both_ras_branches() {
+        use super::{CooperativeContextLoad, CONTEXT_LOAD_CODE};
+        use guest_cpu::{MSR_EE, MSR_FP, MSR_FP_FORCE};
+
+        let entry = 0x8000_4000;
+        let frame = 0x8000_6000;
+        let mut code = CONTEXT_LOAD_CODE;
+        for (i, part) in [(0, 0x8000), (2, 0x2000), (5, 0x8000), (6, 0x2010)] {
+            code[i] = (code[i] & 0xffff_0000) | part;
+        }
+        let mut rfi_only = Mem::new(Box::new(NullMmio));
+        for (resume, cycles) in [(0x8000_2000, 45), (0x8000_2010, 49)] {
+            for msr in [MSR_EE, MSR_FP, MSR_FP_FORCE | MSR_EE] {
+                let mut cpu = Cpu::new();
+                cpu.pc = entry;
+                cpu.msr = msr;
+                cpu.cycles = 321;
+                cpu.gpr.fill(0xabab_abab);
+                cpu.gpr[3] = frame;
+                let mut expected = cpu.clone();
+                let load = {
+                    let mut mem = Mem::new(Box::new(NullMmio));
+                    write_program(&mut mem, entry, &code);
+                    for off in (0..super::SAVED_CONTEXT_BYTES as u32).step_by(4) {
+                        mem.write_u32(frame + off, 0x7777_0000 + off).unwrap();
+                    }
+                    mem.write_u32(frame + 4, 0x8001_0000).unwrap();
+                    mem.write_u32(frame + 0x198, resume).unwrap();
+                    mem.write_u16(frame + 0x1a2, 0).unwrap();
+                    let checked = CooperativeContextLoad::check(&mem, entry, frame).unwrap();
+                    for _ in 0..cycles {
+                        assert!(expected.step(&mut mem).is_ok());
+                    }
+                    checked
+                };
+                assert_eq!(load.cycles, cycles);
+                assert_eq!(expected.pc, resume);
+                rfi_only
+                    .write_u32(load.rfi_pc, *code.last().unwrap())
+                    .unwrap();
+                let mut restored = load.restore(&cpu, &mut rfi_only).unwrap();
+                let mut actual = Snap::saver();
+                let mut reference = Snap::saver();
+                restored.snap(&mut actual);
+                expected.snap(&mut reference);
+                assert!(
+                    actual.into_bytes() == reference.into_bytes(),
+                    "resume {resume:x}, msr {msr:x}"
+                );
+            }
         }
     }
 

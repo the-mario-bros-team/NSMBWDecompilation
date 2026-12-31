@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex, since 2026-12-30: `local/v38-verification` only. E1 copy and context records in `crates/hle-os/src/direct_sdk/`, `direct_sdk.rs`, `integer_copy.rs` and `threads.rs`. Performance work paused.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -77,23 +76,22 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
-- **Direct SDK blocks (2026-12-30)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. Both 1-1 routes used 469 blocks for parts
+- **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
+  local E1 direct tables. Both 1-1 routes used 514 blocks for parts
   of audio, member calls, copies, signed division, streaming LZ,
-  mutexes, context restore, GKI queues, events and buffer pools,
+  mutexes, CPU and FPU contexts, GKI queues, events and buffer pools,
   alarms, interrupts, WPAD, register transfers, thread wakeups,
   scheduler selection, system clocks, AX voice tables and service,
   USB logging frames and IPC vectors.
-  Native helpers handled 1,293,354,565 standard and 1,795,537,400
-  four-player instructions. The remaining 559,781,359 and 867,584,578 ran in
+  Native helpers handled 1,339,811,789 standard and 1,859,659,609
+  four-player instructions. The remaining 513,324,135 and 803,462,369 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
   SDK routines and data structures still depend on guest state. The
-  default launcher is unchanged. In two untrained standard pairs,
-  median emulation time fell 1.00% from 411 to 469 blocks with
-  direct call inlining. See the handoff for timings.
+  default launcher is unchanged. Finish SDK and guest data conversion
+  before resuming performance work.
 
 - **Direct-mode compiled blocks (2026-12-30)** — opt in with
   `NSMBW_DIRECT_PROFILE`, `NSMBW_DIRECT_AOT` or `NSMBW_NO_INTERPRETER`.
@@ -541,6 +539,49 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Codex, E1 copy and context records.**
+  - Paused performance work at the owner's request. No dispatch
+    instrumentation retained. The current priorities are SDK replacement
+    and moving data out of guest memory.
+  - Added 29 checked memcpy blocks for direction, alignment, length,
+    tails and 32-byte transfers. A Rust record snapshots the four
+    doubles before any write, including for mirrored overlapping
+    buffers. No call or poll boundaries were merged.
+  - Added nine OS context blocks for install, query, save, clear and
+    initialization. Reused the cooperative save and initialization
+    layouts. Clearing compares unsigned pointers in the opposite
+    order from installation. The new differential test caught that
+    distinction on mirrored frames.
+  - The accounted cooperative loader now owns the checked register
+    image. Tested restoration with the source RAM dropped, retaining
+    only the return instruction in the second memory. Both restart
+    branches matched single steps for three MSR settings after fixing
+    the host FP override leaking into the restored machine state.
+  - Added seven FPU blocks. The two owned representations preserve
+    the bit patterns of scalar doubles and paired singles. The
+    second save block reads the saved first register from RAM again.
+    Disabled FP, device accesses and integer quantization decline
+    before changing any state.
+  - Each reference exercised 5,312 differential states, 22 fault
+    retries and 12,576 one-bit patch rejections for the new blocks.
+    Passed 43 focused tests, 141 SDK tests, 25 CPU, 19 memory,
+    537 OS and both optional OS tests. The SDK directory passed
+    formatting and documentation checks on 30 files. No changes
+    to existing documentation diagnostics in threads.rs.
+  - Verified the combined release from boot with the same 16,630 local
+    variants, strict SDK mode and muted audio. Standard and four-player
+    1-1 matched 98 and 111 RAM and GX checkpoint pairs, 423 and 2,072
+    player samples, CPU steps, nested calls, disabled bodies and each
+    field's draw and vertex totals. No skips or interpretation. Another
+    46,457,224 and 64,122,209 instructions ran in checked Rust helpers.
+    The installed binary and launchers were left alone.
+  - The four selected ranges retain 17 single-instruction entries
+    per recording, with no remaining multi-instruction variants in
+    those ranges. This does not imply the SDK is fully native.
+    Next, check the 25 remaining multi-instruction variants in
+    the inferred `__ios_Ipc2` range and 21 in `__ios_Ioctlv`. Capture
+    live request and vector fields without holding them across
+    callbacks, interrupts or device operations.
 - **2026-12-30, Codex, E1 AX voice service, USB logging and direct calls.**
   - Added 55 AX voice service blocks and three USB logging blocks.
     The short-lived Rust records hold live CPU and DSP addresses and
