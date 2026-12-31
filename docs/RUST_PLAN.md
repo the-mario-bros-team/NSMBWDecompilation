@@ -3047,3 +3047,4 @@ were promoted to high confidence and retain their verdicts.
 | Phase 2 v38 E1 USB host | Linux 2026-12-31 | Codex | Added 131 checked USB blocks with aligned buffers, packets and callback requests. Both strict routes matched 209 checkpoint pairs with the Bluetooth change. |
 | Phase 2 v38 E1 Bluetooth events | Linux 2026-12-31 | Codex | Added 110 checked task, event, timer and device manager blocks. Strict routes matched 209 checkpoint pairs at 4,538 and 4,572 native blocks. Shared callback tables remain in guest RAM. |
 | Phase 2 v38 E1 Bluetooth devices | Linux 2026-12-31 | Codex | Added 134 checked blocks with link, device slot and report records. Strict routes matched 209 checkpoint pairs at 4,668 and 4,706 native blocks. Shared buffers remain in guest RAM. |
+| Phase 2 v38 E1 HID and ACL | Linux 2026-12-31 | Codex | Holding HID host and ACL link records. |
