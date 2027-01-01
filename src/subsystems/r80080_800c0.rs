@@ -4891,10 +4891,16 @@ pub unsafe fn walk_child_chain_8009f310(this: u32) -> u32 {
         if vcall0(child, 0x0C) != 0 {
             break;
         }
-        node = child;
         checks += 1;
+        if checks == 5 {
+            break;
+        }
+        // observed: `lwz r31,0x30(r31)` after each of the first four probes.
+        node = Obj8009f310::at(node as usize).unk_30();
     }
     if checks == 5 {
+        // observed 0x8009F3D0: `node` is not advanced after the fifth probe,
+        // so the helper gets the fifth probed child.
         let child = Obj8009f310::at(node as usize).unk_30();
         node = platform::call1(0x8009_F3F0, child);
     }

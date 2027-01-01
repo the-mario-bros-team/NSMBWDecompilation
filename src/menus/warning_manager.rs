@@ -1250,7 +1250,8 @@ pub unsafe fn warning_manager_execute_state_warning_check(object: usize) {
 /// print.
 pub unsafe fn warning_manager_connect_cut_check(object: usize) {
     let manager_view = DWarningManager::at(object);
-    if read_i16(W103_SDA_6F4E) == 0 {
+    // observed 0x8010DC98: `lhz`.
+    if platform::read_u16(W103_SDA_6F4E) == 0 {
         return;
     }
     let manager = platform::read_u32(W103_SDA_5240);
@@ -1262,9 +1263,11 @@ pub unsafe fn warning_manager_connect_cut_check(object: usize) {
     {
         return;
     }
-    let cursor = manager_view.unk_b78() as i32;
-    let next = cursor + 1;
-    let slot = object + cursor as usize * 4;
+    // observed 0x8010DCE0..0x8010DD04: 32-bit arithmetic on the cursor, the
+    // compare with 4 is signed.
+    let cursor = manager_view.unk_b78();
+    let next = cursor.wrapping_add(1) as i32;
+    let slot = (object as u32).wrapping_add(cursor << 2) as usize;
     let slot_fields = UirWarningManagerSlot::at(slot);
     let previous = slot_fields.unk_b7c();
     slot_fields.set_unk_b7c(4);

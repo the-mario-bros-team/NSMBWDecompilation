@@ -875,7 +875,11 @@ pub unsafe fn release_if_deleting_8010d290(this: u32, deleting: i32) -> u32 {
 pub unsafe fn d_warning_manager_dt(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::write_u32(0x8042_A2D8, 0);
-        platform::call2(0x8015_F9F0, this.wrapping_add(0xB24), 0);
+        // observed 0x8010D404, 0x8010D418: both member addresses are tested
+        // (`addic.`) before the call.
+        if this.wrapping_add(0xB0C) != 0 && this.wrapping_add(0xB24) != 0 {
+            platform::call2(0x8015_F9F0, this.wrapping_add(0xB24), 0);
+        }
         platform::call2(0x8001_7170, this.wrapping_add(0x8DC), 0xFFFF_FFFF);
         platform::call2(0x8001_5F90, this.wrapping_add(0x638), 0xFFFF_FFFF);
         platform::call2(0x8001_A8B0, this.wrapping_add(0x44C), 0xFFFF_FFFF);

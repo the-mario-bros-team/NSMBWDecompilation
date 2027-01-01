@@ -7066,8 +7066,9 @@ pub unsafe fn s_f_state_destroy(object: usize, free: i32) -> usize {
 /// `object + 0x24 != 0`, is literal.
 pub unsafe fn d_remocon_mng_d_connect_d_extension_destroy(object: usize, free: i32) -> usize {
     if object != 0 {
-        if (object as i32) != -0x0C && object + 0x24 != 0 {
-            let _ = platform::call2(FN_8015F9F0, (object + 0x24) as u32, 0);
+        // observed 0x800DC2A0: `addic.` tests the 32-bit sum.
+        if (object as i32) != -0x0C && (object as u32).wrapping_add(0x24) != 0 {
+            let _ = platform::call2(FN_8015F9F0, (object as u32).wrapping_add(0x24), 0);
         }
         if free > 0 {
             let _ = platform::call1(FN_802B9280, object as u32);
