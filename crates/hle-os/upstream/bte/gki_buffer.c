@@ -76,3 +76,41 @@ void ogws_gki_dequeue(BUFFER_Q *p_q, BUFFER_HDR_T *p_hdr)
     p_hdr->p_next = 0;
     p_hdr->status = BUF_STATUS_UNLINKED;
 }
+
+// GKI_send_msg and GKI_read_mbox from the same file. A single mailbox
+// represents the selected OSTaskQFirst / OSTaskQLast pair. The caller
+// handles the task query, branch checks, events and guest stores.
+typedef struct {
+    uint32_t first;
+    uint32_t last;
+} MAILBOX;
+
+typedef struct {
+    uint32_t block;
+    uint32_t p_next;
+    uint8_t status;
+    uint8_t task_id;
+} MESSAGE;
+
+void ogws_gki_send_msg(MAILBOX *box, uint8_t task_id, MESSAGE *p_hdr,
+                       MESSAGE *previous)
+{
+    if (box->first)
+        previous->p_next = p_hdr->block;
+    else
+        box->first = p_hdr->block;
+
+    box->last = p_hdr->block;
+    p_hdr->p_next = 0;
+    p_hdr->status = BUF_STATUS_QUEUED;
+    p_hdr->task_id = task_id;
+}
+
+uint32_t ogws_gki_read_mbox(MAILBOX *box, MESSAGE *p_hdr)
+{
+    box->first = p_hdr->p_next;
+    p_hdr->p_next = 0;
+    p_hdr->status = BUF_STATUS_UNLINKED;
+
+    return p_hdr->block + BUFFER_HDR_SIZE;
+}

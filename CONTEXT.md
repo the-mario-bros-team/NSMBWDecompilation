@@ -144,6 +144,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   keep host descriptors and linked headers for the session. Both
   use adapted Broadcom C from ogws under Apache-2.0. E1 still
   needs the RAM mirrors for other callers and checkpoint loads.
+  GKI task mailboxes use 32 native queues. Their endpoints contain
+  header handles. The tail is left untouched when the last item leaves.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -633,6 +635,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 GKI task mailboxes.**
+  - Adapted the [Broadcom send and receive routines](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/gki/common/gki_buffer.c#L658)
+    for the eight tasks and four mailboxes per task. Verified the
+    ordering of guest writes and the stale tail on drain and refill.
+    A guest link change invalidates just the affected queue.
+  - The 33 focused tests and 838 SDK tests per profile passed.
+    A standalone C check ran 65,536 packet and mailbox round trips
+    under ASan and UBSan. The 14 replays matched 413 RAM/GX pairs,
+    3,440 player samples and all saves. The two strict 1-1 runs
+    used no interpreter. The existing 7-3 fallbacks were unchanged.
 - **2027-01-01, Codex, E1 GKI interrupt masks and packet queues.**
   - Built the [interrupt stack](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/rvl/gki_ppc.c#L299)
     and [queue operations](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/gki/common/gki_buffer.c#L761)

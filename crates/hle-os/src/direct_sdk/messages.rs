@@ -1,8 +1,8 @@
 //! E1 GKI_send_msg. See src/runtime/input.rs and the separate queue head
-//! and tail records in src/game/layouts.rs. Each view lasts one block.
+//! and tail records in src/game/layouts.rs. Native records live in mailbox.
 //! Interrupt masking, event delivery and thread work stay with the dispatcher.
 
-use super::{compare, store, word, Native};
+use super::{compare, mailbox::native, store, word, Native};
 use guest_cpu::Cpu;
 use guest_mem::Mem;
 
@@ -207,15 +207,31 @@ fn enqueue<const EMPTY: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     mem.ram(slot.tail(), 4)?;
     // The empty path ignores a stale tail. Its head uses the incoming r3,
     // independent of the recomputed tail. These stores can alias.
+    let head = Mailbox(cpu.gpr[3]).head();
     if EMPTY {
-        store(mem, Mailbox(cpu.gpr[3]).head(), block)?;
+        mem.ram(head, 4)?;
     }
-    mem.write_u32(slot.tail(), block).unwrap();
-    mem.write_u32(header.next, 0).unwrap();
-    mem.write_u8(header.state, 2).unwrap();
-    mem.write_u8(header.owner, cpu.gpr[28] as u8).unwrap();
-    cpu.gpr[0] = 2;
-    cpu.gpr[3] = 0;
+    let task = cpu.gpr[28] as u8;
+    let message = if !EMPTY || head == slot.head() {
+        native::send::<EMPTY>(mem, slot.head(), block, task)
+    } else {
+        None
+    }
+    .unwrap_or(native::Message {
+        block,
+        next: 0,
+        status: 2,
+        task,
+    });
+    if EMPTY {
+        mem.write_u32(head, message.block).unwrap();
+    }
+    mem.write_u32(slot.tail(), message.block).unwrap();
+    mem.write_u32(header.next, message.next).unwrap();
+    mem.write_u8(header.state, message.status).unwrap();
+    mem.write_u8(header.owner, message.task).unwrap();
+    cpu.gpr[0] = message.status.into();
+    cpu.gpr[3] = message.next;
     cpu.gpr[4] = slot.0;
     cpu.lr = 0x801f_7588;
     cpu.calls += 1;
@@ -307,6 +323,15 @@ mod tests {
         assert_eq!(actual.calls, expected.calls);
         assert_eq!(actual.exceptions, expected.exceptions);
         assert_eq!(actual.tb_reads, expected.tb_reads);
+    }
+
+    #[test]
+    fn sends_in_a_session_match_guest_steps_and_faults() {
+        let _session =
+            guest_cpu::direct::Session::start_with_native(&[], false, false, select).unwrap();
+        recorded_e1_blocks_match_steps_and_reject_patches();
+        append_links_previous_then_writes_overlapping_tail_in_order();
+        invalid_addresses_decline_before_touching_devices_or_committing_stores();
     }
 
     #[test]

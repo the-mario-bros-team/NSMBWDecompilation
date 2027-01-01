@@ -2,9 +2,11 @@
 //! Keep the task query, interrupt calls and the empty path's single step
 //! separate. Only the head is updated, even when the last message leaves.
 
-use super::{compare, store, word, Native};
+use super::{compare, word, Native};
 use guest_cpu::Cpu;
 use guest_mem::Mem;
+
+pub(super) mod native;
 
 const ENTRY: u32 = 0x801f_75c0;
 const OWNER: u32 = 0x801f_75e0;
@@ -94,13 +96,18 @@ fn pop(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let slot = cpu.gpr[6].wrapping_add(cpu.gpr[5]);
     let next = word(mem, header.link)?;
     mem.ram(header.state, 1)?;
+    mem.ram(slot, 4)?;
     // Read next before the head store, which can alias either header field.
-    store(mem, slot, next)?;
-    mem.write_u32(header.link, 0).unwrap();
-    mem.write_u8(header.state, 1).unwrap();
-    cpu.gpr[0] = 1;
-    cpu.gpr[3] = 0;
-    cpu.gpr[30] = header.payload;
+    let (first, link, state, payload) = match native::receive(mem, slot, block, next) {
+        Some((first, message, payload)) => (first, message.next, message.status, payload),
+        None => (next, 0, 1, header.payload),
+    };
+    mem.write_u32(slot, first).unwrap();
+    mem.write_u32(header.link, link).unwrap();
+    mem.write_u8(header.state, state).unwrap();
+    cpu.gpr[0] = state.into();
+    cpu.gpr[3] = link;
+    cpu.gpr[30] = payload;
     cpu.lr = RETURN;
     cpu.calls += 1;
     Some(0x801f_8730) // GKI_enable
@@ -180,6 +187,15 @@ mod tests {
         assert_eq!(actual.calls, expected.calls);
         assert_eq!(actual.exceptions, expected.exceptions);
         assert_eq!(actual.tb_reads, expected.tb_reads);
+    }
+
+    #[test]
+    fn reads_in_a_session_match_guest_steps_and_faults() {
+        let _session =
+            guest_cpu::direct::Session::start_with_native(&[], false, false, select).unwrap();
+        recorded_e1_blocks_match_steps_and_reject_patches();
+        mirrored_head_overlaps_link_or_state_in_watched_store_order();
+        invalid_frames_headers_and_slots_decline_without_accessing_devices();
     }
 
     #[test]
