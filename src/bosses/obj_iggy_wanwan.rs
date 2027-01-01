@@ -2167,9 +2167,10 @@ pub unsafe fn bind_secondary_anims_8070c7a0(owner: usize) {
         0
     );
     vmethod1(owner + DaObjIggyWanwan::OFFSET_MODEL, 0x18, (owner + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM) as u32);
+    // 0x8070C84C: `lfs f1, -0x3658(r31)` is the word at 0x807CC9A8, not the zero at 0x807CC900.
     call_f32_u32x2(
         0x8016_6F10,
-        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        platform::read_f32(crate::platform::rel(0x807C_C9A8)),
         (owner + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
@@ -2295,7 +2296,8 @@ pub unsafe fn bind_chr_and_pat_anim_mode_1_8070c970(owner: usize) {
         owner + DaObjIggyWanwan::OFFSET_MODEL,
         model.as_mut_ptr() as u32,
         0,
-        0
+        // 0x8070C9FC: `li r7, 1`; the four siblings pass 0 here.
+        1
     );
     vmethod1(owner + DaObjIggyWanwan::OFFSET_MODEL, 0x18, (owner + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM) as u32);
     call_f32_u32x2(
