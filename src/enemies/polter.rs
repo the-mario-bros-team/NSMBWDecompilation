@@ -257,7 +257,6 @@ pub unsafe fn da_en_polter_execute_state_block_up_wait(actor: usize) {
     let pol = DaEnPolter::at(actor);
     let en = DEn::at(actor);
     let body = DBaseActor::at(actor);
-    let reference = platform::read_u32(0x8042_9E00) as usize;
     let current = call2_ret_f32(ANM_MAT_CLR_GET_FRAME, pol.block_anm_addr(), 0);
     if ro_f32(F_30) != current {
         let holder = pol.block_anm_addr() as usize;
@@ -268,6 +267,7 @@ pub unsafe fn da_en_polter_execute_state_block_up_wait(actor: usize) {
     body.angle().set_y((yaw.wrapping_add(0x1800) as u16) as i16);
     let pitch = (body.angle().z() as u16) as i16;
     body.angle().set_z((pitch.wrapping_add(0x1000) as u16) as i16);
+    let reference = platform::read_u32(0x8042_9E00) as usize;
     body.pos().set_y(PolterReference::at(reference).base_y() - pol.height());
 
     if en.timer_0() == 0 {
