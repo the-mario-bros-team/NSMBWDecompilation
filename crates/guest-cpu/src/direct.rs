@@ -19,10 +19,11 @@ pub type Run = fn(&mut Cpu, &mut Mem) -> Result<(), Stop>;
 /// A checked whole-block implementation. Return the next PC on success.
 /// Leave PC and cycles to the dispatcher. A decline must have no effects.
 pub type Native = fn(&mut Cpu, &mut Mem) -> Option<u32>;
+type Select = fn(u32, &[u32]) -> Option<Native>;
 
 #[derive(Clone, Copy)]
 struct Target {
-    compiled: Run,
+    compiled: Option<Run>,
     native: Option<Native>,
 }
 
@@ -45,14 +46,15 @@ pub struct Totals {
 struct State {
     id: u64,
     code: HashMap<u32, Vec<(&'static [u32], Target)>>,
+    select: Option<Select>,
     native_instructions: u64,
     counts: Option<HashMap<u32, Vec<(Box<[u32]>, u64)>>>,
     strict: bool,
     totals: Totals,
 }
 
-/// Side table for decoded slots. Only allocated when a build has generated
-/// code. Reusing a CPU or a block cache in a new session invalidates it.
+/// Side table for decoded slots. Reusing a CPU or a block cache in a new
+/// session invalidates both native and compiled bindings.
 #[derive(Default)]
 pub(crate) struct Bindings {
     session: u64,
@@ -95,11 +97,12 @@ impl Session {
     /// # Confidence
     /// The strict tests cover re-entry, scope exit and changed code.
     pub fn start(shards: &[&'static [Entry]], profile: bool, strict: bool) -> Result<Self, String> {
-        Self::start_with_native(shards, profile, strict, |_, _| None)
+        Self::install(shards, profile, strict, None)
     }
 
-    /// Bind native helpers to specific generated variants once per session.
-    /// Single steps retain their individual exception checks.
+    /// Bind native helpers to generated variants or directly to decoded
+    /// blocks missing from the tables. The selector must verify the PC
+    /// and every instruction. Single steps retain their exception checks.
     ///
     /// # Original
     /// Host dispatch for the version's direct blocks.
@@ -111,6 +114,15 @@ impl Session {
         strict: bool,
         select: fn(u32, &[u32]) -> Option<Native>,
     ) -> Result<Self, String> {
+        Self::install(shards, profile, strict, Some(select))
+    }
+
+    fn install(
+        shards: &[&'static [Entry]],
+        profile: bool,
+        strict: bool,
+        select: Option<Select>,
+    ) -> Result<Self, String> {
         if enabled() {
             return Err("direct CPU session already active".into());
         }
@@ -118,14 +130,15 @@ impl Session {
         let mut state = State {
             id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
             counts: profile.then(HashMap::new),
+            select,
             strict,
             ..State::default()
         };
         for entry in shards.iter().flat_map(|s| s.iter()) {
             let target = Target {
-                compiled: entry.run,
+                compiled: Some(entry.run),
                 native: if entry.words.len() > 1 {
-                    select(entry.pc, entry.words)
+                    select.and_then(|select| select(entry.pc, entry.words))
                 } else {
                     None
                 },
@@ -212,30 +225,43 @@ pub fn enabled() -> bool {
     ACTIVE.get()
 }
 
-// Only an unbound slot or single step needs a table lookup.
+// Only an unbound slot or single step needs a table lookup. A table
+// entry of the same length still requires an exact match, even if the
+// selector would otherwise recognize a patch at that address.
 fn resolve(
     pc: u32,
     cache: Option<(&mut Bindings, usize)>,
     words: impl ExactSizeIterator<Item = u32> + Clone,
-) -> Result<Option<Target>, Stop> {
-    STATE.with_borrow_mut(|s| {
-        let state = s.as_mut().unwrap();
+) -> Target {
+    let (id, target, select) = STATE.with_borrow(|s| {
+        let state = s.as_ref().unwrap();
+        let mut select = state.select;
         if let Some(entries) = state.code.get(&pc) {
             for &(expected, target) in entries {
-                if expected.len() == words.len() && words.clone().eq(expected.iter().copied()) {
-                    if let Some((bindings, slot)) = cache {
-                        bindings.bind(state.id, slot, target);
+                if expected.len() == words.len() {
+                    select = None;
+                    if words.clone().eq(expected.iter().copied()) {
+                        return (state.id, Some(target), None);
                     }
-                    return Ok(Some(target));
                 }
             }
         }
-        if state.strict {
-            state.totals.first_miss = Some(pc);
-            return Err(Stop::Interpreter { pc });
+        (state.id, None, select)
+    });
+    let target = target.unwrap_or_else(|| {
+        let native = select.filter(|_| words.len() > 1).and_then(|select| {
+            let live: Vec<_> = words.collect();
+            select(pc, &live)
+        });
+        Target {
+            compiled: None,
+            native,
         }
-        Ok(None)
-    })
+    });
+    if let Some((bindings, slot)) = cache {
+        bindings.bind(id, slot, target);
+    }
+    target
 }
 
 fn record_interpreted(pc: u32, words: impl Iterator<Item = u32> + Clone, len: usize) {
@@ -265,37 +291,40 @@ pub(crate) fn dispatch(
     fallback: impl FnOnce(&mut Cpu, &mut Mem) -> Result<(), Stop>,
 ) -> Result<(), Stop> {
     let pc = cpu.pc;
-    // Check the latch even on a cache hit. Only non-strict sessions
-    // without any generated code can skip resolution altogether.
-    let session = STATE.with_borrow(|s| {
+    // Check the latch even on a cache hit. Sessions
+    // without generated code or a native selector can skip resolution.
+    let (session, strict) = STATE.with_borrow(|s| {
         let state = s.as_ref().unwrap();
         if let Some(miss) = state.totals.first_miss {
             return Err(Stop::Interpreter { pc: miss });
         }
-        Ok((state.strict || !state.code.is_empty()).then_some(state.id))
+        let resolve = state.select.is_some() || !state.code.is_empty();
+        Ok((resolve.then_some(state.id), state.strict))
     })?;
     let cached = match &cache {
         Some((bindings, slot)) if session == Some(bindings.session) => bindings.runs[*slot],
         _ => None,
     };
-    let run = if cached.is_none() && session.is_some() {
-        resolve(pc, cache, words.clone())?
-    } else {
-        cached
-    };
+    let target = cached.or_else(|| session.map(|_| resolve(pc, cache, words.clone())));
+    if let Some(native) = target.and_then(|t| t.native) {
+        if let Some(next) = native(cpu, mem) {
+            let len = words.len();
+            cpu.cia = pc.wrapping_add((len as u32 - 1) * 4);
+            cpu.pc = next;
+            cpu.cycles += len as u64;
+            STATE.with_borrow_mut(|s| {
+                s.as_mut().unwrap().native_instructions += len as u64;
+            });
+            return Ok(());
+        }
+    }
+    let run = target.and_then(|t| t.compiled);
     let result = match run {
-        Some(target) => {
-            if let Some(next) = target.native.and_then(|native| native(cpu, mem)) {
-                let len = words.len();
-                cpu.cia = pc.wrapping_add((len as u32 - 1) * 4);
-                cpu.pc = next;
-                cpu.cycles += len as u64;
-                STATE.with_borrow_mut(|s| {
-                    s.as_mut().unwrap().native_instructions += len as u64;
-                });
-                return Ok(());
-            }
-            (target.compiled)(cpu, mem)
+        Some(compiled) => compiled(cpu, mem),
+        None if strict => {
+            let pc =
+                STATE.with_borrow_mut(|s| *s.as_mut().unwrap().totals.first_miss.get_or_insert(pc));
+            return Err(Stop::Interpreter { pc });
         }
         None => fallback(cpu, mem),
     };
@@ -367,6 +396,95 @@ mod tests {
         m.write_u32(PC, ADD).unwrap();
         m.write_u32(PC + 4, BLR).unwrap();
         (c, m, Blocks::new(&[]))
+    }
+
+    fn select_add(pc: u32, words: &[u32]) -> Option<Native> {
+        assert!(words.len() > 1);
+        if pc != PC || words != [ADD, BLR] {
+            return None;
+        }
+        Some(|cpu, _| {
+            if cpu.gpr[3] == u32::MAX {
+                return None;
+            }
+            cpu.gpr[3] += 1;
+            Some(cpu.lr & !3)
+        })
+    }
+
+    #[test]
+    fn native_without_shards_obeys_patch_and_strict_guards() {
+        let (mut c, mut m, mut blocks) = fixture();
+        let session = Session::start_with_native(&[], true, true, select_add).unwrap();
+        for i in 1..=2 {
+            c.pc = PC;
+            assert_eq!(c.run_block(&mut m, &mut blocks), Ok((2, true)));
+            assert_eq!((c.gpr[3], c.pc, c.cia), (i, c.lr, PC + 4));
+        }
+        assert_eq!(session.native_instructions(), 4);
+        assert_eq!(session.totals(), Totals::default());
+        c.pc = PC;
+        m.write_u32(PC | 0x4000_0000, ADD + 1).unwrap();
+        assert_eq!(
+            c.run_block(&mut m, &mut blocks),
+            Err(Stop::Interpreter { pc: PC })
+        );
+        assert_eq!((c.pc, c.cycles, c.gpr[3]), (PC, 4, 2));
+        assert_eq!(session.totals().first_miss, Some(PC));
+        assert_eq!(session.native_instructions(), 4);
+    }
+
+    #[test]
+    fn live_decline_counts_only_the_fallback_and_rechecks_inputs() {
+        for strict in [false, true] {
+            let (mut c, mut m, mut blocks) = fixture();
+            let session = Session::start_with_native(&[], true, strict, select_add).unwrap();
+            c.run_block(&mut m, &mut blocks).unwrap();
+            c.pc = PC;
+            c.gpr[3] = u32::MAX;
+            let result = c.run_block(&mut m, &mut blocks);
+            let mut buf = Vec::new();
+            session.write_profile("E1", &mut buf).unwrap();
+            assert_eq!(session.totals().compiled, 0);
+            assert_eq!(session.native_instructions(), 2);
+            if strict {
+                assert_eq!(result, Err(Stop::Interpreter { pc: PC }));
+                assert_eq!((c.pc, c.gpr[3], c.cycles), (PC, u32::MAX, 2));
+                assert_eq!(session.totals().interpreted, 0);
+                assert_eq!(buf, b"ppc-direct-v1\tE1\n");
+                c.gpr[3] = 0;
+                assert_eq!(c.run_block(&mut m, &mut blocks), result);
+                assert_eq!(c.cycles, 2);
+            } else {
+                assert_eq!(result, Ok((2, true)));
+                assert_eq!((c.pc, c.gpr[3], c.cycles), (c.lr, 0, 4));
+                assert_eq!(session.totals().interpreted, 2);
+                assert_eq!(buf, b"ppc-direct-v1\tE1\n80004000\t1\t38630001\t4e800020\n");
+                c.pc = PC;
+                c.run_block(&mut m, &mut blocks).unwrap();
+                assert_eq!(session.native_instructions(), 4);
+            }
+        }
+    }
+
+    #[test]
+    fn partial_tables_keep_single_steps_and_new_stops_separate() {
+        static STEP: &[Entry] = &[Entry {
+            pc: PC,
+            words: &[ADD],
+            run: |c, m| instruction::<true>(c, m, ADD, fast::addi),
+        }];
+        let (mut c, mut m, mut blocks) = fixture();
+        let session = Session::start_with_native(&[STEP], false, true, select_add).unwrap();
+        c.run_block(&mut m, &mut blocks).unwrap();
+        assert_eq!(session.native_instructions(), 2);
+        blocks.add_stops(&[PC + 4]);
+        c.pc = PC;
+        assert_eq!(c.run_block(&mut m, &mut blocks), Ok((1, false)));
+        assert_eq!((c.gpr[3], c.pc, c.cycles), (2, PC + 4, 3));
+        assert_eq!(session.totals().compiled, 1);
+        assert_eq!(c.step(&mut m), Err(Stop::Interpreter { pc: PC + 4 }));
+        assert_eq!(session.native_instructions(), 2);
     }
 
     #[test]

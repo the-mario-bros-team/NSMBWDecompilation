@@ -1,6 +1,6 @@
 //! Optional E1 native implementations of residual SDK blocks. Selection
-//! runs once on private compiled tables. The CPU rechecks all live words
-//! before binding a decoded slot and invalidates it when the code changes.
+//! checks private compiled entries or the live decoded block. The CPU
+//! invalidates the binding when code or hook boundaries change.
 
 use guest_cpu::{direct::Native, Cpu};
 use guest_mem::Mem;

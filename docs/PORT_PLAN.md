@@ -1704,8 +1704,14 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
 - `NSMBW_DIRECT_AOT=1` uses compiled blocks where the PC, words and block
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
-- `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 11,631 and 11,803
+- `NSMBW_DIRECT_SDK=1` selects native E1 handlers even on builds with
+  no generated direct tables. On a build without tables, set this switch
+  during recording to collect just the remaining instructions. Keep a
+  full recording for the SDK differential tests. If a table contains the
+  same PC and length, only the exact recorded words can run. Otherwise
+  the SDK selector checks the live decoded block. Code and hook changes
+  invalidate the binding. Single steps retain their exception checks.
+  The standard and four-player 1-1 profiles match 11,631 and 11,803
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ headers and tokens, matrix and vector math, ESP requests,
   heap registration, lookup, splitting and recycling,
@@ -2021,7 +2027,8 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   GKI buffer, ACL queue, alarm and controller records only live for
   one block. A scheduler call or interrupt can change their contents
   before the next read. Nineteen alarm variants still use generated code.
-  A failed RAM check leaves the block for its compiled implementation.
+  A failed RAM check uses the exact compiled implementation if present.
+  With no such entry, strict mode stops and normal mode interprets.
   The CPU still polls at the same boundaries.
   The NW4R and EGG handlers in `0x80263768..0x802D0000` cover the union
   of both profiles, including 15 blocks unique to standard and 59 unique

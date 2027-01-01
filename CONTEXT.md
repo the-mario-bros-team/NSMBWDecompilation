@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 native SDK dispatch without generated entries in
-  `crates/guest-cpu/src/direct.rs` and `crates/frontend/src/emu.rs` on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: E1 OS message rings (`0x801B2390..0x801B2590`),
   `hle-os` message queue state and its RAM adapters on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
@@ -80,9 +78,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
-- **Direct SDK blocks (2027-01-01)** — `NSMBW_DIRECT_SDK=1` requires
-  local E1 direct tables. The standard and four-player 1-1 routes used
-  11,631 and 11,803 native blocks respectively for parts
+- **Direct SDK blocks (2027-01-01)** — `NSMBW_DIRECT_SDK=1` checks E1
+  blocks with or without generated entries. The standard and four-player
+  1-1 routes used 11,631 and 11,803 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -137,7 +135,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   pending parameter writes, including partial overlaps through RAM mirrors.
   Native helpers handled 1,753,258,258 standard and 2,522,250,034
   four-player instructions. The remaining 99,877,666 and 140,871,944 ran in
-  generated blocks.
+  generated blocks. Both strict replays also passed with only 4,812
+  generated variants after removing all 11,818 native matches from the
+  union of their local tables.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
@@ -591,6 +591,20 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, native E1 SDK dispatch without generated entries.**
+  - The decoder can bind live multi-instruction blocks directly. A
+    same-length compiled variant still requires an exact word match.
+    A native decline without a compiled match is a strict miss. In
+    normal mode only the interpreted instructions enter the recording.
+  - A private release with the 11,818 native matches removed from the
+    tables passed standard and four-player 1-1 in strict mode. All 209
+    RAM/GX checkpoint pairs, 2,495 player samples, per-field draws and
+    vertices, and instruction counts matched. Zero instructions ran in
+    the interpreter. The remaining 4,812 entries include single steps.
+  - Both SDK profiles passed 783 tests each, all 1,561 library tests
+    passed across CPU, memory, GX, OS and hardware, and 183 frontend tests
+    passed without generated direct tables. The ignored CPU speed test
+    reached an empty FP exception vector on both the old and new code.
 - **2027-01-01, Codex, E1 AX voice clear (`0x801A26DC`).**
   - Shared the NW4R/EGG pending writes with AX. A valid redirected
     clear now stays native. An invalid range or device address still

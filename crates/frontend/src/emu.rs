@@ -384,8 +384,8 @@ impl DirectExecution {
             &[]
         };
         let cpu = if sdk {
-            if version != game_version::Version::E1 || shards.iter().all(|s| s.is_empty()) {
-                return Err("NSMBW_DIRECT_SDK needs compiled E1 direct blocks".into());
+            if version != game_version::Version::E1 {
+                return Err("NSMBW_DIRECT_SDK requires E1".into());
             }
             guest_cpu::direct::Session::start_with_native(
                 shards,
