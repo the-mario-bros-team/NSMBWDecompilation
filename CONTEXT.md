@@ -38,8 +38,6 @@ claims are released. Still held:
 
 - Codex (WitherBlitz), since 2027-01-01: E1 EGG depth-of-field draw
   dispatch (`0x802C3CB0..0x802C3D7C`) on `local/v38-verification`.
-- Codex (WitherBlitz), since 2027-01-01: E1 DVD waiting lists
-  (`0x803958B0`, `hle-os/direct_sdk/disc/queue.rs`) on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -141,6 +139,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   IPC submission and IOS interrupt delivery also share a native
   16-slot request queue. Its mirror preserves store order and makes
   external changes visible, including after a checkpoint load.
+  The four DVD priority lists keep command order in native FIFOs.
+  The sentinel and node links remain visible to guest code.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -607,6 +607,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 DVD waiting lists.**
+  - Kept per-priority FIFO order across direct calls. Recheck the
+    sentinel and successor after interrupts. Unknown chains, overlapping
+    links and queues over 256 commands use the ordered RAM path.
+    Unlink and clearing are separated by interrupt restoration.
+  - Both profiles passed 19 disc tests with 448 CPU comparisons each
+    on the queue path. All 1,578 affected library tests and 186 frontend
+    tests passed including the Vulkan checks. Strict 1-1 retained all
+    209 RAM/GX pairs and 2,495 player samples with zero interpreted
+    instructions. 1-2, 2-3, 3-1 and 8-4 matched 68 SDK-off checkpoint
+    pairs and 472 player samples with fallback enabled.
 - **2027-01-01, Codex, E1 additional course SDK paths.**
   - Added 64 NW4R sequence command blocks, two mix frame variants
     after an FP exception, a scene flag and the nonempty run-queue

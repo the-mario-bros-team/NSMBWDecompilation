@@ -2,6 +2,12 @@
 //! and keep unlinking separate from clearing the detached node.
 use super::*;
 
+#[cfg(test)]
+mod tests;
+mod waiting;
+#[cfg(test)]
+use waiting::Waiting;
+
 const HEADS: u32 = 0x8039_58b0;
 
 struct QueueHead {
@@ -21,6 +27,7 @@ impl QueueHead {
 
 pub(super) fn init(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(HEADS, 32)?;
+    waiting::reset();
     for i in 0..4 {
         let head = QueueHead::at(i);
         m.write_u32(head.addr, head.addr).unwrap();
@@ -40,10 +47,16 @@ pub(super) fn push_lock(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 pub(super) fn insert(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let head = QueueHead::at(c.gpr[30]);
     let node = c.gpr[31];
-    let tail = word(m, head.tail)?;
     m.ram(node, 8)?;
-    store(m, tail, node)?;
-    let previous = word(m, head.tail).unwrap();
+    let (tail, previous) = if let Some(tail) = waiting::append(m, head.addr, node) {
+        // The native list contains only distinct, preflighted RAM links.
+        m.write_u32(tail, node).unwrap();
+        (tail, tail)
+    } else {
+        let tail = word(m, head.tail)?;
+        store(m, tail, node)?;
+        (tail, word(m, head.tail).unwrap())
+    };
     m.write_u32(node + 4, previous).unwrap();
     m.write_u32(node, head.addr).unwrap();
     m.write_u32(head.tail, node).unwrap();
@@ -64,7 +77,7 @@ pub(super) fn lock<const POP: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn scan<const POP: bool, const FIRST: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let head = if FIRST { HEADS } else { c.gpr[4] };
-    let node = word(m, head)?;
+    let node = waiting::first(m, head).or_else(|| word(m, head))?;
     if FIRST {
         c.gpr[4] = head;
         c.ctr = 4;
@@ -84,9 +97,13 @@ pub(super) fn scan<const POP: bool, const FIRST: bool>(c: &mut Cpu, m: &mut Mem)
 
 pub(super) fn unlink(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let head = QueueHead::at(c.gpr[31]);
-    let node = word(m, head.addr)?;
-    let next = word(m, node)?;
-    let successor = after_store(m, node, head.addr, next)?;
+    let (node, next, successor) = if let Some((node, next)) = waiting::remove(m, head.addr) {
+        (node, next, next)
+    } else {
+        let node = word(m, head.addr)?;
+        let next = word(m, node)?;
+        (node, next, after_store(m, node, head.addr, next)?)
+    };
     let back = successor.wrapping_add(4);
     m.ram(back, 4)?;
     m.write_u32(head.addr, next).unwrap();

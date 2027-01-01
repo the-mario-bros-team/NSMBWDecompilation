@@ -1901,8 +1901,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   Texture coordinate four keeps its count and type in VAT B and its
   fractional bits in VAT C. File lookup reads the directory subtree limit and
   name table for the current component. Reads track the destination
-  in bytes and the disc position in words. The four waiting lists
-  reload their links after interrupt calls. DVD commands use a
+  in bytes and the disc position in words. Four native FIFOs track
+  waiting DVD commands by priority. Before use, check both sentinel
+  links and recheck the successor on removal. If guest code replaces
+  a link, the ordered RAM path can continue without walking the chain.
+  DVD commands use a
   separate cursor from their completion contexts. Read requests check
   the tag, length and offset destinations before writing, including
   changes to the command pointer or index through mirrored RAM. IOS
