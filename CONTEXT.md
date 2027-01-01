@@ -38,6 +38,8 @@ claims are released. Still held:
 
 - Codex (WitherBlitz), since 2027-01-01: E1 native SDK dispatch without generated entries in
   `crates/guest-cpu/src/direct.rs` and `crates/frontend/src/emu.rs` on `local/v38-verification`.
+- Codex (WitherBlitz), since 2027-01-01: E1 OS message rings (`0x801B2390..0x801B2590`),
+  `hle-os` message queue state and its RAM adapters on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
