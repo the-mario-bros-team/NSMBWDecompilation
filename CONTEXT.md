@@ -413,19 +413,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
     passed before too, because `diff-test` does not reach the branches in question.
   - 1-1 gate, rev 1, budget 8, 39,229 switched, our own save: all 98 RAM hashes and the instruction count equal the
     interpreter-only run; validated 28,633, failed 0, inconclusive 15,150.
-  - For the owner of `crates/native-hooks` (NOT changed here; body and adapter would have to change together):
-    - Return a value in r3 (mostly a destructor returning `this`) while the Rust returns nothing and the adapter is
-      `Kind::Void`: `0x80AD7880`, `0x80AD7980`, `0x806690B0`, `0x806859C0`, `0x80ABA450`, `0x80AEBCA0`, `0x80AED280`,
-      `0x80685D00`, `0x806A63A0`, `0x80768860`, `0x80A81360`, `0x80AB9560`, `0x80AD8B60`, `0x80AF4630`, `0x80B08F70`,
-      `0x80C00490`, `0x80C05FD0`, `0x80C0A3B0`, `0x80A76560`, `0x80ABA4E0`, `0x80A16950`, `0x80A2FBD0`, `0x8077DA60`,
-      `0x80785CE0`, `0x807B4FC0`, `0x8072AF50`, `0x8072B000`, `0x8072B0B0`, `0x8072B280`, `0x8072B330`, `0x8072B3E0`,
-      `0x8072B490`, `0x80735D30`, `0x80736700`, `0x807370E0`, `0x80737AC0`, `0x80740890`, `0x8074EE70`, `0x80751D10`,
-      `0x8076D430`, `0x80771050`, `0x80776100`, `0x807767D0`, `0x8077B160`, `0x806DB1F0`, `0x806E4140`, `0x806F8C80`,
-      `0x8071FFB0`, `0x807207C0`, `0x8072AEA0`, `0x80685AE0`, `0x80685C80`, `0x806879B0`, `0x80687C80`, `0x80687E90`,
-      `0x80688070`, `0x80646C30`, `0x8064ADB0`, `0x80650280`, `0x806570E0`.
-    - Generated bodies whose listing ends with `mr r3,r30` (returns arg3): `0x80500930`, `0x80623000`, `0x806256B0`,
-      `0x80626A10`, `0x80627E80`, `0x80636B20`, `0x8063A320`. `0x80067D60` returns the state number. The walkers
-      `0x8009A9C0`, `0x8009E750`, `0x8014A410` return the `+8` word. `0x80231AC0` and `0x802319B0` leave a float in f1.
+  - Correction to an earlier version of this entry (same day): it listed 67 bodies as "return a value in r3 while the
+    adapter is `Kind::Void`". All 67 were checked by script against their listings: each returns the `this` it was given
+    in r3 (`mr rN,r3` at entry, `mr r3,rN` before the epilogue). By the rule in `tools/find-returns.py` ("bodies that
+    return what they were given in r3 are fine: the adapter leaves r3 alone") nothing is to do for them.
+  - Still open for the owner of `crates/native-hooks` (NOT changed here; body and adapter have to change together):
+    - Return something else than they were given: the walkers `0x8009A9C0`, `0x8009E750`, `0x8014A410` and `0x80067D60`
+      end with `bl 0x8015F930` and keep its r3 (the `+8` word) through the epilogue; bodies return nothing, adapters are
+      `Kind::Void`. `0x80231AC0` and `0x802319B0` leave the float result of `0x802323E0` in f1.
+    - Seen while trying: `generated_untabled.rs` can not simply be regenerated with the command in its first line; the
+      output differs from the checked-in file in hand-edited adapters (aligned frames, `va_list` bodies, argument
+      registers), so a change there has to be made by hand.
     - Forwarders that drop r4/r5 which the callee reads: `0x80A18950` (callee `0x80097E50` reads `0x4(r5)`), `0x80A18980`
       (`0x80097EA0`), `0x80A98880` (tail jump through slot `+0x130`). Until `0x80A18950` passes them on, the
       `0x80A188A0` correction does not reach `0x80097E50`.
