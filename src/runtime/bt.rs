@@ -659,7 +659,9 @@
 //! blocks as unreachable, which is why waves 108 and 113 skipped it. The four
 //! transfer helpers still call the address, as they did before.
 
+mod ipc;
 pub(super) mod records;
+use ipc::{Chunk, Completion, FileReply, Heap, IoVector, Request};
 #[cfg(feature = "guest-memory")]
 use hle_os::direct_sdk::l2cap;
 use records::{
@@ -668,7 +670,7 @@ use records::{
 };
 
 use crate::game::vslot;
-use crate::game::layouts::{BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteFlowSpec, BteGapConn, BteGapDisc, BteGki, BteL2cCfgInfo, BteL2cConnInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkIosIpcCompletion, SdkIosIpcReq, SdkIsfsReply, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
+use crate::game::layouts::{BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteFlowSpec, BteGapConn, BteGapDisc, BteL2cCfgInfo, BteL2cConnInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
 use crate::platform;
 use crate::game::bases::{interface_call_desc, Descriptor};
 
@@ -19616,11 +19618,7 @@ pub unsafe fn ios_open(text: usize, context: u32) -> i32 {
         return -0x16;
     }
 
-    SdkIosIpcReq::at(record).set_unk_20(0);
-    SdkIosIpcReq::at(record).set_unk_24(0);
-    SdkIosIpcReq::at(record).set_unk_28(0);
-    SdkIosIpcReq::at(record).set_unk_0(1);
-    SdkIosIpcReq::at(record).set_unk_8(0);
+    Request::at(record).initialize(1, 0, 0, 0);
 
     // observed: the do/while counts at most 0x40 non-NUL bytes.
     let mut budget = 0x40u32;
@@ -19638,8 +19636,8 @@ pub unsafe fn ios_open(text: usize, context: u32) -> i32 {
         (end + 1 - text) as u32,
     );
 
-    SdkIosIpcReq::at(record).set_unk_c((text as u32).wrapping_sub(0x8000_0000));
-    SdkIosIpcReq::at(record).set_unk_10(context);
+    Request::at(record).set_arg(0, (text as u32).wrapping_sub(0x8000_0000));
+    Request::at(record).set_arg(1, context);
 
     platform::call2(IPC_SUBMIT_80224910, record as u32, 0) as i32
 }
@@ -19675,11 +19673,7 @@ pub unsafe fn ios_close_async(id: u32, callback: u32, context: u32) -> i32 {
         return -0x16;
     }
 
-    SdkIosIpcReq::at(record).set_unk_20(callback);
-    SdkIosIpcReq::at(record).set_unk_24(context);
-    SdkIosIpcReq::at(record).set_unk_28(0);
-    SdkIosIpcReq::at(record).set_unk_0(2);
-    SdkIosIpcReq::at(record).set_unk_8(id);
+    Request::at(record).initialize(2, id, callback, context);
 
     platform::call2(IPC_SUBMIT_80224910, record as u32, callback) as i32
 }
@@ -19713,11 +19707,7 @@ pub unsafe fn ios_close(id: u32) -> i32 {
         return -0x16;
     }
 
-    SdkIosIpcReq::at(record).set_unk_20(0);
-    SdkIosIpcReq::at(record).set_unk_24(0);
-    SdkIosIpcReq::at(record).set_unk_28(0);
-    SdkIosIpcReq::at(record).set_unk_0(2);
-    SdkIosIpcReq::at(record).set_unk_8(id);
+    Request::at(record).initialize(2, id, 0, 0);
 
     platform::call2(IPC_SUBMIT_80224910, record as u32, 0) as i32
 }
@@ -19767,20 +19757,13 @@ pub unsafe fn ios_read_async(
         return -0x16;
     }
 
-    SdkIosIpcReq::at(record).set_unk_20(callback);
-    SdkIosIpcReq::at(record).set_unk_24(context);
-    SdkIosIpcReq::at(record).set_unk_28(0);
-    SdkIosIpcReq::at(record).set_unk_0(3);
-    SdkIosIpcReq::at(record).set_unk_8(id);
+    Request::at(record).initialize(3, id, callback, context);
 
     // observed: `FUN_801ac440(buffer, len);`
     platform::call2(DC_INVALIDATE_801AC440, buffer, len);
 
-    SdkIosIpcReq::at(record).set_unk_c(
-        // `cmpwi; beq` before `addis -0x8000`: a null buffer stays 0.
-        if buffer == 0 { 0 } else { buffer.wrapping_sub(0x8000_0000) },
-    );
-    SdkIosIpcReq::at(record).set_unk_10(len);
+    Request::at(record).set_arg(0, ipc::buffer(buffer));
+    Request::at(record).set_arg(1, len);
 
     platform::call2(IPC_SUBMIT_80224910, record as u32, callback) as i32
 }
@@ -19820,19 +19803,12 @@ pub unsafe fn ios_read(id: u32, buffer: u32, len: u32) -> i32 {
         return -0x16;
     }
 
-    SdkIosIpcReq::at(record).set_unk_20(0);
-    SdkIosIpcReq::at(record).set_unk_24(0);
-    SdkIosIpcReq::at(record).set_unk_28(0);
-    SdkIosIpcReq::at(record).set_unk_0(3);
-    SdkIosIpcReq::at(record).set_unk_8(id);
+    Request::at(record).initialize(3, id, 0, 0);
 
     platform::call2(DC_INVALIDATE_801AC440, buffer, len);
 
-    SdkIosIpcReq::at(record).set_unk_c(
-        // `cmpwi; beq` before `addis -0x8000`: a null buffer stays 0.
-        if buffer == 0 { 0 } else { buffer.wrapping_sub(0x8000_0000) },
-    );
-    SdkIosIpcReq::at(record).set_unk_10(len);
+    Request::at(record).set_arg(0, ipc::buffer(buffer));
+    Request::at(record).set_arg(1, len);
 
     platform::call2(IPC_SUBMIT_80224910, record as u32, 0) as i32
 }
@@ -19878,17 +19854,10 @@ pub unsafe fn ios_write_async(
         return -0x16;
     }
 
-    SdkIosIpcReq::at(record).set_unk_20(callback);
-    SdkIosIpcReq::at(record).set_unk_24(context);
-    SdkIosIpcReq::at(record).set_unk_28(0);
-    SdkIosIpcReq::at(record).set_unk_0(4);
-    SdkIosIpcReq::at(record).set_unk_8(id);
+    Request::at(record).initialize(4, id, callback, context);
 
-    SdkIosIpcReq::at(record).set_unk_c(
-        // `cmpwi; beq` before `addis -0x8000`: a null buffer stays 0.
-        if buffer == 0 { 0 } else { buffer.wrapping_sub(0x8000_0000) },
-    );
-    SdkIosIpcReq::at(record).set_unk_10(len);
+    Request::at(record).set_arg(0, ipc::buffer(buffer));
+    Request::at(record).set_arg(1, len);
 
     // observed: `FUN_801ac470(buffer, len);`
     platform::call2(DC_FLUSH_801AC470, buffer, len);
@@ -19926,17 +19895,10 @@ pub unsafe fn ios_write(id: u32, buffer: u32, len: u32) -> i32 {
         return -0x16;
     }
 
-    SdkIosIpcReq::at(record).set_unk_20(0);
-    SdkIosIpcReq::at(record).set_unk_24(0);
-    SdkIosIpcReq::at(record).set_unk_28(0);
-    SdkIosIpcReq::at(record).set_unk_0(4);
-    SdkIosIpcReq::at(record).set_unk_8(id);
+    Request::at(record).initialize(4, id, 0, 0);
 
-    SdkIosIpcReq::at(record).set_unk_c(
-        // `cmpwi; beq` before `addis -0x8000`: a null buffer stays 0.
-        if buffer == 0 { 0 } else { buffer.wrapping_sub(0x8000_0000) },
-    );
-    SdkIosIpcReq::at(record).set_unk_10(len);
+    Request::at(record).set_arg(0, ipc::buffer(buffer));
+    Request::at(record).set_arg(1, len);
 
     platform::call2(DC_FLUSH_801AC470, buffer, len);
 
@@ -19987,14 +19949,10 @@ pub unsafe fn ios_seek_async(
         return -0x16;
     }
 
-    SdkIosIpcReq::at(record).set_unk_20(callback);
-    SdkIosIpcReq::at(record).set_unk_24(context);
-    SdkIosIpcReq::at(record).set_unk_28(0);
-    SdkIosIpcReq::at(record).set_unk_0(5);
-    SdkIosIpcReq::at(record).set_unk_8(id);
+    Request::at(record).initialize(5, id, callback, context);
 
-    SdkIosIpcReq::at(record).set_unk_c(value);
-    SdkIosIpcReq::at(record).set_unk_10(len);
+    Request::at(record).set_arg(0, value);
+    Request::at(record).set_arg(1, len);
 
     platform::call2(IPC_SUBMIT_80224910, record as u32, callback) as i32
 }
@@ -20119,9 +20077,7 @@ pub unsafe fn isfs_seek_async(
         return -0x76;
     }
 
-    SdkIosIpcCompletion::at(completion).set_unk_100(user_a);
-    SdkIosIpcCompletion::at(completion).set_unk_104(user_b);
-    SdkIosIpcCompletion::at(completion).set_unk_108(0);
+    Completion::at(completion).initialize(user_a, user_b, 0);
 
     platform::in_frame(0x8022_5330, || ios_seek_async(id, value, len, IPC_DONE_802265C0, completion as u32))
 }
@@ -20175,9 +20131,7 @@ pub unsafe fn isfs_read_async(
         return -0x76;
     }
 
-    SdkIosIpcCompletion::at(completion).set_unk_100(user_a);
-    SdkIosIpcCompletion::at(completion).set_unk_104(user_b);
-    SdkIosIpcCompletion::at(completion).set_unk_108(0);
+    Completion::at(completion).initialize(user_a, user_b, 0);
 
     platform::in_frame(0x8022_4F10, || ios_read_async(id, buffer, len, IPC_DONE_802265C0, completion as u32))
 }
@@ -20228,9 +20182,7 @@ pub unsafe fn isfs_write_async(
         return -0x76;
     }
 
-    SdkIosIpcCompletion::at(completion).set_unk_100(user_a);
-    SdkIosIpcCompletion::at(completion).set_unk_104(user_b);
-    SdkIosIpcCompletion::at(completion).set_unk_108(0);
+    Completion::at(completion).initialize(user_a, user_b, 0);
 
     platform::in_frame(0x8022_5120, || ios_write_async(id, buffer, len, IPC_DONE_802265C0, completion as u32))
 }
@@ -20266,9 +20218,7 @@ pub unsafe fn isfs_close_async(id: u32, user_a: u32, user_b: u32) -> i32 {
         return -0x76;
     }
 
-    SdkIosIpcCompletion::at(completion).set_unk_100(user_a);
-    SdkIosIpcCompletion::at(completion).set_unk_104(user_b);
-    SdkIosIpcCompletion::at(completion).set_unk_108(0);
+    Completion::at(completion).initialize(user_a, user_b, 0);
 
     platform::in_frame(0x8022_4DA0, || ios_close_async(id, IPC_DONE_802265C0, completion as u32))
 }
@@ -20313,9 +20263,7 @@ pub unsafe fn isfs_shutdown_async(user_a: u32, user_b: u32) -> i32 {
         return -0x65;
     }
 
-    SdkIosIpcCompletion::at(completion).set_unk_100(user_a);
-    SdkIosIpcCompletion::at(completion).set_unk_104(user_b);
-    SdkIosIpcCompletion::at(completion).set_unk_108(0);
+    Completion::at(completion).initialize(user_a, user_b, 0);
 
     call8(
         IPC_SUBMIT_80225500,
@@ -24871,32 +24819,32 @@ pub unsafe fn ipc_reply_handler(frame: u32, restore: u32) {
     // observed: `FUN_801ac440(iVar5, 0x20);` - invalidate the header.
     platform::call2(DC_INVALIDATE_801AC440, block as u32, 0x20);
 
-    let kind = crate::game::layouts::SdkIosIpcReq::at(block as usize).unk_8_i32();
+    let kind = Request::at(block).descriptor() as i32;
     match kind {
         6 => {
-            if SdkIosIpcReq::at(block).unk_18() != 0 {
-                SdkIosIpcReq::at(block)
-                    .set_unk_18(SdkIosIpcReq::at(block).unk_18().wrapping_sub(0x8000_0000));
+            if Request::at(block).arg(3) != 0 {
+                Request::at(block)
+                    .set_arg(3, Request::at(block).arg(3).wrapping_sub(0x8000_0000));
             }
             platform::call2(
                 DC_INVALIDATE_801AC440,
-                SdkIosIpcReq::at(block).unk_10(),
-                SdkIosIpcReq::at(block).unk_14(),
+                Request::at(block).arg(1),
+                Request::at(block).arg(2),
             );
             platform::call2(
                 DC_INVALIDATE_801AC440,
-                SdkIosIpcReq::at(block).unk_18(),
-                SdkIosIpcReq::at(block).unk_1c(),
+                Request::at(block).arg(3),
+                Request::at(block).arg(4),
             );
         }
         3 => {
-            let buffer = if SdkIosIpcReq::at(block).unk_c() == 0 {
+            let buffer = if Request::at(block).arg(0) == 0 {
                 0
             } else {
-                SdkIosIpcReq::at(block).unk_c().wrapping_sub(0x8000_0000)
+                Request::at(block).arg(0).wrapping_sub(0x8000_0000)
             };
-            SdkIosIpcReq::at(block).set_unk_c(buffer);
-            let length = SdkIosIpcReq::at(block).unk_4();
+            Request::at(block).set_arg(0, buffer);
+            let length = Request::at(block).result() as i32;
             if (length as i32) > 0 {
                 // observed: the export prints one argument; the length is the
                 // status word at `+4`, which the reply path fills with the
@@ -24905,15 +24853,15 @@ pub unsafe fn ipc_reply_handler(frame: u32, restore: u32) {
             }
         }
         7 => {
-            let entries = if SdkIosIpcReq::at(block).unk_18() == 0 {
+            let entries = if Request::at(block).arg(3) == 0 {
                 0
             } else {
-                SdkIosIpcReq::at(block).unk_18().wrapping_sub(0x8000_0000)
+                Request::at(block).arg(3).wrapping_sub(0x8000_0000)
             };
-            SdkIosIpcReq::at(block).set_unk_18(entries);
-            let count = SdkIosIpcReq::at(block)
-                .unk_10()
-                .wrapping_add(SdkIosIpcReq::at(block).unk_14());
+            Request::at(block).set_arg(3, entries);
+            let count = Request::at(block)
+                .arg(1)
+                .wrapping_add(Request::at(block).arg(2));
             // observed: `rlwinm r4,r0,3,0,28` at 0x802244E0 keeps bits 3..31.
             platform::call2(
                 DC_INVALIDATE_801AC440,
@@ -24924,24 +24872,18 @@ pub unsafe fn ipc_reply_handler(frame: u32, restore: u32) {
             // 0x802244F4..0x80224544: the table pointer and the bound
             // `+0x10 + +0x14` are re-read on every pass.
             let mut i = 0u32;
-            while i < SdkIosIpcReq::at(block)
-                .unk_10()
-                .wrapping_add(SdkIosIpcReq::at(block).unk_14())
+            while i < Request::at(block)
+                .arg(1)
+                .wrapping_add(Request::at(block).arg(2))
             {
                 // observed: 32-bit `entries + r29` address arithmetic.
-                let entries = SdkIosIpcReq::at(block).unk_18();
+                let entries = Request::at(block).arg(3);
                 let entry = entries.wrapping_add(i.wrapping_mul(8)) as usize;
-                let value = platform::read_u32(entry);
-                let adjusted = if value == 0 {
-                    0
-                } else {
-                    value.wrapping_sub(0x8000_0000)
-                };
-                platform::write_u32(entry, adjusted);
+                let adjusted = IoVector::at(entry).translate();
                 platform::call2(
                     DC_INVALIDATE_801AC440,
                     adjusted,
-                    crate::game::layouts::RecIpcReplyHandlerEntry::at(entry as usize).unk_4(),
+                    IoVector::at(entry).length(),
                 );
                 i += 1;
             }
@@ -24963,7 +24905,7 @@ pub unsafe fn ipc_reply_handler(frame: u32, restore: u32) {
         }
     }
 
-    let callback = SdkIosIpcReq::at(block).unk_20();
+    let callback = Request::at(block).callback();
     if callback == 0 {
         platform::call1(EVENT_SIGNAL_801B5D80, (block + 0x2C) as u32);
     } else {
@@ -24974,8 +24916,8 @@ pub unsafe fn ipc_reply_handler(frame: u32, restore: u32) {
         // observed: `(**(code **)(&DAT_80000020 + bus))(block[4], block[0x24]);`
         let completion = crate::platform::guest_fn!(callback as usize, fn(u32, u32));
         completion(
-            crate::game::layouts::SdkIosIpcReq::at(block as usize).unk_4_u32(),
-            SdkIosIpcReq::at(block).unk_24(),
+            Request::at(block).result(),
+            Request::at(block).context(),
         );
         platform::call1(CALLBACK_GUARD_801ACF80, frame_ptr as u32);
         platform::call1(CALLBACK_GUARD_801ACD40, restore);
@@ -24986,7 +24928,7 @@ pub unsafe fn ipc_reply_handler(frame: u32, restore: u32) {
     platform::call2(0x8022_4350, 1, (status & 0x30) | 8);
     // observed: `lwz r4,0x8(r31)` at 0x802245EC re-reads the kind after
     // the callback/free above; the cached `kind` predates them.
-    platform::call2(0x8022_6410, block as u32, SdkIosIpcReq::at(block).unk_8());
+    platform::call2(0x8022_6410, block as u32, Request::at(block).descriptor());
 }
 
 /// Services the IPC controller interrupt.
@@ -25042,37 +24984,27 @@ pub unsafe fn ipc_interrupt_handler(frame: u32, restore: u32) {
         if pending > 0 {
             if platform::read_u32(SDA_IPC_DONE_REQUEST) != 0 {
                 let block = platform::read_u32(SDA_IPC_DONE_BLOCK) as usize;
-                crate::game::layouts::RecIpcInterruptHandlerBlock::at(block as usize).set_unk_4(0);
+                Request::at(block).set_result(0);
                 platform::write_u32(SDA_IPC_DONE_REQUEST, 0);
                 platform::call1(EVENT_SIGNAL_801B5D80, (block + 0x2C) as u32);
                 let value = platform::call1(0x8022_4340, 1);
                 platform::call2(0x8022_4350, 1, (value & 0x30) | 8);
             }
 
-            let enqueued = platform::read_u32(IPC_ENQUEUED);
-            let dequeued = platform::read_u32(IPC_DEQUEUED);
+            let (enqueued, dequeued) = ipc::counts();
             // observed: unsigned compare; the `cntlzw(diff) >> 5` idiom only
             // treats `enqueued >= dequeued` as empty, and a "dequeued past
             // enqueued" diff skips the body too - i.e. `enqueued <= dequeued`.
             let empty = (enqueued <= dequeued) as u32;
             if empty == 0 {
-                let pop = platform::read_u32(IPC_RING_POP) as usize;
-                let queued =
-                    crate::game::layouts::GlbIpcRingAt803d9e90::at(IPC_RING as usize).unk_0(pop);
+                let (_, queued) = ipc::front();
                 if queued != 0 {
-                    if SdkIosIpcReq::at(queued as usize).unk_28() != 0 {
+                    if Request::at(queued as usize).reboot() != 0 {
                         let v = platform::read_i32(SDA_IPC_PENDING);
                         platform::write_i32(SDA_IPC_PENDING, v.wrapping_sub(1));
                     }
                     platform::call2(0x8022_4350, 0, queued.wrapping_sub(0x8000_0000));
-                    platform::write_u32(
-                        IPC_DEQUEUED,
-                        platform::read_u32(IPC_DEQUEUED).wrapping_add(1),
-                    );
-                    platform::write_u32(
-                        IPC_RING_POP,
-                        platform::read_u32(IPC_RING_POP).wrapping_add(1) & 0xF,
-                    );
+                    ipc::advance(None);
                     let v = platform::read_i32(SDA_IPC_PENDING);
                     platform::write_i32(SDA_IPC_PENDING, v.wrapping_sub(1));
                     let value = platform::call1(0x8022_4340, 1);
@@ -25119,7 +25051,7 @@ pub unsafe fn ipc_interrupt_handler(frame: u32, restore: u32) {
 /// literal; the guard `uVar1` is reproduced as the export's bit-twiddled
 /// expression, whose value is `0` while at most 14 of the 16 slots are used.
 pub unsafe fn ios_ipc2(request: u32, asynchronous: u32) -> i32 {
-    let sdk_ios_ipc_req = SdkIosIpcReq::at(request as usize);
+    let ipc_request = Request::at(request as usize);
     if request == 0 {
         return -4;
     }
@@ -25134,26 +25066,9 @@ pub unsafe fn ios_ipc2(request: u32, asynchronous: u32) -> i32 {
     let state = call0_ret(OS_DEBUG_ENTER);
     let mut rc: i32 = 0;
 
-    // observed: the exact guard.
-    //   d = enqueued - dequeued;
-    //   probe = (enqueued < dequeued) ? d
-    //         : ((d | 0xffffffef) - ((d - 0x10) >> 1)) >> 0x1f;
-    let enqueued = platform::read_u32(IPC_ENQUEUED);
-    let dequeued = platform::read_u32(IPC_DEQUEUED);
-    let probe = if enqueued < dequeued {
-        enqueued.wrapping_sub(dequeued)
-    } else {
-        let d = enqueued - dequeued;
-        ((d | 0xFFFF_FFEF).wrapping_sub(d.wrapping_sub(0x10) >> 1)) >> 31
-    };
-
-    if probe == 0 {
-        let push = platform::read_u32(IPC_RING_PUSH) as usize;
-        crate::game::layouts::GlbIpcRingAt803d9e90::at(IPC_RING as usize).set_unk_0(push, request);
-        platform::write_u32(IPC_RING_PUSH, ((push as u32) + 1) & (IPC_RING_SLOTS - 1));
-        platform::write_u32(IPC_ENQUEUED, enqueued + 1);
+    if ipc::enqueue(request) {
         // observed: `FUN_80226370(param_1, *(undefined4 *)(param_1 + 8));`
-        ip_ci_prof_queue_req(request, sdk_ios_ipc_req.unk_8());
+        ip_ci_prof_queue_req(request, ipc_request.descriptor());
     } else {
         rc = -8;
     }
@@ -25162,24 +25077,17 @@ pub unsafe fn ios_ipc2(request: u32, asynchronous: u32) -> i32 {
         if platform::read_i32(SDA_IPC_PENDING) > 0 {
             // observed: same unsigned compare as ipc_interrupt_handler - `enqueued <=
             // dequeued` is treated as empty.
-            let enqueued = platform::read_u32(IPC_ENQUEUED);
-            let dequeued = platform::read_u32(IPC_DEQUEUED);
+            let (enqueued, dequeued) = ipc::counts();
             let empty = (enqueued <= dequeued) as u32;
             if empty == 0 {
-                let pop = platform::read_u32(IPC_RING_POP) as usize;
-                let queued = crate::game::layouts::GlbIpcRingAt803d9e90::at(IPC_RING as usize).unk_0(pop);
+                let (pop, queued) = ipc::front();
                 if queued != 0 {
-                    if SdkIosIpcReq::at(queued as usize).unk_28() != 0 {
+                    if Request::at(queued as usize).reboot() != 0 {
                         let v = platform::read_i32(SDA_IPC_PENDING);
                         platform::write_i32(SDA_IPC_PENDING, v - 1);
                     }
                     ipc_write_reg(0, queued.wrapping_sub(0x8000_0000));
-                    let dequeued = platform::read_u32(IPC_DEQUEUED);
-                    platform::write_u32(IPC_DEQUEUED, dequeued + 1);
-                    platform::write_u32(
-                        IPC_RING_POP,
-                        ((pop as u32) + 1) & (IPC_RING_SLOTS - 1),
-                    );
+                    ipc::advance(Some(pop));
                     let v = platform::read_i32(SDA_IPC_PENDING);
                     platform::write_i32(SDA_IPC_PENDING, v - 1);
                     let value = ipc_read_reg(1);
@@ -25195,7 +25103,7 @@ pub unsafe fn ios_ipc2(request: u32, asynchronous: u32) -> i32 {
 
         if asynchronous == 0 {
             // observed: the reply handler fills `+4` before waking us.
-            rc = sdk_ios_ipc_req.unk_4();
+            rc = ipc_request.result() as i32;
         } else {
             rc = 0;
         }
@@ -25256,11 +25164,7 @@ pub unsafe fn ios_open_async(
         return -0x16;
     }
 
-    SdkIosIpcReq::at(block).set_unk_20(callback);
-    SdkIosIpcReq::at(block).set_unk_24(callback_context);
-    SdkIosIpcReq::at(block).set_unk_28(0);
-    SdkIosIpcReq::at(block).set_unk_0(1);
-    SdkIosIpcReq::at(block).set_unk_8(0);
+    Request::at(block).initialize(1, 0, callback, callback_context);
 
     // observed: the same bounded length loop as ios_open.
     let mut budget = 0x40u32;
@@ -25275,8 +25179,8 @@ pub unsafe fn ios_open_async(
         (end + 1 - path) as u32,
     );
 
-    SdkIosIpcReq::at(block).set_unk_c((path as u32).wrapping_sub(0x8000_0000));
-    SdkIosIpcReq::at(block).set_unk_10(context);
+    Request::at(block).set_arg(0, (path as u32).wrapping_sub(0x8000_0000));
+    Request::at(block).set_arg(1, context);
 
     platform::call2(IPC_SUBMIT_80224910, block as u32, callback) as i32
 }
@@ -25317,13 +25221,9 @@ pub unsafe fn ios_seek(id: u32, value: u32, len: u32) -> i32 {
         return -0x16;
     }
 
-    SdkIosIpcReq::at(block).set_unk_20(0);
-    SdkIosIpcReq::at(block).set_unk_24(0);
-    SdkIosIpcReq::at(block).set_unk_28(0);
-    SdkIosIpcReq::at(block).set_unk_0(5);
-    SdkIosIpcReq::at(block).set_unk_8(id);
-    SdkIosIpcReq::at(block).set_unk_c(value);
-    SdkIosIpcReq::at(block).set_unk_10(len);
+    Request::at(block).initialize(5, id, 0, 0);
+    Request::at(block).set_arg(0, value);
+    Request::at(block).set_arg(1, len);
 
     platform::call2(IPC_SUBMIT_80224910, block as u32, 0) as i32
 }
@@ -25379,27 +25279,15 @@ pub unsafe fn ios_ioctl_async(
         return -0x16;
     }
 
-    SdkIosIpcReq::at(block).set_unk_20(callback);
-    SdkIosIpcReq::at(block).set_unk_24(context);
-    SdkIosIpcReq::at(block).set_unk_28(0);
-    SdkIosIpcReq::at(block).set_unk_0(6);
-    SdkIosIpcReq::at(block).set_unk_8(id);
-    SdkIosIpcReq::at(block).set_unk_c(value);
+    Request::at(block).initialize(6, id, callback, context);
+    Request::at(block).set_arg(0, value);
 
-    let bus_a = if buffer_a == 0 {
-        0
-    } else {
-        buffer_a.wrapping_sub(0x8000_0000)
-    };
-    let bus_b = if buffer_b == 0 {
-        0
-    } else {
-        buffer_b.wrapping_sub(0x8000_0000)
-    };
-    SdkIosIpcReq::at(block).set_unk_10(bus_a);
-    SdkIosIpcReq::at(block).set_unk_14(len_a);
-    SdkIosIpcReq::at(block).set_unk_18(bus_b);
-    SdkIosIpcReq::at(block).set_unk_1c(len_b);
+    let bus_a = ipc::buffer(buffer_a);
+    let bus_b = ipc::buffer(buffer_b);
+    Request::at(block).set_arg(1, bus_a);
+    Request::at(block).set_arg(2, len_a);
+    Request::at(block).set_arg(3, bus_b);
+    Request::at(block).set_arg(4, len_b);
 
     platform::call2(DC_FLUSH_801AC470, buffer_a, len_a);
     platform::call2(DC_FLUSH_801AC470, buffer_b, len_b);
@@ -25449,27 +25337,15 @@ pub unsafe fn ios_ioctl(
         return -0x16;
     }
 
-    SdkIosIpcReq::at(block).set_unk_20(0);
-    SdkIosIpcReq::at(block).set_unk_24(0);
-    SdkIosIpcReq::at(block).set_unk_28(0);
-    SdkIosIpcReq::at(block).set_unk_0(6);
-    SdkIosIpcReq::at(block).set_unk_8(id);
-    SdkIosIpcReq::at(block).set_unk_c(value);
+    Request::at(block).initialize(6, id, 0, 0);
+    Request::at(block).set_arg(0, value);
 
-    let bus_a = if buffer_a == 0 {
-        0
-    } else {
-        buffer_a.wrapping_sub(0x8000_0000)
-    };
-    let bus_b = if buffer_b == 0 {
-        0
-    } else {
-        buffer_b.wrapping_sub(0x8000_0000)
-    };
-    SdkIosIpcReq::at(block).set_unk_10(bus_a);
-    SdkIosIpcReq::at(block).set_unk_14(len_a);
-    SdkIosIpcReq::at(block).set_unk_18(bus_b);
-    SdkIosIpcReq::at(block).set_unk_1c(len_b);
+    let bus_a = ipc::buffer(buffer_a);
+    let bus_b = ipc::buffer(buffer_b);
+    Request::at(block).set_arg(1, bus_a);
+    Request::at(block).set_arg(2, len_a);
+    Request::at(block).set_arg(3, bus_b);
+    Request::at(block).set_arg(4, len_b);
 
     platform::call2(DC_FLUSH_801AC470, buffer_a, len_a);
     platform::call2(DC_FLUSH_801AC470, buffer_b, len_b);
@@ -25525,69 +25401,53 @@ pub unsafe fn ios_ioctlv_80225770(
     }
 
     let block = block as usize;
-    SdkIosIpcReq::at(block).set_unk_c(table);
-    SdkIosIpcReq::at(block).set_unk_10(count_a);
-    SdkIosIpcReq::at(block).set_unk_14(count_b);
-    SdkIosIpcReq::at(block).set_unk_18(entries);
+    Request::at(block).set_arg(0, table);
+    Request::at(block).set_arg(1, count_a);
+    Request::at(block).set_arg(2, count_b);
+    Request::at(block).set_arg(3, entries);
 
     // observed: first run over `count_b` entries, starting at index count_a.
     // observed 0x802257C0..0x80225860: the table pointer and both bounds are
     // re-read from the block on every pass, and the entry address is 32-bit
     // (`r28 + (count_a << 3)`).
     let mut i = 0u32;
-    while i < SdkIosIpcReq::at(block).unk_14() {
-        let entry = SdkIosIpcReq::at(block)
-            .unk_18()
+    while i < Request::at(block).arg(2) {
+        let entry = Request::at(block)
+            .arg(3)
             .wrapping_add(i.wrapping_mul(8).wrapping_add(count_a << 3)) as usize;
         platform::call2(
             DC_FLUSH_801AC470,
-            platform::read_u32(entry),
-            crate::game::layouts::RecIosIoctlv80225770Entry::at(entry as usize).unk_4(),
+            IoVector::at(entry).address(),
+            IoVector::at(entry).length(),
         );
-        let value = platform::read_u32(entry);
-        let adjusted = if value == 0 {
-            0
-        } else {
-            value.wrapping_sub(0x8000_0000)
-        };
-        platform::write_u32(entry, adjusted);
+        IoVector::at(entry).translate();
         i += 1;
     }
 
     // observed: second run over the first `count_a` entries.
     let mut i = 0u32;
-    while i < SdkIosIpcReq::at(block).unk_10() {
-        let entry = SdkIosIpcReq::at(block).unk_18().wrapping_add(i.wrapping_mul(8)) as usize;
+    while i < Request::at(block).arg(1) {
+        let entry = Request::at(block).arg(3).wrapping_add(i.wrapping_mul(8)) as usize;
         platform::call2(
             DC_FLUSH_801AC470,
-            platform::read_u32(entry),
-            crate::game::layouts::RecIosIoctlv80225770Entry::at(entry as usize).unk_4(),
+            IoVector::at(entry).address(),
+            IoVector::at(entry).length(),
         );
-        let value = platform::read_u32(entry);
-        let adjusted = if value == 0 {
-            0
-        } else {
-            value.wrapping_sub(0x8000_0000)
-        };
-        platform::write_u32(entry, adjusted);
+        IoVector::at(entry).translate();
         i += 1;
     }
 
     // observed: flush the whole table, then bias the table pointer.
     platform::call2(
         DC_FLUSH_801AC470,
-        SdkIosIpcReq::at(block).unk_18(),
-        SdkIosIpcReq::at(block)
-            .unk_10()
-            .wrapping_add(SdkIosIpcReq::at(block).unk_14())
+        Request::at(block).arg(3),
+        Request::at(block)
+            .arg(1)
+            .wrapping_add(Request::at(block).arg(2))
             .wrapping_mul(8),
     );
-    let adjusted = if entries == 0 {
-        0
-    } else {
-        entries.wrapping_sub(0x8000_0000)
-    };
-    SdkIosIpcReq::at(block).set_unk_18(adjusted);
+    let adjusted = ipc::buffer(entries);
+    Request::at(block).set_arg(3, adjusted);
 
     0
 }
@@ -25638,11 +25498,7 @@ pub unsafe fn ios_ioctlv_async(
         return -0x16;
     }
 
-    SdkIosIpcReq::at(block).set_unk_20(callback);
-    SdkIosIpcReq::at(block).set_unk_24(context);
-    SdkIosIpcReq::at(block).set_unk_28(0);
-    SdkIosIpcReq::at(block).set_unk_0(7);
-    SdkIosIpcReq::at(block).set_unk_8(id);
+    Request::at(block).initialize(7, id, callback, context);
 
     let rc = (crate::platform::call5(
         0x8022_5770,
@@ -25704,11 +25560,7 @@ pub unsafe fn ios_ioctlv_802259a0(
         return -0x16;
     }
 
-    SdkIosIpcReq::at(block).set_unk_20(0);
-    SdkIosIpcReq::at(block).set_unk_24(0);
-    SdkIosIpcReq::at(block).set_unk_28(0);
-    SdkIosIpcReq::at(block).set_unk_0(7);
-    SdkIosIpcReq::at(block).set_unk_8(id);
+    Request::at(block).initialize(7, id, 0, 0);
 
     let rc = (crate::platform::call5(
         0x8022_5770,
@@ -25763,7 +25615,7 @@ pub unsafe fn ios_create_heap(base: u32, size: u32) -> i32 {
     if base & 0x1F == 0 {
         let mut slot = 0u32;
         while slot < IPC_HEAP_SLOTS {
-            if crate::game::layouts::GlbIpcHeapTableAt803d9f40::at(IPC_HEAP_TABLE as usize).unk_0(slot as usize) == 0 {
+            if Heap::slot(slot).start() == 0 {
                 break;
             }
             slot += 1;
@@ -25773,16 +25625,7 @@ pub unsafe fn ios_create_heap(base: u32, size: u32) -> i32 {
             index = -5;
         } else {
             index = slot as i32;
-            let record = IPC_HEAP_TABLE + slot as usize * IPC_HEAP_STRIDE;
-            BteGki::at(record).set_unk_0(base);
-            BteGki::at(record).set_heap_size(size);
-            BteGki::at(record).set_heap_free(base);
-
-            let block = base as usize;
-            BteGki::at(block).set_unk_0(IPC_BLOCK_FREE);
-            BteGki::at(block).set_unk_4(size.wrapping_sub(IPC_BLOCK_HEADER as u32));
-            BteGki::at(block).set_heap_size(0);
-            BteGki::at(block).set_heap_free(0);
+            Heap::slot(slot).initialize(base, size);
         }
     } else {
         index = -4;
@@ -25835,86 +25678,79 @@ pub unsafe fn ios_alloc(pool: u32, size: u32, align: u32) -> usize {
         let align = if align < 0x20 { 0x20 } else { align };
         let wanted = size.wrapping_add(0x1F) & !0x1F;
 
-        if pool < IPC_HEAP_SLOTS
-            && crate::game::layouts::GlbIpcHeapTableAt803d9f40::at(IPC_HEAP_TABLE as usize).unk_0(pool as usize) != 0
-        {
+        if pool < IPC_HEAP_SLOTS && Heap::slot(pool).start() != 0 {
             let mut best: usize = 0;
-            let mut node = crate::game::layouts::GlbIpcHeapTableAt803d9f40::at(IPC_HEAP_TABLE as usize).heap_free(pool as usize) as usize;
+            let mut node = Heap::slot(pool).head() as usize;
 
             while node != 0 {
-                let node_size = BteGki::at(node).unk_4();
+                let node_size = Chunk::at(node).size();
                 // observed: padding to align `node + 0x10` to `align`.
-                let pad = (align - 1)
-                    & (align
-                        - ((node as u32 + IPC_BLOCK_HEADER as u32) & (align - 1)));
+                let pad = Chunk::at(node).padding(align);
 
                 if node_size == wanted && pad == 0 {
                     best = node;
                     break;
                 }
                 if wanted.wrapping_add(pad) <= node_size
-                    && (best == 0 || node_size < BteGki::at(best).unk_4())
+                    && (best == 0 || node_size < Chunk::at(best).size())
                 {
                     best = node;
                 }
 
-                node = BteGki::at(node).heap_free() as usize;
+                node = Chunk::at(node).next() as usize;
             }
 
             if best != 0 {
-                let pad = (align - 1)
-                    & (align
-                        - ((best as u32 + IPC_BLOCK_HEADER as u32) & (align - 1)));
+                let pad = Chunk::at(best).padding(align);
 
                 if wanted.wrapping_add(pad).wrapping_add(IPC_BLOCK_HEADER as u32)
-                    < BteGki::at(best).unk_4()
+                    < Chunk::at(best).size()
                 {
-                    let offset = (pad + wanted) as usize;
-                    let new_block = best + offset + IPC_BLOCK_HEADER;
-                    let next = BteGki::at(best).heap_free() as usize;
+                    let offset = pad.wrapping_add(wanted);
+                    let new_block = (best as u32).wrapping_add(offset)
+                        .wrapping_add(IPC_BLOCK_HEADER as u32) as usize;
+                    let next = Chunk::at(best).next() as usize;
 
-                    BteGki::at(new_block).set_unk_0(IPC_BLOCK_FREE);
-                    BteGki::at(new_block).set_unk_4(BteGki::at(best).unk_4()
+                    Chunk::at(new_block).set_magic(IPC_BLOCK_FREE);
+                    Chunk::at(new_block).set_size(Chunk::at(best).size()
                             .wrapping_sub(wanted)
                             .wrapping_sub(pad)
                             .wrapping_sub(IPC_BLOCK_HEADER as u32),
                     );
                     // observed: the new block's `next` is written, its `prev`
                     // is not; the following two stores link it into the list.
-                    BteGki::at(new_block).set_heap_free(next as u32);
+                    Chunk::at(new_block).set_next(next as u32);
                     if next != 0 {
-                        BteGki::at(next).set_heap_size(new_block as u32);
+                        Chunk::at(next).set_prev(new_block as u32);
                     }
-                    BteGki::at(best).set_heap_free(new_block as u32);
-                    BteGki::at(best).set_unk_4(wanted.wrapping_add(pad));
+                    Chunk::at(best).set_next(new_block as u32);
+                    Chunk::at(best).set_size(wanted.wrapping_add(pad));
                 }
 
-                BteGki::at(best).set_unk_0(IPC_BLOCK_USED);
+                Chunk::at(best).set_magic(IPC_BLOCK_USED);
 
                 // 0x80226024..0x80226054: each link is re-read from `best`
                 // right before its store.
-                let prev = BteGki::at(best).heap_size() as usize;
+                let prev = Chunk::at(best).prev() as usize;
                 if prev == 0 {
-                    crate::game::layouts::GlbIpcHeapTableAt803d9f40::at(IPC_HEAP_TABLE as usize).set_heap_free(pool as usize,
-                        BteGki::at(best).heap_free(),
-                    );
+                    Heap::slot(pool).set_head(Chunk::at(best).next());
                 } else {
-                    BteGki::at(prev).set_heap_free(BteGki::at(best).heap_free());
+                    Chunk::at(prev).set_next(Chunk::at(best).next());
                 }
-                let next = BteGki::at(best).heap_free() as usize;
+                let next = Chunk::at(best).next() as usize;
                 if next != 0 {
-                    BteGki::at(next).set_heap_size(BteGki::at(best).heap_size());
+                    Chunk::at(next).set_prev(Chunk::at(best).prev());
                 }
-                BteGki::at(best).set_heap_free(0);
-                BteGki::at(best).set_heap_size(0);
+                Chunk::at(best).set_next(0);
+                Chunk::at(best).set_prev(0);
 
-                let pad_base = best + pad as usize;
-                result = pad_base + IPC_BLOCK_HEADER;
+                let pad_base = (best as u32).wrapping_add(pad);
+                result = pad_base.wrapping_add(IPC_BLOCK_HEADER as u32) as usize;
                 if pad != 0 {
-                    BteGki::at(pad_base).set_unk_0(IPC_BLOCK_PAD);
+                    Chunk::at(pad_base as usize).set_magic(IPC_BLOCK_PAD);
                     // observed: `puVar2[2] = puVar3` - the pad points back at
                     // the block it belongs to.
-                    BteGki::at(pad_base).set_heap_size(best as u32);
+                    Chunk::at(pad_base as usize).set_prev(best as u32);
                 }
             }
         }
@@ -25960,90 +25796,87 @@ pub unsafe fn ios_free(pool: u32, payload: u32) -> u32 {
     let irq_mask = crate::platform::guest_fn!(OS_DEBUG_ENTER, fn() -> u32)();
 
     if payload != 0 && pool < IPC_HEAP_SLOTS {
-        let record = IPC_HEAP_TABLE + pool as usize * IPC_HEAP_STRIDE;
-        let heap = BteGki::at(record).unk_0() as usize;
-        let end = heap + BteGki::at(record).heap_size() as usize;
-
-        if heap != 0
-            && heap + IPC_BLOCK_HEADER <= payload as usize
-            && payload as usize <= end
+        let heap = Heap::slot(pool);
+        let base = heap.start();
+        // E1 compares unsigned 32-bit sums at 0x8022611C and 0x8022612C.
+        if base != 0
+            && base.wrapping_add(IPC_BLOCK_HEADER as u32) <= payload
+            && payload <= base.wrapping_add(heap.size())
         {
-            let mut block = payload as usize - IPC_BLOCK_HEADER;
-            if BteGki::at(block).unk_0() == IPC_BLOCK_PAD {
-                block = BteGki::at(block).heap_size() as usize;
+            let mut block = payload.wrapping_sub(IPC_BLOCK_HEADER as u32) as usize;
+            if Chunk::at(block).magic() == IPC_BLOCK_PAD {
+                block = Chunk::at(block).prev() as usize;
             }
 
-            if BteGki::at(block).unk_0() == IPC_BLOCK_USED {
-                BteGki::at(block).set_unk_0(IPC_BLOCK_FREE);
+            if Chunk::at(block).magic() == IPC_BLOCK_USED {
+                Chunk::at(block).set_magic(IPC_BLOCK_FREE);
 
                 // observed: walk the address-sorted free list and remember the
                 // node after which the block belongs.
                 let mut previous: usize;
-                let mut cursor = BteGki::at(record).heap_free() as usize;
+                let mut cursor = heap.head() as usize;
                 loop {
                     previous = cursor;
                     if previous == 0 {
                         break;
                     }
-                    cursor = BteGki::at(previous).heap_free() as usize;
+                    cursor = Chunk::at(previous).next() as usize;
                     if cursor == 0 || cursor > block {
                         break;
                     }
                 }
 
                 if previous == 0 || block <= previous {
-                    BteGki::at(block).set_heap_free(BteGki::at(record).heap_free());
-                    BteGki::at(record).set_heap_free(block as u32);
-                    BteGki::at(block).set_heap_size(0);
-                    let next = BteGki::at(block).heap_free() as usize;
+                    Chunk::at(block).set_next(heap.head());
+                    heap.set_head(block as u32);
+                    Chunk::at(block).set_prev(0);
+                    let next = Chunk::at(block).next() as usize;
                     if next != 0 {
-                        BteGki::at(next).set_heap_size(block as u32);
+                        Chunk::at(next).set_prev(block as u32);
                     }
                 } else {
-                    BteGki::at(block).set_heap_size(previous as u32);
-                    let next = BteGki::at(previous).heap_free() as usize;
-                    BteGki::at(block).set_heap_free(next as u32);
-                    BteGki::at(previous).set_heap_free(block as u32);
+                    Chunk::at(block).set_prev(previous as u32);
+                    let next = Chunk::at(previous).next() as usize;
+                    Chunk::at(block).set_next(next as u32);
+                    Chunk::at(previous).set_next(block as u32);
                     if next != 0 {
-                        BteGki::at(next).set_heap_size(block as u32);
+                        Chunk::at(next).set_prev(block as u32);
                     }
                 }
 
                 // observed: merge with the following block.
-                let next = BteGki::at(block).heap_free() as usize;
+                let next = Chunk::at(block).next() as usize;
                 if next != 0
-                    && next
-                        == block
-                            + BteGki::at(block).unk_4() as usize
-                            + IPC_BLOCK_HEADER
+                    && next as u32 == (block as u32)
+                        .wrapping_add(Chunk::at(block).size())
+                        .wrapping_add(IPC_BLOCK_HEADER as u32)
                 {
-                    let after = BteGki::at(next).heap_free() as usize;
-                    BteGki::at(block).set_heap_free(after as u32);
+                    let after = Chunk::at(next).next() as usize;
+                    Chunk::at(block).set_next(after as u32);
                     if after != 0 {
-                        BteGki::at(after).set_heap_size(block as u32);
+                        Chunk::at(after).set_prev(block as u32);
                     }
-                    BteGki::at(block).set_unk_4(BteGki::at(next).unk_4()
-                            .wrapping_add(BteGki::at(block).unk_4())
+                    Chunk::at(block).set_size(Chunk::at(next).size()
+                            .wrapping_add(Chunk::at(block).size())
                             .wrapping_add(IPC_BLOCK_HEADER as u32),
                     );
                 }
 
                 // observed: merge with the preceding block.
-                let prev = BteGki::at(block).heap_size() as usize;
+                let prev = Chunk::at(block).prev() as usize;
                 if prev != 0 {
-                    let after_prev = BteGki::at(prev).heap_free() as usize;
-                    if after_prev
-                        == prev
-                            + BteGki::at(prev).unk_4() as usize
-                            + IPC_BLOCK_HEADER
+                    let after_prev = Chunk::at(prev).next() as usize;
+                    if after_prev as u32 == (prev as u32)
+                        .wrapping_add(Chunk::at(prev).size())
+                        .wrapping_add(IPC_BLOCK_HEADER as u32)
                     {
-                        let after = BteGki::at(after_prev).heap_free() as usize;
-                        BteGki::at(prev).set_heap_free(after as u32);
+                        let after = Chunk::at(after_prev).next() as usize;
+                        Chunk::at(prev).set_next(after as u32);
                         if after != 0 {
-                            BteGki::at(after).set_heap_size(prev as u32);
+                            Chunk::at(after).set_prev(prev as u32);
                         }
-                        BteGki::at(prev).set_unk_4(BteGki::at(after_prev).unk_4()
-                                .wrapping_add(BteGki::at(prev).unk_4())
+                        Chunk::at(prev).set_size(Chunk::at(after_prev).size()
+                                .wrapping_add(Chunk::at(prev).size())
                                 .wrapping_add(IPC_BLOCK_HEADER as u32),
                         );
                     }
@@ -26253,59 +26086,53 @@ pub unsafe fn isfs_open_lib() -> i32 {
 /// high - all five modes, the two extra fields and the callback/free tail are
 /// literal.
 pub unsafe fn isfs_func_cb(status: i32, block: usize) -> i32 {
-    let sdk_ios_ipc_completion = SdkIosIpcCompletion::at(block);
+    let completion = Completion::at(block);
     let succeeded = status == 0;
 
     if status >= 0 {
-        let mode = crate::game::layouts::SdkIosIpcCompletion::at(block as usize).unk_108_i32();
+        let mode = completion.state();
         if mode == 1 {
             if succeeded {
-                let destination = sdk_ios_ipc_completion.unk_10c();
+                let destination = completion.output(0);
                 platform::call3(MEMCPY, destination, block as u32, 0x1C);
             }
         } else if mode == 2 {
             if succeeded {
-                let destination = sdk_ios_ipc_completion.unk_10c() as usize;
+                let destination = completion.output(0) as usize;
                 // observed: `*(undefined4 *)((param_2 + 0x3f & 0xfffffffe0) + 0x40)`
                 let source = (block + 0x3F) & !0x1F;
-                platform::write_u32(destination, SdkIsfsReply::at(source).unk_40());
+                platform::write_u32(destination, FileReply::at(source).count());
             }
         } else if mode == 3 {
             if succeeded {
                 let source = (block + 0x5F) & !0x1F;
-                let out0 = sdk_ios_ipc_completion.unk_10c() as usize;
-                let out1 = sdk_ios_ipc_completion.unk_110() as usize;
-                let out2 = sdk_ios_ipc_completion.unk_114() as usize;
-                let out3 = sdk_ios_ipc_completion.unk_118() as usize;
-                let out4 = sdk_ios_ipc_completion.unk_11c() as usize;
-                let out5 = sdk_ios_ipc_completion.unk_120() as usize;
-                platform::write_u32(out0, SdkIsfsReply::at(source).unk_0());
-                platform::write_u16(out1, SdkIsfsReply::at(source).unk_4());
-                platform::write_u32(out2, SdkIsfsReply::at(source).unk_49() as u32);
-                platform::write_u32(out3, SdkIsfsReply::at(source).unk_46() as u32);
-                platform::write_u32(out4, SdkIsfsReply::at(source).unk_47() as u32);
-                platform::write_u32(out5, SdkIsfsReply::at(source).unk_48() as u32);
+                let reply = FileReply::at(source);
+                platform::write_u32(completion.output(0) as usize, reply.owner());
+                platform::write_u16(completion.output(1) as usize, reply.group());
+                platform::write_u32(completion.output(2) as usize, reply.attr() as u32);
+                for i in 0..3 {
+                    platform::write_u32(completion.output(i + 3) as usize, reply.permission(i) as u32);
+                }
             }
         } else if mode == 4 {
             if succeeded {
                 let source = (block + 0x3F) & !0x1F;
-                let out0 = sdk_ios_ipc_completion.unk_10c() as usize;
-                let out1 = sdk_ios_ipc_completion.unk_110() as usize;
-                platform::write_u32(out0, SdkIsfsReply::at(source).unk_40());
-                platform::write_u32(out1, SdkIsfsReply::at(source).unk_60());
+                let reply = FileReply::at(source);
+                platform::write_u32(completion.output(0) as usize, reply.count());
+                platform::write_u32(completion.output(1) as usize, reply.files());
             }
         } else if mode == 5 && succeeded {
-            let destination = sdk_ios_ipc_completion.unk_10c();
+            let destination = completion.output(0);
             platform::call3(MEMCPY, destination, block as u32, 8);
         }
     }
 
     platform::write_u32(SDA_IPC_UNKNOWN_ABD8, 0);
 
-    let callback = sdk_ios_ipc_completion.unk_100();
+    let callback = completion.callback();
     if callback != 0 {
-        let completion = crate::platform::guest_fn!(callback as usize, fn(i32, u32));
-        completion(status, sdk_ios_ipc_completion.unk_104());
+        let notify = crate::platform::guest_fn!(callback as usize, fn(i32, u32));
+        notify(status, completion.context());
     }
 
     // observed: `if (param_2 != 0) FUN_802260c0(...)`.
@@ -31928,10 +31755,10 @@ pub unsafe fn isfs_create_dir(name: usize, tag: u8, at_46: u8, at_47: u8, at_48:
                 status = -0x16;
             } else {
                 platform::call3(MEMCPY, (block + 6) as u32, name as u32, (len + 1) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_49(tag);
-                SdkIosIpcCompletion::at(block).set_unk_46(at_46);
-                SdkIosIpcCompletion::at(block).set_unk_47(at_47);
-                SdkIosIpcCompletion::at(block).set_unk_48(at_48);
+                Completion::at(block).set_attr(tag);
+                Completion::at(block).set_permission(0, at_46);
+                Completion::at(block).set_permission(1, at_47);
+                Completion::at(block).set_permission(2, at_48);
                 status = platform::in_frame(0x8022_5640, || ios_ioctl(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     3,
@@ -32007,14 +31834,12 @@ pub unsafe fn isfs_create_dir_async(
             if block == 0 {
                 status = -0x76;
             } else {
-                SdkIosIpcCompletion::at(block).set_unk_100(callback);
-                SdkIosIpcCompletion::at(block).set_unk_104(context);
-                SdkIosIpcCompletion::at(block).set_unk_108(0);
+                Completion::at(block).initialize(callback, context, 0);
                 platform::call3(MEMCPY, (block + 6) as u32, name as u32, (len + 1) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_49(tag);
-                SdkIosIpcCompletion::at(block).set_unk_46(at_46);
-                SdkIosIpcCompletion::at(block).set_unk_47(at_47);
-                SdkIosIpcCompletion::at(block).set_unk_48(at_48);
+                Completion::at(block).set_attr(tag);
+                Completion::at(block).set_permission(0, at_46);
+                Completion::at(block).set_permission(1, at_47);
+                Completion::at(block).set_permission(2, at_48);
                 status = platform::in_frame(0x8022_5500, || ios_ioctl_async(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     3,
@@ -32091,20 +31916,16 @@ pub unsafe fn isfs_read_dir(name: usize, buffer: u32, count: usize) -> i32 {
             } else {
                 let aligned = (block + 0x3F) & !0x1F;
                 platform::call3(MEMCPY, aligned as u32, name as u32, (len + 1) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_0(aligned as u32);
-                SdkIosIpcCompletion::at(block).set_unk_4(0x40);
-                SdkIosIpcCompletion::at(block).set_unk_8((aligned + SdkIsfsReply::OFFSET_UNK_40) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_c(4);
+                Completion::at(block).vector(0, aligned as u32, 0x40);
+                Completion::at(block).vector(1, (aligned + FileReply::COUNT) as u32, 4);
 
                 let (entry_count, extra) = if buffer == 0 {
                     (1u32, 1u32)
                 } else {
                     let n = platform::read_i32(count) as u32;
-                    SdkIsfsReply::at(aligned).set_unk_40(n);
-                    SdkIosIpcCompletion::at(block).set_unk_10(buffer);
-                    SdkIosIpcCompletion::at(block).set_unk_14(n.wrapping_mul(0xD));
-                    SdkIosIpcCompletion::at(block).set_unk_18((aligned + SdkIsfsReply::OFFSET_UNK_40) as u32);
-                    SdkIosIpcCompletion::at(block).set_unk_1c(4);
+                    FileReply::at(aligned).set_count(n);
+                    Completion::at(block).vector(2, buffer, n.wrapping_mul(0xD));
+                    Completion::at(block).vector(3, (aligned + FileReply::COUNT) as u32, 4);
                     (2u32, 2u32)
                 };
 
@@ -32116,7 +31937,7 @@ pub unsafe fn isfs_read_dir(name: usize, buffer: u32, count: usize) -> i32 {
                     block as u32,
                 ));
                 if status == 0 {
-                    platform::write_u32(count, SdkIsfsReply::at(aligned).unk_40());
+                    platform::write_u32(count, FileReply::at(aligned).count());
                 }
             }
         }
@@ -32183,26 +32004,22 @@ pub unsafe fn isfs_read_dir_async(
             if block == 0 {
                 status = -0x76;
             } else {
-                SdkIosIpcCompletion::at(block).set_unk_100(callback);
-                SdkIosIpcCompletion::at(block).set_unk_104(context);
+                Completion::at(block).set_callback(callback);
+                Completion::at(block).set_context(context);
                 let aligned = (block + 0x3F) & !0x1F;
-                SdkIosIpcCompletion::at(block).set_unk_108(2);
-                SdkIosIpcCompletion::at(block).set_unk_10c(count as u32);
+                Completion::at(block).set_state(2);
+                Completion::at(block).set_output(0, count as u32);
                 platform::call3(MEMCPY, aligned as u32, name as u32, (len + 1) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_0(aligned as u32);
-                SdkIosIpcCompletion::at(block).set_unk_4(0x40);
-                SdkIosIpcCompletion::at(block).set_unk_8((aligned + SdkIsfsReply::OFFSET_UNK_40) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_c(4);
+                Completion::at(block).vector(0, aligned as u32, 0x40);
+                Completion::at(block).vector(1, (aligned + FileReply::COUNT) as u32, 4);
 
                 let (entry_count, extra) = if buffer == 0 {
                     (1u32, 1u32)
                 } else {
                     let n = platform::read_i32(count) as u32;
-                    SdkIsfsReply::at(aligned).set_unk_40(n);
-                    SdkIosIpcCompletion::at(block).set_unk_10(buffer);
-                    SdkIosIpcCompletion::at(block).set_unk_14(n.wrapping_mul(0xD));
-                    SdkIosIpcCompletion::at(block).set_unk_18((aligned + SdkIsfsReply::OFFSET_UNK_40) as u32);
-                    SdkIosIpcCompletion::at(block).set_unk_1c(4);
+                    FileReply::at(aligned).set_count(n);
+                    Completion::at(block).vector(2, buffer, n.wrapping_mul(0xD));
+                    Completion::at(block).vector(3, (aligned + FileReply::COUNT) as u32, 4);
                     (2u32, 2u32)
                 };
 
@@ -32304,12 +32121,12 @@ pub unsafe fn isfs_get_attr(
                     0x4C,
                 ));
                 if status == 0 {
-                    platform::write_u32(out_word, SdkIsfsReply::at(tail).unk_0());
-                    platform::write_u16(out_half, SdkIsfsReply::at(tail).unk_4());
-                    platform::write_u32(out_49, SdkIsfsReply::at(tail).unk_49() as u32);
-                    platform::write_u32(out_46, SdkIsfsReply::at(tail).unk_46() as u32);
-                    platform::write_u32(out_47, SdkIsfsReply::at(tail).unk_47() as u32);
-                    platform::write_u32(out_48, SdkIsfsReply::at(tail).unk_48() as u32);
+                    platform::write_u32(out_word, FileReply::at(tail).owner());
+                    platform::write_u16(out_half, FileReply::at(tail).group());
+                    platform::write_u32(out_49, FileReply::at(tail).attr() as u32);
+                    platform::write_u32(out_46, FileReply::at(tail).permission(0) as u32);
+                    platform::write_u32(out_47, FileReply::at(tail).permission(1) as u32);
+                    platform::write_u32(out_48, FileReply::at(tail).permission(2) as u32);
                 }
             }
         }
@@ -32384,15 +32201,13 @@ pub unsafe fn isfs_get_attr_async(
             if block == 0 {
                 status = -0x76;
             } else {
-                SdkIosIpcCompletion::at(block).set_unk_10c(out0 as u32);
-                SdkIosIpcCompletion::at(block).set_unk_110(out1 as u32);
-                SdkIosIpcCompletion::at(block).set_unk_114(out2 as u32);
-                SdkIosIpcCompletion::at(block).set_unk_118(out3 as u32);
-                SdkIosIpcCompletion::at(block).set_unk_11c(out4 as u32);
-                SdkIosIpcCompletion::at(block).set_unk_120(out5 as u32);
-                SdkIosIpcCompletion::at(block).set_unk_100(callback);
-                SdkIosIpcCompletion::at(block).set_unk_104(context);
-                SdkIosIpcCompletion::at(block).set_unk_108(3);
+                Completion::at(block).set_output(0, out0 as u32);
+                Completion::at(block).set_output(1, out1 as u32);
+                Completion::at(block).set_output(2, out2 as u32);
+                Completion::at(block).set_output(3, out3 as u32);
+                Completion::at(block).set_output(4, out4 as u32);
+                Completion::at(block).set_output(5, out5 as u32);
+                Completion::at(block).initialize(callback, context, 3);
                 platform::call3(MEMCPY, block as u32, name as u32, (len + 1) as u32);
                 status = platform::in_frame(0x8022_5500, || ios_ioctl_async(
                     platform::read_u32(SDA_IPC_RESOURCE),
@@ -32520,9 +32335,7 @@ pub unsafe fn isfs_delete_async(name: usize, value: u32, context: u32) -> i32 {
                 status = -0x76;
             } else {
                 platform::call3(MEMCPY, block as u32, name as u32, (len + 1) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_100(value);
-                SdkIosIpcCompletion::at(block).set_unk_104(context);
-                SdkIosIpcCompletion::at(block).set_unk_108(0);
+                Completion::at(block).initialize(value, context, 0);
                 status = platform::in_frame(0x8022_5500, || ios_ioctl_async(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     7,
@@ -32660,9 +32473,7 @@ pub unsafe fn isfs_rename_async(
             if block == 0 {
                 status = -0x76;
             } else {
-                SdkIosIpcCompletion::at(block).set_unk_100(callback);
-                SdkIosIpcCompletion::at(block).set_unk_104(context);
-                SdkIosIpcCompletion::at(block).set_unk_108(0);
+                Completion::at(block).initialize(callback, context, 0);
                 platform::call3(MEMCPY, block as u32, first as u32, (first_len + 1) as u32);
                 platform::call3(
                     MEMCPY,
@@ -32735,12 +32546,9 @@ pub unsafe fn isfs_get_usage(name: usize, out0: usize, out1: usize) -> i32 {
             } else {
                 let aligned = (block + 0x37) & !0x1F;
                 platform::call3(MEMCPY, aligned as u32, name as u32, (len + 1) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_0(aligned as u32);
-                SdkIosIpcCompletion::at(block).set_unk_4(0x40);
-                SdkIosIpcCompletion::at(block).set_unk_8((aligned + SdkIsfsReply::OFFSET_UNK_40) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_c(4);
-                SdkIosIpcCompletion::at(block).set_unk_10((aligned + SdkIsfsReply::OFFSET_UNK_60) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_14(4);
+                Completion::at(block).vector(0, aligned as u32, 0x40);
+                Completion::at(block).vector(1, (aligned + FileReply::COUNT) as u32, 4);
+                Completion::at(block).vector(2, (aligned + FileReply::FILES) as u32, 4);
 
                 status = platform::in_frame(0x8022_59A0, || ios_ioctlv_802259a0(
                     platform::read_u32(SDA_IPC_RESOURCE),
@@ -32750,8 +32558,8 @@ pub unsafe fn isfs_get_usage(name: usize, out0: usize, out1: usize) -> i32 {
                     block as u32,
                 ));
                 if status == 0 {
-                    platform::write_u32(out0, SdkIsfsReply::at(aligned).unk_40());
-                    platform::write_u32(out1, SdkIsfsReply::at(aligned).unk_60());
+                    platform::write_u32(out0, FileReply::at(aligned).count());
+                    platform::write_u32(out1, FileReply::at(aligned).files());
                 }
             }
         }
@@ -32807,10 +32615,10 @@ pub unsafe fn isfs_create_file(name: usize, tag: u8, at_46: u8, at_47: u8, at_48
                 status = -0x16;
             } else {
                 platform::call3(MEMCPY, (block + 6) as u32, name as u32, (len + 1) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_49(tag);
-                SdkIosIpcCompletion::at(block).set_unk_46(at_46);
-                SdkIosIpcCompletion::at(block).set_unk_47(at_47);
-                SdkIosIpcCompletion::at(block).set_unk_48(at_48);
+                Completion::at(block).set_attr(tag);
+                Completion::at(block).set_permission(0, at_46);
+                Completion::at(block).set_permission(1, at_47);
+                Completion::at(block).set_permission(2, at_48);
                 status = platform::in_frame(0x8022_5640, || ios_ioctl(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     9,
@@ -32878,14 +32686,12 @@ pub unsafe fn isfs_create_file_async(
             if block == 0 {
                 status = -0x76;
             } else {
-                SdkIosIpcCompletion::at(block).set_unk_100(callback);
-                SdkIosIpcCompletion::at(block).set_unk_104(context);
-                SdkIosIpcCompletion::at(block).set_unk_108(0);
+                Completion::at(block).initialize(callback, context, 0);
                 platform::call3(MEMCPY, (block + 6) as u32, name as u32, (len + 1) as u32);
-                SdkIosIpcCompletion::at(block).set_unk_49(tag);
-                SdkIosIpcCompletion::at(block).set_unk_46(at_46);
-                SdkIosIpcCompletion::at(block).set_unk_47(at_47);
-                SdkIosIpcCompletion::at(block).set_unk_48(at_48);
+                Completion::at(block).set_attr(tag);
+                Completion::at(block).set_permission(0, at_46);
+                Completion::at(block).set_permission(1, at_47);
+                Completion::at(block).set_permission(2, at_48);
                 status = platform::in_frame(0x8022_5500, || ios_ioctl_async(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     9,
@@ -33011,9 +32817,7 @@ pub unsafe fn isfs_open_async(
             if block == 0 {
                 status = -0x76;
             } else {
-                SdkIosIpcCompletion::at(block).set_unk_100(callback);
-                SdkIosIpcCompletion::at(block).set_unk_104(callback_context);
-                SdkIosIpcCompletion::at(block).set_unk_108(0);
+                Completion::at(block).initialize(callback, callback_context, 0);
                 platform::call3(MEMCPY, block as u32, name as u32, len.wrapping_add(1));
                 status = (crate::platform::call4(
                     0x8022_4B50,
@@ -50642,17 +50446,13 @@ pub unsafe fn ios_ioctlv_reboot(
             rc = -0x16;
         } else {
             block = allocated;
-            SdkIosIpcReq::at(block).set_unk_20(0);
-            SdkIosIpcReq::at(block).set_unk_24(0);
-            SdkIosIpcReq::at(block).set_unk_28(0);
-            SdkIosIpcReq::at(block).set_unk_0(7);
-            SdkIosIpcReq::at(block).set_unk_8(id);
+            Request::at(block).initialize(7, id, 0, 0);
         }
 
         if rc == 0 {
             platform::write_u32(SDA_IPC_SYNC_BLOCK, block as u32);
             // observed: `local_28[10] = 1;` - mark the block as synchronous.
-            SdkIosIpcReq::at(block).set_unk_28(1);
+            Request::at(block).set_reboot(1);
 
             rc = (crate::platform::call5(
                 0x8022_5770,
@@ -50675,47 +50475,27 @@ pub unsafe fn ios_ioctlv_reboot(
 
                 let guard = call0_ret(OS_DEBUG_ENTER);
 
-                // observed: the same ring guard as `ios_ipc2`.
-                let enqueued = platform::read_u32(IPC_ENQUEUED);
-                let dequeued = platform::read_u32(IPC_DEQUEUED);
-                let probe = if enqueued < dequeued {
-                    enqueued.wrapping_sub(dequeued)
-                } else {
-                    let d = enqueued - dequeued;
-                    ((d | 0xFFFF_FFEF).wrapping_sub(d.wrapping_sub(0x10) >> 1)) >> 31
-                };
-
-                if probe == 0 {
-                    let push = platform::read_u32(IPC_RING_PUSH) as usize;
-                    crate::game::layouts::GlbIpcRingAt803d9e90::at(IPC_RING as usize)
-                        .set_unk_0(push, block as u32);
-                    platform::write_u32(IPC_RING_PUSH, ((push as u32) + 1) & 0xF);
-                    platform::write_u32(IPC_ENQUEUED, enqueued + 1);
-                    ip_ci_prof_queue_req(block as u32, SdkIosIpcReq::at(block).unk_8());
+                if ipc::enqueue(block as u32) {
+                    ip_ci_prof_queue_req(block as u32, Request::at(block).descriptor());
                 } else {
                     rc = -8;
                 }
 
                 if rc == 0 {
                     if platform::read_i32(SDA_IPC_PENDING) > 0 {
-                        let diff = platform::read_u32(IPC_ENQUEUED)
-                            .wrapping_sub(platform::read_u32(IPC_DEQUEUED));
+                        let (enqueued, dequeued) = ipc::counts();
+                        let diff = enqueued.wrapping_sub(dequeued);
                         // observed: `countLeadingZeros(diff) >> 5` - non-zero iff empty.
                         let empty = (diff == 0) as u32;
                         if empty == 0 {
-                            let pop = platform::read_u32(IPC_RING_POP) as usize;
-                            let queued =
-                                crate::game::layouts::GlbIpcRingAt803d9e90::at(IPC_RING as usize)
-                                    .unk_0(pop);
+                            let (pop, queued) = ipc::front();
                             if queued != 0 {
-                                if SdkIosIpcReq::at(queued as usize).unk_28() != 0 {
+                                if Request::at(queued as usize).reboot() != 0 {
                                     let v = platform::read_i32(SDA_IPC_PENDING);
                                     platform::write_i32(SDA_IPC_PENDING, v - 1);
                                 }
                                 ipc_write_reg(0, queued.wrapping_sub(0x8000_0000));
-                                let now = platform::read_u32(IPC_DEQUEUED);
-                                platform::write_u32(IPC_DEQUEUED, now + 1);
-                                platform::write_u32(IPC_RING_POP, ((pop as u32) + 1) & 0xF);
+                                ipc::advance(Some(pop));
                                 let v = platform::read_i32(SDA_IPC_PENDING);
                                 platform::write_i32(SDA_IPC_PENDING, v - 1);
                                 let value = ipc_read_reg(1);
@@ -50731,10 +50511,7 @@ pub unsafe fn ios_ioctlv_reboot(
                         platform::read_u32(SDA_IPC_SYNC_COPY).wrapping_add(0x2C),
                     );
                     platform::call1(OS_DEBUG_RESTORE, guard);
-                    rc = crate::game::layouts::GlbIpcStaticBlockAt803d9f00::at(
-                        platform::read_u32(SDA_IPC_SYNC_COPY) as usize,
-                    )
-                    .unk_4();
+                    rc = Request::at(platform::read_u32(SDA_IPC_SYNC_COPY) as usize).result() as i32;
                 } else {
                     platform::call1(OS_DEBUG_RESTORE, guard);
                 }
