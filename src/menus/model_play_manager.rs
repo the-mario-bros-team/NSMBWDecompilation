@@ -893,12 +893,16 @@ pub unsafe fn model_play_manager_execute_state_confirmation_select(this: usize) 
         let allocator = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(allocator, 0x20, 0x900) == 0 {
             if abi_call1!(0x800B_53A0, 0) != 0 {
+                // observed 0x8062962C: `+0xE0` is loaded again after the calls.
+                let owner_view = ModelPlayBase::at(model_play_manager.unk_e0() as usize);
                 owner_view.set_unk_299(1);
                 owner_view.set_unk_284(1);
                 model_play_manager.set_unk_a9c(1);
                 vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5C60));
             }
         } else {
+            // observed 0x806295F0: `+0xE0` is loaded again after the call.
+            let owner_view = ModelPlayBase::at(model_play_manager.unk_e0() as usize);
             owner_view.set_unk_296(1);
             vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5C60));
         }

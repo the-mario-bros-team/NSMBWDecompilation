@@ -114,7 +114,7 @@ pub unsafe fn da_b_gpolygon_execute_state_wait_auto_scroll(this: usize) {
             b_gpolygon.set_unk_1a49c(base_actor.pos().y() + total);
             call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
 
-            let next = counter.wrapping_sub(1);
+            let next = b_gpolygon.unk_1a4ec().wrapping_sub(1); // loaded again after the call (0x80648D9C)
             b_gpolygon.set_unk_1a4ec(next);
             if next == 0 {
                 b_gpolygon.set_unk_1a4e8(1);
@@ -142,8 +142,7 @@ pub unsafe fn da_b_gpolygon_execute_state_wait_auto_scroll(this: usize) {
             let sine = f32_of_f32(0x8023_7BD0, raw as f32 * scale);
             let amplitude = b_gpolygon.unk_1a4c8();
             b_gpolygon.set_unk_1a49c(amplitude * sine
-                    + base_actor.pos().y()
-                    + b_gpolygon.unk_1a4b8(),
+                    + (base_actor.pos().y() + b_gpolygon.unk_1a4b8()),
             );
             call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
             self::bob_update_counter(this);
@@ -153,7 +152,7 @@ pub unsafe fn da_b_gpolygon_execute_state_wait_auto_scroll(this: usize) {
             } else {
                 platform::read_f32(crate::platform::rel(0x807C_8528)) // 0.03125
             };
-            let next = amplitude - decay;
+            let next = b_gpolygon.unk_1a4c8() - decay; // loaded again after the call (0x80648EF8)
             b_gpolygon.set_unk_1a4c8(next);
             if next <= platform::read_f32(crate::platform::rel(0x807C_8508)) {
                 // 3.0
@@ -174,8 +173,7 @@ pub unsafe fn da_b_gpolygon_execute_state_wait_auto_scroll(this: usize) {
             let raw = (b_gpolygon.unk_1a4ec() << 9) as u16;
             let sine = f32_of_f32(0x8023_7BD0, raw as f32 * scale);
             b_gpolygon.set_unk_1a49c(platform::read_f32(crate::platform::rel(0x807C_8508)) * sine
-                    + base_actor.pos().y()
-                    + b_gpolygon.unk_1a4b8(),
+                    + (base_actor.pos().y() + b_gpolygon.unk_1a4b8()),
             );
             call_f32_u32(crate::platform::rel(0x8064_8470), b_gpolygon.unk_1a49c(), this as u32); // f1 = the +0x1A49C just stored
             self::bob_update_counter(this);
