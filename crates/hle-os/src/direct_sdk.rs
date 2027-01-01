@@ -62,6 +62,7 @@ mod ios_isfs;
 mod ios_requests;
 mod ipc;
 mod kpad;
+mod low;
 mod lz;
 mod mailbox;
 mod manager;
@@ -111,7 +112,8 @@ mod wud_events;
 /// Select by E1 PC, instruction count and fingerprint, including branches.
 ///
 /// # Original
-/// E1 copies, division, LZ headers and tokens, ESP requests, thread and
+/// E1 physical exception vectors and BAT setup, copies, division,
+/// LZ headers and tokens, ESP requests, thread and
 /// context state, member calls, audio, interrupt
 /// selection, GKI messages, buffer pools, queues and timers, Bluetooth task
 /// and system events, device management, HID host requests and reports,
@@ -243,6 +245,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| nw4r_snd_a::select(pc, words))
         .or_else(|| nw4r_snd_b::select(pc, words))
         .or_else(|| nw4r_egg::select(pc, words))
+        .or_else(|| low::select(pc, words))
 }
 
 // CR0 contains LT, GT, EQ and a copy of XER's summary overflow bit.

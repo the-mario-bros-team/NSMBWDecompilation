@@ -1711,8 +1711,9 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   same PC and length, only the exact recorded words can run. Otherwise
   the SDK selector checks the live decoded block. Code and hook changes
   invalidate the binding. Single steps retain their exception checks.
-  The standard and four-player 1-1 profiles match 11,631 and 11,803
-  blocks across audio, member dispatch, copies and integer division,
+  The standard and four-player 1-1 profiles match 11,656 and 11,828
+  blocks across physical exception vectors, BAT setup, audio, member
+  dispatch, copies and integer division,
   streaming LZ headers and tokens, matrix and vector math, ESP requests,
   heap registration, lookup, splitting and recycling,
   expandable and frame heap allocation, allocator descriptors, lists,
@@ -2030,6 +2031,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   A failed RAM check uses the exact compiled implementation if present.
   With no such entry, strict mode stops and normal mode interprets.
   The CPU still polls at the same boundaries.
+  Include physical PCs in coverage reports. The low-memory exception
+  vectors and real-mode mapping code run below the virtual SDK range.
+  The exception frame owns its saved arguments and control registers.
+  Reload the current-context pointer after the ordered saves. Each
+  dispatch or translation barrier reads the live registers again.
   E1 OS message transfers share the Rust `MessageQueue` FIFO across
   blocks in a native session. The key is the physical address of the
   queue, so cached and uncached pointers refer to the same FIFO.

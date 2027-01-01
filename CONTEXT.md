@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 low-memory exception vectors and real-mode
-  memory setup (`0x500..0xC1C`, `0x1B2740..0x1B2894`) on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: host SDK calls returning directly into the
   scratch buffer in `hle-os` (`invoke_guest_call` and `run_slice`) on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: E1 IPC request ring shared by SDK submission
@@ -84,7 +82,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2027-01-01)** — `NSMBW_DIRECT_SDK=1` checks E1
   blocks with or without generated entries. The standard and four-player
-  1-1 routes used 11,631 and 11,803 native blocks respectively for parts
+  1-1 routes used 11,656 and 11,828 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -140,10 +138,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   OS message FIFOs persist in Rust across calls in a native session.
   Other code can still edit the RAM representation, so transfers
   reconcile the descriptor and next readable word before use.
-  Native helpers handled 1,753,258,258 standard and 2,522,250,034
-  four-player instructions. The remaining 99,877,666 and 140,871,944 ran in
-  generated blocks. Both strict replays also passed with only 4,812
-  generated variants after removing all 11,818 native matches from the
+  Native handlers also cover the recorded physical exception vectors and
+  real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
+  four-player instructions in total. The remaining 70,438,006 and 100,256,416
+  ran in generated blocks. Both strict replays passed with only 4,787
+  generated variants after removing all 11,843 native matches from the
   union of their local tables.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -598,6 +597,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 physical OS handlers.**
+  - Converted 25 physical blocks covering external interrupts, FP
+    unavailable, decrementer, system calls and real-mode BAT setup.
+    Stage all ten context writes before publishing the saved frame.
+    Resolve the pointer at `0xD4` after those stores, including mirrors.
+  - Both profiles passed 1,600 single-step comparisons each. Tests also
+    cover partial frames, device addresses and the MSR override.
+    Strict quick builds with only 4,787 generated variants matched the
+    original 209 checkpoint pairs, 2,495 player samples and all per-field
+    draw and vertex counts with zero interpreted instructions.
 - **2027-01-01, Codex, E1 OS message queues.**
   - Session-local Rust FIFOs share the cooperative message queue's
     push and pop operations. Wakeups still occur in the next block.
