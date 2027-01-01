@@ -140,7 +140,7 @@ pub unsafe fn find_chain_node_80a19650(node: usize) -> usize {
         if call1(probe, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = Rec80a19650Current::at(current).unk_30() as usize;
     }
 }
 

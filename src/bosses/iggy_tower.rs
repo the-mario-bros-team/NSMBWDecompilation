@@ -793,7 +793,7 @@ pub unsafe fn find_ancestor_with_child_80c1c490(start: usize) -> usize {
         if vcall1(child, 0x0C, child as u32) != 0 {
             return object;
         }
-        object = child;
+        object = Rec80c1c490Object::at(object).unk_30() as usize;
     }
     platform::in_frame(crate::platform::rel(0x80C1_C490u32), || find_ancestor_with_child_80c1c490(object))
 }

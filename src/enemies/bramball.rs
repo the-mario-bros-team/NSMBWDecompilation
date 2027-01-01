@@ -1973,7 +1973,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_ibaramushi_destruct(state: usize, mode:
 /// The last node whose child failed the predicate, or the recursive result.
 ///
 /// # Side effects
-/// Up to six virtual predicate calls.
+/// Up to five virtual predicate calls per level.
 ///
 /// # Safety
 /// Every reachable child and its vtable must be valid.
@@ -1989,7 +1989,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_ibaramushi_super_id(node: usize) -> usi
         if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
 
     let child = AgOwnerChainNode::at(current as usize).owner() as usize;

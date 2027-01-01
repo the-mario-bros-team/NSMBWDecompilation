@@ -148,7 +148,7 @@ pub unsafe fn s_f_state_virtual_id_d_en_boss_super_id(this: usize) -> usize {
         if platform::call1(object_method(parent, 0x0C), parent as u32) != 0 {
             return node;
         }
-        node = parent;
+        node = RecSFStateVirtualIdDEnBossSuperIdNode::at(node).unk_30() as usize;
     }
     platform::in_frame(0x8009_AAA0u32, || s_f_state_virtual_id_d_en_boss_super_id(node))
 }

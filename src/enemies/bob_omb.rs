@@ -2029,9 +2029,9 @@ pub unsafe fn s_f_state_virtual_id_da_en_bomhei_super_id(object: usize) -> usize
         step += 1;
         if step == 5 {
             // observed: the export re-enters on the fifth owner itself.
-            return platform::in_frame(crate::platform::rel(0x80A2_AFD0u32), || s_f_state_virtual_id_da_en_bomhei_super_id(owner));
+            return platform::in_frame(crate::platform::rel(0x80A2_AFD0u32), || s_f_state_virtual_id_da_en_bomhei_super_id(AgOwnerChainNode::at(current as usize).owner() as usize));
         }
-        current = owner;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
     current
 }

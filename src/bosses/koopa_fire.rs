@@ -442,7 +442,7 @@ pub unsafe fn find_ancestor_with_child_806bc410(object: usize) -> usize {
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }
-        current = child;
+        current = Rec806bc410Current::at(current).unk_30() as usize;
         depth += 1;
     }
     platform::in_frame(crate::platform::rel(0x806B_C410u32), || find_ancestor_with_child_806bc410(current))

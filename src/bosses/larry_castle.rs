@@ -544,8 +544,8 @@ pub unsafe fn probe_slots_and_tick_80c04ef0(actor: usize) -> u32 {
 /// "not done" through vtable slot `+0x0C`.
 ///
 /// The recursive shape probes five links in one body (each failed probe moves
-/// to `*(node + 0x30)`), then tail-calls itself with the link after the fifth
-/// probed node. The result is the first object whose probe returned nonzero.
+/// to `*(node + 0x30)`), then tail-calls itself with the fifth
+/// probed child. The result is the first object whose probe returned nonzero.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -570,7 +570,7 @@ pub unsafe fn probe_slots_and_tick_80c04ef0(actor: usize) -> u32 {
 ///
 /// # Correction
 /// The wave-20 body advanced once more before the recursive call (it recursed
-/// on the seventh link instead of the sixth). The loop below now mirrors the
+/// on the sixth link instead of the fifth). The loop below now mirrors the
 /// five probes and the `*(param_1 + 0x30)` argument exactly.
 pub unsafe fn find_pending_chain_node_80c06980(node: usize) -> usize {
     let mut current = node;

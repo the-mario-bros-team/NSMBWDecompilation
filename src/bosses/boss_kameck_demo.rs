@@ -193,7 +193,7 @@ pub unsafe fn find_ancestor_with_child_8065b320(object: usize) -> usize {
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }
-        current = child;
+        current = Rec8065b320Current::at(current).unk_30() as usize;
     }
 }
 

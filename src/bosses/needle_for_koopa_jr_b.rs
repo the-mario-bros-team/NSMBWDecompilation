@@ -624,8 +624,8 @@ pub unsafe fn destroy_state_object_80700cb0(object: usize, free: i32) -> usize {
 
 /// Walks a `+0x30` child chain while the child's `+0x0C` virtual returns zero.
 ///
-/// Five links are followed inline; the sixth link recurses, so the walk is
-/// unbounded but each stack frame handles six levels.
+/// Five links are followed inline; the walk then recurses on the fifth, so the walk is
+/// unbounded but each stack frame handles five levels.
 ///
 /// # Original
 /// - Ghidra: `FUN_80700df0` at `0x80700DF0` (224 bytes)
@@ -657,7 +657,7 @@ pub unsafe fn find_chain_node_80700df0(owner: usize) -> usize {
         if vmethod0(node, 0x0C) != 0 {
             return parent;
         }
-        parent = node;
+        parent = ptr_at(parent + 0x30);
     }
     platform::in_frame(crate::platform::rel(0x8070_0DF0u32), || find_chain_node_80700df0(parent))
 }

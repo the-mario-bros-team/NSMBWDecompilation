@@ -650,7 +650,7 @@ pub unsafe fn destroy_object_80c181d0(this: usize, free_it: i32) -> usize {
     this
 }
 
-/// Resolves five `+0x30` links and recurses on the sixth.
+/// Resolves five `+0x30` links and recurses on the fifth.
 ///
 /// Each node is probed with `(*(node + 0x30))->vtable[+0x0C]` through
 /// [`chain_probe`]. The first node whose probe returns nonzero is returned.

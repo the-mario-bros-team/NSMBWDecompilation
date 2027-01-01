@@ -137,9 +137,8 @@ pub unsafe fn destroy_object_806c6f00(this: usize, free: i32) -> usize {
 /// * `this` - current chain owner; its successor handle word sits at `+0x30`.
 ///
 /// # Returns
-/// The owner whose successor reported non-zero, the fifth owner when all five
-/// checks returned zero, or the result of the recursive tail on the sixth
-/// successor.
+/// The owner whose successor reported non-zero, or, when all five checks
+/// returned zero, the result of the recursive tail on the fifth successor.
 ///
 /// # Safety
 /// Every `+0x30` word on the chain must be a readable object whose vtable holds
@@ -155,7 +154,7 @@ pub unsafe fn find_chain_node_806c7040(this: usize) -> usize {
         if vmethod0(next, 0xC) != 0 {
             return owner;
         }
-        owner = next;
+        owner = Rec806c7040Owner::at(owner).unk_30() as usize;
     }
     platform::in_frame(crate::platform::rel(0x806C_7040u32), || find_chain_node_806c7040(owner))
 }

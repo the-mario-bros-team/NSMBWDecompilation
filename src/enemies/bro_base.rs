@@ -794,7 +794,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_bros_base_destruct(this: usize, mode: i
 ///
 /// At each level the child is probed through virtual slot `+0xC`; a non-zero
 /// answer returns the current parent. If all five probes answer zero, the body
-/// recurses on the last child's `+0x30`. `0x8001D850` and `0x8001F4C0` are the
+/// recurses on the last child. `0x8001D850` and `0x8001F4C0` are the
 /// same body; this copy differs only in its address.
 ///
 /// # Original

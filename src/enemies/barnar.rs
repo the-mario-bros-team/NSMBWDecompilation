@@ -666,7 +666,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_barnar_destruct(this: usize, mode: i32)
 ///
 /// Same shape as [`s_f_state_virtual_id_da_en_buku_super_id`]: each link's vtable slot `+0x0C` is called
 /// with the link as receiver; a non-zero answer returns the *current* object,
-/// and after five zero answers the walk recurses on the last link's `+0x30`.
+/// and after five zero answers the walk recurses on the last link.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a08260` at `0x80A08260` (224 bytes)
@@ -697,7 +697,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_barnar_super_id(mut object: usize) -> u
         if call1(predicate, child as u32) != 0 {
             return object;
         }
-        object = child;
+        object = AgOwnerChainNode::at(object).owner() as usize;
     }
     platform::in_frame(crate::platform::rel(0x80A0_8260u32), || s_f_state_virtual_id_da_en_barnar_super_id(object))
 }

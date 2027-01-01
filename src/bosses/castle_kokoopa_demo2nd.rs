@@ -208,7 +208,7 @@ pub unsafe fn teardown_helper_object_80670300(this: usize, free: i32) -> usize {
 ///
 /// Each step reads the child at `node + 0x30`, dispatches the child's virtual
 /// `+0xC` predicate and, when it is nonzero, returns the parent `node`.
-/// Otherwise it descends. After six probes the C recurses on the sixth child.
+/// Otherwise it descends. After five probes the C recurses on the fifth child.
 ///
 /// # Original
 /// - Ghidra: `FUN_80670440` at `0x80670440` (224 bytes)
@@ -220,10 +220,10 @@ pub unsafe fn teardown_helper_object_80670300(this: usize, free: i32) -> usize {
 ///
 /// # Returns
 /// The node whose child passed the predicate, or the result of the recursive
-/// descent when six consecutive children fail.
+/// descent when five consecutive children fail.
 ///
 /// # Side effects
-/// Calls up to six virtual `+0xC` predicates.
+/// Calls up to five virtual `+0xC` predicates.
 ///
 /// # Safety
 /// Every `+0x30` link must be zero or point to a readable object whose first
@@ -234,7 +234,7 @@ pub unsafe fn teardown_helper_object_80670300(this: usize, free: i32) -> usize {
 /// virtual call is dropped by Ghidra and assumed to be the child.
 pub unsafe fn find_ancestor_with_child_80670440(this: usize) -> usize {
     let mut node = this;
-    for _ in 0..6 {
+    for _ in 0..5 {
         let child = Rec80670440Node::at(node).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         // inferred: the predicate receives the child as `this`; Ghidra prints
@@ -243,7 +243,7 @@ pub unsafe fn find_ancestor_with_child_80670440(this: usize) -> usize {
         if abi_call1!(platform::read_u32(vtable + 0x0C) as usize, child) != 0 {
             return node;
         }
-        node = child;
+        node = Rec80670440Node::at(node).unk_30() as usize;
     }
     platform::in_frame(crate::platform::rel(0x8067_0440u32), || find_ancestor_with_child_80670440(node))
 }

@@ -992,7 +992,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_big_togetekkyu_super_id(node: usize) ->
         if call1(probe, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
 }
 

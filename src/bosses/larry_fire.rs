@@ -56,7 +56,7 @@ pub unsafe fn da_larry_fire_initialize_state_move(actor: usize) {
 ///
 /// Each step probes `*(u32*)(node+0x30)` through virtual `+0xC`; a non-zero
 /// answer returns the parent `node`. After five failures the last object is
-/// probed again by a tail recursion.
+/// passed to a tail recursion.
 ///
 /// # Original
 /// - Ghidra: `FUN_806c2e10` at `0x806C2E10` (224 bytes)
@@ -87,7 +87,7 @@ pub unsafe fn find_chain_node_806c2e10(this: usize) -> usize {
         if abi_call1!(method, object) != 0 {
             return node;
         }
-        node = object;
+        node = Rec806c2e10Node::at(node).unk_30() as usize;
         probe += 1;
     }
     platform::in_frame(crate::platform::rel(0x806C_2E10u32), || find_chain_node_806c2e10(node))

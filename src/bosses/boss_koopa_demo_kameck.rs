@@ -253,7 +253,7 @@ pub unsafe fn init_kameck_element_80c2a460(element: usize) -> usize {
     element
 }
 
-/// Resolves five `+0x30` links and recurses on the sixth.
+/// Resolves five `+0x30` links and recurses on the fifth.
 ///
 /// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///

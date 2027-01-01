@@ -732,7 +732,7 @@ pub unsafe fn destroy_object_80c09cc0(this: usize, free_it: i32) -> usize {
 /// Each probed node is tested with [`chain_probe`] (`(*(node + 0x30))->slot
 /// +0x0C`). The first node whose probe returns nonzero is returned. When all
 /// five probes return zero the helper recurses on `*(node + 0x30)` of the last
-/// probed node, so the recursion continues with the sixth link.
+/// probed node, so the recursion continues from the fifth link.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).

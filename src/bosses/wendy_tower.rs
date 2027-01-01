@@ -1146,7 +1146,7 @@ pub unsafe fn forward_80c4efa0(this: usize, free_it: i32) -> usize {
     clear_state_object_80c046d0(this, free_it)
 }
 
-/// Resolves five `+0x30` links and recurses on the sixth.
+/// Resolves five `+0x30` links and recurses on the fifth.
 ///
 /// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///

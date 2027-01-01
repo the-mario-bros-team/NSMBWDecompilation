@@ -659,7 +659,7 @@ pub unsafe fn find_ancestor_with_child_806a8360(node: usize) -> usize {
         if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }
-        current = child;
+        current = Rec806a8360Current::at(current).unk_30() as usize;
         level += 1;
     }
     platform::in_frame(crate::platform::rel(0x806A_8360u32), || find_ancestor_with_child_806a8360(current))

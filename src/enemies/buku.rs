@@ -541,7 +541,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_buku_super_id(mut object: usize) -> usi
         if call1(predicate, child as u32) != 0 {
             return object;
         }
-        object = child;
+        object = AgOwnerChainNode::at(object).owner() as usize;
     }
     // observed 0x80A05B50..0x80A05B74: after four advances r31 = child4, the
     // fifth probe loads child5, and the recursion reloads `[r31+0x30]` = child5,

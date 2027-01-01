@@ -287,7 +287,7 @@ pub unsafe fn s_f_state_virtual_id_d_en_toride_kokoopa_destruct(this: usize, rel
 /// result from the fifth.
 ///
 /// # Side effects
-/// Calls up to six virtual query methods; no direct writes.
+/// Calls up to five virtual query methods per level; no direct writes.
 ///
 /// # Safety
 /// Each `+0x30` link must be null or a live object with a readable vtable and a
@@ -304,7 +304,7 @@ pub unsafe fn s_f_state_virtual_id_d_en_toride_kokoopa_super_id(this: usize) -> 
         if platform::call1(object_method(next, 0x0C), next as u32) != 0 {
             return node;
         }
-        node = next;
+        node = RecSFStateVirtualIdDEnTorideKokoopaSuperIdNode::at(node).unk_30() as usize;
         link += 1;
     }
     platform::in_frame(0x800B_05B0u32, || s_f_state_virtual_id_d_en_toride_kokoopa_super_id(node))

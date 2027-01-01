@@ -370,7 +370,7 @@ pub unsafe fn find_chain_node_807433a0(this: usize) -> usize {
         if vmethod0(child, 0xC) != 0 {
             return node;
         }
-        node = child;
+        node = Rec807433a0Node::at(node).unk_30() as usize;
     }
     platform::in_frame(crate::platform::rel(0x8074_33A0u32), || find_chain_node_807433a0(node))
 }

@@ -2532,7 +2532,7 @@ pub unsafe fn find_ancestor_with_child_8069d990(node: usize) -> usize {
         if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }
-        current = child;
+        current = Rec8069d990Current::at(current).unk_30() as usize;
     }
     platform::in_frame(crate::platform::rel(0x8069_D990u32), || find_ancestor_with_child_8069d990(current))
 }

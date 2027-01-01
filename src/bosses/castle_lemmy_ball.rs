@@ -1306,7 +1306,7 @@ pub unsafe fn select_float_by_parent_query_80670f10(this: usize) -> f32 {
 ///
 /// Each level asks the *child* (`*(node + 0x30)`) through its vtable slot
 /// `+0xC`; a non-zero answer stops the walk and the parent node is returned.
-/// After five successful failures the walk recurses on the sixth node, so the
+/// After five successful failures the walk recurses on the fifth child, so the
 /// whole chain is eventually visited.
 ///
 /// # Original
@@ -1341,7 +1341,7 @@ pub unsafe fn find_ancestor_with_child_80672e20(node: usize) -> usize {
         if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }
-        current = child;
+        current = Rec80672e20Current::at(current).unk_30() as usize;
         level += 1;
     }
     platform::in_frame(crate::platform::rel(0x8067_2E20u32), || find_ancestor_with_child_80672e20(current))

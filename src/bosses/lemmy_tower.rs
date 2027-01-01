@@ -957,7 +957,7 @@ pub unsafe fn emit_magicattack_effect_80c38fd0(this: usize) {
     );
 }
 
-/// Resolves five `+0x30` links and recurses on the sixth.
+/// Resolves five `+0x30` links and recurses on the fifth.
 ///
 /// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///

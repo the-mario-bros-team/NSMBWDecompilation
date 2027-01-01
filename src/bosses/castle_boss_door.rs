@@ -183,7 +183,7 @@ pub unsafe fn destroy_and_free_object_8066bb30(object: usize, free: i32) -> usiz
 ///
 /// Each link is tested with virtual slot `+0x0C`; the first link whose test
 /// returns non-zero makes the *parent* the result. When five links all test
-/// zero the function recurses on the sixth, so a long chain is walked without
+/// zero the function recurses on the fifth, so a long chain is walked without
 /// an explicit loop bound.
 ///
 /// # Original
@@ -212,7 +212,7 @@ pub unsafe fn find_ancestor_with_child_8066bc70(object: usize) -> usize {
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }
-        current = child;
+        current = ptr_at(current + 0x30);
     }
     platform::in_frame(crate::platform::rel(0x8066_BC70u32), || find_ancestor_with_child_8066bc70(current))
 }

@@ -980,7 +980,7 @@ pub unsafe fn return_data_80357d74_80aa1cc0() -> u32 {
 /// Each step asks the child at `+0x30` for its virtual `+0xC` predicate, with
 /// the child itself as receiver. The first child that answers non-zero ends the
 /// walk and its *parent* is returned. When all five links answer zero the walk
-/// recurses once on the sixth link, so a longer chain is followed to its end.
+/// recurses once on the fifth link, so a longer chain is followed to its end.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aa1db0` at `0x80AA1DB0` (224 bytes)
@@ -1010,7 +1010,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_kanon_super_id(node: usize) -> usize {
         if call1(predicate, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
     platform::in_frame(crate::platform::rel(0x80AA_1DB0u32), || s_f_state_virtual_id_da_en_kanon_super_id(current))
 }

@@ -486,11 +486,11 @@ pub unsafe fn s_f_state_virtual_id_d_en_jr_clown_base_super_id(node: usize) -> u
         if platform::call1(object_method(child, 0x0C), child as u32) != 0 {
             return parent;
         }
-        parent = child;
+        parent = RecSFStateVirtualIdDEnJrClownBaseSuperIdParent::at(parent).unk_30() as usize;
     }
     let child = RecSFStateVirtualIdDEnJrClownBaseSuperIdParent::at(parent).unk_30() as usize;
     if platform::call1(object_method(child, 0x0C), child as u32) == 0 {
-        return platform::in_frame(0x800A_7250u32, || s_f_state_virtual_id_d_en_jr_clown_base_super_id(child));
+        return platform::in_frame(0x800A_7250u32, || s_f_state_virtual_id_d_en_jr_clown_base_super_id(RecSFStateVirtualIdDEnJrClownBaseSuperIdParent::at(parent).unk_30() as usize));
     }
     parent
 }

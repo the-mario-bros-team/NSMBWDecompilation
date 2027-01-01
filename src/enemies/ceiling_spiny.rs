@@ -616,7 +616,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_sakasa_togezo_super_id(this: usize) -> 
         if call1(test, node as u32) != 0 {
             return current;
         }
-        current = node;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
     platform::in_frame(crate::platform::rel(0x80AF_9CF0u32), || s_f_state_virtual_id_da_en_sakasa_togezo_super_id(current))
 }

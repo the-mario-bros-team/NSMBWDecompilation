@@ -212,7 +212,7 @@ pub unsafe fn forward_to_vcall1_80c2c8a0(this: usize) -> u32 {
     1
 }
 
-/// Resolves five `+0x30` links and recurses on the sixth.
+/// Resolves five `+0x30` links and recurses on the fifth.
 ///
 /// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///

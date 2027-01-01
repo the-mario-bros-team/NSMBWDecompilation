@@ -354,7 +354,7 @@ pub unsafe fn find_chain_node_80714290(node: usize) -> usize {
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }
-        current = child;
+        current = Rec80714290Current::at(current).unk_30() as usize;
         level += 1;
     }
     platform::in_frame(crate::platform::rel(0x8071_4290u32), || find_chain_node_80714290(current))

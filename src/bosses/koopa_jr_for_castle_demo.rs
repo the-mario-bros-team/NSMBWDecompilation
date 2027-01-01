@@ -1076,7 +1076,7 @@ pub unsafe fn compute_facing_scaled_angle_806be160(actor: usize) -> i32 {
 ///
 /// Each level asks the *child* (`*(node + 0x30)`) through its vtable slot
 /// `+0xC`; a non-zero answer stops the walk and the parent node is returned.
-/// After five successful failures the walk recurses on the sixth node. The body
+/// After five successful failures the walk recurses on the fifth child. The body
 /// is identical to [`find_ancestor_with_child_80672e20`] apart from its address.
 ///
 /// # Original
@@ -1111,7 +1111,7 @@ pub unsafe fn find_chain_node_806be930(node: usize) -> usize {
         if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }
-        current = child;
+        current = Rec806be930Current::at(current).unk_30() as usize;
         level += 1;
     }
     platform::in_frame(crate::platform::rel(0x806B_E930u32), || find_chain_node_806be930(current))

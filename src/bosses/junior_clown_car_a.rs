@@ -547,7 +547,7 @@ pub unsafe fn find_ancestor_with_child_806990b0(mut object: usize) -> usize {
         if vmethod0(child, 0xC) != 0 {
             return object;
         }
-        object = child;
+        object = Rec806990b0Object::at(object).unk_30() as usize;
         level += 1;
     }
     platform::in_frame(crate::platform::rel(0x8069_90B0u32), || find_ancestor_with_child_806990b0(object))

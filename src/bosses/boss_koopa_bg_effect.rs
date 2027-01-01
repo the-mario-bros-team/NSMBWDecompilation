@@ -343,7 +343,7 @@ pub unsafe fn follow_links_until_slot_c_8065bc80(object: usize) -> usize {
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }
-        current = child;
+        current = Rec8065bc80Current::at(current).unk_30() as usize;
     }
 }
 

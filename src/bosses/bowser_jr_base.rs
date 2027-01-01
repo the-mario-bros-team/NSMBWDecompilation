@@ -1061,7 +1061,7 @@ pub unsafe fn s_f_state_virtual_id_d_en_boss_koopa_jr_base_super_id(this: usize)
         if platform::call1(object_method(parent, 0x0C), parent as u32) != 0 {
             return node;
         }
-        node = parent;
+        node = RecSFStateVirtualIdDEnBossKoopaJrBaseSuperIdNode::at(node).unk_30() as usize;
     }
     platform::in_frame(0x8009_E830u32, || s_f_state_virtual_id_d_en_boss_koopa_jr_base_super_id(node))
 }

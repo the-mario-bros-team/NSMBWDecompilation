@@ -745,7 +745,7 @@ pub unsafe fn send_player_position_to_linked_actor_80c35640(actor: usize) {
     }
 }
 
-/// Resolves five `+0x30` links and recurses on the sixth.
+/// Resolves five `+0x30` links and recurses on the fifth.
 ///
 /// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///

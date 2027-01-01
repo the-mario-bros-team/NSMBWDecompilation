@@ -888,7 +888,7 @@ pub unsafe fn send_player_position_to_partner_80c47210(this: usize) {
     }
 }
 
-/// Resolves five `+0x30` links and recurses on the sixth.
+/// Resolves five `+0x30` links and recurses on the fifth.
 ///
 /// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///

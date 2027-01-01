@@ -1167,7 +1167,7 @@ pub unsafe fn find_chain_node_80722700(mut object: usize) -> usize {
         if vmethod0(child, 0xC) != 0 {
             return object;
         }
-        object = child;
+        object = Rec80722700Object::at(object).unk_30() as usize;
         level += 1;
     }
     platform::in_frame(crate::platform::rel(0x8072_2700u32), || find_chain_node_80722700(object))

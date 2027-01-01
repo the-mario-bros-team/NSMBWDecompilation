@@ -48,7 +48,7 @@ pub unsafe fn s_f_state_virtual_id_da_boss_demo_destruct(this: usize, flag: i32)
 ///
 /// At each level the object's child is probed through virtual slot `+0xC`; a
 /// non-zero answer returns the parent object. If all five probes answer zero,
-/// the body recurses on the last child's `+0x30`.
+/// the body recurses on the last child.
 ///
 /// # Original
 /// - Ghidra: `FUN_8001d850` at `0x8001D850` (224 bytes)
@@ -83,18 +83,17 @@ pub unsafe fn s_f_state_virtual_id_da_boss_demo_destruct(this: usize, flag: i32)
 ///
 /// # Returns
 /// The parent of the first child whose slot `+0xC` answers non-zero, or the
-/// fourth child when all five fail.
+/// result of the recursion on the fifth child when all five fail.
 ///
 /// # Side effects
-/// Five virtual probes; a tail recursion when the fifth child is null.
+/// Five virtual probes; a tail recursion when all five answer zero.
 ///
 /// # Safety
 /// Every visited node and its `+0x30` child must be live.
 ///
 /// # Confidence
 /// high - the five unrolled probes pass `r3 = [node+0x30]` to slot `+0xC`,
-/// and the failure path returns `r31` (the fourth child) unless the fifth
-/// child is null, in which case it recurses with that child.
+/// and after the fifth zero answer the body recurses with the fifth child.
 pub unsafe fn s_f_state_virtual_id_da_boss_demo_super_id(this: usize) -> usize {
     let mut current = this;
     for _ in 0..5 {

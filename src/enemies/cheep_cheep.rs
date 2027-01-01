@@ -2436,7 +2436,7 @@ pub unsafe fn return_data_80357bf4_80aea620() -> u32 {
 /// The node whose child failed the predicate, or the recursive result.
 ///
 /// # Side effects
-/// Up to six virtual predicate calls per level.
+/// Up to five virtual predicate calls per level.
 ///
 /// # Safety
 /// Every reachable child and its vtable must be valid.

@@ -619,7 +619,7 @@ pub unsafe fn find_chain_node_806c0970(node: usize) -> usize {
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }
-        current = child;
+        current = Rec806c0970Current::at(current).unk_30() as usize;
     }
 }
 

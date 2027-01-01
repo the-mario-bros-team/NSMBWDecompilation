@@ -2395,7 +2395,7 @@ pub unsafe fn d_en_set_death_info_fumi(this: usize, source: usize, position: usi
 ///
 /// Each step tests the node's `+0x30` child through the child's own vtable
 /// slot `+0xC`; a non-zero answer stops the walk at the *parent*. Five failed
-/// tests fall through to a recursive call with the sixth child, so the whole
+/// tests fall through to a recursive call with the fifth child, so the whole
 /// chain is walked without a loop in the original.
 ///
 /// # Original
@@ -2407,7 +2407,7 @@ pub unsafe fn d_en_set_death_info_fumi(this: usize, source: usize, position: usi
 ///   `0x800A2684`, `0x800A26A4`, `0x800A26C4`, `0x800A26E4` and `0x800A2704`,
 ///   each followed by `cmpi cr0,3,r3,0` and a branch to the `mr r3,r31`
 ///   epilogue.
-/// - observed: the sixth step is `lwz r3,0x30(r31)` and `bl 0x800a2670` at
+/// - observed: the last step is `lwz r3,0x30(r31)` and `bl 0x800a2670` at
 ///   `0x800A2724`/`0x800A2728`, with `mr r31,r3` taking the result.
 ///
 /// # Arguments
@@ -2434,9 +2434,9 @@ pub unsafe fn s_f_state_virtual_id_d_en_super_id(this: usize) -> usize {
         if platform::call1(ActUnk800a2670VtableView::at(vtable).unk_c() as usize, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = SFStateVirtualID::at(current as usize).unk_30() as usize;
     }
-    s_f_state_virtual_id_d_en_super_id(SFStateVirtualID::at(current as usize).unk_30() as usize)
+    s_f_state_virtual_id_d_en_super_id(current)
 }
 
 // ---------------------------------------------------------------------------

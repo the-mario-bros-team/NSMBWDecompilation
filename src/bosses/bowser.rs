@@ -2909,7 +2909,7 @@ pub unsafe fn da_en_boss_koopa_c_class_init() -> usize {
     this
 }
 
-/// Resolves five `+0x30` links and recurses on the sixth.
+/// Resolves five `+0x30` links and recurses on the fifth.
 ///
 /// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///
