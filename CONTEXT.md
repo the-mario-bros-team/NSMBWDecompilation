@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 SDK single-step dispatch in `crates/guest-cpu/src/direct.rs`, `crates/hle-os/src/direct_sdk.rs`, `direct_sdk/steps*` and SDK session construction in `crates/frontend/src/emu.rs` on `local/v38-verification`. No course playback changes.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -236,27 +235,28 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   generated variants after removing all 11,843 native matches from the
   union of their local tables.
   Direct host calls now stop at the return address even when a hook
-  returns before a CPU step. From a field 6000 map checkpoint, 1-2
-  and 3-1 reached field 7600 and matched SDK-off replays. The 68
-  additional multi-instruction SDK blocks from those routes now run
-  in Rust. With the reduced 1-1 table, 9 and 12 single steps in
-  `0x80190000..0x802F0000` still used the interpreter. Another 20,679
-  instructions outside that range used it on 3-1.
-  The 2-3 depth-of-field dispatch now runs in Rust. Twelve course
-  checks from the same map seed matched the SDK-off results. The
-  additional eight exposed 393 more multi-instruction candidates.
+  returns before a CPU step. The 1-2 and 3-1 routes from the field
+  6000 map checkpoint exposed 68 additional multi-instruction SDK
+  blocks. The 2-3 depth-of-field dispatch now runs in Rust. Eight
+  more routes exposed another 393 multi-instruction candidates.
   After matrix copy, camera lookup, emitter transforms, message
   lookup, ARC, NAND permissions, synchronous file requests, safe
   saves, moves, home paths, banner strings, WPAD radio quality,
   AX voice list removal, EGG text lookup and NW4R sound cleanup,
-  all observed multi-instruction blocks in the SDK range have
-  native matches in those twelve profiles. This excludes single
-  steps, unseen paths and code outside the SDK address range.
-  With the reduced 1-1 table, the twelve runs retired 3,546,354,479
-  native SDK instructions, 145,805,647 compiled and 23,068,743
-  interpreted. Of the interpreted instructions, 6,934 were single
-  steps at 60 addresses inside the SDK range and 23,061,809 were
-  outside. The direct selector deliberately skips single steps.
+  all observed multi-instruction blocks in the SDK range
+  `0x80190000..0x802F0000` have native matches in the twelve profiles.
+  Direct SDK dispatch also recognizes individual instructions at 60
+  addresses on these twelve routes when no generated step is bound.
+  The selector checks the exact word. A generated step at the same
+  PC still takes precedence and a changed word still misses. The
+  6,927 branches and returns now use native transfers. Seven steps
+  in sound code use checked CPU operations for the stack, registers,
+  floating-point exception and paired load.
+  With the reduced 1-1 table, the twelve runs retired 3,546,361,406
+  native SDK instructions, 145,805,654 compiled and 23,061,809
+  interpreted. All interpreted instructions were outside the SDK
+  range. This only measures the recorded routes. Generated steps
+  and guest-visible records remain in use.
   The E1 rail camera context, entry flags and 48-byte matrix occupy
   one guest local at r1+8 through r1+63. Camera copies and callbacks
   use the same matrix at r1+16. The old 7-3 fault occurred when the
@@ -722,6 +722,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 SDK single steps.**
+  - The E1 frontend opts into a separate selector for unbound steps.
+    Existing block-only callers still skip single instructions.
+    Generated code, strict misses and code invalidation keep their
+    prior rules. The seven sound steps use checked accesses so a
+    disabled FPU can trap and a fault can retry at the original PC.
+  - To rerun the recorded checks, set `NSMBW_TEST_SDK_STEPS` to a
+    private E1 profile with one row per SDK address from the union
+    of the twelve previous map runs' single-step misses. The test
+    compared 720 CPU and memory states and rejected 1,920 single-bit
+    changes. The built-in examples also run without that profile.
+  - Both Linux 1-1 routes kept the same counts with no interpreter
+    use. The twelve maps went from 6,934 SDK steps in the interpreter
+    to zero. Each map retained the same non-SDK fallback addresses,
+    instructions and visit counts. All 413 RAM and GX checkpoint pairs,
+    3,440 player samples, draw counts and save files matched.
+  - Linux passed both 898-test SDK profiles, 1,678 core tests,
+    9,836 guest-memory tests, 107 IOS tests, 37 CPU integration
+    tests, 21 checker tests, 186 frontend checks including GPU and
+    32 replay tool tests. The separate ignored CPU benchmark still
+    faults at 0x800 with floating point disabled. The SDK documentation
+    check passed. The source tree still has 12,833 documentation
+    findings. The frontend formatting differences predate this change.
 - **2027-01-01, Codex, E1 L2CAP records and signaling.**
   - Replaced 275 layout accesses in the Bluetooth runtime. The C
     records retain their original layout. E1 keeps extra queue and

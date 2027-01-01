@@ -387,11 +387,12 @@ impl DirectExecution {
             if version != game_version::Version::E1 {
                 return Err("NSMBW_DIRECT_SDK requires E1".into());
             }
-            guest_cpu::direct::Session::start_with_native(
+            guest_cpu::direct::Session::start_with_native_steps(
                 shards,
                 path.is_some(),
                 strict,
                 hle_os::direct_sdk::select,
+                hle_os::direct_sdk::select_step,
             )?
         } else {
             guest_cpu::direct::Session::start(shards, path.is_some(), strict)?

@@ -97,6 +97,7 @@ mod sdk_si;
 mod sdk_snd;
 mod service;
 mod speaker;
+mod steps;
 mod threads;
 mod transport;
 mod usb;
@@ -115,6 +116,7 @@ pub use bt_devices::host::{hid_application, hid_control};
 pub use bt_host::native::acl_link;
 pub use bt_l2cap::native::runtime as l2cap;
 pub use bt_reports::native::hid_transport;
+pub use steps::select_step;
 
 /// Select by E1 PC, instruction count and fingerprint, including branches.
 ///

@@ -21,8 +21,16 @@ pub type Run = fn(&mut Cpu, &mut Mem) -> Result<(), Stop>;
 /// Leave PC and cycles to the dispatcher. A decline must have no effects.
 pub type Native = fn(&mut Cpu, &mut Mem) -> Option<u32>;
 type Select = fn(u32, &[u32]) -> Option<Native>;
+type SelectStep = fn(u32, u32) -> Option<Step>;
 
-#[derive(Clone, Copy)]
+/// A verified single instruction outside the generated tables. Operations
+/// that can fault or take an exception must use the checked instruction path.
+pub enum Step {
+    Native(Native),
+    Checked(Run),
+}
+
+#[derive(Clone, Copy, Default)]
 struct Target {
     compiled: Option<Run>,
     native: Option<Native>,
@@ -48,6 +56,7 @@ struct State {
     id: u64,
     code: HashMap<u32, Vec<(&'static [u32], Target)>>,
     select: Option<Select>,
+    step: Option<SelectStep>,
     records: HashMap<TypeId, Box<dyn Any>>,
     native_instructions: u64,
     counts: Option<HashMap<u32, Vec<(Box<[u32]>, u64)>>>,
@@ -99,7 +108,7 @@ impl Session {
     /// # Confidence
     /// The strict tests cover re-entry, scope exit and changed code.
     pub fn start(shards: &[&'static [Entry]], profile: bool, strict: bool) -> Result<Self, String> {
-        Self::install(shards, profile, strict, None)
+        Self::install(shards, profile, strict, None, None)
     }
 
     /// Bind native helpers to generated variants or directly to decoded
@@ -116,7 +125,24 @@ impl Session {
         strict: bool,
         select: fn(u32, &[u32]) -> Option<Native>,
     ) -> Result<Self, String> {
-        Self::install(shards, profile, strict, Some(select))
+        Self::install(shards, profile, strict, Some(select), None)
+    }
+
+    /// Also recognize single instructions at unbound addresses. The step
+    /// selector must check both the PC and the complete live instruction.
+    ///
+    /// # Original
+    /// Direct dispatch for single-instruction blocks and Cpu::step.
+    /// # Confidence
+    /// A generated step takes precedence, including on a word mismatch.
+    pub fn start_with_native_steps(
+        shards: &[&'static [Entry]],
+        profile: bool,
+        strict: bool,
+        select: fn(u32, &[u32]) -> Option<Native>,
+        step: fn(u32, u32) -> Option<Step>,
+    ) -> Result<Self, String> {
+        Self::install(shards, profile, strict, Some(select), Some(step))
     }
 
     fn install(
@@ -124,6 +150,7 @@ impl Session {
         profile: bool,
         strict: bool,
         select: Option<Select>,
+        step: Option<SelectStep>,
     ) -> Result<Self, String> {
         if enabled() {
             return Err("direct CPU session already active".into());
@@ -133,6 +160,7 @@ impl Session {
             id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
             counts: profile.then(HashMap::new),
             select,
+            step,
             strict,
             ..State::default()
         };
@@ -253,11 +281,11 @@ pub fn with_native_state<T: Default + 'static, R>(f: impl FnOnce(&mut T) -> R) -
 fn resolve(
     pc: u32,
     cache: Option<(&mut Bindings, usize)>,
-    words: impl ExactSizeIterator<Item = u32> + Clone,
+    mut words: impl ExactSizeIterator<Item = u32> + Clone,
 ) -> Target {
     let (id, target, select) = STATE.with_borrow(|s| {
         let state = s.as_ref().unwrap();
-        let mut select = state.select;
+        let mut select = state.select.map(|block| (block, state.step));
         if let Some(entries) = state.code.get(&pc) {
             for &(expected, target) in entries {
                 if expected.len() == words.len() {
@@ -271,14 +299,18 @@ fn resolve(
         (state.id, None, select)
     });
     let target = target.unwrap_or_else(|| {
-        let native = select.filter(|_| words.len() > 1).and_then(|select| {
-            let live: Vec<_> = words.collect();
-            select(pc, &live)
+        let step = select.and_then(|(block, step)| match words.len() {
+            0 => None,
+            1 => step?(pc, words.next()?),
+            _ => block(pc, &words.collect::<Vec<_>>()).map(Step::Native),
         });
-        Target {
-            compiled: None,
-            native,
+        let mut target = Target::default();
+        match step {
+            Some(Step::Checked(run)) => target.compiled = Some(run),
+            Some(Step::Native(run)) => target.native = Some(run),
+            None => {}
         }
+        target
     });
     if let Some((bindings, slot)) = cache {
         bindings.bind(id, slot, target);
