@@ -1,5 +1,7 @@
 //! Peer data framing, queue boundaries and link credits.
 use super::*;
+use crate::direct_sdk::bt_commands::packet::{self, l2cap};
+
 const BUFFERS: u32 = BASE + 0x1650;
 
 pub(super) fn begin(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
@@ -36,7 +38,7 @@ pub(super) fn prepare<const POPPED: bool>(c: &mut Cpu, _: &mut Mem) -> Option<u3
 }
 
 pub(super) fn room(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let n = crate::direct_sdk::bt_commands::packet::report_offset(m, c.gpr[28])?;
+    let n = packet::report_offset(m, c.gpr[28])?;
     c.gpr[5] = n.into();
     branch(c, n.cmp(&9), n >= 9, 0x8021_4624, 12)
 }
@@ -79,10 +81,11 @@ impl FrameUpdate {
 pub(super) fn handle(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let frame = c.gpr[28];
     let fields = frame.wrapping_add(2);
+    let (length, offset) = l2cap::reserve(half(m, fields)?, c.gpr[5] as u16);
     let update = FrameUpdate {
         fields,
-        length: half(m, fields)?.wrapping_add(4),
-        offset: c.gpr[5].wrapping_sub(8) as u16,
+        length,
+        offset,
     };
     let header = frame.wrapping_add(update.offset.into());
     let dest = header.wrapping_add(8);
@@ -99,6 +102,7 @@ pub(super) fn handle(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.write_u8(dest, low).unwrap();
     let high = (half(m, second).unwrap() >> 8) as u8 | 32;
     m.write_u8(dest + 1, high).unwrap();
+    l2cap::outgoing::<2>(m, frame);
     let max = half(m, limit).unwrap();
     let size = half(m, fields).unwrap();
     c.gpr[0] = max.into();
@@ -118,23 +122,38 @@ pub(super) fn header(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(size, 2)?;
     m.ram(cid, 2)?;
     m.ram(owner, 4)?;
-    // Reload after each store in case the output aliases either source.
-    m.write_u8(p, c.gpr[4] as u8).unwrap();
-    m.write_u8(p + 1, (half(m, size).unwrap() >> 8) as u8)
+    let (len, total) = if l2cap::overlaps(m, p, 6, size, 2) || l2cap::overlaps(m, p, 6, cid, 2) {
+        // Each store can replace the source of the next byte.
+        m.write_u8(p, c.gpr[4] as u8).unwrap();
+        m.write_u8(p + 1, (half(m, size).unwrap() >> 8) as u8)
+            .unwrap();
+        m.write_u8(p + 2, half(m, size).unwrap().wrapping_sub(4) as u8)
+            .unwrap();
+        let len = half(m, size).unwrap();
+        m.write_u8(p + 3, (len.wrapping_sub(4) >> 8) as u8).unwrap();
+        m.write_u8(p + 4, native::remote_cid(m, c.gpr[27]).unwrap() as u8)
+            .unwrap();
+        m.write_u8(
+            p + 5,
+            (native::remote_cid(m, c.gpr[27]).unwrap() >> 8) as u8,
+        )
         .unwrap();
-    m.write_u8(p + 2, half(m, size).unwrap().wrapping_sub(4) as u8)
-        .unwrap();
-    let len = half(m, size).unwrap();
-    m.write_u8(p + 3, (len.wrapping_sub(4) >> 8) as u8).unwrap();
-    m.write_u8(p + 4, native::remote_cid(m, c.gpr[27]).unwrap() as u8)
-        .unwrap();
-    m.write_u8(
-        p + 5,
-        (native::remote_cid(m, c.gpr[27]).unwrap() >> 8) as u8,
-    )
-    .unwrap();
-    let total = u32::from(half(m, size).unwrap()) + 4;
-    m.write_u16(size, total as u16).unwrap();
+        let total = u32::from(half(m, size).unwrap()) + 4;
+        m.write_u16(size, total as u16).unwrap();
+        (len, total)
+    } else {
+        let len = packet::report_length(m, c.gpr[28]).unwrap();
+        let (mut bytes, stored) = l2cap::frame(len, native::remote_cid(m, c.gpr[27]).unwrap());
+        // The low byte survived the dispatch in r4. The remaining
+        // fields were loaded from the live buffer in this block.
+        bytes[0] = c.gpr[4] as u8;
+        for (i, b) in bytes.into_iter().enumerate() {
+            m.write_u8(p + i as u32, b).unwrap();
+        }
+        m.write_u16(size, stored).unwrap();
+        (len, u32::from(len) + 4)
+    };
+    l2cap::outgoing::<8>(m, c.gpr[28]);
     c.gpr[0] = total;
     c.gpr[3] = native::owner(m, c.gpr[27]).unwrap();
     c.gpr[4] = 0;
@@ -163,7 +182,7 @@ pub(super) fn lower(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(field, 2)?;
     m.ram(BUFFERS + 126, 2)?;
     push::<16, 32>(c, m)?;
-    let size = half(m, field).unwrap();
+    let size = packet::report_length(m, c.gpr[4]).unwrap();
     let limit = half(m, BUFFERS + 126).unwrap();
     c.gpr[0] = c.gpr[4];
     c.gpr[6] = BUFFERS;

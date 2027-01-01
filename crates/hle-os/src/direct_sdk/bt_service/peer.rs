@@ -1,5 +1,6 @@
 //! Outbound L2CAP headers and peer configuration options.
 use super::*;
+use crate::direct_sdk::bt_commands::packet::{self, l2cap};
 
 pub(super) fn first(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let used = native::link_active(m, CONTEXT + 8)?;
@@ -35,39 +36,23 @@ pub(super) fn allocate(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     call(c, 0x801f_7150, c.pc + 52)
 }
 
-struct SignalingHeader {
-    handle: u32,
-    length: u32,
-    code: u8,
-    identifier: u8,
-}
-
 pub(super) fn header(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[3];
-    m.ram(p, 20)?;
     m.ram(c.gpr[1], 40)?;
-    let h = SignalingHeader {
-        handle: c.gpr[28] | 0x2000,
-        length: c.gpr[29],
-        code: c.gpr[30] as u8,
-        identifier: c.gpr[31] as u8,
-    };
-    let acl = h.length.wrapping_add(8);
-    let channel = h.length.wrapping_add(4);
-    m.write_u16(p + 4, 0).unwrap();
-    m.write_u16(p + 2, h.length.wrapping_add(12) as u16)
-        .unwrap();
-    for (off, value) in [(8, h.handle), (10, acl), (12, channel), (14, 1)] {
-        m.write_u8(p + off, value as u8).unwrap();
-        m.write_u8(p + off + 1, (value >> 8) as u8).unwrap();
-    }
-    m.write_u8(p + 16, h.code).unwrap();
-    m.write_u8(p + 17, h.identifier).unwrap();
-    m.write_u8(p + 18, h.length as u8).unwrap();
-    m.write_u8(p + 19, (h.length >> 8) as u8).unwrap();
+    let handle = c.gpr[28];
+    let length = c.gpr[29];
+    l2cap::signal(
+        m,
+        c.gpr[3],
+        handle as u16,
+        length as u16,
+        c.gpr[30] as u8,
+        c.gpr[31] as u8,
+    )?;
+    let acl = length.wrapping_add(8);
+    let channel = length.wrapping_add(4);
     c.gpr[8] = 0;
     c.gpr[5] = signed_high(c, channel);
-    c.gpr[7] = ((h.handle as i32) >> 8) as u32;
+    c.gpr[7] = (((handle | 0x2000) as i32) >> 8) as u32;
     c.gpr[9] = acl;
     c.gpr[6] = ((acl as i32) >> 8) as u32;
     c.gpr[10] = channel;
@@ -122,14 +107,26 @@ pub(super) fn reply(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let slot = c.gpr[29];
     m.ram(p, 28)?;
     m.ram(slot, 24)?;
-    copy_pair(m, slot + 20, p + 20);
-    copy_pair(m, slot + 22, p + 22);
     let result = c.gpr[30];
     let status = c.gpr[31];
-    m.write_u8(p + 24, result as u8).unwrap();
-    m.write_u8(p + 25, (result >> 8) as u8).unwrap();
-    m.write_u8(p + 26, status as u8).unwrap();
-    m.write_u8(p + 27, (status >> 8) as u8).unwrap();
+    let bytes = l2cap::connection(
+        native::local_cid(m, slot).unwrap(),
+        native::remote_cid(m, slot).unwrap(),
+        result as u16,
+        status as u16,
+    );
+    let start = if l2cap::overlaps(m, slot + 20, 4, p + 20, 4) {
+        // A low byte can replace the high byte of either CID.
+        copy_pair(m, slot + 20, p + 20);
+        copy_pair(m, slot + 22, p + 22);
+        4
+    } else {
+        0
+    };
+    for (i, &b) in bytes.iter().enumerate().skip(start) {
+        m.write_u8(p + 20 + i as u32, b).unwrap();
+    }
+    packet::saved(m, p);
     c.gpr[6] = signed_high(c, result);
     c.gpr[0] = (status >> 8) & 255;
     c.gpr[5] = p;
@@ -205,11 +202,24 @@ pub(super) fn options<const REPLY: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32
     m.ram(p, if REPLY { 26 } else { 24 })?;
     m.ram(cid, 2)?;
     m.ram(cfg, 3)?;
-    c.gpr[6] = copy_pair(m, cid, p + 20);
-    m.write_u8(p + 22, 0).unwrap();
-    m.write_u8(p + 23, 0).unwrap();
-    if REPLY {
-        copy_pair(m, cfg, p + 24);
+    let count = if REPLY { 6 } else { 4 };
+    if l2cap::overlaps(m, p + 20, count, cid, 2)
+        || (REPLY && l2cap::overlaps(m, p + 20, count, cfg, 2))
+    {
+        c.gpr[6] = copy_pair(m, cid, p + 20);
+        m.write_u8(p + 22, 0).unwrap();
+        m.write_u8(p + 23, 0).unwrap();
+        if REPLY {
+            copy_pair(m, cfg, p + 24);
+        }
+    } else {
+        let remote = native::remote_cid(m, c.gpr[30]).unwrap();
+        let result = if REPLY { half(m, cfg).unwrap() } else { 0 };
+        let bytes = l2cap::config(remote, REPLY, result);
+        for (i, &b) in bytes[..count].iter().enumerate() {
+            m.write_u8(p + 20 + i as u32, b).unwrap();
+        }
+        c.gpr[6] = u32::from(remote >> 8);
     }
     let present = byte(m, cfg + 2).unwrap();
     c.gpr[0] = present;
@@ -231,9 +241,15 @@ pub(super) fn option<const MTU: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(dst, 4)?;
     m.ram(src, 2)?;
     m.ram(flag, 1)?;
-    m.write_u8(dst, if MTU { 1 } else { 2 }).unwrap();
-    m.write_u8(dst + 1, 2).unwrap();
-    copy_pair(m, src, dst + 2);
+    let bytes = l2cap::option(MTU, half(m, src).unwrap());
+    m.write_u8(dst, bytes[0]).unwrap();
+    m.write_u8(dst + 1, bytes[1]).unwrap();
+    if l2cap::overlaps(m, dst, 4, src, 2) {
+        copy_pair(m, src, dst + 2);
+    } else {
+        m.write_u8(dst + 2, bytes[2]).unwrap();
+        m.write_u8(dst + 3, bytes[3]).unwrap();
+    }
     let present = byte(m, flag).unwrap();
     if MTU {
         c.gpr[3] = 1;
@@ -252,6 +268,7 @@ pub(super) fn option<const MTU: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn send(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[3] = native::owner(m, c.gpr[30])?;
+    packet::saved(m, c.gpr[5]);
     c.gpr[4] = 0;
     call(c, 0x8021_4f04, c.pc + 12)
 }

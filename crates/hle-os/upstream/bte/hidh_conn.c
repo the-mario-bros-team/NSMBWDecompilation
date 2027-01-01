@@ -21,7 +21,7 @@
  *  limitations under the License.
  *
  ******************************************************************************/
-#include <stdint.h>
+#include "bt_types.h"
 
 typedef uint8_t UINT8;
 typedef uint16_t UINT16;
@@ -95,14 +95,6 @@ UINT8 ogws_hidh_congested(const tHID_CONN *p_hcon)
 {
     return p_hcon->conn_flags & HID_CONN_FLAGS_CONGESTED;
 }
-
-typedef struct
-{
-    UINT16 event;
-    UINT16 len;
-    UINT16 offset;
-    UINT16 layer_specific;
-} BT_HDR;
 
 #define HID_GET_TRANS_FROM_HDR(x) ((x >> 4) & 0x0f)
 #define HID_GET_PARAM_FROM_HDR(x) (x & 0x0f)

@@ -22,23 +22,9 @@
  *  limitations under the License.
  *
  ******************************************************************************/
-#include <stdint.h>
+#include "bt_types.h"
 
 #define HCIC_PREAMBLE_SIZE 3
-#define UINT16_TO_STREAM(p, u16) {*(p)++ = (uint8_t)(u16); *(p)++ = (uint8_t)((u16) >> 8);}
-#define UINT8_TO_STREAM(p, u8)   {*(p)++ = (uint8_t)(u8);}
-#define ARRAY_TO_STREAM(p, a, len) {int ijk; for (ijk = 0; ijk < len; ijk++) *(p)++ = (uint8_t) a[ijk];}
-#define STREAM_TO_UINT8(u8, p)   {u8 = (uint8_t)(*(p)); (p) += 1;}
-#define STREAM_TO_UINT16(u16, p) {u16 = ((uint16_t)(*(p)) + (((uint16_t)(*((p) + 1))) << 8)); (p) += 2;}
-
-typedef struct
-{
-    uint16_t          event;
-    uint16_t          len;
-    uint16_t          offset;
-    uint16_t          layer_specific;
-} BT_HDR;
-
 typedef struct {
     BT_HDR header;
     uint8_t stream[HCIC_PREAMBLE_SIZE + UINT8_MAX];

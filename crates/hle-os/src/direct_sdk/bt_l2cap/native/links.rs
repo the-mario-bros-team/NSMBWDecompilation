@@ -22,6 +22,7 @@ pub(super) struct Link {
     role: u8,
     id: u8,
     congested: u8,
+    received: u32,
 }
 
 #[repr(C)]
@@ -54,6 +55,31 @@ fn window<R>(m: &Mem, p: u32, mut f: impl FnMut(&mut Window) -> R) -> R {
         .unwrap_or_else(|| f(&mut Window::default()))
 }
 
+pub(in crate::direct_sdk) const CURRENT: u32 = TRACE + 0x7bc;
+
+// Only the link being assembled changes on a new ACL header. An older
+// packet on that link remains attached until the completion check.
+pub(in crate::direct_sdk) fn receiving(m: &Mem) -> Option<u32> {
+    let value = word(m, CURRENT)?;
+    Some(with_native_state(|h: &mut Host| sync(&mut h.receiving, value)).unwrap_or(value))
+}
+
+pub(in crate::direct_sdk) fn set_receiving(m: &mut Mem, p: u32) {
+    m.write_u32(CURRENT, p).unwrap();
+    with_native_state(|h: &mut Host| h.receiving = p);
+}
+
+pub(in crate::direct_sdk) fn pending(m: &Mem, p: u32) -> Option<u32> {
+    let value = word(m, p.wrapping_add(80))?;
+    Some(link(m, p, |l| sync(&mut l.received, value)))
+}
+
+pub(in crate::direct_sdk) fn attach(m: &mut Mem, p: u32, packet: u32) -> Option<()> {
+    store(m, p.wrapping_add(80), packet)?;
+    link(m, p, |l| l.received = packet);
+    Some(())
+}
+
 pub(in crate::direct_sdk) fn link_active(m: &Mem, p: u32) -> Option<u32> {
     let live = byte(m, p)? as u8;
     Some(link(m, p, |l| sync(&mut l.active, live).into()))
@@ -70,7 +96,7 @@ pub(in crate::direct_sdk) fn initialize(m: &mut Mem, p: u32) -> Option<u16> {
     });
     m.write_u32(p + 4, initial.state).unwrap();
     m.write_u16(p + 40, initial.handle).unwrap();
-    m.write_u32(p + 80, 0).unwrap();
+    m.write_u32(p + 80, initial.received).unwrap();
     m.write_u16(p + 50, initial.flush).unwrap();
     m.write_u32(p + 32, p).unwrap();
     m.write_u16(p + 56, initial.outstanding).unwrap();

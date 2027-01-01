@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: native L2CAP framing and receive ownership in `crates/hle-os/src/direct_sdk/{bt_packets,bt_commands/packet,bt_service/peer,bt_l2cap}`, `crates/hle-os/upstream/bte/{bt_types.h,l2cap.c,hci.c,hidh_conn.c}` and `crates/hle-os/build.rs` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -188,6 +187,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   dispatch. E1 still sees the RAM fields and supplies callback handles,
   timers, packet storage and channel allocation. Reads pick up changes
   from callbacks and restored snapshots.
+  L2CAP, HCI and HID use one BT_HDR layout and share the native packet
+  pool. Signaling commands, ACL headers, the current receive link and
+  each link's pending packet now use host records. Queue handoffs check
+  the bytes before retaining a packet prefix. E1 still owns the backing
+  storage for payloads and can change the header between blocks.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -677,6 +681,23 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 Bluetooth packet framing.**
+  - Adapted Broadcom's Apache-2.0 [l2cu_build_header](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/l2cap/l2c_utils.c)
+    and [l2c_rcv_acl_data](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/l2cap/l2c_main.c)
+    with the peer data, response and configuration paths. E1 reads the
+    HCI length before updating the offset. The length and CID that follow
+    can overlap that store. Keep bytewise reloads for overlapping sends.
+  - The two profiles contained 199,095 and 783,721 visits to 24 affected
+    blocks. Verified 338 CPU comparisons per profile in a session with
+    ten channels, mirrored packet handles and overlapping buffers.
+    ASan and UBSan passed 65,536 sequences. Linux passed 263 focused
+    checks, 873 SDK tests per profile, 1,760 library tests, 37 CPU
+    integration tests, 186 frontend tests and 32 replay-tool tests.
+    PowerShell needed a wide terminal and isolation from stalled mounts.
+    All 14 replays matched 413 RAM/GX pairs, 3,440 player samples and
+    their saves. Both strict 1-1 runs used zero interpreter instructions.
+    Maps still used 6,940 SDK single steps. Both 7-3 logs show a write
+    fault in 0x801c0500 at different addresses. Launcher unchanged.
 - **2027-01-01, Codex, E1 Bluetooth L2CAP registration and link credits.**
   - Adapted Broadcom's Apache-2.0 [l2c_utils.c](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/l2cap/l2c_utils.c)
     and its API, command, link and channel code. E1 copies ten callback

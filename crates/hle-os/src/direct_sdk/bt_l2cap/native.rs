@@ -46,6 +46,7 @@ struct Host {
     channels: [Channel; 10],
     links: [Link; 4],
     window: Window,
+    receiving: u32,
 }
 
 unsafe extern "C" {
@@ -202,12 +203,12 @@ pub(super) fn next(m: &Mem, p: u32) -> Option<u32> {
     Some(channel(m, p, |c| sync(&mut c.next, next)))
 }
 
-pub(super) fn local_cid(m: &Mem, p: u32) -> Option<u16> {
+pub(in crate::direct_sdk) fn local_cid(m: &Mem, p: u32) -> Option<u16> {
     let id = half(m, p.wrapping_add(20))?;
     Some(channel(m, p, |c| sync(&mut c.local_cid, id)))
 }
 
-pub(super) fn remote_cid(m: &Mem, p: u32) -> Option<u16> {
+pub(in crate::direct_sdk) fn remote_cid(m: &Mem, p: u32) -> Option<u16> {
     let id = half(m, p.wrapping_add(22))?;
     Some(channel(m, p, |c| sync(&mut c.remote_cid, id)))
 }

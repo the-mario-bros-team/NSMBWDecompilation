@@ -28,27 +28,16 @@ pub(super) fn next(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     branch(c, cursor.cmp(&last), cursor > last, 0x8021_6744, 12)
 }
 
-struct CommandHeader {
-    code: u8,
-    identifier: u8,
-    length: u16,
-}
-
 pub(super) fn decode(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[21];
-    let data = m.ram(p, 4)?;
-    let header = CommandHeader {
-        code: data[0],
-        identifier: data[1],
-        length: u16::from_le_bytes([data[2], data[3]]),
-    };
-    let len = u32::from(header.length);
+    let (code, identifier, length) = crate::direct_sdk::bt_commands::packet::l2cap::command(m, p)?;
+    let len = u32::from(length);
     let end = c.gpr[22];
     let next = p.wrapping_add(len).wrapping_add(4);
     c.gpr[0] = len;
     c.gpr[3] = p.wrapping_add(len);
-    c.gpr[7] = header.code.into();
-    c.gpr[25] = header.identifier.into();
+    c.gpr[7] = code.into();
+    c.gpr[25] = identifier.into();
     c.gpr[17] = len;
     c.gpr[21] = next;
     branch(c, next.cmp(&end), next <= end, 0x8021_5d9c, 44)

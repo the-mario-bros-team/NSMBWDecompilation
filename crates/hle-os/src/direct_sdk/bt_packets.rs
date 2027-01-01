@@ -2,7 +2,7 @@
 use super::bt_l2cap::native;
 use super::transport::{enter, finish, half, leave};
 use super::wpad::call;
-use super::{branch, byte, pop, push, put, result, store, word, Cpu, Mem, Native};
+use super::{branch, byte, pop, push, put, result, word, Cpu, Mem, Native};
 mod command;
 mod receive;
 mod schedule;
@@ -191,6 +191,7 @@ fn test_half<const REG: usize, const OFF: u32, const ZERO: bool, const TARGET: u
     m: &mut Mem,
 ) -> Option<u32> {
     let n = match (REG, OFF) {
+        (3, 6) => crate::direct_sdk::bt_commands::packet::report_layer(m, c.gpr[3])?,
         (28, 4) => native::available(m, c.gpr[28])?,
         (29, 54) => native::remaining(m, c.gpr[29])?,
         _ => half(m, c.gpr[REG].wrapping_add(OFF))?,

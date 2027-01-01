@@ -24,9 +24,7 @@ pub(super) fn queue_limit<const FIRST: bool>(c: &mut Cpu, m: &mut Mem) -> Option
 }
 
 pub(super) fn enqueue(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let tag = c.gpr[30].wrapping_add(6);
-    m.ram(tag, 2)?;
-    m.write_u16(tag, 0).unwrap();
+    crate::direct_sdk::bt_commands::packet::l2cap::clear_layer(m, c.gpr[30])?;
     c.gpr[0] = 0;
     c.gpr[4] = c.gpr[30];
     c.gpr[3] = c.gpr[29].wrapping_add(68);

@@ -4,6 +4,8 @@ use super::{half, Mem};
 use guest_cpu::direct::with_native_state;
 use std::collections::HashMap;
 
+pub(in crate::direct_sdk) mod l2cap;
+
 #[cfg(test)]
 mod tests;
 
@@ -96,6 +98,13 @@ pub(in crate::direct_sdk) fn report_length(m: &Mem, base: u32) -> Option<u16> {
     Some(match live_header(m, base) {
         Some(h) => h.len,
         None => half(m, base.wrapping_add(2))?,
+    })
+}
+
+pub(in crate::direct_sdk) fn report_layer(m: &Mem, base: u32) -> Option<u16> {
+    Some(match live_header(m, base) {
+        Some(h) => h.layer,
+        None => half(m, base.wrapping_add(6))?,
     })
 }
 
