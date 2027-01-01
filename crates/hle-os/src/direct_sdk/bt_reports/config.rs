@@ -4,7 +4,7 @@ use super::*;
 pub(super) fn indication(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(POOL, 1)?;
     push::<32, 28>(c, m)?;
-    let used = byte(m, POOL).unwrap();
+    let used = native::used(m, POOL).unwrap();
     c.gpr[0] = used;
     c.gpr[28] = c.gpr[3];
     c.gpr[29] = c.gpr[4];
@@ -50,7 +50,7 @@ pub(super) fn respond(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let mtu = c.gpr[30].wrapping_add(8);
     m.ram(mtu, 2)?;
     m.ram(reply.config, 33)?;
-    m.write_u16(mtu, reply.mtu).unwrap();
+    native::reply(m, c.gpr[30], reply.mtu);
     m.write_u8(reply.config + 32, 0).unwrap();
     m.write_u8(reply.config + 2, 0).unwrap();
     m.write_u16(reply.config, 0).unwrap();
@@ -64,27 +64,19 @@ pub(super) fn control<const CID: usize, const STATE: usize>(
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let id = u32::from(half(m, c.gpr[STATE].wrapping_add(4))?);
+    let id = u32::from(native::channel(m, c.gpr[STATE].wrapping_sub(16), false)?);
     let requested = c.gpr[CID];
     c.gpr[0] = id;
     branch(c, requested.cmp(&id), requested != id, c.pc + 28, 12)
 }
 
 pub(super) fn mark<const STATE: usize, const BIT: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[STATE].wrapping_add(1);
-    let flags = byte(m, p)? | BIT;
-    put(m, p, flags)?;
-    c.gpr[0] = flags;
+    c.gpr[0] = native::configure(m, c.gpr[STATE], BIT as u8)?.0;
     Some(c.pc + 28)
 }
 
 pub(super) fn ready<const STATE: usize, const BIT: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[STATE].wrapping_add(1);
-    if BIT != 0 {
-        let flags = byte(m, p)? | BIT;
-        put(m, p, flags)?;
-    }
-    let completed = byte(m, p)? & 30;
+    let (_, completed) = native::configure(m, c.gpr[STATE], BIT as u8)?;
     c.gpr[0] = completed;
     let end = if STATE == 30 {
         0x8021_14e8
@@ -112,7 +104,7 @@ pub(super) fn confirmation(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn start(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let used = byte(m, POOL)?;
+    let used = native::used(m, POOL)?;
     c.gpr[3] = POOL;
     c.gpr[4] = POOL;
     c.gpr[0] = used;
@@ -128,7 +120,7 @@ pub(super) fn result(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn opening(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let state = byte(m, c.gpr[29])?;
+    let state = native::state(m, c.gpr[29].wrapping_sub(16))?;
     c.gpr[0] = state;
     branch(c, state.cmp(&3), state != 3, 0x8021_17fc, 12)
 }
@@ -136,12 +128,10 @@ pub(super) fn opening(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 pub(super) fn notify(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let index = c.gpr[30] & 255;
     let offset = index * STRIDE;
-    m.ram(POOL + offset + 10, 1)?;
     m.ram(POOL + 0x340, 4)?;
-    put(m, c.gpr[29], 4)?;
-    m.write_u8(POOL + offset + 10, 1).unwrap();
+    native::opened(m, c.gpr[29], POOL + offset)?;
     // A mirrored state write can change the callback itself.
-    let callback = word(m, POOL + 0x340).unwrap();
+    let callback = native::callback(m).unwrap();
     c.gpr[3..7].copy_from_slice(&[index, 0, 0, 0]);
     c.gpr[0] = offset;
     c.gpr[12] = callback;

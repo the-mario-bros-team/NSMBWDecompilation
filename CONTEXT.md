@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: Bluetooth HID connections and reports in `crates/hle-os/src/direct_sdk/bt_reports`, `crates/hle-os/src/direct_sdk/bt_commands/{hid,events,packet}.rs`, `crates/hle-os/build.rs` and `crates/hle-os/upstream/bte/hidh_conn.c` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -178,6 +177,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   input filters and radio records across the two clock calls. The
   connection callback stays installed. The manager checks the live
   status request before starting transmission.
+  HID registration, connection, configuration and reports share 16
+  native device slots. The two channel IDs, negotiated MTU and flags
+  survive dispatch. HID reuses the HCI packet pool for BT_HDR and
+  discards stale command bytes when the header changes. Callbacks,
+  packet bodies, timers and L2CAP calls still use the E1 interface.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -667,6 +671,23 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 Bluetooth HID connections and reports.**
+  - Adapted Broadcom's Apache-2.0 [hidh_conn.c](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/hid/hidh_conn.c)
+    and HID definitions from ogws. The saved control channel is read
+    after the reason clears and before the state changes. Reload the
+    handler after publication and the congestion bit after setting the
+    packet length. A callback or a RAM alias can change either.
+  - Stepped 20 recorded blocks for each of 16 devices in one session.
+    ASan and UBSan passed 65,536 connection and packet sequences.
+    Linux passed 237 focused checks, 866 SDK tests per profile,
+    1,753 library tests and 37 CPU integration tests.
+    The 186 frontend and 32 replay-tool tests passed. PowerShell
+    needed a wider terminal to keep error strings on a single line.
+    All 14 runs matched 413 RAM/GX pairs, 3,440 player samples and 14
+    save trees. Both strict 1-1 runs used zero interpreter instructions.
+    The map runs still used 6,940 SDK single steps. Both 7-3 logs
+    show a fault in 0x801c0500 at different write addresses.
+    The installed launcher is unchanged.
 - **2027-01-01, Codex, E1 WPAD reset and reconnect.**
   - Adapted [the ogws reset routine](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L713).
     Keep the connection callback across reset. A command can change

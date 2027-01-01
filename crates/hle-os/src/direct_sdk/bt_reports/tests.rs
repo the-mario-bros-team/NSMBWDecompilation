@@ -177,6 +177,121 @@ fn recorded_reports() {
 }
 
 #[test]
+fn connection_and_reports_share_the_same_e1_slot() {
+    use crate::direct_sdk::select;
+    use guest_cpu::direct::Session;
+
+    let Some(path) = std::env::var_os("NSMBW_TEST_DIRECT_PROFILE") else {
+        return;
+    };
+    let mut m = memory();
+    let mut oracle = memory();
+    let mut blocks = std::collections::HashMap::new();
+    for line in std::fs::read_to_string(path).unwrap().lines().skip(1) {
+        let mut fields = line.split('\t');
+        let pc = u32::from_str_radix(fields.next().unwrap(), 16).unwrap();
+        if !(0x8021_0000..0x8021_2500).contains(&pc) {
+            continue;
+        }
+        let words: Vec<_> = fields
+            .skip(1)
+            .map(|s| u32::from_str_radix(s, 16).unwrap())
+            .collect();
+        if let Some(run) = select(pc, &words) {
+            for mem in [&mut m, &mut oracle] {
+                for (i, w) in words.iter().enumerate() {
+                    mem.write_u32(pc + 4 * i as u32, *w).unwrap();
+                }
+            }
+            blocks.insert(pc, (words.len(), run));
+        }
+    }
+    let _session = Session::start_with_native(&[], false, false, select).unwrap();
+    let mut c = Cpu::new();
+    c.gpr[1] = STACK;
+    let step = |pc, c: &mut Cpu, m: &mut Mem, oracle: &mut Mem| {
+        let &(count, run) = &blocks[&pc];
+        c.pc = pc;
+        let mut expected = c.clone();
+        m.clear_dirty();
+        oracle.clear_dirty();
+        for _ in 0..count {
+            expected.step(oracle).unwrap();
+        }
+        assert_eq!(run(c, m), Some(expected.pc), "{pc:x}");
+        expected.finish_native_leaf(0);
+        expected.pc = pc;
+        expected.cycles -= count as u64;
+        check(c, &expected, m, oracle);
+    };
+    for i in 0..16 {
+        let p = POOL + i * STRIDE;
+        let mirror = p | MIRROR;
+        c.gpr[31] = POOL;
+        c.gpr[30] = i * STRIDE;
+        c.gpr[29] = i;
+        c.gpr[28] = SLOT;
+        c.gpr[27] = 0x8000;
+        step(0x8021_00a4, &mut c, &mut m, &mut oracle);
+        step(0x8021_00c0, &mut c, &mut m, &mut oracle);
+        c.gpr[30] = mirror;
+        c.gpr[27] = 0x40 + i * 2;
+        c.gpr[29] = 0x80 + i;
+        step(0x8021_0af0, &mut c, &mut m, &mut oracle);
+        c.gpr[4] = p;
+        step(0x8021_0884, &mut c, &mut m, &mut oracle);
+        assert_eq!((c.gpr[4], c.gpr[5]), (0x80 + i, 0x40 + i * 2));
+        c.gpr[27] += 1;
+        step(0x8021_0b44, &mut c, &mut m, &mut oracle);
+        c.gpr[30] = p + 16;
+        c.gpr[29] = SLOT;
+        c.gpr[0] = 640 - i;
+        step(0x8021_1448, &mut c, &mut m, &mut oracle);
+        step(0x8021_1474, &mut c, &mut m, &mut oracle);
+        step(0x8021_1484, &mut c, &mut m, &mut oracle);
+        c.gpr[29] = mirror + 16;
+        c.gpr[30] = i;
+        step(0x8021_1788, &mut c, &mut m, &mut oracle);
+        step(0x8021_1798, &mut c, &mut m, &mut oracle);
+        assert_eq!(c.gpr[0], 30);
+        for mem in [&mut m, &mut oracle] {
+            mem.write_u32(POOL + 0x340, 0x8001_0023).unwrap();
+            mem.write_u16(PACKET + 2, 4).unwrap();
+            mem.write_u16(PACKET + 4, 2).unwrap();
+        }
+        step(0x8021_17c0, &mut c, &mut m, &mut oracle);
+        c.gpr[25] = i;
+        step(0x8021_02d8, &mut c, &mut m, &mut oracle);
+        assert_eq!(c.gpr[0], 1);
+        c.gpr[3] = i;
+        c.gpr[4] = 10;
+        c.gpr[8] = PACKET | MIRROR;
+        step(0x8021_22c4, &mut c, &mut m, &mut oracle);
+        step(0x8021_2338, &mut c, &mut m, &mut oracle);
+        assert_eq!(c.gpr[23], 0x41 + i * 2);
+        step(0x8021_23c4, &mut c, &mut m, &mut oracle);
+        assert_eq!(c.gpr[3], 640 - i);
+        c.gpr[30] = i;
+        step(0x8021_2410, &mut c, &mut m, &mut oracle);
+        for mem in [&mut m, &mut oracle] {
+            mem.write_u8(mirror + 17, 0x3e).unwrap();
+        }
+        step(0x8021_24bc, &mut c, &mut m, &mut oracle);
+        assert_eq!(c.gpr[0], 32);
+        c.gpr[4] = PACKET;
+        c.gpr[7] = PACKET + 1;
+        step(0x8021_20b8, &mut c, &mut m, &mut oracle);
+        assert_eq!((c.gpr[0], c.gpr[7], c.gpr[8]), (10, i & 3, i));
+        c.gpr[31] = i;
+        c.gpr[5] = 0x41 + i * 2;
+        c.gpr[30] = PACKET;
+        step(0x8021_21fc, &mut c, &mut m, &mut oracle);
+        step(0x8021_2220, &mut c, &mut m, &mut oracle);
+        assert_eq!(c.ctr, 0x8001_0023);
+    }
+}
+
+#[test]
 fn callback_address_reloads_after_publication() {
     let mut c = Cpu::new();
     let mut m = memory();

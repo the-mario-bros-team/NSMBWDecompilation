@@ -1,8 +1,8 @@
 //! HID device defaults and host pool operations.
 use super::*;
 
-pub(super) const POOL: u32 = 0x803d_4838;
-pub(super) const STRIDE: u32 = 52;
+use super::super::bt_reports::native;
+pub(super) use super::super::bt_reports::{POOL, STRIDE};
 const DEVICE: u32 = 0x803d_46f0;
 const LOG_BASE: u32 = 0x8034_9cc0;
 
@@ -126,7 +126,7 @@ pub(super) fn limit<const INDEX: usize, const TARGET: u32>(
 }
 
 pub(super) fn first(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let flag = byte(m, POOL)?;
+    let flag = native::used(m, POOL)?;
     c.gpr[3] = POOL;
     c.gpr[0] = flag;
     c.gpr[29] = 0;
@@ -135,7 +135,7 @@ pub(super) fn first(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn vacant<const INDEX: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let flag = byte(m, c.gpr[3].wrapping_add(INDEX * STRIDE))?;
+    let flag = native::used(m, c.gpr[3].wrapping_add(INDEX * STRIDE))?;
     c.gpr[0] = flag;
     c.gpr[29] = c.gpr[29].wrapping_add(1);
     branch(c, flag.cmp(&0), flag == 0, 0x8021_007c, 16)
@@ -143,7 +143,7 @@ pub(super) fn vacant<const INDEX: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> 
 
 pub(super) fn slot(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let offset = c.gpr[29].wrapping_mul(STRIDE);
-    let flag = byte(m, POOL.wrapping_add(offset))?;
+    let flag = native::used(m, POOL.wrapping_add(offset))?;
     c.gpr[30] = offset;
     c.gpr[31] = POOL;
     c.gpr[0] = flag;
@@ -152,7 +152,7 @@ pub(super) fn slot(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn claim(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let dest = c.gpr[31].wrapping_add(c.gpr[30]);
-    put(m, dest, 1)?;
+    native::claim(m, dest)?;
     c.gpr[0] = 1;
     c.gpr[3] = dest + 1;
     c.gpr[4] = c.gpr[26];
@@ -177,7 +177,7 @@ pub(super) fn complete(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(base, 13)?;
     m.ram(record, 10)?;
     m.ram(device.output, 1)?;
-    m.write_u8(base + 10, 0).unwrap();
+    native::set_connected(m, base, 0);
     m.write_u8(base + 12, 0).unwrap();
     m.write_u16(record + 8, device.handle).unwrap();
     m.write_u8(device.output, device.slot).unwrap();
@@ -204,7 +204,7 @@ pub(super) fn bounds(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn active(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let flag = byte(m, POOL.wrapping_add(c.gpr[25].wrapping_mul(STRIDE)))?;
+    let flag = native::used(m, POOL.wrapping_add(c.gpr[25].wrapping_mul(STRIDE)))?;
     c.gpr[0] = flag;
     c.gpr[3] = POOL;
     branch(c, flag.cmp(&0), flag != 0, 0x8021_02d8, 24)
@@ -212,7 +212,7 @@ pub(super) fn active(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn connected(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let base = POOL.wrapping_add(c.gpr[25].wrapping_mul(STRIDE));
-    let flag = byte(m, base.wrapping_add(10))?;
+    let flag = native::connected(m, base)?;
     c.gpr[0] = flag;
     c.gpr[4] = POOL;
     c.gpr[3] = base;

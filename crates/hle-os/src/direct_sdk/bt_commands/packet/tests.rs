@@ -91,6 +91,40 @@ fn delayed_parameters_and_mirrored_edits_replace_stale_bytes() {
 }
 
 #[test]
+fn hid_and_hci_reuse_one_header_and_discard_old_command_bytes() {
+    let _session = Session::start_with_native(&[], false, true, bt_commands::select).unwrap();
+    let mut m = Mem::new(Box::new(NoIo));
+    command(&mut m, P, 0x1234, 5, &[1, 2, 3, 4, 5], 5).unwrap();
+    assert_eq!(contents(&m, P).unwrap().1.len(), 8);
+    m.write_u16(P + 4, 4).unwrap();
+    assert_eq!(
+        prepend(&mut m, P | ALIAS, 10, 2),
+        Some(((P | ALIAS) + 11, 0xa2))
+    );
+    let (h, bytes) = contents(&m, P).unwrap();
+    assert_eq!((h.offset, h.len), (3, 8));
+    assert!(bytes.is_empty());
+    publish(&mut m, P, 640, 1).unwrap();
+    assert_eq!(report_length(&m, P | ALIAS), Some(642));
+    let rx = consume(&mut m, P | ALIAS, 0xa2).unwrap();
+    assert_eq!((rx.report, rx.length, rx.offset), (2, 641, 4));
+    assert_eq!(contents(&m, P).unwrap().0, header(&m, P).unwrap());
+    let edge = 0x8180_0000 - 8;
+    command(&mut m, edge - 4, 0x0102, 0, &[], 0).unwrap();
+    let before = contents(&m, edge - 4);
+    assert!(prepend(&mut m, edge - 4, 10, 2).is_none());
+    assert_eq!(contents(&m, edge - 4), before);
+    // A six-byte prefix can still supply the two report fields.
+    let p = edge + 2;
+    m.write_u16(p + 2, 0).unwrap();
+    m.write_u16(p + 4, u16::MAX).unwrap();
+    let rx = consume(&mut m, p, 0xbf).unwrap();
+    assert_eq!((rx.length, rx.offset), (u32::MAX, 65536));
+    assert_eq!((half(&m, p + 2), half(&m, p + 4)), (Some(65535), Some(0)));
+    assert!(contents(&m, p).is_none());
+}
+
+#[test]
 fn command_copy_credit_and_return_paths_match_e1() {
     let Some(path) = std::env::var_os("NSMBW_TEST_DIRECT_PROFILE") else {
         return;

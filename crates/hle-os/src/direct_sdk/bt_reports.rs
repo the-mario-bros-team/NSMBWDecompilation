@@ -1,14 +1,15 @@
 //! E1 HID configuration and data callbacks. Each lookup step returns to dispatch.
 use super::transport::{enter, finish, half, leave};
 use super::wpad::call;
-use super::{branch, byte, pop, push, put, word, Cpu, Mem, Native};
+use super::{branch, byte, pop, push, word, Cpu, Mem, Native};
 mod config;
+pub(super) mod native;
 mod packet;
 #[cfg(test)]
 mod tests;
 
-const POOL: u32 = 0x803d_4838;
-const STRIDE: u32 = 52;
+pub(super) const POOL: u32 = 0x803d_4838;
+pub(super) const STRIDE: u32 = 52;
 
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (expected, run): (u64, Native) = match (pc, words.len()) {
@@ -124,7 +125,7 @@ fn next<const INDEX: usize, const BASE: usize, const SLOT: usize>(
 ) -> Option<u32> {
     let index = c.gpr[INDEX].wrapping_add(1);
     let slot = c.gpr[BASE].wrapping_add((index & 255) * STRIDE);
-    let used = byte(m, slot)?;
+    let used = native::used(m, slot)?;
     c.gpr[INDEX] = index;
     c.gpr[SLOT] = slot;
     c.gpr[0] = used;
@@ -132,7 +133,7 @@ fn next<const INDEX: usize, const BASE: usize, const SLOT: usize>(
 }
 
 fn state<const SLOT: usize>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let state = byte(m, c.gpr[SLOT].wrapping_add(16))?;
+    let state = native::state(m, c.gpr[SLOT])?;
     c.gpr[0] = state;
     branch(c, state.cmp(&0), state == 0, c.pc + 36, 12)
 }
@@ -141,7 +142,7 @@ fn matches_id<const CID: usize, const SLOT: usize, const OFFSET: u32, const FOUN
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let id = u32::from(half(m, c.gpr[SLOT].wrapping_add(OFFSET))?);
+    let id = u32::from(native::channel(m, c.gpr[SLOT], OFFSET == 22)?);
     let requested = c.gpr[CID];
     c.gpr[0] = id;
     branch(c, requested.cmp(&id), requested == id, FOUND, 12)
