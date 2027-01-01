@@ -1911,8 +1911,10 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   a block. The guest stack holds the descriptor across calls.
   AX service reads and writes one field at a time
   through live CPU and DSP pointers. A write can change the next
-  source through a RAM mirror. If earlier stores could redirect the
-  clear pointer, the helper declines before writing. Each copy call
+  source through a RAM mirror. At `0x801A26DC`, AX stages seven halfwords
+  in order and reads the clear pointer with those changes applied.
+  It commits the fields and clears 16 words only if the full 64-byte
+  destination is in RAM. Failure leaves the block safe to retry. Each copy call
   still returns to dispatch. AX snapshots the auxiliary bank indices
   and four ring routes for the current block. It reloads the callback
   after cache invalidation and the buffer pointer after the callback.

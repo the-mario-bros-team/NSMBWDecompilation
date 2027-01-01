@@ -2,6 +2,7 @@
 //! whole blocks, including the final call, branch or fall-through.
 //! Register results are published only once all guest accesses succeed.
 
+use super::edits::Edits;
 use super::gx_transform::{available, double, paired, single};
 use super::nw4r_g3d::{fadds, fmuls, fsubs};
 use super::transport::{enter, finish, half, leave};
@@ -10,7 +11,7 @@ use super::{byte, compare, fingerprint, pop, result, word, Cpu, Mem, Native};
 use guest_cpu::{fp, SPR_GQR0, XER_CA};
 
 mod records;
-use records::{Dispatch, Edits, MixLevel, SavedFloat, Vertex};
+use records::{Dispatch, MixLevel, SavedFloat, Vertex};
 #[cfg(test)]
 mod tests;
 

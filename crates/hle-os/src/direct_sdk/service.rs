@@ -1,7 +1,7 @@
 //! E1 voice synchronization. The flag groups and field sizes follow
 //! src/audio/ax.rs::ax_service_vpb. Each copy call returns to dispatch.
 
-use super::{compare, word, Native};
+use super::{compare, edits::Edits, word, Native};
 use guest_cpu::Cpu;
 use guest_mem::Mem;
 
@@ -246,18 +246,18 @@ fn transfer<const AT: u32, const LEN: u32>(cpu: &mut Cpu, _: &mut Mem) -> Option
 }
 
 fn clear(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let pointer = cpu.gpr[28].wrapping_add(36);
-    let dst = cpu.gpr[31].wrapping_add(0x44);
-    let addr = mem.ram(pointer, 4)?.as_ptr().addr();
-    let start = mem.ram(dst, 14)?.as_ptr().addr();
-    // The seven writes precede the pointer load. If they could change
-    // the pointer, decline before publishing the first store.
-    if addr < start + 14 && start < addr + 4 {
-        return None;
+    // The seven halfword stores can redirect both later inputs and the
+    // clear pointer. Resolve them in order before publishing any writes.
+    let voice = Voice::at(cpu);
+    let mut params = Edits::<7>::new();
+    for offset in (0x44..=0x50).step_by(2) {
+        let value = u16::from_be_bytes(params.read(mem, voice.cpu.wrapping_add(offset))?);
+        params.stage(mem, voice.dsp.wrapping_add(offset), 2, value)?;
     }
-    let out = word(mem, pointer)?;
+    let pointer = cpu.gpr[28].wrapping_add(36);
+    let out = u32::from_be_bytes(params.read(mem, pointer)?);
     mem.ram(out, 64)?;
-    send::<0x44, 7, false>(cpu, mem)?;
+    params.commit(mem);
     for i in 0..16 {
         mem.write_u32(out + i * 4, 0).unwrap();
     }
@@ -360,6 +360,47 @@ mod tests {
         m.write_u32(NODE + 36, 0xcc00_0000).unwrap();
         decline(clear, &mut c, &mut m);
     }
+    #[test]
+    fn clear_uses_the_pointer_after_mirrored_parameter_stores() {
+        let mut m = memory();
+        let mut c = registers(CLEAR);
+        let slot = NODE + 36;
+        // The first store changes just the last byte of the pointer.
+        c.gpr[31] = (slot + 3 - 0x44) | 0x4000_0000;
+        m.write_u32(slot, CLEAR_AREA + 128).unwrap();
+        m.write_u16(HOST + 0x44, 0x00ab).unwrap();
+        m.fill_ram(CLEAR_AREA, 0x55, 192);
+        m.clear_dirty();
+        let epoch = m.code_epoch();
+        assert_eq!(clear(&mut c, &mut m), Some(0x801a_275c));
+        assert_eq!((c.gpr[0], c.gpr[3]), (0, CLEAR_AREA));
+        assert_eq!(word(&m, slot), Some(CLEAR_AREA));
+        assert_eq!(m.read_u8(slot + 4).unwrap(), 0xab);
+        assert_eq!(m.ram(CLEAR_AREA, 64).unwrap(), &[0; 64]);
+        assert_eq!(m.ram(CLEAR_AREA + 64, 128).unwrap(), &[0x55; 128]);
+        assert_eq!(m.code_epoch(), epoch + 7 + 16);
+    }
+
+    #[test]
+    fn clear_rechecks_a_redirect_before_publishing_any_fields() {
+        let mut m = memory();
+        let mut c = registers(CLEAR);
+        let slot = NODE + 36;
+        // The final two halfwords replace the entire address.
+        c.gpr[31] = (slot - 0x4e) | 0x4000_0000;
+        m.write_u32(slot, CLEAR_AREA).unwrap();
+        for invalid in [END - 63, 0xcc00_0000] {
+            m.write_u32(HOST + 0x4e, invalid).unwrap();
+            decline(clear, &mut c, &mut m);
+            assert_eq!(word(&m, slot), Some(CLEAR_AREA));
+        }
+        m.write_u32(HOST + 0x4e, END - 64).unwrap();
+        m.fill_ram(END - 64, 0xff, 64);
+        assert_eq!(clear(&mut c, &mut m), Some(0x801a_275c));
+        assert_eq!(c.gpr[3], END - 64);
+        assert_eq!(m.ram(END - 64, 64).unwrap(), &[0; 64]);
+    }
+
     #[test]
     fn service_copy_only_sets_up_the_call() {
         let mut c = registers(0x801a_26a8);

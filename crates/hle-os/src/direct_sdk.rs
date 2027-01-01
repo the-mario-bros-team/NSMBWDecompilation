@@ -42,6 +42,7 @@ mod disc;
 mod division;
 mod dsp;
 mod dvd;
+mod edits;
 mod esp;
 mod fpu;
 mod gki;

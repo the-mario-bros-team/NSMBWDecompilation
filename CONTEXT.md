@@ -129,6 +129,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   formatting and trig, and NW4R utility/font/stream/G3D/sound manager/AX
   voice and mix helpers, sequence and stream players, layout, EGG heap,
   controller, display and drawing helpers.
+  AX voice service now resolves the clear pointer after the seven
+  pending parameter writes, including partial overlaps through RAM mirrors.
   Native helpers handled 1,753,258,258 standard and 2,522,250,034
   four-player instructions. The remaining 99,877,666 and 140,871,944 ran in
   generated blocks.
@@ -585,6 +587,20 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 AX voice clear (`0x801A26DC`).**
+  - Shared the NW4R/EGG pending writes with AX. A valid redirected
+    clear now stays native. An invalid range or device address still
+    declines before changing registers or RAM.
+  - Both profiles passed 783 SDK tests each. All 1,558 tests across
+    CPU, memory, OS, hardware and GX passed, including seven opt-in tests.
+    A local comparison covered all 17 byte overlaps in both RAM banks
+    through physical, cached and uncached addresses. It matched 408 CPU
+    cases and verified 204 declines without side effects.
+  - Muted strict release replays matched all 98 standard and 111
+    four-player checkpoint pairs, 2,495 player samples, per-field draws
+    and vertices, and instruction totals. Neither replay interpreted
+    instructions. The native block counts did not change. Other inputs
+    and persistent records across calls remain open.
 - **2027-01-01, Codex, E1 NW4R sound, layout and EGG.**
   - Added 2,619 checked multi-instruction blocks in
     `0x80263768..0x802D0000` (2,560 standard, 2,604 four-player).
