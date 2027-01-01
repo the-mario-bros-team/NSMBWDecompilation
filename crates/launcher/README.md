@@ -1,11 +1,18 @@
-# The launcher (`nsmbw-launcher.exe`)
+# The launcher
 
-A Windows launcher for the port: pick a version of the game, point it at your
-own extracted copy, and play. It is built on its own
-(`cargo build --release -p launcher`) and lives next to `nsmbw-port.exe`.
-`scripts\build-windows.ps1` builds all of a release's programs (below).
+On first launch, choose your own disc image or extracted folder. The launcher
+checks it and remembers the location in `port.toml`. Open **Game folder** to
+change it. On either platform, unpack the full archive to a writable folder.
 
-## Installing
+- **CachyOS** — Run `./nsmbw-launcher` next to `nsmbw-port`. The testing
+  package targets x86-64-v3 and uses GTK 3, ALSA and Vulkan. To build both
+  executables from a clean checkout, run
+  `cargo build --locked --release -p launcher -p frontend`.
+- **Windows** — Start `nsmbw-launcher.exe` next to `nsmbw-port.exe` and
+  keep the `compat` folder. `scripts\build-windows.ps1` builds all three
+  executables. The v0.0.1 test release uses the portable ZIP.
+
+## Windows installation
 
 A release comes as a zip and as a setup program
 (`nsmbw-port-v<version>-windows-x64-setup.exe`, made from the release

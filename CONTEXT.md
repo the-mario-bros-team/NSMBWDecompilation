@@ -76,6 +76,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
+- **v0.0.1 testing (2027-01-01)** — CachyOS and Windows use the same
+  first-run game picker. Release builds use empty game-recomp stubs.
+  USA revision 1 uses the direct SDK and native audio with interpreter
+  fallback when no custom launch options are set.
+
 - **Direct SDK blocks (2027-01-01)** — `NSMBW_DIRECT_SDK=1` checks E1
   blocks with or without generated entries. The standard and four-player
   1-1 routes used 11,656 and 11,828 native blocks respectively for parts
@@ -746,6 +751,14 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, v0.0.1 BYOG launcher.**
+  - The two import choices follow NSMB-Wii-Recompilation. The Rust launcher
+    verifies local images or extracted folders and remembers the selection.
+    Linux uses GTK 3 and the executable name without a Windows suffix.
+  - Renamed the AX auxiliary bus module to avoid the reserved Windows
+    filename AUX. The module contents are identical.
+  - Tested the CachyOS archive with SMNE01 revision 1. All 98 RAM and GX
+    checkpoint pairs, 423 player samples and six saves matched the E1 replay.
 - **2027-01-01, Codex, E1 OS threads and mutexes.**
   - Shared scheduler, active list, wait, join and held-lock records
     across the runtime and direct blocks. The status and context

@@ -25,9 +25,26 @@ pub fn draw(sh: &Shared, cx: &mut Cx, focus: &mut Focus, t: f32) -> Vec<Action> 
     let width = rect.width() - 80.0;
     let mut y = rect.top() + 40.0;
 
-    spaced(&cx.p, pos2(x, y + 8.0), Align2::LEFT_CENTER, "GAME FOLDER", 14.0, BOLD, cx.pal.accent[0], 2.4);
+    spaced(
+        &cx.p,
+        pos2(x, y + 8.0),
+        Align2::LEFT_CENTER,
+        "BRING YOUR OWN GAME",
+        14.0,
+        BOLD,
+        cx.pal.accent[0],
+        2.4,
+    );
     y += 26.0;
-    text(&cx.p, pos2(x, y), Align2::LEFT_TOP, &v.title, 30.0, BLACK, Color32::WHITE);
+    text(
+        &cx.p,
+        pos2(x, y),
+        Align2::LEFT_TOP,
+        "Choose your game files",
+        30.0,
+        BLACK,
+        Color32::WHITE,
+    );
     y += 48.0;
     let wanted: Vec<String> = v
         .discs
@@ -37,13 +54,13 @@ pub fn draw(sh: &Shared, cx: &mut Cx, focus: &mut Focus, t: f32) -> Vec<Action> 
             if d.name.is_empty() {
                 id
             } else {
-                format!("{} ({id})", d.name)
+                format!("{} ({})", d.name, d.id)
             }
         })
         .collect();
     let about = format!(
-        "The port plays your own copy of the game. Pick your disc image (ISO, WBFS, RVZ or WIA), which is extracted once, or a folder Dolphin's Extract Entire Disc made (it holds sys and files). This version needs: {}.",
-        wanted.join(" or ")
+        "Use your copy of {} for {}. Open a disc image (ISO, WBFS, RVZ or WIA) to extract it once, or select a folder containing sys and files.",
+        v.title, wanted.join(" or ")
     );
     y += wrapped(&cx.p, pos2(x, y), width, &about, 15.5, REGULAR, white(0.82)) + 18.0;
 
@@ -76,7 +93,15 @@ pub fn draw(sh: &Shared, cx: &mut Cx, focus: &mut Focus, t: f32) -> Vec<Action> 
     let lines_at = pos2(x + 34.0, y);
     match &sh.check {
         Check::None => {
-            text(&cx.p, pos2(x, y + 10.0), Align2::LEFT_CENTER, "You can also drop the folder or the disc image onto this window.", 14.5, SEMI, white(0.5));
+            text(
+                &cx.p,
+                pos2(x, y + 10.0),
+                Align2::LEFT_CENTER,
+                "You can also drop your game here. The launcher remembers it after verification.",
+                14.5,
+                SEMI,
+                white(0.5),
+            );
         }
         Check::Extracting { found, format, done, total, .. } => {
             let (done, total) = (done.load(Ordering::Relaxed), total.load(Ordering::Relaxed));
@@ -141,16 +166,31 @@ pub fn draw(sh: &Shared, cx: &mut Cx, focus: &mut Focus, t: f32) -> Vec<Action> 
             actions.push(Action::CancelExtract);
         }
     } else {
-        if button(cx, focus, Button::new("browse", place(180.0), "Choose").icon(Icon::Folder).on(slot.game.is_none())) && !busy {
-            actions.push(Action::OpenBrowser);
-        }
-        if button(cx, focus, Button::new("image", place(170.0), "Disc image").icon(Icon::Disc)) && !busy {
+        if button(
+            cx,
+            focus,
+            Button::new("image", place(190.0), "Open disc image")
+                .icon(Icon::Disc)
+                .on(slot.game.is_none()),
+        ) && !busy
+        {
             actions.push(Action::ImageDialog);
         }
-        if button(cx, focus, Button::new("windows", place(170.0), "Folder dialog")) && !busy {
+        if button(
+            cx,
+            focus,
+            Button::new("windows", place(214.0), "Open extracted folder").icon(Icon::Folder),
+        ) && !busy
+        {
             actions.push(Action::WindowsDialog);
         }
-        if slot.game.is_some() && button(cx, focus, Button::new("forget", place(110.0), "Remove")) && !busy {
+        if button(cx, focus, Button::new("browse", place(105.0), "Browse")) && !busy {
+            actions.push(Action::OpenBrowser);
+        }
+        if slot.game.is_some()
+            && button(cx, focus, Button::new("forget", place(100.0), "Remove"))
+            && !busy
+        {
             actions.push(Action::ForgetFolder);
         }
     }
@@ -218,7 +258,12 @@ impl Browser {
     /// Opens at `start`, or at the list of drives.
     pub fn new(start: Option<PathBuf>) -> Self {
         let mut b = Self { dir: None, entries: Vec::new(), index: 0, here: None, buttons: Focus::default() };
-        b.go(start.filter(|d| d.is_dir()), None);
+        let start = start.filter(|d| d.is_dir());
+        #[cfg(target_os = "linux")]
+        let start = start
+            .or_else(std::env::home_dir)
+            .or_else(|| Some(PathBuf::from("/")));
+        b.go(start, None);
         b
     }
 
@@ -262,6 +307,10 @@ impl Browser {
     fn up(&mut self) -> bool {
         let Some(dir) = self.dir.clone() else { return false };
         let parent = dir.parent().map(PathBuf::from);
+        #[cfg(target_os = "linux")]
+        if parent.is_none() {
+            return false;
+        }
         self.go(parent, Some(&dir));
         true
     }
@@ -377,7 +426,11 @@ pub fn browse(_sh: &Shared, cx: &mut Cx, b: &mut Browser, t: f32) -> Vec<Action>
     let moves = std::mem::take(&mut cx.nav);
     let use_here = button(cx, &mut b.buttons, Button::new("use-here", spots[0], "Use this folder").icon(Icon::Check).on(b.here.is_some()).dim(b.here.is_none()));
     let go_up = button(cx, &mut b.buttons, Button::new("go-up", spots[1], "Up one level").icon(Icon::Up).dim(b.dir.is_none()));
-    let windows = button(cx, &mut b.buttons, Button::new("windows-2", spots[2], "Windows dialog"));
+    let windows = button(
+        cx,
+        &mut b.buttons,
+        Button::new("windows-2", spots[2], "Folder dialog"),
+    );
     let cancel = button(cx, &mut b.buttons, Button::new("cancel-browse", spots[3], "Cancel"));
     cx.nav = moves;
 

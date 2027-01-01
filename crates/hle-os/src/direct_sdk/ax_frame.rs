@@ -3,9 +3,9 @@
 //! each call or poll, including when a callback can redirect the buffers.
 use super::{compare, store, word, Cpu, Mem, Native};
 
-mod aux;
+mod bus;
 mod output;
-use aux::*;
+use bus::*;
 use output::*;
 #[cfg(test)]
 mod tests;

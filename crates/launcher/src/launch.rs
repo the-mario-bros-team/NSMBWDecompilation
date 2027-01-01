@@ -31,7 +31,7 @@ fn game_paths(
     store: &Store,
     version: &Version,
     versions: &[Version],
-) -> Result<(PathBuf, PathBuf), String> {
+) -> Result<(PathBuf, crate::disc::Found), String> {
     if !version.playable {
         return Err(if version.status.is_empty() {
             format!("The port cannot run {} yet.", version.title)
@@ -57,7 +57,7 @@ fn game_paths(
     if !exe.is_file() {
         return Err(format!("The game program is missing: {}", exe.display()));
     }
-    Ok((exe, disc.root))
+    Ok((exe, disc))
 }
 
 /// Starts the game for `version`: `nsmbw-port --game <folder>` with the
@@ -69,10 +69,33 @@ pub fn start(
     versions: &[Version],
     input_args: &[String],
 ) -> Result<Child, String> {
-    let (exe, game) = game_paths(store, version, versions)?;
+    let (exe, disc) = game_paths(store, version, versions)?;
     let dir = store.version_dir(version);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let mut command = frontend_command(&exe, &game, &dir, store.options(version), input_args);
+    let mut command = frontend_command(&exe, &disc.root, &dir, store.options(version), input_args);
+    // The tested direct SDK and native audio path is specific to USA revision 1.
+    if disc.id == "SMNE01"
+        && disc.revision == 1
+        && version.id == "nsmbw"
+        && store.options(version).is_empty()
+    {
+        command
+            .env("NSMBW_DIRECT_SDK", "1")
+            .env("NSMBW_RUST_BODIES", "direct")
+            .env("NSMBW_RUST_BODIES_NEST", "1")
+            .env("NSMBW_RUST_BODIES_ALL", "1")
+            .env("NSMBW_RUST_BODIES_FP_LEAVES", "1")
+            .env("NSMBW_RUST_MEMCPY", "1")
+            .args([
+                "--interpreter",
+                "--native-ax-pcm16",
+                "--native-ax-pcm8",
+                "--native-ax-adpcm",
+                "--native-ax-direct-src2",
+                "--native-ax-fixed-src1",
+                "--native-ax-cubic-src",
+            ]);
+    }
     match std::fs::File::create(dir.join(LOG)).and_then(|f| Ok((f.try_clone()?, f))) {
         Ok((out, err)) => {
             command.stdout(out).stderr(err);
@@ -197,5 +220,10 @@ pub fn trim_memory() {
 
 /// Opens a folder in Explorer.
 pub fn open_folder(dir: &Path) {
-    let _ = Command::new("explorer").arg(dir).spawn();
+    let opener = if cfg!(windows) {
+        "explorer"
+    } else {
+        "xdg-open"
+    };
+    let _ = Command::new(opener).arg(dir).spawn();
 }

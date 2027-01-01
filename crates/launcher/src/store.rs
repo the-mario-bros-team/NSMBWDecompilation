@@ -16,7 +16,11 @@ use std::path::{Path, PathBuf};
 use crate::versions::Version;
 
 pub const FILE: &str = "launcher.toml";
-const DEFAULT_EXE: &str = "nsmbw-port.exe";
+const DEFAULT_EXE: &str = if cfg!(windows) {
+    "nsmbw-port.exe"
+} else {
+    "nsmbw-port"
+};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct State {

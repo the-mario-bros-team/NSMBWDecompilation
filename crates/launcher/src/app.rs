@@ -327,6 +327,13 @@ impl App {
         for i in 0..app.shared.versions.len() {
             app.refresh(i);
         }
+        let slot = &app.shared.slots[selected];
+        if app.open.is_none()
+            && app.shared.versions[selected].playable
+            && (slot.found.is_none() || slot.problem.is_some())
+        {
+            app.show_setup();
+        }
         app.check_updates();
         for (title, body) in trouble.map(|t| ("The version list has a mistake".to_string(), t)).into_iter().chain(options.notice) {
             app.open(Kind::Dialog(Dialog::message(&title, &body)));
