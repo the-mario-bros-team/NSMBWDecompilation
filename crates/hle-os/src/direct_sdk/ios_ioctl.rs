@@ -1,10 +1,11 @@
-//! Checked E1 IOS read, ioctl and ioctlv request builders.
+//! Checked E1 IOS read, write, seek, ioctl and ioctlv request builders.
 use super::transport::{enter, finish};
 use super::wpad::call;
 use super::{branch, pop, push, store, word, Cpu, Mem, Native};
 
 #[cfg(test)]
 mod tests;
+mod transfer;
 
 const ALLOCATE: u32 = 0x8022_60b0;
 const SUBMIT: u32 = 0x8022_4910;
@@ -27,6 +28,9 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x8022_50d4, 4) => (0x8ab4_457b_e48e_561a, read_args),
         (0x8022_50e4, 3) => (0x85f6_7e99_b35a_29c3, submit::<false>),
         (0x8022_50f0, 10) => (0x9cee_b319_6d48_2e62, pop::<32, 28>),
+        (0x8022_5220..=0x8022_5304 | 0x8022_5410..=0x8022_54d4, _) => {
+            return transfer::select(pc, words)
+        }
         // IOS_IoctlAsync
         (0x8022_5500, 5) => (0x5001_2713_3310_b612, enter::<64, 0x802d_cd64>),
         (0x8022_5514, 11) => (0x613f_22ea_4ada_1fc2, save_args::<8>),
@@ -54,8 +58,11 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x8022_56d0, 4) => (0x2372_4bbe_73e5_ce2c, request::<5, 31>),
         (0x8022_56e8, 3) => (0x3d2d_0e8f_156e_8951, ioctl_cmd::<26, 29>),
         (0x8022_56f4, 2) => (0x4ef4_f53c_2682_8bf2, address::<29>),
+        (0x8022_56fc, 5) => (0x0181_9b05_e671_319c, ioctl_out::<true, 27, 30>),
         (0x8022_5700, 4) => (0x37ae_9006_a765_4604, ioctl_out::<false, 27, 30>),
+        (0x8022_5710, 2) => (0xaf06_0ffe_3b8b_9ad0, address::<27>),
         (0x8022_5718, 6) => (0xe6b0_2d01_7cf6_9d2e, ioctl_in::<true, 27, 28>),
+        (0x8022_571c, 5) => (0xea63_9ecc_b1e0_a166, ioctl_in::<false, 27, 28>),
         (0x8022_5730, 3) => (0x4066_e748_2399_91cd, cache::<29, 30, FLUSH>),
         (0x8022_573c, 2) => (0x99fc_0f29_e19f_1356, check_status),
         (0x8022_5744, 3) => (0x85de_5299_b345_4d1e, submit::<false>),

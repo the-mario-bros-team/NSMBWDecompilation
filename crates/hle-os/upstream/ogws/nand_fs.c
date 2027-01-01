@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // doldecomp/ogws e56d61f9d2ba2396af004d260735d7b736f21399
 // https://github.com/doldecomp/ogws/tree/e56d61f9d2ba2396af004d260735d7b736f21399
-// Only the marked excerpts are upstream. The two by-value bridges below
+// Only the marked excerpts are upstream. The by-value bridges below
 // use host memory only. The dispatcher owns all guest pointers and IOS calls.
 #include <stddef.h>
 #include <stdint.h>
@@ -132,4 +132,78 @@ CreateFields ogws_create_fields(u32 file, u32 attr, u32 ownerPerm,
     result.other = block->fileIoctl.otherPerm;
     result.attr = block->fileIoctl.attr;
     return result;
+}
+
+// src/revolution/NAND/nand.c, lines 498-500
+typedef int32_t BOOL;
+static BOOL nandInspectPermission(u8 perm) {
+    return perm & NAND_PERM_RUSR;
+}
+
+u32 ogws_inspect_permission(u8 perm) {
+    return nandInspectPermission(perm);
+}
+
+// include/revolution/NAND/nand.h, lines 90-100 (RSPE01_01 layout)
+typedef int32_t s32;
+typedef struct NANDFileInfo {
+    s32 fd;                     // at 0x0
+    s32 tempFd;                 // at 0x4
+    char openPath[FS_MAX_PATH]; // at 0x8
+    char tempPath[FS_MAX_PATH]; // at 0x48
+    u8 access;                  // at 0x88
+    u8 stage; // at 0x89
+    u8 mark;  // at 0x8A
+} NANDFileInfo;
+
+// Only the descriptor and mark are updated on a normal open. A successful
+// close only publishes the mark. Do not touch the paths or safe-file state.
+typedef struct {
+    s32 fd;
+    u32 markOffset, mark;
+} FileStatus;
+
+FileStatus ogws_file_status(s32 result, u32 opening) {
+    NANDFileInfo file = {0};
+    NANDFileInfo* info = &file;
+    FileStatus update;
+
+    // src/revolution/NAND/NANDOpenClose.c, lines 60-61 and 133
+    if (opening) {
+        info->fd = result;
+        info->mark = 1;
+    } else {
+        info->mark = 2;
+    }
+
+    update.fd = info->fd;
+    update.markOffset = offsetof(NANDFileInfo, mark);
+    update.mark = info->mark;
+    return update;
+}
+
+// src/revolution/FS/fs.c, lines 67-71
+// For ISFS_Rename
+typedef struct FSRenameIoctl {
+    char from[FS_MAX_PATH]; // at 0x0
+    char to[FS_MAX_PATH];   // at 0x40
+} FSRenameIoctl;
+
+// Return the SDK's field order for ISFS_GetAttr (lines 494-499).
+// The E1 caller can point an output back into the response. Decode each
+// field after the preceding output store instead of copying the whole reply.
+typedef struct {
+    u32 attrCommand, attrSize, pathSize, renameCommand, renameSize;
+    u32 ownerId, groupId, attr, ownerPerm, groupPerm, otherPerm;
+} FsLayout;
+
+FsLayout ogws_fs_layout(void) {
+    const FsLayout layout = {
+        FS_IOCTL_GET_ATTR, sizeof(FSFileIoctl), FS_MAX_PATH,
+        FS_IOCTL_RENAME_PATH, sizeof(FSRenameIoctl),
+        offsetof(FSFileIoctl, ownerId), offsetof(FSFileIoctl, groupId),
+        offsetof(FSFileIoctl, attr), offsetof(FSFileIoctl, ownerPerm),
+        offsetof(FSFileIoctl, groupPerm), offsetof(FSFileIoctl, otherPerm)
+    };
+    return layout;
 }

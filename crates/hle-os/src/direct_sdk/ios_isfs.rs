@@ -5,6 +5,7 @@ use super::{branch, pop, push, store, word, Cpu, Mem, Native};
 
 mod create;
 mod isfs;
+mod metadata;
 mod prof;
 #[cfg(test)]
 mod tests;
@@ -104,6 +105,9 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x8022_6a6c, 3) => (0x9c9b_fa58_615f_4af0, isfs::free_block::<29>),
         (0x8022_6a78, 3) => (0x440d_4f8c_0033_cbeb, isfs::readdir_restore),
         (0x8022_6a84, 4) => (0x14e4_0812_7a44_b65a, finish::<32>),
+        (0x8022_6bf0..=0x8022_6d38 | 0x8022_7040..=0x8022_7134 | 0x8022_7970..=0x8022_7980, _) => {
+            return metadata::select(pc, words)
+        }
         _ => return None,
     };
     (super::fingerprint(words) == expected).then_some(run)

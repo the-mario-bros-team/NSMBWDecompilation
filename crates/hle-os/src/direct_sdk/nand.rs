@@ -10,6 +10,7 @@ mod path;
 mod permissions;
 mod safe;
 mod service;
+mod sync;
 #[cfg(test)]
 mod tests;
 
@@ -209,7 +210,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x801d_ae70, 6) => (0xc99c_03e5_458d_5607, service::get_type),
         (0x801d_ae90, 4) => (0x31d5_a877_030f_65cc, service::submit),
         (0x801d_aea4, 4) => (0xa871_f178_9ae4_82fa, finish::<16>),
-        _ => return None,
+        _ => return sync::select(pc, words),
     };
     (super::fingerprint(words) == expected).then_some(run)
 }

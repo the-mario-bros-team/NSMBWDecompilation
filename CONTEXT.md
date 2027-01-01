@@ -36,9 +36,9 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: synchronous E1 NAND, ISFS
-  and IOS file requests and native file records in `hle-os/direct_sdk`
-  and `upstream/ogws/nand_fs.c` on `local/v38-verification`.
+- Codex (WitherBlitz), since 2027-01-01: E1 safe file records, move, home
+  and banner requests plus the MSL string steps they use in `hle-os`
+  `direct_sdk/nand`, `sdk_msl_fmt` and `upstream/ogws` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -159,13 +159,14 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   checks from the same map seed matched the SDK-off results. The
   additional eight exposed 393 more multi-instruction candidates.
   After matrix copy, camera lookup, emitter transforms, message
-  lookup, ARC, NAND permissions and ISFS creation, 292 remain in those
-  profiles. Together they account for 8,257 interpreted instructions.
+  lookup, ARC, NAND permissions and synchronous file requests, 202
+  remain in those profiles, accounting for 5,265 interpreted instructions.
   The counts exclude single steps, unseen paths and code outside
   the SDK address range.
   The hle-os crate builds pinned C from doldecomp/ogws with the existing
-  cc package. It passes permissions and create fields by value. The E1
-  adapters keep guest addresses, allocator calls and IOS dispatch in Rust.
+  cc package. It passes permissions, file status and ISFS layout fields
+  by value. The E1 adapters keep guest addresses, allocator calls and
+  IOS dispatch in Rust.
   IOS stores the owner, group, three access modes and flags in native
   fields, including in pending creates. The ten-byte encoding stays
   confined to IPC and the existing NA01 and NA02 index formats.
@@ -622,6 +623,21 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, synchronous E1 NAND and IOS file requests.**
+  - Wired NAND create, open, write and close through the existing path,
+    permission, error and IOS routines. Reused the ogws C
+    [permission check](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/NAND/nand.c#L498),
+    [file status stores](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/NAND/NANDOpenClose.c#L60)
+    and [ISFS layouts](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/FS/fs.c#L55).
+    GetAttr reads through preceding output writes, including mirrors.
+    IOS write and seek share the existing request allocator and submission.
+  - Run `recorded_file_requests` with the pre-change 7-3 profile for the
+    90 recorded blocks. The local E1 test also included 24 more paths
+    and matched 14,592 single-step cases across all 114 blocks.
+  - Both strict 1-1 runs and twelve other courses matched all 413
+    RAM/GX pairs, 3,440 player samples and 14 save directories. On
+    6-4, 7-3, 8-24 and 9-1 each the file helpers handled 748 more
+    instructions. Both 1-1 routes ran with no interpreter fallback.
 - **2027-01-01, Codex, native NAND attributes.**
   - `crates/hle-ios/src/nand_metadata.rs` keeps typed records in the
     host table and recovery log. The guest record still has a 64-byte
