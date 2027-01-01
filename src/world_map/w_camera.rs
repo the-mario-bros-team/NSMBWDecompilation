@@ -2642,8 +2642,8 @@ pub unsafe fn recompute_aim_offset_from_mode_807c1130(this: usize) -> f32 {
     let kind = Rec807c1130Display::at(display).unk_8();
     if (1..=2).contains(&kind) || kind == 4 {
         // observed: `fctiwz` - round toward zero into the 32-bit GPR.
-        let frame = camera.unk_6ac() as i32;
-        return interpolate_aim_float_from_frame_807c1190(this, frame as u32);
+        let frame = crate::rel_fill::fctiwz(camera.unk_6ac());
+        return interpolate_aim_float_from_frame_807c1190(this, frame);
     }
     0.0 // observed: 0x807D0A6C
 }
