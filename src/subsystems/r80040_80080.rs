@@ -3902,8 +3902,8 @@ pub unsafe fn burst_object_and_award_score_800656c0(this: u32, kind: u32, gate: 
     base_view.set_unk_390(1);
 
     let mut index = 0i32;
-    let count = read_u32(0x8042_9CA0) as i32;
-    while index < count {
+    // The count is loaded again before every test.
+    while index < read_u32(0x8042_9CA0) as i32 {
         let actor = platform::call1(0x8005_F900, index as u32);
         let actor_view = DAcPy::at(actor as usize);
         if actor != 0 {

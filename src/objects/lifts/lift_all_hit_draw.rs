@@ -98,7 +98,6 @@ pub unsafe fn toge_hline_texset(top: f64, bottom: f64, this: usize, index: i32, 
     let neg_top = -top as f32;
     let step = read_f32(W104_F_6908);
     let z = read_u32(W104_F_690C);
-    let count = DaLiftAllHitDraw::at(this).unk_9628();
     let bottom = bottom as f32;
     let mut upper = step + neg_top;
     let lower = bottom - step;
@@ -109,7 +108,8 @@ pub unsafe fn toge_hline_texset(top: f64, bottom: f64, this: usize, index: i32, 
     let mut flags = this + 0x9028 + index as usize * 2;
     let mut state = this + 0x9228 + index as usize * 4;
     let mut row = 0i32;
-    while row < count {
+    // The row count is loaded again before every test.
+    while row < DaLiftAllHitDraw::at(this).unk_9628() {
         let x0 = current;
         let x1 = upper;
         let x2 = upper;

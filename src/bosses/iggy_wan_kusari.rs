@@ -560,9 +560,9 @@ pub unsafe fn d_iggy_wan_kusari_remove(this: usize) {
     let owner = call0_ret(0x8016_A5D0);
     if DIggyWanKusari::at(this).unk_14() != owner {
         let mut node = DIggyWanKusari::at(this).head_node() as usize;
-        let count = DIggyWanKusari::at(this).node_count() as i32;
         let mut index = 0i32;
-        while index < count {
+        // The count is loaded again before every test.
+        while index < DIggyWanKusari::at(this).node_count() as i32 {
             call_vtable_slot1(node + 4, 0x10);
             call_vtable_slot1(node + 0x14, 0x10);
             let next = DIggyWanKusariPiece::at(node).next_piece() as usize;

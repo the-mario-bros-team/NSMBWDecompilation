@@ -6082,12 +6082,16 @@ pub unsafe fn append_material_texture_801848f0(this: u32, value: u32) {
         return;
     }
     platform::call2(0x8018_2100, info, (index + 1) & 0xFF);
-    platform::call3(0x8018_2380, info, index, value);
-    let count = info_view.unk_50() >> 28;
+    // The info pointer and the count are loaded again after every call.
+    platform::call3(0x8018_2380, obj801848f0.unk_28(), index, value);
+    let info = obj801848f0.unk_28();
+    let count = Obj801848f0Info::at(info as usize).unk_50() >> 28;
     platform::call2(0x8018_2190, info, count);
-    let record = platform::call1(0x8018_2080, info);
+    let record = platform::call1(0x8018_2080, obj801848f0.unk_28());
     let offset = ((index << 2) & 0x3FC) as usize;
     Obj801848f0Record::at(record as usize).set_unk_0_by_1(offset, 0x0104_3C00);
+    let info = obj801848f0.unk_28();
+    let count = Obj801848f0Info::at(info as usize).unk_50() >> 28;
     platform::call2(0x8017_E6D0, this + 0xE4, count);
     let marker = platform::read_f32(0x802F_5EA0);
     if obj801848f0.unk_4c() != marker {
@@ -6096,6 +6100,8 @@ pub unsafe fn append_material_texture_801848f0(this: u32, value: u32) {
     if obj801848f0.unk_50() != marker {
         return;
     }
+    let info = obj801848f0.unk_28();
+    let count = Obj801848f0Info::at(info as usize).unk_50() >> 28;
     if count != 1 {
         return;
     }

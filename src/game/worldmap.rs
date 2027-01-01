@@ -8047,7 +8047,7 @@ pub unsafe fn queue_player_slot_in_ring_8010e600(this: usize, slot: u32) {
     let offset = index.wrapping_shl(2) & 0x3FFF_FFFF;
     WmWordCell::at(this + DWarningManager::OFFSET_UNK_B7C + offset as usize).set_value(slot);
     let mut next = index.wrapping_add(1);
-    if next >= 4 {
+    if next as i32 >= 4 {
         next = 0;
     }
     warning_manager.set_unk_b74(next);

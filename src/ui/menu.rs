@@ -6580,6 +6580,8 @@ pub unsafe fn homebutton_speaker_callback() {
     if platform::call1(FN_801E1DD0, channel) != 0 {
         let widget = MenuRow4::at(menu + channel as usize * 4).unk_2ac() as usize;
         if platform::call1(FN_80173860, p32(widget)) != 0 {
+            // The widget is loaded again after the test.
+            let widget = MenuRow4::at(menu + channel as usize * 4).unk_2ac() as usize;
             platform::in_frame(0x8017_3510, || controller_play_sound(widget, value & 0xFFFF));
             return;
         }
