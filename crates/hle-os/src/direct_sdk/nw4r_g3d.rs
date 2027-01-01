@@ -154,7 +154,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x8024_dca4, 2) => (0x95bf_1904_e95f_8b10, addi_call::<28, 104, 0x801c_04d0>),
         (0x8024_dcac, 13) => (0xa1c5_8563_3961_7452, state::init_exit),
 
-        // Camera, ScnObj, ScnGroup, ScnRoot (0x8025_37d0..=0x8025_8b5c, 48 blocks)
+        // Camera, ScnObj, ScnGroup, ScnRoot (0x8025_37d0..=0x8025_8b5c, 53 blocks)
         (0x8025_37d0, 2) => (0x8670_1fc5_8e01_0a0a, scene::cam_ctor),
         (0x8025_37e0, 6) => (0x619c_4ea2_e4cb_0ab4, scene::cam_init_enter),
         (0x8025_37f8, 9) => (0x5204_a303_e1fe_9809, scene::cam_init_call),
@@ -166,6 +166,14 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x8025_3c7c, 13) => (0x2a61_4e4e_20a8_33a8, scene::cam_set_ortho),
         (0x8025_3d00, 3) => (0x9367_c7e8_eeba_ee6a, scene::cam_deref_or_ret),
         (0x8025_3d0c, 5) => (0x6120_348b_f797_5dfb, scene::cam_set_scissor),
+        (0x8025_40b0, 8) => (0xb01d_a043_8132_7e48, scene::cam_get_matrix),
+        (0x8025_40d0, 3) => (
+            0xe4ff_0f86_13a1_0b15,
+            word_cmp_zero::<3, 31, 0, true, 0x8025_40f8>,
+        ),
+        (0x8025_40dc, 3) => (0x2fbb_4362_bd99_ceae, scene::cam_matrix_ready),
+        (0x8025_40ec, 3) => (0x561b_f48f_e474_da46, scene::cam_copy_matrix),
+        (0x8025_40f8, 6) => (0x0280_b9c9_e958_a81e, pop::<16, 30>),
         (0x8025_7100, 24) => (0x0b3e_bff0_bd1a_265b, scene::scn_obj_ctor_enter),
         (0x8025_7160, 2) => (0xa7ff_7917_deca_a259, addi_call::<31, 60, 0x801c_04d0>),
         (0x8025_7168, 2) => (0x8599_c4f7_18c7_8d61, addi_call::<31, 108, 0x801c_04d0>),

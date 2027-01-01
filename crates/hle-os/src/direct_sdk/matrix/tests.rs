@@ -206,3 +206,82 @@ fn zero_magnitude_returns_without_refinement() {
     assert_eq!(c.cr >> 28, 2);
     assert_eq!(c.fpscr & 0xf000, 0x2000);
 }
+
+#[test]
+fn copy_checks_entire_matrix_and_both_quantizers_before_writing() {
+    let mut m = memory();
+    let mut c = setup(0x801c_0500, 0, &mut m);
+    for reg in [3, 4] {
+        let original = c.gpr[reg];
+        for addr in [END - 47, 0xcc00_8000] {
+            c.gpr[reg] = addr;
+            decline(copy, &mut c, &mut m);
+        }
+        c.gpr[reg] = original;
+    }
+    for format in [4, 4 << 16] {
+        c.spr[SPR_GQR0] = format;
+        decline(copy, &mut c, &mut m);
+    }
+    c.spr[SPR_GQR0] = 0;
+    c.msr = 0;
+    decline(copy, &mut c, &mut m);
+}
+
+#[test]
+fn recorded_camera_and_copy() {
+    let Some(path) = std::env::var_os("NSMBW_TEST_DIRECT_PROFILE") else {
+        return;
+    };
+    if !std::fs::read_to_string(path)
+        .unwrap()
+        .lines()
+        .any(|line| line.starts_with("802540b0\t"))
+    {
+        return;
+    }
+    recorded(
+        0x801c_0500..0x8025_40fc,
+        6,
+        memory,
+        |pc, words| match pc {
+            0x801c_0500 | 0x8025_40b0..=0x8025_40f8 => crate::direct_sdk::select(pc, words),
+            _ => None,
+        },
+        |pc, len, run, m, oracle| {
+            for i in 0..128 {
+                let prepare = |mem: &mut Mem| {
+                    let mut c = setup(pc, i, mem);
+                    let src = c.gpr[3];
+                    c.gpr[31] = src;
+                    c.gpr[30] = c.gpr[4];
+                    match pc {
+                        0x801c_0500 if i >= 32 => {
+                            // Both overlap directions, including unaligned mirrors.
+                            c.gpr[4] = (src - 48 + (i - 32)) | 0x4000_0000;
+                        }
+                        0x8025_40b0 if i & 1 == 0 => c.gpr[4] = 0,
+                        0x8025_40d0 => {
+                            let data = if i & 1 == 0 { 0 } else { OUTPUT };
+                            mem.write_u32(src, data).unwrap();
+                        }
+                        0x8025_40dc => mem.write_u32(src + 112, i).unwrap(),
+                        _ => {}
+                    }
+                    mem.clear_dirty();
+                    c
+                };
+                let mut c = prepare(m);
+                let mut expected = prepare(oracle);
+                for _ in 0..len {
+                    expected.step(oracle).unwrap();
+                }
+                assert_eq!(run(&mut c, m), Some(expected.pc), "PC {pc:x}, case {i}");
+                expected.finish_native_leaf(0);
+                expected.pc = pc;
+                expected.cycles -= len as u64;
+                check(&c, &expected, m, oracle);
+            }
+        },
+    );
+}

@@ -188,6 +188,26 @@ pub(super) fn cam_set_scissor(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     Some(c.lr & !3)
 }
 
+pub(super) fn cam_get_matrix(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    push::<16, 30>(c, m)?;
+    let output = c.gpr[4];
+    c.gpr[30] = output;
+    branch(c, (output as i32).cmp(&0), output == 0, 0x8025_40f8, 32)
+}
+
+pub(super) fn cam_matrix_ready(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let ready = word(m, c.gpr[31].wrapping_add(0x70))? & 8;
+    c.gpr[0] = ready;
+    // A stale matrix needs the update callback before the copy.
+    branch(c, ready.cmp(&0), ready != 0, 0x8025_40ec, 12)
+}
+
+pub(super) fn cam_copy_matrix(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+    c.gpr[3] = c.gpr[31];
+    c.gpr[4] = c.gpr[30];
+    call(c, 0x801c_0500, c.pc + 12)
+}
+
 pub(super) fn scn_obj_ctor_enter(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let obj = c.gpr[3];
     m.ram(obj, 12)?;

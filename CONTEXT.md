@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 matrix copy and camera
-  dispatch on 7-3 (`0x801C0500`, `0x802540B0..0x80254110`) on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -157,6 +155,8 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   The 2-3 depth-of-field dispatch now runs in Rust. Twelve course
   checks from the same map seed matched the SDK-off results. The
   additional eight exposed 393 more multi-instruction candidates.
+  With matrix copy and camera lookup in Rust, 387 remain in those
+  profiles, accounting for 130,529 interpreted instructions.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
@@ -610,6 +610,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 matrix copy and camera lookup.**
+  - Checked the behavior of [PSMTXCopy](https://github.com/koopthekoopa/wii-ipl/blob/43469364f615e064c955a94bb6f642f844060017/libs/RVL_SDK/src/mtx/mtx.c#L65)
+    and [GetCameraMtx](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/nw4r/g3d/g3d_camera.cpp#L313)
+    against the E1 profiles. The Rust handlers preserve pair order
+    under overlap and return to dispatch for stale camera updates.
+  - Matched 768 CPU comparisons on 7-3. With the same reduced 1-1
+    table, interpreter use there fell from 12,626,202 to 480,803
+    instructions. Matched 204 RAM/GX pairs and 945 player samples
+    across the twelve courses below. Both strict 1-1 runs matched
+    all 209 pairs and 2,495 player samples with no interpreter use.
 - **2027-01-01, Codex, E1 depth-of-field draw dispatch.**
   - Added 12 blocks in `0x802C3CB0..0x802C3D7C`. Reload flags and
     the pane after callbacks. Clear the pane before restoring registers

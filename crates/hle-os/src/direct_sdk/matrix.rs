@@ -11,6 +11,7 @@ mod vector;
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (expected, run): (u64, Native) = match (pc, words.len()) {
         (0x801c_04d0, 11) => (0x9b5f_66fc_1d67_c960, identity),
+        (0x801c_0500, 13) => (0x077d_9e23_e845_819b, copy),
         (0x801c_0970, 13) => (0x46cc_dba0_bd14_17b4, rotation),
         (0x801c_09a4, 3) => (0xf967_00e6_ee09_16b1, cosine),
         (0x801c_09b0, 5) => (0xe68f_0900_1631_aa17, trig),
@@ -78,6 +79,22 @@ fn identity(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.fpr[2] = [b.one, b.zero];
     for (offset, index) in [(8, 0), (24, 0), (32, 0), (16, 1), (0, 2), (40, 2)] {
         save(m, out + offset, c.fpr[index]);
+    }
+    Some(c.lr & !3)
+}
+
+// PSMTXCopy transfers one pair at a time. A store can change a later
+// source pair, even if the two addresses use different RAM mirrors.
+fn copy(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    paired(c, true, true)?;
+    let src = c.gpr[3];
+    let dst = c.gpr[4];
+    m.ram(src, 48)?;
+    m.ram(dst, 48)?;
+    for (i, pair) in c.fpr[..6].iter_mut().enumerate() {
+        let offset = i as u32 * 8;
+        *pair = load(m, src + offset);
+        save(m, dst + offset, *pair);
     }
     Some(c.lr & !3)
 }
