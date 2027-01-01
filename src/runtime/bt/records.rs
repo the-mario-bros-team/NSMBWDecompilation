@@ -71,7 +71,9 @@ macro_rules! projected_fields {
 }
 
 mod hid;
+mod packet;
 pub(in crate::runtime) use hid::{BTAHHDeviceCB, BteBtmAclConn, BteHhDevCb, HID};
+pub(super) use packet::{BteBtHdr, BteHciCmd};
 
 impl BteBtmDevRec {
     pub(super) fn at(addr: usize) -> Self {

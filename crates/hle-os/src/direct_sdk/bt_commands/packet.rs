@@ -6,6 +6,7 @@ use std::collections::HashMap;
 
 pub(in crate::direct_sdk) mod hh;
 pub(in crate::direct_sdk) mod l2cap;
+pub mod runtime;
 
 #[cfg(test)]
 mod tests;
@@ -46,7 +47,16 @@ struct Slot {
 }
 
 #[derive(Default)]
-struct Packets(HashMap<usize, Slot>);
+struct Packets(HashMap<usize, Slot>, Option<(usize, u64)>);
+
+impl Packets {
+    fn entry(&mut self, key: usize) -> &mut Slot {
+        if self.0.len() >= 256 && !self.0.contains_key(&key) {
+            self.0.clear();
+        }
+        self.0.entry(key).or_default()
+    }
+}
 
 unsafe extern "C" {
     fn ogws_hcic_command(
@@ -68,10 +78,9 @@ unsafe extern "C" {
 fn slot<R>(key: Option<usize>, mut op: impl FnMut(&mut Slot) -> R) -> R {
     key.and_then(|key| {
         with_native_state(|slots: &mut Packets| {
-            if slots.0.len() >= 256 && !slots.0.contains_key(&key) {
-                slots.0.clear();
-            }
-            op(slots.0.entry(key).or_default())
+            // Direct SDK calls can also touch overlapping packet views.
+            slots.1 = None;
+            op(slots.entry(key))
         })
     })
     .unwrap_or_else(|| op(&mut Slot::default()))
@@ -200,6 +209,15 @@ pub(in crate::direct_sdk) fn publish(
     m.write_u16(field, h.len).ok()
 }
 
+impl Packet {
+    fn command(&mut self, opcode: u16, length: u16, params: &[u8]) {
+        let count = u8::try_from(params.len()).unwrap();
+        // SAFETY: count bytes are readable even when the slice is empty.
+        // C writes at most 3 + 255 bytes and keeps no pointers.
+        unsafe { ogws_hcic_command(self, opcode, length, params.as_ptr(), count) };
+    }
+}
+
 pub(super) fn command(
     m: &mut Mem,
     base: u32,
@@ -208,14 +226,12 @@ pub(super) fn command(
     params: &[u8],
     checked: usize,
 ) -> Option<u32> {
-    let count = u8::try_from(params.len()).ok()?;
+    u8::try_from(params.len()).ok()?;
     m.ram(base, 11usize.checked_add(checked.max(params.len()))?)?;
     let initial = header(m, base)?;
     slot(m.view().offset(base, 8), |s| {
         s.packet.header = initial;
-        // SAFETY: count bytes are readable even when the slice is empty.
-        // C writes at most 3 + 255 bytes and keeps no pointers.
-        unsafe { ogws_hcic_command(&mut s.packet, opcode, length, params.as_ptr(), count) };
+        s.packet.command(opcode, length, params);
         s.used = 3 + params.len();
         let h = s.packet.header;
         m.write_u16(base + 2, h.len).unwrap();

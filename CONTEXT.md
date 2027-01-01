@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 Bluetooth HCI commands and BT_HDR records in `src/runtime/bt.rs`, `src/runtime/bt/records*`, `crates/hle-os/src/direct_sdk.rs` and `direct_sdk/bt_commands/packet*` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -216,6 +215,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   A memory loan can reuse these fields. Stores update the mirror. A new
   loan, callback or overlapping write forces the next read to import
   current fields. With the SDK off, access stays scalar.
+  The HCI command and BT_HDR views now use the same native packet
+  pool as the direct SDK. Broadcom's command writer supplies the
+  preamble and its queue reader decodes the opcode. RAM still carries
+  each field to callbacks and overlapping buffers. A new loan,
+  direct SDK access or recycled buffer refreshes the native data.
   The SDP callback at `0x801FE174` keeps its status and handle at
   r1+8 and r1+9. Its adapter saves r29 through r31 to the original
   frame, which a nested device handler can read through the message.
@@ -712,6 +716,37 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 HCI packets and overlapping sources.**
+  - Replaced 682 generated packet view sites in 117 routines. The
+    runtime uses 71 typed fields and the existing Broadcom C routines
+    for 59 command builders and four opcode reads. Event filters,
+    stored keys and periodic inquiry have distinct store orders.
+    Keep the offset relative to the original buffer when reading a
+    command. Headroom and short headers still allow scalar access.
+  - The initial conversion reproduced four earlier failures at 160
+    seeds. At `0x8020CD34`, E1 samples the three LAP bytes between
+    stores. At `0x80216FF0`, E1 reloads each option before writing
+    its next byte. At `0x8021D8B4`, the RFCOMM address and control
+    can change after a frame store. All three inputs can alias the
+    output even through a different virtual address.
+  - The three new overlap tests failed against the former routines
+    and passed with the new read order. At 512 seeds the three
+    routines went from 20 failures to zero, with 2,764 matches in
+    each mode. One more generated input was invalid. The 40-seed
+    comparison passed all 192 routines and 16,558 cases per mode.
+    At 160 seeds the same set produced 65,787 matches, no failures
+    and two inconclusive routines. Both sides hit the 600-call limit
+    at `0x80213240` seed 74. E1 faulted at `0x80215CEC` seed 634.
+  - Linux passed 9,832 guest-memory tests, both 890-test direct SDK
+    profiles, 1,670 core library tests, 107 IOS tests, 37 CPU
+    integration tests, 21 checker tests, 186 frontend tests including
+    three GPU checks, and 32 replay tool tests. The build without
+    guest memory has the same 26 missing `call_registers` errors.
+    The source documentation scan still reports 12,833 findings.
+  - Both strict 1-1 replays ran without interpreter fallback.
+    Across these and 12 map runs, 413 memory and GX checkpoint
+    pairs, 3,440 player samples and all save files matched. The
+    maps still used 6,934 single steps at 60 SDK addresses.
 - **2027-01-01, Codex, HID SDP callback frame.**
   - At `0x801FE174`, E1 writes the initial status at r1+8. A successful
     handle lookup can write r1+9. The adapter preserves r29 through r31

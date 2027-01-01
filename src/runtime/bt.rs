@@ -660,10 +660,12 @@
 //! transfer helpers still call the address, as they did before.
 
 pub(super) mod records;
-use records::{BteBtmAclConn, BteBtmDevRec, BteBtmSecServRec, BteHhDevCb, BTAHHDeviceCB, HID};
+use records::{
+    BTAHHDeviceCB, BteBtHdr, BteBtmAclConn, BteBtmDevRec, BteBtmSecServRec, BteHciCmd, BteHhDevCb, HID,
+};
 
 use crate::game::vslot;
-use crate::game::layouts::{BteBtHdr, BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteFlowSpec, BteGapConn, BteGapDisc, BteGki, BteHciCmd, BteL2cCcb, BteL2cCfgInfo, BteL2cConnInfo, BteL2cLcb, BteL2cRcb, BteL2capApplInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkIosIpcCompletion, SdkIosIpcReq, SdkIsfsReply, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
+use crate::game::layouts::{BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteFlowSpec, BteGapConn, BteGapDisc, BteGki, BteL2cCcb, BteL2cCfgInfo, BteL2cConnInfo, BteL2cLcb, BteL2cRcb, BteL2capApplInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkIosIpcCompletion, SdkIosIpcReq, SdkIsfsReply, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
 use crate::platform;
 use crate::game::bases::{interface_call_desc, Descriptor};
 
@@ -2403,9 +2405,8 @@ pub unsafe fn btu_hcif_send_cmd(packet: u32) {
         }
 
         // observed: header = packet + u16 at +4; opcode bytes at header + 8/9.
-        let header = pending as usize + crate::game::layouts::BteBtHdr::at(pending as usize).unk_4_u16() as usize;
-        let opcode = BteHciCmd::at(header).opcode() as u32
-            + BteHciCmd::at(header).unk_9() as u32 * 0x100;
+        let offset = BteBtHdr::at(pending as usize).unk_4_u16();
+        let opcode = BteHciCmd::at(pending as usize).wire_opcode(offset);
 
         if opcode != HCI_OPCODE_RESET && opcode != HCI_OPCODE_0C35 {
             let copy = platform::call1(HEAP_ALLOC, HCI_ALLOC_CLASS);
@@ -2416,8 +2417,8 @@ pub unsafe fn btu_hcif_send_cmd(packet: u32) {
                 // buffers and copies the u16 at +2 bytes.
                 platform::call3(
                     MEMCPY,
-                    copy + crate::game::layouts::RecBtuHcifSendCmdCopy::at(copy as usize).unk_4() as u32 + 8,
-                    pending + crate::game::layouts::BteBtHdr::at(pending as usize).unk_4_u16() as u32 + 8,
+                    copy + BteBtHdr::at(copy as usize).unk_4_u16() as u32 + 8,
+                    pending + BteBtHdr::at(pending as usize).unk_4_u16() as u32 + 8,
                     BteBtHdr::at(pending as usize).unk_2() as u32,
                 );
                 platform::call2(QUEUE_PUSH, HCI_QUEUE_OUT as u32, copy);
@@ -2475,15 +2476,11 @@ pub unsafe fn btsnd_hcic_delete_stored_key(bd_addr: usize, reason: u8) -> bool {
     }
 
     // observed: tag 10, header word zero, opcode 0x0C12 (bytes 0x12, 0x0C).
-    BteHciCmd::at(packet as usize).set_tag(10);
-    BteHciCmd::at(packet as usize).set_zero(0);
-    BteHciCmd::at(packet as usize).set_opcode(0x12);
-    BteHciCmd::at(packet as usize).set_unk_9(0x0C);
-    BteHciCmd::at(packet as usize).set_param_len(7);
+    BteHciCmd::at(packet as usize).begin(0x0C12, 7);
 
     // observed: address bytes copied in reverse order (param_1[5] first).
     for i in 0..6 {
-        crate::game::layouts::BteHciCmd::at(packet as usize).set_unk_b(i,
+        BteHciCmd::at(packet as usize).set_unk_b(i,
             platform::read_u8(bd_addr + (5 - i)),
         );
     }
@@ -2525,15 +2522,9 @@ pub unsafe fn btsnd_hcic_delete_stored_key(bd_addr: usize, reason: u8) -> bool {
 pub unsafe fn btsnd_hcic_write_page_tout(buf: usize, value: u32) {
     let bte_hci_cmd = BteHciCmd::at(buf);
     // observed: tag 5 (unlike the other two builders).
-    bte_hci_cmd.set_tag(5);
-    bte_hci_cmd.set_zero(0);
-
     // observed: opcode stored as two byte writes: 0x18 then 0x0C -> 0x0C18.
-    bte_hci_cmd.set_opcode(0x18);
-    bte_hci_cmd.set_unk_9(0x0C);
-
     // observed: parameter length 2, then the little-endian parameter.
-    bte_hci_cmd.set_param_len(2);
+    bte_hci_cmd.begin(0x0C18, 2);
     bte_hci_cmd.set_params(value as u8);
     bte_hci_cmd.set_unk_c((value >> 8) as u8);
 
@@ -2568,11 +2559,7 @@ pub unsafe fn btsnd_hcic_write_page_tout(buf: usize, value: u32) {
 /// high - the packet bytes are explicit in the evidence.
 pub unsafe fn btsnd_hcic_write_scan_enable(buf: usize, value: u8) {
     let bte_hci_cmd = BteHciCmd::at(buf);
-    bte_hci_cmd.set_tag(4);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x1A);
-    bte_hci_cmd.set_unk_9(0x0C);
-    bte_hci_cmd.set_param_len(1);
+    bte_hci_cmd.begin(0x0C1A, 1);
     bte_hci_cmd.set_params(value);
     btu_hcif_send_cmd(buf as u32);
 }
@@ -2603,11 +2590,7 @@ pub unsafe fn btsnd_hcic_write_scan_enable(buf: usize, value: u8) {
 /// high - the packet bytes are explicit in the evidence.
 pub unsafe fn btsnd_hcic_write_pagescan_cfg(buf: usize, first: u32, second: u32) {
     let bte_hci_cmd = BteHciCmd::at(buf);
-    bte_hci_cmd.set_tag(7);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x1C);
-    bte_hci_cmd.set_unk_9(0x0C);
-    bte_hci_cmd.set_param_len(4);
+    bte_hci_cmd.begin(0x0C1C, 4);
     bte_hci_cmd.set_params(first as u8);
     bte_hci_cmd.set_unk_c((first >> 8) as u8);
     bte_hci_cmd.set_unk_d(second as u8);
@@ -2641,11 +2624,7 @@ pub unsafe fn btsnd_hcic_write_pagescan_cfg(buf: usize, first: u32, second: u32)
 /// high - the packet bytes are explicit in the evidence.
 pub unsafe fn btsnd_hcic_write_inqscan_cfg(buf: usize, first: u32, second: u32) {
     let bte_hci_cmd = BteHciCmd::at(buf);
-    bte_hci_cmd.set_tag(7);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x1E);
-    bte_hci_cmd.set_unk_9(0x0C);
-    bte_hci_cmd.set_param_len(4);
+    bte_hci_cmd.begin(0x0C1E, 4);
     bte_hci_cmd.set_params(first as u8);
     bte_hci_cmd.set_unk_c((first >> 8) as u8);
     bte_hci_cmd.set_unk_d(second as u8);
@@ -2682,11 +2661,7 @@ pub unsafe fn btsnd_hcic_write_auth_enable(value: u8) -> bool {
         return false;
     }
     let buf = packet as usize;
-    BteHciCmd::at(buf).set_tag(4);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x20);
-    BteHciCmd::at(buf).set_unk_9(0x0C);
-    BteHciCmd::at(buf).set_param_len(1);
+    BteHciCmd::at(buf).begin(0x0C20, 1);
     BteHciCmd::at(buf).set_params(value);
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet));
     true
@@ -2720,11 +2695,7 @@ pub unsafe fn btsnd_hcic_write_encr_mode(value: u8) -> bool {
         return false;
     }
     let buf = packet as usize;
-    BteHciCmd::at(buf).set_tag(4);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x22);
-    BteHciCmd::at(buf).set_unk_9(0x0C);
-    BteHciCmd::at(buf).set_param_len(1);
+    BteHciCmd::at(buf).begin(0x0C22, 1);
     BteHciCmd::at(buf).set_params(value);
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet));
     true
@@ -2756,11 +2727,7 @@ pub unsafe fn btsnd_hcic_write_encr_mode(value: u8) -> bool {
 /// high - the byte order is explicit in the evidence.
 pub unsafe fn btsnd_hcic_write_dev_class(buf: usize, value: usize) {
     let bte_hci_cmd = BteHciCmd::at(buf);
-    bte_hci_cmd.set_tag(6);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x24);
-    bte_hci_cmd.set_unk_9(0x0C);
-    bte_hci_cmd.set_param_len(3);
+    bte_hci_cmd.begin(0x0C24, 3);
     bte_hci_cmd.set_params(crate::game::layouts::RecBtsndHcicWriteDevClassValue::at(value as usize).unk_2());
     bte_hci_cmd.set_unk_c(crate::game::layouts::RecBtsndHcicWriteDevClassValue::at(value as usize).unk_1());
     bte_hci_cmd.set_unk_d(platform::read_u8(value));
@@ -2793,11 +2760,7 @@ pub unsafe fn btsnd_hcic_write_dev_class(buf: usize, value: usize) {
 /// high - the packet bytes are explicit.
 pub unsafe fn btsnd_hcic_write_auto_flush_tout(buf: usize, first: u32, second: u32) {
     let bte_hci_cmd = BteHciCmd::at(buf);
-    bte_hci_cmd.set_tag(7);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x28);
-    bte_hci_cmd.set_unk_9(0x0C);
-    bte_hci_cmd.set_param_len(4);
+    bte_hci_cmd.begin(0x0C28, 4);
     bte_hci_cmd.set_params(first as u8);
     bte_hci_cmd.set_unk_c((first >> 8) as u8);
     bte_hci_cmd.set_unk_d(second as u8);
@@ -2837,11 +2800,7 @@ pub unsafe fn btsnd_hcic_set_host_buf_size(handle: u32, flag: u8, first: u32, se
         return false;
     }
     let buf = packet as usize;
-    BteHciCmd::at(buf).set_tag(10);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x33);
-    BteHciCmd::at(buf).set_unk_9(0x0C);
-    BteHciCmd::at(buf).set_param_len(7);
+    BteHciCmd::at(buf).begin(0x0C33, 7);
     BteHciCmd::at(buf).set_params(handle as u8);
     BteHciCmd::at(buf).set_unk_c((handle >> 8) as u8);
     BteHciCmd::at(buf).set_unk_d(flag);
@@ -2881,11 +2840,7 @@ pub unsafe fn btsnd_hcic_write_link_super_tout(first: u32, second: u32) -> bool 
         return false;
     }
     let buf = packet as usize;
-    BteHciCmd::at(buf).set_tag(7);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x37);
-    BteHciCmd::at(buf).set_unk_9(0x0C);
-    BteHciCmd::at(buf).set_param_len(4);
+    BteHciCmd::at(buf).begin(0x0C37, 4);
     BteHciCmd::at(buf).set_params(first as u8);
     BteHciCmd::at(buf).set_unk_c((first >> 8) as u8);
     BteHciCmd::at(buf).set_unk_d(second as u8);
@@ -2929,11 +2884,7 @@ pub unsafe fn btsnd_hcic_write_cur_iac_lap(buf: usize, count: u32, src: usize) {
         .wrapping_sub(count)
         .wrapping_add(4);
 
-    bte_hci_cmd.set_tag(computed as u16);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x3A);
-    bte_hci_cmd.set_unk_9(0x0C);
-    bte_hci_cmd.set_param_len((computed as u8).wrapping_sub(3));
+    bte_hci_cmd.begin(0x0C3A, (computed as u16).wrapping_sub(3));
     bte_hci_cmd.set_params(count as u8);
 
     // observed: `if (0 < (int)param_2)` and a do/while on the mutated count.
@@ -2985,11 +2936,7 @@ pub unsafe fn btsnd_hcic_read_local_ver() -> bool {
         return false;
     }
     let buf = packet as usize;
-    BteHciCmd::at(buf).set_tag(3);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x01);
-    BteHciCmd::at(buf).set_unk_9(0x10);
-    BteHciCmd::at(buf).set_param_len(0);
+    BteHciCmd::at(buf).begin(0x1001, 0);
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet));
     true
 }
@@ -3022,11 +2969,7 @@ pub unsafe fn btsnd_hcic_read_local_features() -> bool {
         return false;
     }
     let buf = packet as usize;
-    BteHciCmd::at(buf).set_tag(3);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x03);
-    BteHciCmd::at(buf).set_unk_9(0x10);
-    BteHciCmd::at(buf).set_param_len(0);
+    BteHciCmd::at(buf).begin(0x1003, 0);
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet));
     true
 }
@@ -3057,15 +3000,9 @@ pub unsafe fn btsnd_hcic_read_local_features() -> bool {
 /// medium - the packet bytes are exact; the command name is not proven.
 pub unsafe fn btsnd_hcic_read_buffer_size(buf: usize) {
     let bte_hci_cmd = BteHciCmd::at(buf);
-    bte_hci_cmd.set_tag(3);
-    bte_hci_cmd.set_zero(0);
-
     // observed: 0x05 then 0x10 -> opcode 0x1005.
-    bte_hci_cmd.set_opcode(0x05);
-    bte_hci_cmd.set_unk_9(0x10);
-
     // observed: no parameters.
-    bte_hci_cmd.set_param_len(0);
+    bte_hci_cmd.begin(0x1005, 0);
 
     platform::call1(HCI_QUEUE_PACKET, buf as u32);
 }
@@ -3098,11 +3035,7 @@ pub unsafe fn btsnd_hcic_read_bd_addr() -> bool {
         return false;
     }
     let buf = packet as usize;
-    BteHciCmd::at(buf).set_tag(3);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x09);
-    BteHciCmd::at(buf).set_unk_9(0x10);
-    BteHciCmd::at(buf).set_param_len(0);
+    BteHciCmd::at(buf).begin(0x1009, 0);
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet));
     true
 }
@@ -3135,11 +3068,7 @@ pub unsafe fn btsnd_hcic_get_link_quality(value: u32) -> bool {
         return false;
     }
     let buf = packet as usize;
-    BteHciCmd::at(buf).set_tag(5);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x03);
-    BteHciCmd::at(buf).set_unk_9(0x14);
-    BteHciCmd::at(buf).set_param_len(2);
+    BteHciCmd::at(buf).begin(0x1403, 2);
     BteHciCmd::at(buf).set_params(value as u8);
     BteHciCmd::at(buf).set_unk_c((value >> 8) as u8);
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet));
@@ -3174,11 +3103,7 @@ pub unsafe fn btsnd_hcic_read_rssi(value: u32) -> bool {
         return false;
     }
     let buf = packet as usize;
-    BteHciCmd::at(buf).set_tag(5);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x05);
-    BteHciCmd::at(buf).set_unk_9(0x14);
-    BteHciCmd::at(buf).set_param_len(2);
+    BteHciCmd::at(buf).begin(0x1405, 2);
     BteHciCmd::at(buf).set_params(value as u8);
     BteHciCmd::at(buf).set_unk_c((value >> 8) as u8);
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet));
@@ -3213,15 +3138,9 @@ pub unsafe fn btsnd_hcic_read_rssi(value: u32) -> bool {
 /// medium - the packet bytes are exact; the command name is not proven.
 pub unsafe fn btsnd_hcic_write_inqscan_type(buf: usize, value: u8) {
     let bte_hci_cmd = BteHciCmd::at(buf);
-    bte_hci_cmd.set_tag(4);
-    bte_hci_cmd.set_zero(0);
-
     // observed: 0x43 then 0x0C -> opcode 0x0C43.
-    bte_hci_cmd.set_opcode(0x43);
-    bte_hci_cmd.set_unk_9(0x0C);
-
     // observed: one parameter byte.
-    bte_hci_cmd.set_param_len(1);
+    bte_hci_cmd.begin(0x0C43, 1);
     bte_hci_cmd.set_params(value);
 
     platform::call1(HCI_QUEUE_PACKET, buf as u32);
@@ -3252,11 +3171,7 @@ pub unsafe fn btsnd_hcic_write_inqscan_type(buf: usize, value: u8) {
 /// high - the packet bytes are explicit.
 pub unsafe fn btsnd_hcic_write_inquiry_mode(buf: usize, value: u8) {
     let bte_hci_cmd = BteHciCmd::at(buf);
-    bte_hci_cmd.set_tag(4);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x45);
-    bte_hci_cmd.set_unk_9(0x0C);
-    bte_hci_cmd.set_param_len(1);
+    bte_hci_cmd.begin(0x0C45, 1);
     bte_hci_cmd.set_params(value);
     btu_hcif_send_cmd(buf as u32);
 }
@@ -3937,7 +3852,7 @@ pub unsafe fn rfc_send_sabme(channel: usize, value: u32) {
         let buf = packet as usize;
 
         // observed: `*(undefined2 *)(iVar3 + 4) = 9;`
-        crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16( 9);
+        BteBtHdr::at(buf as usize).set_unk_4_u16( 9);
 
         // observed: `(cVar1 != 0) << 1 | 1 | (byte)((int)uVar5 << 2)`.
         let control = (((flag != 0) as u8) << 1)
@@ -4335,15 +4250,11 @@ pub unsafe fn btsnd_hcic_switch_role(bd_addr: usize, extra: u8) -> bool {
     let buf = packet as usize;
 
     // observed: tag 10, header word 0, opcode bytes 0x0B, 0x08 -> 0x080B.
-    BteHciCmd::at(buf).set_tag(10);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x0B);
-    BteHciCmd::at(buf).set_unk_9(0x08);
-    BteHciCmd::at(buf).set_param_len(7);
+    BteHciCmd::at(buf).begin(0x080B, 7);
 
     // observed: param_1[5], [4], [3], [2], [1], [0] then param_2.
     for i in 0..6 {
-        crate::game::layouts::BteHciCmd::at(buf as usize).set_unk_b(i,
+        BteHciCmd::at(buf as usize).set_unk_b(i,
             platform::read_u8(bd_addr + (5 - i)),
         );
     }
@@ -4387,11 +4298,7 @@ pub unsafe fn btsnd_hcic_write_policy_set(handle: u32, mask: u32) -> bool {
     let buf = packet as usize;
 
     // observed: tag 7, header word 0, opcode 0x080D, length 4.
-    BteHciCmd::at(buf).set_tag(7);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x0D);
-    BteHciCmd::at(buf).set_unk_9(0x08);
-    BteHciCmd::at(buf).set_param_len(4);
+    BteHciCmd::at(buf).begin(0x080D, 4);
 
     BteHciCmd::at(buf).set_params(handle as u8);
     BteHciCmd::at(buf).set_unk_c((handle >> 8) as u8);
@@ -4442,19 +4349,18 @@ pub unsafe fn btsnd_hcic_write_policy_set(handle: u32, mask: u32) -> bool {
 /// the byte order.
 pub unsafe fn btsnd_hcic_set_event_filter(buf: usize, kind: u32, selector: u32, src: usize, len: u32) {
     let bte_hci_cmd = BteHciCmd::at(buf);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x05);
-    bte_hci_cmd.set_unk_9(0x0C);
+    // E1 writes the offset and opcode before the two length fields.
+    let length = if kind == 0 { 1 } else { (len as u16).wrapping_add(2) };
+    let (total, offset, [lo, hi, count]) = BteHciCmd::preamble(0x0C05, length);
+    bte_hci_cmd.set_zero(offset);
+    bte_hci_cmd.set_opcode(lo);
+    bte_hci_cmd.set_unk_9(hi);
+    bte_hci_cmd.set_tag(total);
+    bte_hci_cmd.set_param_len(count);
 
     if kind == 0 {
-        // observed: tag 4, parameter length 1, parameter byte 0.
-        bte_hci_cmd.set_tag(4);
-        bte_hci_cmd.set_param_len(1);
         bte_hci_cmd.set_params(0);
     } else {
-        // observed: tag = len + 5, parameter length = len + 2.
-        bte_hci_cmd.set_tag((len as u16).wrapping_add(5));
-        bte_hci_cmd.set_param_len((len as u8).wrapping_add(2));
         bte_hci_cmd.set_params(kind as u8);
         bte_hci_cmd.set_unk_c(selector as u8);
 
@@ -4530,15 +4436,11 @@ pub unsafe fn btsnd_hcic_change_name(buf: usize, src: usize) {
     let count = platform::call1(STRING_LEN, src as u32).wrapping_add(1) & 0xFFFF;
 
     // observed: tag 0xFB, header 0, opcode 0x0C13, parameter length 0xF8.
-    bte_hci_cmd.set_tag(0xFB);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x13);
-    bte_hci_cmd.set_unk_9(0x0C);
-    bte_hci_cmd.set_param_len(0xF8);
+    bte_hci_cmd.begin(0x0C13, 0xF8);
 
     let mut i: u32 = 0;
     while i < count {
-        crate::game::layouts::BteHciCmd::at(buf as usize).set_unk_b(i as usize, crate::game::layouts::RecBtsndHcicChangeNameSrc::at(src as usize).unk_0(i as usize));
+        BteHciCmd::at(buf as usize).set_unk_b(i as usize, crate::game::layouts::RecBtsndHcicChangeNameSrc::at(src as usize).unk_0(i as usize));
         i += 1;
     }
 
@@ -4585,11 +4487,7 @@ pub unsafe fn btsnd_hcic_set_afh_channels(start: u32, end: u32) -> u32 {
     let buf = packet as usize;
 
     // observed: tag 0x0D, header 0, opcode 0x0C3F, parameter length 10.
-    BteHciCmd::at(buf).set_tag(0x0D);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x3F);
-    BteHciCmd::at(buf).set_unk_9(0x0C);
-    BteHciCmd::at(buf).set_param_len(10);
+    BteHciCmd::at(buf).begin(0x0C3F, 10);
 
     // observed: `(param_1 <= param_2) && (param_2 < 0x4f)`. The C body clears
     // eight bits per iteration, then the remainder; the net effect is an
@@ -4604,7 +4502,7 @@ pub unsafe fn btsnd_hcic_set_afh_channels(start: u32, end: u32) -> u32 {
     }
 
     for (i, byte) in mask.iter().enumerate() {
-        crate::game::layouts::BteHciCmd::at(buf as usize).set_unk_b(i, *byte);
+        BteHciCmd::at(buf as usize).set_unk_b(i, *byte);
     }
 
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet));
@@ -4635,11 +4533,7 @@ pub unsafe fn btsnd_hcic_set_afh_channels(start: u32, end: u32) -> u32 {
 pub unsafe fn btsnd_hcic_write_pagescan_type(buf: usize, value: u8) {
     let bte_hci_cmd = BteHciCmd::at(buf);
     // observed: packet tag/zero/opcode/param len/param
-    bte_hci_cmd.set_tag(4);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x47);
-    bte_hci_cmd.set_unk_9(0x0C);
-    bte_hci_cmd.set_param_len(1);
+    bte_hci_cmd.begin(0x0C47, 1);
     bte_hci_cmd.set_params(value);
     // observed: FUN_8020ac78() called with buffer in r3 (dropped by Ghidra)
     platform::call1(HCI_QUEUE_PACKET, buf as u32);
@@ -4678,17 +4572,13 @@ pub unsafe fn btsnd_hcic_write_pagescan_type(buf: usize, value: u8) {
 pub unsafe fn btsnd_hcic_vendor_spec_cmd(buf: usize, opcode: u32, len: u32, src: usize) {
     let bte_hci_cmd = BteHciCmd::at(buf);
     // observed: `*(short *)(param_1 + 2) = (short)param_3 + 3;`
-    bte_hci_cmd.set_tag((len as u16).wrapping_add(3));
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(opcode as u8);
-    bte_hci_cmd.set_unk_9(((opcode >> 8) as u8) | 0xFC);
-    bte_hci_cmd.set_param_len(len as u8);
+    bte_hci_cmd.begin(opcode as u16 | 0xFC00, len as u16);
 
     // observed: `if (0 < param_3)` then a byte copy of param_3 bytes.
     if (len as i32) > 0 {
         let mut i: u32 = 0;
         while i < len {
-            crate::game::layouts::BteHciCmd::at(buf as usize).set_unk_b(i as usize, crate::game::layouts::RecBtsndHcicVendorSpecCmdSrc::at(src as usize).unk_0(i as usize));
+            BteHciCmd::at(buf as usize).set_unk_b(i as usize, crate::game::layouts::RecBtsndHcicVendorSpecCmdSrc::at(src as usize).unk_0(i as usize));
             i += 1;
         }
     }
@@ -5483,14 +5373,14 @@ pub unsafe fn forward_peer_data(channel: usize, frame: u32) {
 
     while current != 0 {
         let frame = current as usize;
-        if crate::game::layouts::BteBtHdr::at(frame as usize).unk_4_u16() < 9 {
+        if BteBtHdr::at(frame as usize).unk_4_u16() < 9 {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) != 0 {
                 // 0x80214608: the bad offset is the log's argument (`r5`).
                 platform::call3(
                     LOG_2,
                     0x80000,
                     S_L2CAP_BAD_OFFSET as u32,
-                    crate::game::layouts::BteBtHdr::at(frame as usize).unk_4_u16() as u32,
+                    BteBtHdr::at(frame as usize).unk_4_u16() as u32,
                 );
             }
             platform::call1(HEAP_FREE, current);
@@ -5499,8 +5389,8 @@ pub unsafe fn forward_peer_data(channel: usize, frame: u32) {
         }
 
         // observed: shrink the frame window by the eight-byte L2CAP header.
-        let length = crate::game::layouts::BteBtHdr::at(frame as usize).unk_4_u16() - 8;
-        crate::game::layouts::BteBtHdr::at(frame as usize).set_unk_4_u16( length);
+        let length = BteBtHdr::at(frame as usize).unk_4_u16() - 8;
+        BteBtHdr::at(frame as usize).set_unk_4_u16( length);
         let header = frame + length as usize;
         BteBtHdr::at(frame).set_unk_2(BteBtHdr::at(frame).unk_2().wrapping_add(4));
 
@@ -5569,9 +5459,9 @@ pub unsafe fn l2cu_build_header(handle: u32, len: u32, code: u8, ident: u8) -> u
     let length = len as u16;
 
     // observed: `+4 = 0; +2 = len + 0xc; +8/+9 = handle | 0x2000`.
-    crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16( 0);
+    BteBtHdr::at(buf as usize).set_unk_4_u16( 0);
     BteBtHdr::at(buf).set_unk_2(length.wrapping_add(0x0C));
-    crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_8_u8( handle as u8);
+    BteBtHdr::at(buf as usize).set_unk_8_u8( handle as u8);
     BteBtHdr::at(buf).set_unk_9(((handle >> 8) as u8) | 0x20);
     BteBtHdr::at(buf).set_unk_a(length.wrapping_add(8) as u8);
     BteBtHdr::at(buf).set_unk_b((length.wrapping_add(8) >> 8) as u8);
@@ -5698,6 +5588,7 @@ pub unsafe fn l2cu_send_peer_config_req(channel: usize, cfg: usize) {
         size += 0x0B;
     }
 
+    let owner = bte_l2c_ccb.ccb_owner() as usize;
     let packet = platform::in_frame(0x8021_6BD4, || l2cu_build_header(
         BteL2cLcb::at(owner).handle() as u32,
         size + 4,
@@ -5711,10 +5602,11 @@ pub unsafe fn l2cu_send_peer_config_req(channel: usize, cfg: usize) {
         return;
     }
 
-    // observed: local cid and a zero remote cid.
+    // E1 reloads each source field between byte stores. The new
+    // packet can overlap the channel or its configuration options.
     let local = bte_l2c_ccb.remote_cid();
     BteBtHdr::at(packet).set_unk_14(local as u8);
-    BteBtHdr::at(packet).set_unk_15((local >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_15((bte_l2c_ccb.remote_cid() >> 8) as u8);
     BteBtHdr::at(packet).set_unk_16(0);
     BteBtHdr::at(packet).set_unk_17(0);
 
@@ -5725,7 +5617,7 @@ pub unsafe fn l2cu_send_peer_config_req(channel: usize, cfg: usize) {
         crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_1( 2);
         let mtu = bte_l2c_cfg_info.unk_4();
         crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_2( mtu as u8);
-        crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_3( (mtu >> 8) as u8);
+        crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_3( (bte_l2c_cfg_info.unk_4() >> 8) as u8);
         option += 4;
     }
     if bte_l2c_cfg_info.unk_20() != 0 {
@@ -5734,7 +5626,7 @@ pub unsafe fn l2cu_send_peer_config_req(channel: usize, cfg: usize) {
         crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_1( 2);
         let flush = bte_l2c_cfg_info.unk_22();
         crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_2( flush as u8);
-        crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_3( (flush >> 8) as u8);
+        crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_3( (bte_l2c_cfg_info.unk_22() >> 8) as u8);
         option += 4;
     }
     if bte_l2c_cfg_info.unk_6() != 0 {
@@ -5745,11 +5637,10 @@ pub unsafe fn l2cu_send_peer_config_req(channel: usize, cfg: usize) {
         crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_3( bte_l2c_cfg_info.unk_9());
         let mut at = option + 4;
         for src in [0x0Cusize, 0x10, 0x14, 0x18, 0x1C] {
-            let word = platform::read_u32(cfg + src);
-            platform::write_u8(at, word as u8);
-            crate::game::layouts::RecL2cuSendPeerConfigReqAt::at(at as usize).set_unk_1( (word >> 8) as u8);
-            crate::game::layouts::RecL2cuSendPeerConfigReqAt::at(at as usize).set_unk_2( (word >> 16) as u8);
-            crate::game::layouts::RecL2cuSendPeerConfigReqAt::at(at as usize).set_unk_3( (word >> 24) as u8);
+            for i in 0..4 {
+                let word = platform::read_u32(cfg + src);
+                platform::write_u8((at as u32).wrapping_add(i) as usize, (word >> (8 * i)) as u8);
+            }
             at += 4;
         }
         option += 0x18;
@@ -5764,11 +5655,11 @@ pub unsafe fn l2cu_send_peer_config_req(channel: usize, cfg: usize) {
         for (i, src) in [0x2Ausize, 0x2C, 0x2E].iter().enumerate() {
             let word = platform::read_u16(cfg + *src);
             crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_5(i, word as u8);
-            crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_6(i, (word >> 8) as u8);
+            crate::game::layouts::RecL2cuSendPeerConfigReqOption::at(option as usize).set_unk_6(i, (platform::read_u16(cfg + *src) >> 8) as u8);
         }
     }
 
-    platform::call3(L2CAP_SIGNAL_SEND, owner as u32, 0, packet as u32);
+    platform::call3(L2CAP_SIGNAL_SEND, bte_l2c_ccb.ccb_owner(), 0, packet as u32);
 }
 
 /// Sends an L2CAP configuration request from a child channel.
@@ -8732,7 +8623,7 @@ pub unsafe fn btm_vsc_complete(payload: usize, opcode: u16, len: u16) {
     // observed: `undefined2 local_118; undefined2 local_116; undefined1 auStack_114[272];`
     let mut event = crate::platform::GuestLocal::new( [0u8; 4 + 0x110]);
     let base = event.as_mut_ptr() as usize;
-    crate::game::layouts::BteBtHdr::at(base as usize).set_unk_0_u16( opcode);
+    BteBtHdr::at(base as usize).set_unk_0_u16( opcode);
     BteBtHdr::at(base).set_unk_2(len);
     platform::call3(MEMCPY, (base + BteBtHdr::OFFSET_UNK_4) as u32, payload as u32, len as u32);
     platform::call1(callback as usize, base as u32);
@@ -11479,15 +11370,11 @@ pub unsafe fn btsnd_hcic_pin_code_neg_reply(bd_addr: usize) -> bool {
     }
 
     // observed: length 9, header offset 0.
-    BteHciCmd::at(packet as usize).set_tag(9);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x0E, 0x04 (little-endian 0x040E).
-    BteHciCmd::at(packet as usize).set_opcode(0x0E);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
     // observed: six parameter bytes.
-    BteHciCmd::at(packet as usize).set_param_len(6);
+    BteHciCmd::at(packet as usize).begin(0x040E, 6);
     for i in 0..6 {
-        crate::game::layouts::BteHciCmd::at(packet as usize).set_unk_b(i,
+        BteHciCmd::at(packet as usize).set_unk_b(i,
             platform::read_u8(bd_addr + (5 - i)),
         );
     }
@@ -11531,13 +11418,9 @@ pub unsafe fn btsnd_hcic_change_conn_type(handle: u16, value: u16) -> bool {
     }
 
     // observed: length 7, header offset 0.
-    BteHciCmd::at(packet as usize).set_tag(7);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x0F, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x0F);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
     // observed: four parameter bytes: two little-endian u16 values.
-    BteHciCmd::at(packet as usize).set_param_len(4);
+    BteHciCmd::at(packet as usize).begin(0x040F, 4);
     BteHciCmd::at(packet as usize).set_params(handle as u8);
     BteHciCmd::at(packet as usize).set_unk_c((handle >> 8) as u8);
     BteHciCmd::at(packet as usize).set_unk_d(value as u8);
@@ -11578,12 +11461,8 @@ pub unsafe fn btsnd_hcic_auth_request(value: u16) -> bool {
         return false;
     }
 
-    BteHciCmd::at(packet as usize).set_tag(5);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x11, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x11);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
-    BteHciCmd::at(packet as usize).set_param_len(2);
+    BteHciCmd::at(packet as usize).begin(0x0411, 2);
     BteHciCmd::at(packet as usize).set_params(value as u8);
     BteHciCmd::at(packet as usize).set_unk_c((value >> 8) as u8);
 
@@ -11624,12 +11503,8 @@ pub unsafe fn btsnd_hcic_set_conn_encrypt(handle: u16, value: u8) -> bool {
         return false;
     }
 
-    BteHciCmd::at(packet as usize).set_tag(6);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x13, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x13);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
-    BteHciCmd::at(packet as usize).set_param_len(3);
+    BteHciCmd::at(packet as usize).begin(0x0413, 3);
     BteHciCmd::at(packet as usize).set_params(handle as u8);
     BteHciCmd::at(packet as usize).set_unk_c((handle >> 8) as u8);
     BteHciCmd::at(packet as usize).set_unk_d(value);
@@ -11672,14 +11547,10 @@ pub unsafe fn btsnd_hcic_rmt_name_req(bd_addr: usize, first: u8, second: u8, val
         return false;
     }
 
-    BteHciCmd::at(packet as usize).set_tag(0x0D);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x19, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x19);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
-    BteHciCmd::at(packet as usize).set_param_len(10);
+    BteHciCmd::at(packet as usize).begin(0x0419, 10);
     for i in 0..6 {
-        crate::game::layouts::BteHciCmd::at(packet as usize).set_unk_b(i,
+        BteHciCmd::at(packet as usize).set_unk_b(i,
             platform::read_u8(bd_addr + (5 - i)),
         );
     }
@@ -11723,14 +11594,10 @@ pub unsafe fn btsnd_hcic_rmt_name_req_cancel(bd_addr: usize) -> bool {
         return false;
     }
 
-    BteHciCmd::at(packet as usize).set_tag(9);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x1A, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x1A);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
-    BteHciCmd::at(packet as usize).set_param_len(6);
+    BteHciCmd::at(packet as usize).begin(0x041A, 6);
     for i in 0..6 {
-        crate::game::layouts::BteHciCmd::at(packet as usize).set_unk_b(i,
+        BteHciCmd::at(packet as usize).set_unk_b(i,
             platform::read_u8(bd_addr + (5 - i)),
         );
     }
@@ -11769,12 +11636,8 @@ pub unsafe fn btsnd_hcic_rmt_features_req(value: u16) -> bool {
         return false;
     }
 
-    BteHciCmd::at(packet as usize).set_tag(5);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x1B, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x1B);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
-    BteHciCmd::at(packet as usize).set_param_len(2);
+    BteHciCmd::at(packet as usize).begin(0x041B, 2);
     BteHciCmd::at(packet as usize).set_params(value as u8);
     BteHciCmd::at(packet as usize).set_unk_c((value >> 8) as u8);
 
@@ -11812,12 +11675,8 @@ pub unsafe fn btsnd_hcic_rmt_ver_req(value: u16) -> bool {
         return false;
     }
 
-    BteHciCmd::at(packet as usize).set_tag(5);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x1D, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x1D);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
-    BteHciCmd::at(packet as usize).set_param_len(2);
+    BteHciCmd::at(packet as usize).begin(0x041D, 2);
     BteHciCmd::at(packet as usize).set_params(value as u8);
     BteHciCmd::at(packet as usize).set_unk_c((value >> 8) as u8);
 
@@ -11855,12 +11714,8 @@ pub unsafe fn btsnd_hcic_read_rmt_clk_offset(value: u16) -> bool {
         return false;
     }
 
-    BteHciCmd::at(packet as usize).set_tag(5);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x1F, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x1F);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
-    BteHciCmd::at(packet as usize).set_param_len(2);
+    BteHciCmd::at(packet as usize).begin(0x041F, 2);
     BteHciCmd::at(packet as usize).set_params(value as u8);
     BteHciCmd::at(packet as usize).set_unk_c((value >> 8) as u8);
 
@@ -11901,14 +11756,10 @@ pub unsafe fn btsnd_hcic_inquiry(id: usize, first: u8, second: u8) -> bool {
         return false;
     }
 
-    BteHciCmd::at(packet as usize).set_tag(8);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x01, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x01);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
-    BteHciCmd::at(packet as usize).set_param_len(5);
+    BteHciCmd::at(packet as usize).begin(0x0401, 5);
     for i in 0..3 {
-        crate::game::layouts::BteHciCmd::at(packet as usize).set_unk_b(i,
+        BteHciCmd::at(packet as usize).set_unk_b(i,
             crate::game::layouts::RecBtsndHcicInquiryI::at((2 - i) as usize).unk_0(id),
         );
     }
@@ -11947,12 +11798,8 @@ pub unsafe fn btsnd_hcic_inq_cancel() -> bool {
         return false;
     }
 
-    BteHciCmd::at(packet as usize).set_tag(3);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x02, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x02);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
-    BteHciCmd::at(packet as usize).set_param_len(0);
+    BteHciCmd::at(packet as usize).begin(0x0402, 0);
 
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet));
     true
@@ -11990,12 +11837,8 @@ pub unsafe fn btsnd_hcic_disconnect(handle: u16, value: u8) -> bool {
         return false;
     }
 
-    BteHciCmd::at(packet as usize).set_tag(6);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x06, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x06);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
-    BteHciCmd::at(packet as usize).set_param_len(3);
+    BteHciCmd::at(packet as usize).begin(0x0406, 3);
     BteHciCmd::at(packet as usize).set_params(handle as u8);
     BteHciCmd::at(packet as usize).set_unk_c((handle >> 8) as u8);
     BteHciCmd::at(packet as usize).set_unk_d(value);
@@ -12036,12 +11879,8 @@ pub unsafe fn btsnd_hcic_add_sco_conn(first: u16, second: u16) -> bool {
         return false;
     }
 
-    BteHciCmd::at(packet as usize).set_tag(7);
-    BteHciCmd::at(packet as usize).set_zero(0);
     // observed: command word bytes 0x07, 0x04.
-    BteHciCmd::at(packet as usize).set_opcode(0x07);
-    BteHciCmd::at(packet as usize).set_unk_9(0x04);
-    BteHciCmd::at(packet as usize).set_param_len(4);
+    BteHciCmd::at(packet as usize).begin(0x0407, 4);
     BteHciCmd::at(packet as usize).set_params(first as u8);
     BteHciCmd::at(packet as usize).set_unk_c((first >> 8) as u8);
     BteHciCmd::at(packet as usize).set_unk_d(second as u8);
@@ -12082,14 +11921,10 @@ pub unsafe fn btsnd_hcic_add_sco_conn(first: u16, second: u16) -> bool {
 /// high - every store is literal and the caller owns the buffer.
 pub unsafe fn btsnd_hcic_accept_conn(packet: usize, bd_addr: usize, value: u8) {
     let bte_hci_cmd = BteHciCmd::at(packet);
-    bte_hci_cmd.set_tag(10);
-    bte_hci_cmd.set_zero(0);
     // observed: command word bytes 0x09, 0x04.
-    bte_hci_cmd.set_opcode(0x09);
-    bte_hci_cmd.set_unk_9(0x04);
-    bte_hci_cmd.set_param_len(7);
+    bte_hci_cmd.begin(0x0409, 7);
     for i in 0..6 {
-        crate::game::layouts::BteHciCmd::at(packet as usize).set_unk_b(i, platform::read_u8(bd_addr + (5 - i)));
+        BteHciCmd::at(packet as usize).set_unk_b(i, platform::read_u8(bd_addr + (5 - i)));
     }
     bte_hci_cmd.set_unk_11(value);
 
@@ -12126,14 +11961,10 @@ pub unsafe fn btsnd_hcic_accept_conn(packet: usize, bd_addr: usize, value: u8) {
 /// high - the body is the same literal sequence as [`btsnd_hcic_accept_conn`].
 pub unsafe fn btsnd_hcic_reject_conn(packet: usize, bd_addr: usize, value: u8) {
     let bte_hci_cmd = BteHciCmd::at(packet);
-    bte_hci_cmd.set_tag(10);
-    bte_hci_cmd.set_zero(0);
     // observed: command word bytes 0x0A, 0x04.
-    bte_hci_cmd.set_opcode(0x0A);
-    bte_hci_cmd.set_unk_9(0x04);
-    bte_hci_cmd.set_param_len(7);
+    bte_hci_cmd.begin(0x040A, 7);
     for i in 0..6 {
-        crate::game::layouts::BteHciCmd::at(packet as usize).set_unk_b(i, platform::read_u8(bd_addr + (5 - i)));
+        BteHciCmd::at(packet as usize).set_unk_b(i, platform::read_u8(bd_addr + (5 - i)));
     }
     bte_hci_cmd.set_unk_11(value);
 
@@ -13034,7 +12865,7 @@ pub unsafe fn rfc_send_ua(channel: usize, value: u32) {
         let buf = packet as usize;
 
         // observed: `*(undefined2 *)(iVar3 + 4) = 9;`
-        crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16( 9);
+        BteBtHdr::at(buf as usize).set_unk_4_u16( 9);
 
         // observed: `(cVar1 == '\0') << 1 | 1U | (byte)((int)uVar5 << 2)`.
         let control = (((flag == 0) as u8) << 1)
@@ -13091,7 +12922,7 @@ pub unsafe fn rfc_send_dm(_a: u32, _b: u32, value: u32) {
     if packet != 0 {
         let buf = packet as usize;
 
-        crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16( 9);
+        BteBtHdr::at(buf as usize).set_unk_4_u16( 9);
 
         let control = (((flag == 0) as u8) << 1)
             | 1
@@ -13148,7 +12979,7 @@ pub unsafe fn rfc_send_disc(channel: usize, value: u32) {
     if packet != 0 {
         let buf = packet as usize;
 
-        crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16( 9);
+        BteBtHdr::at(buf as usize).set_unk_4_u16( 9);
 
         // observed: `(cVar1 != 0) << 1 | 1U | (byte)((int)uVar5 << 2)`.
         let control = (((flag != 0) as u8) << 1)
@@ -13211,7 +13042,7 @@ pub unsafe fn rfc_send_buf_uih(channel: u32, mode: u32, packet: u32) {
     let flag = BteRfcDlc::at(channel as usize).rf_dlc_channel_flag();
 
     // observed: `sVar2 = *(short *)(param_3 + 4); ... = sVar2 + -3;`
-    let header = crate::game::layouts::BteBtHdr::at(buf as usize).unk_4_u16();
+    let header = BteBtHdr::at(buf as usize).unk_4_u16();
     let mut offset = header.wrapping_sub(3);
     // 0x8021D128: each adjusted offset is stored back to `+4`.
     BteBtHdr::at(buf).set_unk_4_u16(offset);
@@ -13266,7 +13097,7 @@ pub unsafe fn rfc_send_buf_uih(channel: u32, mode: u32, packet: u32) {
 
     // observed: `uVar3 = *(ushort *)(param_3 + 2); ... checksum over iVar7+8`.
     let len = BteBtHdr::at(buf).unk_2();
-    let start = buf + crate::game::layouts::BteBtHdr::at(buf as usize).unk_4_u16() as usize;
+    let start = buf + BteBtHdr::at(buf as usize).unk_4_u16() as usize;
     BteBtHdr::at(buf).set_unk_2(len.wrapping_add(1));
 
     let checksum = rfc_calc_fcs(2, start + BteRfcFrame::OFFSET_UNK_8);
@@ -13312,7 +13143,7 @@ pub unsafe fn rfc_send_fcon(channel: usize, value: u32) {
     if packet != 0 {
         let buf = packet as usize;
 
-        crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
+        BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
         // observed: `(char)(...) >> 7 & 2U | 0xa1`
         BteBtHdr::at(buf).set_unk_14(0xA1 | if value != 0 { 0x02 } else { 0 });
         BteBtHdr::at(buf).set_unk_15(1);
@@ -13348,7 +13179,7 @@ pub unsafe fn rfc_send_fcoff(channel: usize, value: u32) {
     if packet != 0 {
         let buf = packet as usize;
 
-        crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
+        BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
         BteBtHdr::at(buf).set_unk_14(0x61 | if value != 0 { 0x02 } else { 0 });
         BteBtHdr::at(buf).set_unk_15(1);
         BteBtHdr::at(buf).set_unk_2(2);
@@ -13407,7 +13238,7 @@ pub unsafe fn rfc_send_msc(_channel: u32, _arg2: u32, flag: u32, src: usize) {
     if packet != 0 {
         let buf = packet as usize;
 
-        crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
+        BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
         BteBtHdr::at(buf).set_unk_14(0xE1 | if flag != 0 { 0x02 } else { 0 });
 
         // observed: `iVar4 = 2 - ((int)-(uint)bVar2 >> 0x1f);` -> 3 when the
@@ -13479,7 +13310,7 @@ pub unsafe fn rfc_send_rls(channel: usize, mode: u8, flag: u32, extra: u8) {
     if packet != 0 {
         let buf = packet as usize;
 
-        crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
+        BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
         BteBtHdr::at(buf).set_unk_14(0x51 | if flag != 0 { 0x02 } else { 0 });
         BteBtHdr::at(buf).set_unk_15(5);
         BteBtHdr::at(buf).set_unk_16((mode << 2) | 3);
@@ -13531,7 +13362,7 @@ pub unsafe fn rfc_send_rpn(_channel: u32, _arg2: u32, flag: u32, src: usize, tra
     if packet != 0 {
         let buf = packet as usize;
 
-        crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
+        BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
         BteBtHdr::at(buf).set_unk_14(0x91 | if flag != 0 { 0x02 } else { 0 });
 
         if src == 0 {
@@ -14485,7 +14316,7 @@ pub unsafe fn sdp_snd_service_search_req(ccb: u32, length: u32, data: u32) {
     }
 
     let buffer = packet as usize;
-    crate::game::layouts::BteBtHdr::at(buffer as usize).set_unk_4_u16(9);
+    BteBtHdr::at(buffer as usize).set_unk_4_u16(9);
     BteBtHdr::at(buffer).set_unk_11(2);
 
     let transaction = BteSdpCcb::at(this).ccb_transaction();
@@ -14603,7 +14434,7 @@ pub unsafe fn sdp_disc_server_rsp(ccb: u32, packet: u32) {
 
     platform::call1(TIMER_CANCEL, (this + SDP_CCB_TIMER) as u32);
 
-    let header = buffer + crate::game::layouts::BteBtHdr::at(buffer as usize).unk_4_u16() as usize;
+    let header = buffer + BteBtHdr::at(buffer as usize).unk_4_u16() as usize;
     let pdu_type = crate::game::layouts::RecSdpDiscServerRspHeader::at(header as usize).unk_8();
     let length = BteBtHdr::at(buffer).unk_2().wrapping_sub(1);
     BteBtHdr::at(buffer).set_unk_2(length);
@@ -14673,7 +14504,7 @@ pub unsafe fn process_service_search_rsp(ccb: u32, packet: u32) {
     let mut source = buffer + BteBtHdr::OFFSET_UNK_8;
 
     let mut index = BteSdpCcb::at(this).ccb_handle_count();
-    let added = (crate::game::layouts::BteBtHdr::at(buffer as usize).unk_6_u8() as u16) * 0x100
+    let added = (BteBtHdr::at(buffer as usize).unk_6_u8() as u16) * 0x100
         + BteBtHdr::at(buffer).unk_7() as u16;
     let total = index.wrapping_add(added);
     BteSdpCcb::at(this).set_ccb_handle_count(total);
@@ -14750,7 +14581,7 @@ pub unsafe fn process_service_attr_rsp(ccb: u32, pdu: u32) {
     let mut has_continuation = false;
 
     if buffer != 0 {
-        let fragment = (crate::game::layouts::BteBtHdr::at(buffer as usize).unk_4_u8() as u32) * 0x100
+        let fragment = (BteBtHdr::at(buffer as usize).unk_4_u8() as u32) * 0x100
             + BteBtHdr::at(buffer).unk_5() as u32;
         let accumulated = BteSdpCcb::at(this).ccb_rx_len() as u32;
 
@@ -14803,7 +14634,7 @@ pub unsafe fn process_service_attr_rsp(ccb: u32, pdu: u32) {
         }
 
         let out = packet as usize;
-        crate::game::layouts::BteBtHdr::at(out as usize).set_unk_4_u16( 9);
+        BteBtHdr::at(out as usize).set_unk_4_u16( 9);
         BteBtHdr::at(out).set_unk_11(4);
 
         let transaction = BteSdpCcb::at(this).ccb_transaction();
@@ -14898,7 +14729,7 @@ pub unsafe fn process_service_search_attr_rsp(ccb: u32, pdu: u32) {
     let mut has_data = false;
 
     if buffer != 0 {
-        let fragment = (crate::game::layouts::BteBtHdr::at(buffer as usize).unk_4_u8() as u32)
+        let fragment = (BteBtHdr::at(buffer as usize).unk_4_u8() as u32)
             * 0x100
             + BteBtHdr::at(buffer).unk_5() as u32;
         let accumulated = BteSdpCcb::at(this).ccb_rx_len() as u32;
@@ -14934,7 +14765,7 @@ pub unsafe fn process_service_search_attr_rsp(ccb: u32, pdu: u32) {
         }
 
         let out = packet as usize;
-        crate::game::layouts::BteBtHdr::at(out as usize).set_unk_4_u16(9);
+        BteBtHdr::at(out as usize).set_unk_4_u16(9);
         BteBtHdr::at(out).set_unk_11(6);
 
         let transaction = BteSdpCcb::at(this).ccb_transaction();
@@ -15914,7 +15745,7 @@ pub unsafe fn sdp_server_handle_client_req(ccb: u32, packet: u32) {
     let this = ccb as usize;
     let buffer = packet as usize;
 
-    let header = buffer + crate::game::layouts::BteBtHdr::at(buffer as usize).unk_4_u16() as usize;
+    let header = buffer + BteBtHdr::at(buffer as usize).unk_4_u16() as usize;
     let end = (header + 8) + BteBtHdr::at(buffer).unk_2() as usize;
 
     platform::call3(TIMER_ARM, (this + SDP_CCB_TIMER) as u32, 5, 0x1E);
@@ -16204,16 +16035,12 @@ const S_BTM_INQ_DB_READ: u32 = 0x8034_8A24;
 pub unsafe fn btsnd_hcic_reject_esco_conn(buf: usize, bd_addr: usize, timeout: u8) {
     let bte_hci_cmd = BteHciCmd::at(buf);
     // observed: tag 10, zero, opcode 0x042A, parameter length 7.
-    bte_hci_cmd.set_tag(10);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x2A);
-    bte_hci_cmd.set_unk_9(0x04);
-    bte_hci_cmd.set_param_len(7);
+    bte_hci_cmd.begin(0x042A, 7);
 
     // observed: `param_2[5]` .. `param_2[0]` stored at +0x0B .. +0x10.
     let mut i = 0;
     while i < 6 {
-        crate::game::layouts::BteHciCmd::at(buf as usize).set_unk_b(i, platform::read_u8(bd_addr + 5 - i));
+        BteHciCmd::at(buf as usize).set_unk_b(i, platform::read_u8(bd_addr + 5 - i));
         i += 1;
     }
     bte_hci_cmd.set_unk_11(timeout);
@@ -16254,11 +16081,7 @@ pub unsafe fn btsnd_hcic_hold_mode(buf: usize, first: u32, second: u32, third: u
     }
 
     // observed: tag 9, zero, opcode 0x0801, parameter length 6.
-    BteHciCmd::at(packet).set_tag(9);
-    BteHciCmd::at(packet).set_zero(0);
-    BteHciCmd::at(packet).set_opcode(0x01);
-    BteHciCmd::at(packet).set_unk_9(0x08);
-    BteHciCmd::at(packet).set_param_len(6);
+    BteHciCmd::at(packet).begin(0x0801, 6);
     BteHciCmd::at(packet).set_params(first as u8);
     BteHciCmd::at(packet).set_unk_c((first >> 8) as u8);
     BteHciCmd::at(packet).set_unk_d(second as u8);
@@ -16303,11 +16126,7 @@ pub unsafe fn btsnd_hcic_exit_sniff_mode(buf: usize, value: u32) -> u32 {
     }
 
     // observed: tag 5, zero, opcode 0x0804, parameter length 2.
-    BteHciCmd::at(packet).set_tag(5);
-    BteHciCmd::at(packet).set_zero(0);
-    BteHciCmd::at(packet).set_opcode(0x04);
-    BteHciCmd::at(packet).set_unk_9(0x08);
-    BteHciCmd::at(packet).set_param_len(2);
+    BteHciCmd::at(packet).begin(0x0804, 2);
     BteHciCmd::at(packet).set_params(value as u8);
     BteHciCmd::at(packet).set_unk_c((value >> 8) as u8);
 
@@ -16348,11 +16167,7 @@ pub unsafe fn btsnd_hcic_park_mode(buf: usize, first: u32, second: u32, third: u
     }
 
     // observed: tag 9, zero, opcode 0x0805, parameter length 6.
-    BteHciCmd::at(packet).set_tag(9);
-    BteHciCmd::at(packet).set_zero(0);
-    BteHciCmd::at(packet).set_opcode(0x05);
-    BteHciCmd::at(packet).set_unk_9(0x08);
-    BteHciCmd::at(packet).set_param_len(6);
+    BteHciCmd::at(packet).begin(0x0805, 6);
     BteHciCmd::at(packet).set_params(first as u8);
     BteHciCmd::at(packet).set_unk_c((first >> 8) as u8);
     BteHciCmd::at(packet).set_unk_d(second as u8);
@@ -16395,11 +16210,7 @@ pub unsafe fn btsnd_hcic_exit_park_mode(buf: usize, value: u32) -> u32 {
     }
 
     // observed: tag 5, zero, opcode 0x0806, parameter length 2.
-    BteHciCmd::at(packet).set_tag(5);
-    BteHciCmd::at(packet).set_zero(0);
-    BteHciCmd::at(packet).set_opcode(0x06);
-    BteHciCmd::at(packet).set_unk_9(0x08);
-    BteHciCmd::at(packet).set_param_len(2);
+    BteHciCmd::at(packet).begin(0x0806, 2);
     BteHciCmd::at(packet).set_params(value as u8);
     BteHciCmd::at(packet).set_unk_c((value >> 8) as u8);
 
@@ -16431,11 +16242,7 @@ pub unsafe fn btsnd_hcic_reset() -> bool {
     let packet = platform::call1(HEAP_ALLOC, 2) as usize;
     if packet != 0 {
         // observed: tag 3, zero, opcode 0x0C03, parameter length 0.
-        BteHciCmd::at(packet).set_tag(3);
-        BteHciCmd::at(packet).set_zero(0);
-        BteHciCmd::at(packet).set_opcode(0x03);
-        BteHciCmd::at(packet).set_unk_9(0x0C);
-        BteHciCmd::at(packet).set_param_len(0);
+    BteHciCmd::at(packet).begin(0x0C03, 0);
         platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet as u32));
     }
     packet != 0
@@ -16465,11 +16272,7 @@ pub unsafe fn btsnd_hcic_write_pin_type(value: u8) -> bool {
     let packet = platform::call1(HEAP_ALLOC, 2) as usize;
     if packet != 0 {
         // observed: tag 4, zero, opcode 0x0C0A, parameter length 1.
-        BteHciCmd::at(packet).set_tag(4);
-        BteHciCmd::at(packet).set_zero(0);
-        BteHciCmd::at(packet).set_opcode(0x0A);
-        BteHciCmd::at(packet).set_unk_9(0x0C);
-        BteHciCmd::at(packet).set_param_len(1);
+    BteHciCmd::at(packet).begin(0x0C0A, 1);
         BteHciCmd::at(packet).set_params(value);
         platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet as u32));
     }
@@ -16503,15 +16306,11 @@ pub unsafe fn btsnd_hcic_write_pin_type(value: u8) -> bool {
 pub unsafe fn btsnd_hcic_read_stored_key(buf: usize, bd_addr: usize, last: u8) {
     let bte_hci_cmd = BteHciCmd::at(buf);
     // observed: tag 10, zero, opcode 0x0C0D, parameter length 7.
-    bte_hci_cmd.set_tag(10);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x0D);
-    bte_hci_cmd.set_unk_9(0x0C);
-    bte_hci_cmd.set_param_len(7);
+    bte_hci_cmd.begin(0x0C0D, 7);
 
     let mut i = 0;
     while i < 6 {
-        crate::game::layouts::BteHciCmd::at(buf as usize).set_unk_b(i, platform::read_u8(bd_addr + 5 - i));
+        BteHciCmd::at(buf as usize).set_unk_b(i, platform::read_u8(bd_addr + 5 - i));
         i += 1;
     }
     bte_hci_cmd.set_unk_11(last);
@@ -22120,8 +21919,7 @@ pub unsafe fn btu_hcif_command_complete_evt(event: u32, len: u32) {
     if opcode != 0x0C03 && opcode != 0x0C35 && opcode != 0 {
         let queued = platform::call1(QUEUE_POP, HCI_QUEUE_OUT as u32) as usize;
         if queued != 0 {
-            let queued_opcode = crate::game::layouts::BteBtHdr::at(queued as usize).unk_8_u8() as u32
-                | (BteBtHdr::at(queued).unk_9() as u32) << 8;
+            let queued_opcode = BteHciCmd::at(queued).wire_opcode(0);
 
             if opcode == 0xFC4C && queued_opcode != 0xFC4C {
                 platform::call2(QUEUE_PUSH_HEAD, HCI_QUEUE_OUT as u32, queued as u32);
@@ -22189,11 +21987,10 @@ pub unsafe fn btu_hcif_command_status_evt(packet: u32) {
         queued = platform::call1(QUEUE_POP, HCI_QUEUE_OUT as u32) as usize;
         if queued != 0 {
             // observed: iVar4 = buffer + *(u16 *)(buffer + 4); payload = iVar4 + 10
-            let entry = queued + crate::game::layouts::RecBtuHcifCommandStatusEvtQueued::at(queued as usize).unk_4() as usize;
-            payload = (entry + BteHciCmd::OFFSET_PARAM_LEN) as u32;
+            let offset = BteBtHdr::at(queued).unk_4_u16();
+            payload = (queued + offset as usize + BteHciCmd::OFFSET_PARAM_LEN) as u32;
 
-            let queued_opcode = BteHciCmd::at(entry).opcode() as u32
-                | (BteHciCmd::at(entry).unk_9() as u32) << 8;
+            let queued_opcode = BteHciCmd::at(queued).wire_opcode(offset);
             if queued_opcode != opcode {
                 payload = 0;
                 platform::call4(
@@ -22393,9 +22190,9 @@ pub unsafe fn btu_hcif_cmd_timeout() {
         platform::call3(TIMER_ARM, HCI_RETRY_TIMER as u32, 0x3C, 8);
     }
 
-    let entry = queued
-        + crate::game::layouts::RecBtuHcifCmdTimeoutQueued::at(queued as usize).unk_4() as usize;
-    let opcode = BteHciCmd::at(entry).opcode() as u32 | (BteHciCmd::at(entry).unk_9() as u32) << 8;
+    let offset = BteBtHdr::at(queued).unk_4_u16();
+    let entry = queued + offset as usize;
+    let opcode = BteHciCmd::at(queued).wire_opcode(offset);
 
     platform::call3(LOG_2, 0x0007_0001, MSG_HCI_CMD_TIMEOUT as u32, opcode);
 
@@ -22510,15 +22307,11 @@ pub unsafe fn btsnd_hcic_link_key_neg_reply(bd_addr: u32) -> bool {
     }
 
     let buf = packet as usize;
-    BteHciCmd::at(buf).set_tag(9);
-    BteHciCmd::at(buf).set_zero(0);
-    BteHciCmd::at(buf).set_opcode(0x0C);
-    BteHciCmd::at(buf).set_unk_9(0x04);
-    BteHciCmd::at(buf).set_param_len(6);
+    BteHciCmd::at(buf).begin(0x040C, 6);
 
     let mut index = 0usize;
     while index < 6 {
-        crate::game::layouts::BteHciCmd::at(buf as usize).set_unk_b(index,
+        BteHciCmd::at(buf as usize).set_unk_b(index,
             platform::read_u8(bd_addr as usize + 5 - index),
         );
         index += 1;
@@ -23242,7 +23035,7 @@ pub unsafe fn l2cap_link_chk_pkt_end() -> u32 {
         return 1;
     }
 
-    let payload = packet + crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16() as usize;
+    let payload = packet + BteBtHdr::at(packet as usize).unk_4_u16() as usize;
     let total = BteBtHdr::at(packet).unk_2() as i32;
     let needed = crate::game::layouts::RecL2capLinkChkPktEndPayload::at(payload as usize).unk_c() as i32
         + (crate::game::layouts::RecL2capLinkChkPktEndPayload::at(payload as usize).unk_d() as i32) * 0x100;
@@ -23362,7 +23155,7 @@ unsafe fn close_channels_in_state_two() {
 /// high - every branch and both stores are literal; the handle mask `0xFFF` is
 /// observed in the export.
 pub unsafe fn l2c_link_segments_xmitted(packet: usize) {
-    let payload = packet + crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16() as usize;
+    let payload = packet + BteBtHdr::at(packet as usize).unk_4_u16() as usize;
     let handle = (crate::game::layouts::RecL2cLinkSegmentsXmittedPayload::at(payload as usize).unk_8() as u32
         | ((crate::game::layouts::RecL2cLinkSegmentsXmittedPayload::at(payload as usize).unk_9() as u32) << 8))
         & 0xFFF;
@@ -23880,7 +23673,7 @@ pub unsafe fn port_time_out_close_mux(dlc: u32) {
 /// finished) is restored from the finisher's own signature.
 pub unsafe fn rfc_send_test(channel: u32, value: i32, packet: usize) {
     let bte_bt_hdr = BteBtHdr::at(packet);
-    let mut header = crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16();
+    let mut header = BteBtHdr::at(packet as usize).unk_4_u16();
 
     if header < 0x10 {
         let length = bte_bt_hdr.unk_2();
@@ -23894,11 +23687,11 @@ pub unsafe fn rfc_send_test(channel: u32, value: i32, packet: usize) {
             copied += 1;
         }
         header = 0x10;
-        crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16( header);
+        BteBtHdr::at(packet as usize).set_unk_4_u16( header);
     }
 
     let adjusted = header.wrapping_sub(2);
-    crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16( adjusted);
+    BteBtHdr::at(packet as usize).set_unk_4_u16( adjusted);
     let cursor = packet + adjusted as usize;
 
     // observed: `((byte)(-value >> 0x18) | (byte)(value >> 0x18)) >> 7 & 2`.
@@ -24336,7 +24129,7 @@ pub unsafe fn sdpu_build_n_send_error(ccb: usize, transaction: u16, info: u32, m
     }
 
     // observed: `*(undefined2 *)(iVar3 + 4) = 9;`
-    crate::game::layouts::BteBtHdr::at(buffer as usize).set_unk_4_u16( 9);
+    BteBtHdr::at(buffer as usize).set_unk_4_u16( 9);
     // observed: PDU id 1 = ErrorResponse.
     BteBtHdr::at(buffer).set_unk_11(1);
     BteBtHdr::at(buffer).set_unk_12((transaction >> 8) as u8);
@@ -24354,7 +24147,7 @@ pub unsafe fn sdpu_build_n_send_error(ccb: usize, transaction: u16, info: u32, m
     if message != 0 {
         let mut i = 0usize;
         while (i as i32) < platform::call1(STRING_LEN, message as u32) as i32 {
-            crate::game::layouts::BteBtHdr::at(buffer as usize).set_unk_18_u8(i, crate::game::layouts::RecSdpuBuildNSendErrorMessage::at(message as usize).unk_0(i));
+            BteBtHdr::at(buffer as usize).set_unk_18_u8(i, crate::game::layouts::RecSdpuBuildNSendErrorMessage::at(message as usize).unk_0(i));
             i += 1;
         }
         length = i;
@@ -29899,8 +29692,8 @@ pub unsafe fn hidh_l2cif_data_ind(cid: u32, packet: u32) {
     }
 
     let base = packet as usize;
-    let offset = crate::game::layouts::BteBtHdr::at(base as usize).unk_4_u16() as usize;
-    let report = crate::game::layouts::BteBtHdr::at(base as usize).unk_8_u8_u8_arr(offset);
+    let offset = BteBtHdr::at(base as usize).unk_4_u16() as usize;
+    let report = BteBtHdr::at(base as usize).unk_8_u8_u8_arr(offset);
     let kind = report >> 4;
     let sub = (report & 0x0F) as u32;
 
@@ -29908,7 +29701,7 @@ pub unsafe fn hidh_l2cif_data_ind(cid: u32, packet: u32) {
     // before the payload is handed on.
     let length = BteBtHdr::at(base).unk_2().wrapping_sub(1);
     BteBtHdr::at(base).set_unk_2(length);
-    crate::game::layouts::BteBtHdr::at(base as usize).set_unk_4_u16( crate::game::layouts::BteBtHdr::at(base as usize).unk_4_u16().wrapping_add(1));
+    BteBtHdr::at(base as usize).set_unk_4_u16( BteBtHdr::at(base as usize).unk_4_u16().wrapping_add(1));
 
     let interrupt = BteHhDevCb::at(record).intr_cid() as u32 == cid;
     let owner = platform::read_u32(HID_OWNER_CALLBACK) as usize;
@@ -35004,20 +34797,28 @@ pub unsafe fn btsnd_hcic_per_inq_mode(
     }
 
     // observed: total length 12 = 3 header + 9 parameters, opcode 0x0403.
-    BteHciCmd::at(packet).set_tag(0x0C);
-    BteHciCmd::at(packet).set_zero(0);
-    BteHciCmd::at(packet).set_opcode(0x03);
-    BteHciCmd::at(packet).set_unk_9(0x04);
-    BteHciCmd::at(packet).set_param_len(9);
-    BteHciCmd::at(packet).set_params(max_period as u8);
-    BteHciCmd::at(packet).set_unk_c((max_period >> 8) as u8);
-    BteHciCmd::at(packet).set_unk_d(min_period as u8);
-    BteHciCmd::at(packet).set_unk_e((min_period >> 8) as u8);
-    BteHciCmd::at(packet).set_unk_f(crate::game::layouts::RecBtsndHcicPerInqModeLap::at(lap as usize).unk_2());
-    BteHciCmd::at(packet).set_unk_10(crate::game::layouts::RecBtsndHcicPerInqModeLap::at(lap as usize).unk_1());
-    BteHciCmd::at(packet).set_unk_11(platform::read_u8(lap));
-    BteHciCmd::at(packet).set_unk_12(inquiry_length);
-    BteHciCmd::at(packet).set_unk_13(num_responses);
+    // E1 samples LAP between the opcode stores. The allocator can return
+    // a buffer that overlaps the source, including through its RAM alias.
+    let cmd = BteHciCmd::at(packet);
+    let src = crate::game::layouts::RecBtsndHcicPerInqModeLap::at(lap);
+    let (total, offset, [lo, hi, count]) = BteHciCmd::preamble(0x0403, 9);
+    cmd.set_tag(total);
+    cmd.set_zero(offset);
+    let last = src.unk_2();
+    cmd.set_opcode(lo);
+    let middle = src.unk_1();
+    cmd.set_unk_9(hi);
+    let first = platform::read_u8(lap);
+    cmd.set_param_len(count);
+    cmd.set_params(max_period as u8);
+    cmd.set_unk_c((max_period >> 8) as u8);
+    cmd.set_unk_d(min_period as u8);
+    cmd.set_unk_e((min_period >> 8) as u8);
+    cmd.set_unk_f(last);
+    cmd.set_unk_10(middle);
+    cmd.set_unk_11(first);
+    cmd.set_unk_12(inquiry_length);
+    cmd.set_unk_13(num_responses);
 
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet as u32));
     true
@@ -35067,15 +34868,11 @@ pub unsafe fn btsnd_hcic_create_conn(
     }
 
     // observed: total length 16 = 3 header + 13 parameters, opcode 0x0405.
-    BteHciCmd::at(packet).set_tag(0x10);
-    BteHciCmd::at(packet).set_zero(0);
-    BteHciCmd::at(packet).set_opcode(0x05);
-    BteHciCmd::at(packet).set_unk_9(0x04);
-    BteHciCmd::at(packet).set_param_len(0x0D);
+    BteHciCmd::at(packet).begin(0x0405, 0x0D);
 
     let mut index = 0;
     while index < 6 {
-        crate::game::layouts::BteHciCmd::at(packet as usize).set_unk_b(index,
+        BteHciCmd::at(packet as usize).set_unk_b(index,
             platform::read_u8(bd_addr + 5 - index),
         );
         index += 1;
@@ -35120,22 +34917,18 @@ pub unsafe fn btsnd_hcic_link_key_req_reply(bd_addr: usize, link_key: usize) -> 
     }
 
     // observed: total length 25 = 3 header + 22 parameters, opcode 0x040B.
-    BteHciCmd::at(packet).set_tag(0x19);
-    BteHciCmd::at(packet).set_zero(0);
-    BteHciCmd::at(packet).set_opcode(0x0B);
-    BteHciCmd::at(packet).set_unk_9(0x04);
-    BteHciCmd::at(packet).set_param_len(0x16);
+    BteHciCmd::at(packet).begin(0x040B, 0x16);
 
     let mut index = 0;
     while index < 6 {
-        crate::game::layouts::BteHciCmd::at(packet as usize).set_unk_b(index,
+        BteHciCmd::at(packet as usize).set_unk_b(index,
             platform::read_u8(bd_addr + 5 - index),
         );
         index += 1;
     }
     let mut index = 0;
     while index < 16 {
-        crate::game::layouts::BteHciCmd::at(packet as usize).set_unk_11_u8(index,
+        BteHciCmd::at(packet as usize).set_unk_11_u8(index,
             platform::read_u8(link_key + 15 - index),
         );
         index += 1;
@@ -35181,15 +34974,11 @@ pub unsafe fn btsnd_hcic_pin_code_req_reply(bd_addr: usize, pin_len: i32, pin: u
     }
 
     // observed: total length 26 = 3 header + 23 parameters, opcode 0x040D.
-    BteHciCmd::at(packet).set_tag(0x1A);
-    BteHciCmd::at(packet).set_zero(0);
-    BteHciCmd::at(packet).set_opcode(0x0D);
-    BteHciCmd::at(packet).set_unk_9(0x04);
-    BteHciCmd::at(packet).set_param_len(0x17);
+    BteHciCmd::at(packet).begin(0x040D, 0x17);
 
     let mut index = 0;
     while index < 6 {
-        crate::game::layouts::BteHciCmd::at(packet as usize).set_unk_b(index,
+        BteHciCmd::at(packet as usize).set_unk_b(index,
             platform::read_u8(bd_addr + 5 - index),
         );
         index += 1;
@@ -35256,11 +35045,7 @@ pub unsafe fn btsnd_hcic_setup_esco_conn(
     }
 
     // observed: total length 20 = 3 header + 17 parameters, opcode 0x0428.
-    BteHciCmd::at(packet).set_tag(0x14);
-    BteHciCmd::at(packet).set_zero(0);
-    BteHciCmd::at(packet).set_opcode(0x28);
-    BteHciCmd::at(packet).set_unk_9(0x04);
-    BteHciCmd::at(packet).set_param_len(0x11);
+    BteHciCmd::at(packet).begin(0x0428, 0x11);
 
     BteHciCmd::at(packet).set_params(handle as u8);
     BteHciCmd::at(packet).set_unk_c((handle >> 8) as u8);
@@ -35326,15 +35111,11 @@ pub unsafe fn btsnd_hcic_accept_esco_conn(
 ) {
     let bte_hci_cmd = BteHciCmd::at(buf);
     // observed: total length 24 = 3 header + 21 parameters, opcode 0x0429.
-    bte_hci_cmd.set_tag(0x18);
-    bte_hci_cmd.set_zero(0);
-    bte_hci_cmd.set_opcode(0x29);
-    bte_hci_cmd.set_unk_9(0x04);
-    bte_hci_cmd.set_param_len(0x15);
+    bte_hci_cmd.begin(0x0429, 0x15);
 
     let mut index = 0;
     while index < 6 {
-        crate::game::layouts::BteHciCmd::at(buf as usize).set_unk_b(index,
+        BteHciCmd::at(buf as usize).set_unk_b(index,
             platform::read_u8(bd_addr + 5 - index),
         );
         index += 1;
@@ -35402,11 +35183,7 @@ pub unsafe fn btsnd_hcic_sniff_mode(
     }
 
     // observed: total length 13 = 3 header + 10 parameters, opcode 0x0803.
-    BteHciCmd::at(packet).set_tag(0x0D);
-    BteHciCmd::at(packet).set_zero(0);
-    BteHciCmd::at(packet).set_opcode(0x03);
-    BteHciCmd::at(packet).set_unk_9(0x08);
-    BteHciCmd::at(packet).set_param_len(0x0A);
+    BteHciCmd::at(packet).begin(0x0803, 0x0A);
     BteHciCmd::at(packet).set_params(first as u8);
     BteHciCmd::at(packet).set_unk_c((first >> 8) as u8);
     BteHciCmd::at(packet).set_unk_d(second as u8);
@@ -35453,15 +35230,14 @@ pub unsafe fn btsnd_hcic_sniff_mode(
 /// literal; the caller at `0x80203B7C` fixes the argument order.
 pub unsafe fn btsnd_hcic_write_stored_key(buf: usize, count: u32, bd_addr: usize, link_key: usize) {
     let bte_hci_cmd = BteHciCmd::at(buf);
-    bte_hci_cmd.set_zero(0);
-
-    // observed: `iVar5 = count * 0x16 + 4`, stored as the total length; the
-    // parameter length is its low byte minus three.
-    let total = count.wrapping_mul(0x16).wrapping_add(4);
-    bte_hci_cmd.set_tag(total as u16);
-    bte_hci_cmd.set_opcode(0x11);
-    bte_hci_cmd.set_unk_9(0x0C);
-    bte_hci_cmd.set_param_len(total.wrapping_sub(3) as u8);
+    // E1 writes the offset before the total and uses the unclamped count.
+    let length = count.wrapping_mul(0x16).wrapping_add(1) as u16;
+    let (total, offset, [lo, hi, size]) = BteHciCmd::preamble(0x0C11, length);
+    bte_hci_cmd.set_zero(offset);
+    bte_hci_cmd.set_tag(total);
+    bte_hci_cmd.set_opcode(lo);
+    bte_hci_cmd.set_unk_9(hi);
+    bte_hci_cmd.set_param_len(size);
 
     let mut remaining = count;
     if remaining > 0x0B {
@@ -36482,7 +36258,7 @@ pub unsafe fn port_data_ind(chan: usize, index: u32, packet: usize) {
             if BtePort::at(port).rf_port_eof_char() != 0
                 && BtePort::at(port).rf_port_status_mask() & 2 != 0
             {
-                let mut cursor = packet + crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16() as usize + 8;
+                let mut cursor = packet + BteBtHdr::at(packet as usize).unk_4_u16() as usize + 8;
                 let mut left = length;
                 while left != 0 {
                     if platform::read_u8(cursor) == BtePort::at(port).rf_port_eof_char() {
@@ -36520,7 +36296,7 @@ pub unsafe fn port_data_ind(chan: usize, index: u32, packet: usize) {
         platform::call3(
             callback,
             BtePort::at(port).unk_0() as u32,
-            (packet + crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16() as usize + 8) as u32,
+            (packet + BteBtHdr::at(packet as usize).unk_4_u16() as usize + 8) as u32,
             bte_bt_hdr.unk_2() as u32,
         );
         platform::call1(HEAP_FREE, packet as u32);
@@ -36651,13 +36427,13 @@ pub unsafe fn rfc_send_credit(chan: usize, index: u32, status: u8) {
         return;
     }
 
-    crate::game::layouts::BteBtHdr::at(buffer as usize).set_unk_4_u16( 9);
+    BteBtHdr::at(buffer as usize).set_unk_4_u16( 9);
     BteBtHdr::at(buffer).set_unk_11(((carrier != 0) as u8) << 1 | 1 | (index << 2) as u8);
     BteBtHdr::at(buffer).set_unk_12(0xFF);
     BteBtHdr::at(buffer).set_unk_13(1);
     BteBtHdr::at(buffer).set_unk_14(status);
 
-    let checksum = rfc_calc_fcs(2, buffer + crate::game::layouts::BteBtHdr::at(buffer as usize).unk_4_u16() as usize + 8);
+    let checksum = rfc_calc_fcs(2, buffer + BteBtHdr::at(buffer as usize).unk_4_u16() as usize + 8);
     BteBtHdr::at(buffer).set_unk_15(checksum as u8);
     BteBtHdr::at(buffer).set_unk_2(5);
 
@@ -42941,7 +42717,7 @@ pub unsafe fn l2cap_link_chk_pkt_start(packet: usize) -> usize {
     let bte_bt_hdr = BteBtHdr::at(packet);
     bte_bt_hdr.set_unk_6(0);
 
-    let header = packet + crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16() as usize;
+    let header = packet + BteBtHdr::at(packet as usize).unk_4_u16() as usize;
     let cid = crate::game::layouts::RecL2capLinkChkPktStartHeader::at(header as usize).unk_8() as u32
         | (crate::game::layouts::RecL2capLinkChkPktStartHeader::at(header as usize).unk_9() as u32) << 8;
     let fragment = crate::game::layouts::RecL2capLinkChkPktStartHeader::at(header as usize).unk_a() as u32
@@ -42970,7 +42746,7 @@ pub unsafe fn l2cap_link_chk_pkt_start(packet: usize) -> usize {
 
     result = BteL2cLcb::at(conn).buffer() as usize;
     if result != 0 {
-        let held_header = result + crate::game::layouts::BteBtHdr::at(result as usize).unk_4_u16() as usize;
+        let held_header = result + BteBtHdr::at(result as usize).unk_4_u16() as usize;
         let held_len = crate::game::layouts::RecL2capLinkChkPktStartHeldHeader::at(held_header as usize).unk_a() as u32
             | (crate::game::layouts::RecL2capLinkChkPktStartHeldHeader::at(held_header as usize).unk_b() as u32) << 8;
 
@@ -42980,11 +42756,11 @@ pub unsafe fn l2cap_link_chk_pkt_start(packet: usize) -> usize {
                 platform::call3(
                     MEMCPY,
                     (result
-                        + crate::game::layouts::BteBtHdr::at(result as usize).unk_4_u16() as usize
+                        + BteBtHdr::at(result as usize).unk_4_u16() as usize
                         + BteBtHdr::at(result).unk_2() as usize
                         + 8) as u32,
                     (packet
-                        + crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16() as usize
+                        + BteBtHdr::at(packet as usize).unk_4_u16() as usize
                         + 0x0C) as u32,
                     (bte_bt_hdr.unk_2() - 4) as u32,
                 );
@@ -43061,7 +42837,7 @@ const LOG_7: usize = 0x801F_9DB0;
 /// this one caller pair.
 pub unsafe fn l2c_rcv_acl_data(packet: usize) {
     let bte_bt_hdr = BteBtHdr::at(packet);
-    let header = packet + crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16() as usize;
+    let header = packet + BteBtHdr::at(packet as usize).unk_4_u16() as usize;
     let cid = crate::game::layouts::RecL2cRcvAclDataHeader::at(header as usize).unk_8() as u32
         | (crate::game::layouts::RecL2cRcvAclDataHeader::at(header as usize).unk_9() as u32) << 8;
 
@@ -43109,7 +42885,7 @@ pub unsafe fn l2c_rcv_acl_data(packet: usize) {
 
     let header_len = crate::game::layouts::RecL2cRcvAclDataHeader::at(header as usize).unk_a() as u32
         | (crate::game::layouts::RecL2cRcvAclDataHeader::at(header as usize).unk_b() as u32) << 8;
-    crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16( crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16().wrapping_add(4));
+    BteBtHdr::at(packet as usize).set_unk_4_u16( BteBtHdr::at(packet as usize).unk_4_u16().wrapping_add(4));
 
     let payload_cid = crate::game::layouts::RecL2cRcvAclDataHeader::at(header as usize).unk_e() as u32
         | (crate::game::layouts::RecL2cRcvAclDataHeader::at(header as usize).unk_f() as u32) << 8;
@@ -43136,9 +42912,9 @@ pub unsafe fn l2c_rcv_acl_data(packet: usize) {
         return;
     }
 
-    let offset = crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16();
+    let offset = BteBtHdr::at(packet as usize).unk_4_u16();
     bte_bt_hdr.set_unk_2((header_len - 4) as u16);
-    crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16( offset.wrapping_add(4));
+    BteBtHdr::at(packet as usize).set_unk_4_u16( offset.wrapping_add(4));
 
     if payload_len != header_len - 4 {
         if platform::read_u8(L2CAP_CONTEXT) > 1 {
@@ -43173,7 +42949,7 @@ pub unsafe fn l2c_rcv_acl_data(packet: usize) {
                     | (crate::game::layouts::RecL2cRcvAclDataHeader::at(header as usize).unk_11() as u32) << 8,
             );
         }
-        crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16( crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16().wrapping_add(2));
+        BteBtHdr::at(packet as usize).set_unk_4_u16( BteBtHdr::at(packet as usize).unk_4_u16().wrapping_add(2));
         bte_bt_hdr.set_unk_2(bte_bt_hdr.unk_2().wrapping_sub(2));
         platform::call1(HEAP_FREE, packet as u32);
     } else if ccb == 0 {
@@ -43370,18 +43146,18 @@ pub unsafe fn l2cu_send_peer_config_rej(ccb: usize, data: usize, len: u32, reaso
     let owner = bte_l2c_ccb.ccb_owner() as usize;
     let handle = BteL2cLcb::at(owner).handle();
 
-    crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16(0);
-    crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_8_u8(handle as u8);
+    BteBtHdr::at(buf as usize).set_unk_4_u16(0);
+    BteBtHdr::at(buf as usize).set_unk_8_u8(handle as u8);
     BteBtHdr::at(buf).set_unk_9((handle >> 8) as u8 | 0x20);
-    crate::game::layouts::BteBtHdr::at(buf as usize)
+    BteBtHdr::at(buf as usize)
         .set_unk_c_u16((reason.wrapping_add(10) as u16).swap_bytes());
     BteBtHdr::at(buf).set_unk_e(1);
     BteBtHdr::at(buf).set_unk_f(0);
     BteBtHdr::at(buf).set_unk_10(5);
     BteBtHdr::at(buf).set_unk_11(bte_l2c_ccb.ident2());
-    crate::game::layouts::BteBtHdr::at(buf as usize)
+    BteBtHdr::at(buf as usize)
         .set_unk_12_u16((reason.wrapping_add(6) as u16).swap_bytes());
-    crate::game::layouts::BteBtHdr::at(buf as usize)
+    BteBtHdr::at(buf as usize)
         .set_unk_14_u16(bte_l2c_ccb.remote_cid().swap_bytes());
     BteBtHdr::at(buf).set_unk_16(0);
     BteBtHdr::at(buf).set_unk_17(0);
@@ -43410,7 +43186,7 @@ pub unsafe fn l2cu_send_peer_config_rej(ccb: usize, data: usize, len: u32, reaso
     }
 
     let copied = dst - (buf + BteBtHdr::OFFSET_UNK_A) - 2;
-    crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_a_u16((copied as u16).swap_bytes());
+    BteBtHdr::at(buf as usize).set_unk_a_u16((copied as u16).swap_bytes());
     BteBtHdr::at(buf).set_unk_2((copied as u16).wrapping_add(4));
 
     platform::call3(
@@ -43902,7 +43678,7 @@ pub unsafe fn rfc_send_pn(
     }
 
     let buf = packet as usize;
-    crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
+    BteBtHdr::at(buf as usize).set_unk_4_u16( 0x0C);
     BteBtHdr::at(buf).set_unk_14(0x81 | if flag != 0 { 0x02 } else { 0 });
     BteBtHdr::at(buf).set_unk_15(0x11);
     BteBtHdr::at(buf).set_unk_16(dlci as u8);
@@ -43919,7 +43695,7 @@ pub unsafe fn rfc_send_pn(
     // 0x8021D324: the MTU goes out low byte first.
     platform::write_u8(buf + 0x1A, mtu as u8);
     platform::write_u8(buf + 0x1B, (mtu >> 8) as u8);
-    crate::game::layouts::BteBtHdr::at(buf as usize).set_unk_1c_u8( 0);
+    BteBtHdr::at(buf as usize).set_unk_1c_u8( 0);
     BteBtHdr::at(buf).set_unk_1d(credit);
     BteBtHdr::at(buf).set_unk_2(10);
 
@@ -43960,7 +43736,7 @@ pub unsafe fn rfc_parse_data(mcb: usize, out: usize, packet: usize) -> u32 {
     let bte_bt_hdr = BteBtHdr::at(packet);
     let bte_rfc_frame = BteRfcFrame::at(out);
     let bte_rfc_mcb = BteRfcMcb::at(mcb);
-    let body = packet + crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16() as usize;
+    let body = packet + BteBtHdr::at(packet as usize).unk_4_u16() as usize;
     let start = body + 8;
 
     if bte_bt_hdr.unk_2() < 3 {
@@ -43979,7 +43755,9 @@ pub unsafe fn rfc_parse_data(mcb: usize, out: usize, packet: usize) -> u32 {
     bte_rfc_frame.set_unk_2((address & 2) >> 1);
 
     let mut cursor = start + 1;
-    let mut dlci = address >> 2;
+    // The output frame can overlap the receive buffer. E1 reuses the
+    // original extension bit but reloads the byte for the DLCI.
+    let mut dlci = platform::read_u8(start) >> 2;
     bte_rfc_frame.set_unk_0(dlci);
     if address & 1 == 0 {
         let low = platform::read_u8(cursor);
@@ -43990,7 +43768,7 @@ pub unsafe fn rfc_parse_data(mcb: usize, out: usize, packet: usize) -> u32 {
 
     let control = platform::read_u8(cursor);
     bte_rfc_frame.set_unk_1(control & 0xEF);
-    bte_rfc_frame.set_unk_4((control & 0x10) >> 4);
+    bte_rfc_frame.set_unk_4((platform::read_u8(cursor) & 0x10) >> 4);
 
     let length_lo = crate::game::layouts::RecRfcParseDataCursor::at(cursor as usize).unk_1();
     let mut next = cursor + 2;
@@ -44004,8 +43782,8 @@ pub unsafe fn rfc_parse_data(mcb: usize, out: usize, packet: usize) -> u32 {
     let extra_bytes = (if address & 1 == 0 { 1u16 } else { 0 })
         + (if length_lo & 1 == 0 { 1u16 } else { 0 });
     bte_bt_hdr.set_unk_2(bte_bt_hdr.unk_2().wrapping_sub(extra_bytes + 4));
-    crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16(
-        crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16().wrapping_add(extra_bytes + 3),
+    BteBtHdr::at(packet as usize).set_unk_4_u16(
+        BteBtHdr::at(packet as usize).unk_4_u16().wrapping_add(extra_bytes + 3),
     );
 
     if bte_rfc_mcb.rf_dlc_peer_mode() == 2
@@ -44016,7 +43794,7 @@ pub unsafe fn rfc_parse_data(mcb: usize, out: usize, packet: usize) -> u32 {
         bte_rfc_frame.set_unk_5(platform::read_u8(next));
         next += 1;
         bte_bt_hdr.set_unk_2(bte_bt_hdr.unk_2().wrapping_sub(1));
-        crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16( crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16().wrapping_add(1));
+        BteBtHdr::at(packet as usize).set_unk_4_u16( BteBtHdr::at(packet as usize).unk_4_u16().wrapping_add(1));
     } else {
         bte_rfc_frame.set_unk_5(0);
     }
@@ -44856,7 +44634,7 @@ pub unsafe fn process_service_search(ccb: usize, transaction: u16, request_size:
         return;
     }
 
-    crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16( 9);
+    BteBtHdr::at(packet as usize).set_unk_4_u16( 9);
     BteBtHdr::at(packet).set_unk_11(3);
     BteBtHdr::at(packet).set_unk_12((transaction >> 8) as u8);
     BteBtHdr::at(packet).set_unk_13(transaction as u8);
@@ -45026,7 +44804,7 @@ pub unsafe fn process_service_attr_req(
         return;
     }
 
-    crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16( 9);
+    BteBtHdr::at(packet as usize).set_unk_4_u16( 9);
     BteBtHdr::at(packet).set_unk_11(5);
     BteBtHdr::at(packet).set_unk_12((transaction >> 8) as u8);
     BteBtHdr::at(packet).set_unk_13(transaction as u8);
@@ -48953,7 +48731,7 @@ pub unsafe fn hidh_conn_snd_data(
             if packet == 0 {
                 return 3;
             }
-            crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16( 9);
+            BteBtHdr::at(packet as usize).set_unk_4_u16( 9);
             split = false;
             remaining = 0;
             restart = false;
@@ -48965,14 +48743,14 @@ pub unsafe fn hidh_conn_snd_data(
                 if packet == 0 {
                     return 3;
                 }
-                crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16( 9);
+                BteBtHdr::at(packet as usize).set_unk_4_u16( 9);
                 split = true;
                 remaining = bte_bt_hdr.unk_2() as u32;
                 chunk = limit.wrapping_sub(1);
             } else {
                 split = false;
-                let offset = crate::game::layouts::BteBtHdr::at(buffer as usize).unk_4_u16();
-                crate::game::layouts::BteBtHdr::at(buffer as usize).set_unk_4_u16( offset.wrapping_sub(1));
+                let offset = BteBtHdr::at(buffer as usize).unk_4_u16();
+                BteBtHdr::at(buffer as usize).set_unk_4_u16( offset.wrapping_sub(1));
                 chunk = remaining;
                 packet = buffer as usize;
             }
@@ -48980,7 +48758,7 @@ pub unsafe fn hidh_conn_snd_data(
 
         // observed: `iVar7 = iVar6 + *(ushort *)(iVar6 + 4)`; the type byte then
         // lands at `+8` of that cursor and the payload starts one byte later.
-        let cursor = packet + crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16() as usize;
+        let cursor = packet + BteBtHdr::at(packet as usize).unk_4_u16() as usize;
         crate::game::layouts::RecHidhConnSndDataCursor::at(cursor as usize).set_unk_8( ((kind << 4) as u8) | (flags as u8 & 0x0F));
         let payload = cursor + 9;
 
@@ -48996,12 +48774,12 @@ pub unsafe fn hidh_conn_snd_data(
                 MEMCPY,
                 payload as u32,
                 (buffer as usize
-                    + crate::game::layouts::BteBtHdr::at(buffer as usize).unk_4_u16() as usize
+                    + BteBtHdr::at(buffer as usize).unk_4_u16() as usize
                     + 8) as u32,
                 chunk,
             );
-            crate::game::layouts::BteBtHdr::at(buffer as usize).set_unk_4_u16(
-                crate::game::layouts::BteBtHdr::at(buffer as usize).unk_4_u16().wrapping_add(amount),
+            BteBtHdr::at(buffer as usize).set_unk_4_u16(
+                BteBtHdr::at(buffer as usize).unk_4_u16().wrapping_add(amount),
             );
             bte_bt_hdr.set_unk_2(bte_bt_hdr.unk_2().wrapping_sub(amount));
         } else if tail == 1 {
@@ -49709,7 +49487,7 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                     bte_bt_hdr.set_unk_6(grant);
                     bte_port.set_rf_port_tx_credit(bte_port.rf_port_credit_max_rx());
                 } else {
-                    crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_6_u8( 0);
+                    BteBtHdr::at(packet as usize).set_unk_6_u8( 0);
                     bte_bt_hdr.set_unk_7(0);
                 }
 
@@ -50276,7 +50054,7 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
     let params = ctx + RF_CTX_PARAMS;
 
     let length = bte_bt_hdr.unk_2();
-    let start = packet + crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16() as usize;
+    let start = packet + BteBtHdr::at(packet as usize).unk_4_u16() as usize;
 
     // observed: `DAT_803d542b = *(byte *)(iVar6 + 8) & 1;` and the two
     // neighbouring fields of the same address byte.
@@ -50386,8 +50164,8 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
                     crate::game::layouts::BteRfcParams::at(params as usize).set_unk_4_u16(
                         payload_len,
                     );
-                    crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16(
-                        crate::game::layouts::BteBtHdr::at(packet as usize).unk_4_u16().wrapping_add(2),
+                    BteBtHdr::at(packet as usize).set_unk_4_u16(
+                        BteBtHdr::at(packet as usize).unk_4_u16().wrapping_add(2),
                     );
                     bte_bt_hdr.set_unk_2(bte_bt_hdr.unk_2().wrapping_sub(2));
                     if cr != 0 {
@@ -50502,7 +50280,7 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
     if cr != 0 {
         let response = platform::call1(HEAP_ALLOC, HCI_ALLOC_CLASS) as usize;
         if response != 0 {
-            crate::game::layouts::BteBtHdr::at(response as usize).set_unk_4_u16( 0x0C);
+            BteBtHdr::at(response as usize).set_unk_4_u16( 0x0C);
             BteBtHdr::at(response).set_unk_14(0x11);
             BteBtHdr::at(response).set_unk_15(3);
             BteBtHdr::at(response).set_unk_16(BteRfcContext::at(ctx).rf_ctx_control()
@@ -50727,7 +50505,7 @@ pub unsafe fn process_service_search_attr_req(
         return;
     }
 
-    crate::game::layouts::BteBtHdr::at(packet as usize).set_unk_4_u16( 9);
+    BteBtHdr::at(packet as usize).set_unk_4_u16( 9);
     BteBtHdr::at(packet).set_unk_11(7);
     BteBtHdr::at(packet).set_unk_12((transaction >> 8) as u8);
     BteBtHdr::at(packet).set_unk_13(transaction as u8);

@@ -110,6 +110,7 @@ mod wud;
 mod wud_events;
 
 pub use bt_access::records::runtime as btm;
+pub use bt_commands::packet::runtime as bt_packet;
 pub use bt_devices::host::{hid_application, hid_control};
 pub use bt_host::native::acl_link;
 pub use bt_reports::native::hid_transport;
