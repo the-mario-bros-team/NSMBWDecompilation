@@ -28,7 +28,7 @@ pub(super) fn advance<const IDX: usize, const TARGET: u32>(
     branch(c, i.cmp(&16), i < 16, TARGET, 12)
 }
 pub(super) fn first_free(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let busy = byte(m, HID + 40)?;
+    let busy = host::used(m, HID + 16)?;
     c.gpr[4] = HID;
     c.gpr[29] = 0;
     c.ctr = 16;
@@ -38,7 +38,7 @@ pub(super) fn first_free(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 pub(super) fn free(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[4].wrapping_add((c.gpr[29] & 255) * 32);
-    let busy = byte(m, p.wrapping_add(40))?;
+    let busy = host::used(m, p.wrapping_add(16))?;
     c.gpr[3] = p;
     c.gpr[0] = busy;
     branch(c, busy.cmp(&0), busy != 0, 0x801f_ffbc, 20)
@@ -63,26 +63,15 @@ pub(super) fn arguments(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[0] = v;
     branch(c, v.cmp(&5), v < 5, 0x8020_00cc, 36)
 }
-struct Device {
-    handle: u8,
-    attributes: u16,
-    subclass: u8,
-    application: u8,
-}
 pub(super) fn install(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[26];
-    m.ram(p, 25)?;
-    let dev = Device {
-        handle: c.gpr[27] as u8,
-        attributes: c.gpr[28] as u16,
-        subclass: c.gpr[30] as u8,
-        application: c.gpr[31] as u8,
-    };
-    m.write_u8(p + 22, dev.handle).unwrap();
-    m.write_u8(p + 24, 1).unwrap();
-    m.write_u16(p + 14, dev.attributes).unwrap();
-    m.write_u8(p + 19, dev.subclass).unwrap();
-    m.write_u8(p + 21, dev.application).unwrap();
+    host::register(
+        m,
+        c.gpr[26],
+        c.gpr[27] as u8,
+        c.gpr[28] as u16,
+        c.gpr[30] as u8,
+        c.gpr[31] as u8,
+    )?;
     c.gpr[0] = 1;
     let params = c.gpr[29] as i32;
     branch(c, params.cmp(&0), params == 0, 0x8020_0124, 32)

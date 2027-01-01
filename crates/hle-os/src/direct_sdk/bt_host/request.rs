@@ -35,10 +35,7 @@ pub(super) fn clear<const SIZE: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 pub(super) fn post_enable(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[31];
-    m.ram(p, 52)?;
-    m.write_u16(p, 0x170c).unwrap();
-    m.write_u32(p + 48, c.gpr[30]).unwrap();
-    m.write_u8(p + 8, c.gpr[29] as u8).unwrap();
+    hh::enable(m, p, c.gpr[29] as u8, c.gpr[30])?;
     c.gpr[0] = 0x170c;
     c.gpr[3] = p;
     call(c, SEND, c.pc + 24)
@@ -48,24 +45,9 @@ pub(super) fn write(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[3] = 20;
     call(c, ALLOC, c.pc + 40)
 }
-struct WriteRequest {
-    handle: u16,
-    payload: u32,
-}
 pub(super) fn post_write(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[31];
-    m.ram(p, 20)?;
-    let data = WriteRequest {
-        handle: c.gpr[29] as u16,
-        payload: c.gpr[30],
-    };
-    m.write_u16(p, 0x1708).unwrap();
-    m.write_u16(p + 6, data.handle).unwrap();
-    m.write_u8(p + 8, 10).unwrap();
-    m.write_u16(p + 12, 0).unwrap();
-    m.write_u8(p + 9, 2).unwrap();
-    m.write_u32(p + 16, data.payload).unwrap();
-    m.write_u8(p + 10, 0).unwrap();
+    hh::post_write(m, p, c.gpr[29] as u16, c.gpr[30])?;
     c.gpr[0] = 2;
     c.gpr[5] = 10;
     c.gpr[4] = 0;
@@ -77,30 +59,12 @@ pub(super) fn maintenance(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     c.gpr[3] = 28;
     call(c, ALLOC, c.pc + 28)
 }
-struct Maintenance {
-    attributes: u16,
-    subclass: u8,
-    application: u8,
-    descriptor: u32,
-}
 pub(super) fn fields(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[31];
-    m.ram(p, 20)?;
-    let data = Maintenance {
-        attributes: c.gpr[27] as u16,
-        subclass: c.gpr[28] as u8,
-        application: c.gpr[29] as u8,
-        descriptor: c.gpr[30],
-    };
-    m.write_u16(p, 0x170a).unwrap();
-    m.write_u16(p + 16, 11).unwrap();
-    m.write_u16(p + 6, 255).unwrap();
-    m.write_u16(p + 14, data.attributes).unwrap();
-    m.write_u8(p + 18, data.subclass).unwrap();
-    m.write_u8(p + 19, data.application).unwrap();
+    hh::add(m, p, c.gpr[27] as u16, c.gpr[28] as u8, c.gpr[29] as u8)?;
     c.gpr[0] = 255;
     c.gpr[5] = 8;
-    c.gpr[4] = data.descriptor;
+    c.gpr[4] = c.gpr[30];
     c.gpr[3] = p + 20;
     call(c, COPY, c.pc + 52)
 }
@@ -120,8 +84,7 @@ pub(super) fn queue(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 pub(super) fn post_queue(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[31];
-    m.ram(p, 2)?;
-    m.write_u16(p, 0x170e).unwrap();
+    hh::queue(m, p)?;
     c.gpr[0] = 0x170e;
     c.gpr[3] = p;
     call(c, SEND, c.pc + 16)

@@ -1,8 +1,10 @@
 //! E1 device manager notifications and HID host records.
+use super::bt_commands::packet::{self, hh};
 use super::transport::{enter, finish, half, leave};
 use super::wpad::call;
 use super::{branch, byte, pop, push, put, result, store, word, Cpu, Mem, Native};
 mod device;
+pub(super) mod host;
 mod links;
 mod manager;
 mod message;
@@ -11,7 +13,7 @@ mod slots;
 mod tests;
 const HIGH: u32 = 0x803d_0000;
 const DM: u32 = HIGH + 0x1814;
-const HID: u32 = HIGH + 0x1948;
+pub(super) const HID: u32 = HIGH + 0x1948;
 const ZERO: u32 = 0x8000_46b4;
 const ALLOC: u32 = 0x801f_6fb0;
 const SEND: u32 = 0x801f_a850;
@@ -181,7 +183,7 @@ fn allocate<const SIZE: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     call(c, ALLOC, c.pc + 8)
 }
 fn activity<const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[4] = byte(m, c.gpr[29].wrapping_add(21))?;
+    c.gpr[4] = host::application(m, c.gpr[29])?;
     c.gpr[5] = c.gpr[29].wrapping_add(8);
     c.gpr[3] = 23;
     call(c, TARGET, c.pc + 16)

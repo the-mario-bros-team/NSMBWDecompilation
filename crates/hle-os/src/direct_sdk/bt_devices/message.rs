@@ -8,7 +8,7 @@ pub(super) fn event(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let sp = c.gpr[1];
     m.write_u8(sp + 22, 6).unwrap();
     m.write_u8(sp + 23, 255).unwrap();
-    let code = half(m, field).unwrap();
+    let code = hh::sub_event(m, c.gpr[4]).unwrap();
     c.gpr[0] = code.into();
     c.gpr[5] = 6;
     c.gpr[31] = c.gpr[4];
@@ -25,12 +25,12 @@ pub(super) fn copy(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     call(c, COPY, c.pc + 12)
 }
 pub(super) fn available(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let id = byte(m, c.gpr[30].wrapping_add(22))?;
+    let id = host::handle(m, c.gpr[30])?;
     c.gpr[3] = id;
     branch(c, id.cmp(&255), id != 255, 0x801f_ef7c, 12)
 }
 pub(super) fn find(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[4] = half(m, c.gpr[31].wrapping_add(14))?.into();
+    c.gpr[4] = hh::attributes(m, c.gpr[31])?.into();
     c.gpr[3] = c.gpr[31].wrapping_add(8);
     c.gpr[5] = c.gpr[1].wrapping_add(8);
     call(c, 0x8020_ff70, c.pc + 16)
@@ -52,23 +52,24 @@ pub(super) fn install(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[0] = 0;
     c.gpr[3] = c.gpr[30];
     c.gpr[6] = 0;
-    c.gpr[5] = half(m, src).unwrap().into();
-    c.gpr[7] = byte(m, src + 4).unwrap();
-    c.gpr[8] = byte(m, src + 5).unwrap();
+    let dev = hh::maintenance(m, c.gpr[31]).unwrap();
+    c.gpr[5] = dev.attributes.into();
+    c.gpr[7] = dev.subclass.into();
+    c.gpr[8] = dev.application.into();
     call(c, 0x8020_0080, c.pc + 40)
 }
 pub(super) fn index(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let handle = byte(m, c.gpr[1].wrapping_add(8))?;
-    let slot = byte(m, c.gpr[30].wrapping_add(18))?;
-    put(m, HID + handle + 0x214, slot)?;
+    let slot = host::index(m, c.gpr[30])?;
+    host::bind(m, HID + handle + 0x214, slot)?;
     c.gpr[3] = HID + handle;
     c.gpr[0] = handle;
-    c.gpr[4] = slot;
+    c.gpr[4] = slot.into();
     Some(0x801f_ef88)
 }
 pub(super) fn notify(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let event = half(m, c.gpr[31].wrapping_add(16))?;
-    let target = word(m, HID + 0x224)?;
+    let event = hh::sub_event(m, c.gpr[31])?;
+    let target = host::callback(m, HID)?;
     c.gpr[5] = HID;
     c.gpr[4] = c.gpr[1].wrapping_add(16);
     c.gpr[3] = event.into();
@@ -77,14 +78,6 @@ pub(super) fn notify(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     call(c, target & !3, c.pc + 28)
 }
 
-struct Output {
-    handle: u32,
-    command: u32,
-    parameter: u32,
-    length: u16,
-    report: u32,
-    buffer: u32,
-}
 pub(super) fn write(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let src = c.gpr[4].wrapping_add(8);
     let handle = c.gpr[3].wrapping_add(22);
@@ -94,25 +87,19 @@ pub(super) fn write(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let result = c.gpr[1] + 8;
     m.write_u16(result, 0).unwrap();
     let saved = byte(m, src).unwrap();
-    let id = byte(m, handle).unwrap();
+    let id = host::handle(m, c.gpr[3]).unwrap();
     m.write_u8(result + 1, id as u8).unwrap();
-    let out = Output {
-        handle: byte(m, handle).unwrap(),
-        command: byte(m, src).unwrap(),
-        parameter: byte(m, src + 1).unwrap(),
-        length: half(m, src + 4).unwrap(),
-        report: byte(m, src + 2).unwrap(),
-        buffer: word(m, src + 8).unwrap(),
-    };
+    let out = hh::command(m, c.gpr[4]).unwrap();
+    let current = host::handle(m, c.gpr[3]).unwrap();
     c.gpr[0] = id;
     c.gpr[30] = c.gpr[4];
     c.gpr[29] = c.gpr[3];
     c.gpr[31] = saved;
-    c.gpr[3] = out.handle;
-    c.gpr[4] = out.command;
-    c.gpr[5] = out.parameter;
+    c.gpr[3] = current;
+    c.gpr[4] = out.kind.into();
+    c.gpr[5] = out.parameter.into();
     c.gpr[6] = out.length.into();
-    c.gpr[7] = out.report;
+    c.gpr[7] = out.report.into();
     c.gpr[8] = out.buffer;
     call(c, 0x8021_022c, c.pc + 80)
 }
@@ -122,17 +109,17 @@ pub(super) fn success(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     branch(c, status.cmp(&0), status == 0, 0x801f_f21c, 8)
 }
 pub(super) fn report(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[30].wrapping_add(8))?;
+    let v = hh::kind(m, c.gpr[30])?;
     c.gpr[5] = v;
     branch(c, v.cmp(&10), v == 10, 0x801f_f250, 12)
 }
 pub(super) fn subtype(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[30].wrapping_add(9))?;
+    let v = hh::parameter(m, c.gpr[30])?;
     c.gpr[0] = v;
     branch(c, v.cmp(&5), v != 5, 0x801f_f284, 12)
 }
 pub(super) fn command(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[30].wrapping_add(8))?;
+    let v = hh::kind(m, c.gpr[30])?;
     c.gpr[0] = v;
     branch(c, v.cmp(&1), v == 1, 0x801f_f2b4, 12)
 }
@@ -173,13 +160,7 @@ pub(super) fn supported(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 pub(super) fn send(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let ptr = c.gpr[3];
     let slot = c.gpr[1].wrapping_add(8);
-    m.ram(ptr, 16)?;
-    m.ram(slot, 4)?;
-    m.write_u16(ptr, c.gpr[31] as u16).unwrap();
-    m.write_u16(ptr + 6, c.gpr[28] as u16).unwrap();
-    m.write_u32(ptr + 8, c.gpr[30]).unwrap();
-    let data = word(m, slot).unwrap();
-    m.write_u32(ptr + 12, data).unwrap();
+    let data = hh::send(m, ptr, c.gpr[31] as u16, c.gpr[28] as u16, c.gpr[30], slot)?;
     c.gpr[0] = data;
     call(c, SEND, c.pc + 24)
 }

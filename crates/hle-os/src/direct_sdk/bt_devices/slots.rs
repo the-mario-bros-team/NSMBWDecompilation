@@ -15,7 +15,7 @@ pub(super) fn clear(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     call(c, ZERO, c.pc + 20)
 }
 pub(super) fn config(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[4] = byte(m, c.gpr[29].wrapping_add(8))?;
+    c.gpr[4] = hh::enable_mask(m, c.gpr[29])?;
     c.gpr[3] = c.gpr[13].wrapping_sub(0x5d60);
     call(c, 0x8021_040c, c.pc + 12)
 }
@@ -48,26 +48,39 @@ impl Slots {
             indices: std::array::from_fn(|i| (first + i as u32) as u8),
         }
     }
-    fn field(&self, i: usize) -> (u32, u8) {
-        let slot = i / 4;
-        let record = self.records.wrapping_add(slot as u32 * 32);
-        match i % 4 {
-            0 => (record.wrapping_add(44), self.state),
-            1 => (record.wrapping_add(38), self.invalid),
-            2 => (record.wrapping_add(34), self.indices[slot]),
-            _ => (self.handles.wrapping_add(0x214 + slot as u32), self.unused),
-        }
+    fn addresses(&self, slot: usize) -> [u32; 4] {
+        let p = self.records.wrapping_add(slot as u32 * 32);
+        [
+            p.wrapping_add(44),
+            p.wrapping_add(38),
+            p.wrapping_add(34),
+            self.handles.wrapping_add(0x214 + slot as u32),
+        ]
     }
     fn validate(&self, m: &Mem, fields: std::ops::Range<usize>) -> Option<()> {
         for i in fields {
-            m.ram(self.field(i).0, 1)?;
+            m.ram(self.addresses(i / 4)[i % 4], 1)?;
         }
         Some(())
     }
     fn write(&self, m: &mut Mem, fields: std::ops::Range<usize>) {
-        for i in fields {
-            let (a, v) = self.field(i);
-            m.write_u8(a, v).unwrap();
+        for slot in fields.start / 4..fields.end.div_ceil(4) {
+            let start = fields.start.saturating_sub(slot * 4);
+            let end = (fields.end - slot * 4).min(4);
+            let p = self.records.wrapping_add(16 + slot as u32 * 32);
+            if start < 3 {
+                host::initialize(
+                    m,
+                    p,
+                    start..end.min(3),
+                    self.indices[slot],
+                    self.state,
+                    self.invalid,
+                );
+            }
+            if end == 4 {
+                host::bind(m, self.addresses(slot)[3], self.unused).unwrap();
+            }
         }
     }
     fn advance(&self, c: &mut Cpu, index: u32) {
@@ -81,12 +94,12 @@ impl Slots {
 }
 pub(super) fn first(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let base = c.gpr[31].wrapping_add(0x1948);
-    let callback = word(m, c.gpr[29].wrapping_add(48))?;
+    let callback = hh::enable_callback(m, c.gpr[29])?;
     let field = c.gpr[1].wrapping_add(8);
     let slots = Slots::new(base, 0, [1, 255, 16]);
     slots.validate(m, 0..9)?;
     m.ram(field, 1)?;
-    store(m, base.wrapping_add(0x224), callback)?;
+    host::enable(m, base, callback)?;
     m.write_u8(field, 0).unwrap();
     slots.write(m, 0..9);
     c.gpr[12] = base;
@@ -124,7 +137,7 @@ pub(super) fn tail<const START: usize>(c: &mut Cpu, m: &mut Mem) -> Option<u32> 
     Some(if c.ctr == 0 { 0x801f_df94 } else { 0x801f_dee0 })
 }
 pub(super) fn notify(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let target = word(m, HID + 0x224)?;
+    let target = host::callback(m, HID)?;
     c.gpr[5] = HID;
     c.gpr[4] = c.gpr[1].wrapping_add(8);
     c.gpr[3] = 0;

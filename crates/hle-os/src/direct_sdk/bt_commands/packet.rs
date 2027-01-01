@@ -4,6 +4,7 @@ use super::{half, Mem};
 use guest_cpu::direct::with_native_state;
 use std::collections::HashMap;
 
+pub(in crate::direct_sdk) mod hh;
 pub(in crate::direct_sdk) mod l2cap;
 
 #[cfg(test)]
@@ -38,6 +39,7 @@ impl Default for Packet {
 #[derive(Default)]
 struct Slot {
     packet: Packet,
+    hid: hh::Body,
     // Name and vendor packets can be split between several copy loops.
     // This is the initialized prefix, independent of the declared length.
     used: usize,

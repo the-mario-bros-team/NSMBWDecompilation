@@ -11,6 +11,7 @@ fn main() {
         "upstream/bte/hidh_conn.c",
         "upstream/bte/l2cap.c",
         "upstream/bte/btm.c",
+        "upstream/bte/bta_hh.c",
     ];
     println!("cargo:rerun-if-changed=upstream/bte/bt_types.h");
     for source in sources {

@@ -2,13 +2,18 @@
 //! and event, src/runtime/bt.rs for L2CAP channel owners and queue fields.
 //! Each call, including the register helpers, returns to the dispatcher.
 
-use super::{bt_l2cap::native, bt_reports::native as hid, compare, store, word, Native};
+use super::{
+    bt_devices::{host, HID as HID_HOST},
+    bt_l2cap::native,
+    bt_reports::native as hid,
+    compare, store, word, Native,
+};
 use guest_cpu::Cpu;
 use guest_mem::Mem;
 
-const HID_HOST: u32 = 0x803d_1948;
 const HID_LINKS: u32 = 0x803d_4838;
-const APP_CALLBACK: u32 = 0x803d_1b6c;
+#[cfg(test)]
+const APP_CALLBACK: u32 = HID_HOST + 0x224;
 const LOAD_PENDING: u32 = 0x803d_4c42;
 const CREDITED: u32 = 0x803d_4c44;
 
@@ -68,7 +73,7 @@ fn check_slot<const FIRST: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     } else {
         cpu.gpr[29].wrapping_add((cpu.gpr[27] & 0xff) * 0x20)
     };
-    let active = u32::from(mem.ram(slot.wrapping_add(0x28), 1)?[0]);
+    let active = host::used(mem, slot.wrapping_add(16))?;
     if FIRST {
         cpu.gpr[27] = 0;
         cpu.gpr[29] = HID_HOST;
@@ -85,7 +90,7 @@ fn check_slot<const FIRST: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 }
 
 fn check_state(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let state = u32::from(mem.ram(cpu.gpr[3].wrapping_add(0x2c), 1)?[0]);
+    let state = host::state(mem, cpu.gpr[3].wrapping_add(16))?;
     cpu.gpr[0] = state;
     compare(cpu, state.cmp(&3));
     Some(if state == 3 { 0x801f_f080 } else { 0x801f_f0e0 })
@@ -110,7 +115,7 @@ impl AclRecord {
 }
 
 fn find_channel(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let handle = mem.ram(cpu.gpr[3].wrapping_add(0x26), 1)?[0];
+    let handle = host::handle(mem, cpu.gpr[3].wrapping_add(16))? as u8;
     let offset = (cpu.gpr[31] & 0xff) * 6;
     let cursor = cpu.gpr[1].wrapping_add(8 + offset);
     let record = AclRecord::at(cursor);
@@ -198,7 +203,7 @@ fn post_event(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
         load_pending: halfword(mem, LOAD_PENDING)?,
         count: cpu.gpr[31] as u8,
     };
-    let callback = word(mem, APP_CALLBACK)?;
+    let callback = host::callback(mem, HID_HOST)?;
     mem.ram(payload, 6)?;
     mem.write_u16(payload, header.credited).unwrap();
     mem.write_u16(payload + 2, header.load_pending).unwrap();

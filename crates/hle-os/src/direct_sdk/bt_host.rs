@@ -1,4 +1,6 @@
 //! E1 HID API requests, host event routing and Bluetooth ACL connections.
+use super::bt_commands::packet::{self, hh};
+use super::bt_devices::{host, HID};
 use super::transport::{enter, finish, half, leave};
 use super::wpad::call;
 use super::{branch, byte, compare, pop, push, put, result, word, Cpu, Mem, Native};
@@ -16,7 +18,6 @@ mod tests;
 const ZERO: u32 = 0x8000_46b4;
 const COPY: u32 = 0x8000_4364;
 const COPY_ADDRESS: u32 = 0x801f_a3a4;
-const HID: u32 = 0x803d_1948;
 pub(super) const BTM: u32 = 0x803d_1b78;
 const FIRST: u32 = BTM + 52;
 pub(super) const STRIDE: u32 = 0x11c;

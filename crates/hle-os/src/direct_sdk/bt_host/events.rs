@@ -20,7 +20,7 @@ pub(super) fn trace<const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> 
 }
 pub(super) fn state(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let v = level(c, m)?;
-    c.gpr[30] = byte(m, c.gpr[27].wrapping_add(28))?;
+    c.gpr[30] = host::state(m, c.gpr[27])?;
     c.gpr[0] = v;
     branch(c, v.cmp(&4), v < 4, 0x801f_fb84, 16)
 }
@@ -31,10 +31,7 @@ struct Transition {
 }
 impl Transition {
     fn read(m: &Mem, state: u32, event: u32) -> Option<Self> {
-        let row = word(
-            m,
-            0x802f_7030u32.wrapping_add(byte(m, state)?.wrapping_sub(1) << 2),
-        )?;
+        let row = word(m, 0x802f_7030u32.wrapping_add(state.wrapping_sub(1) << 2))?;
         let offset = (event & 255) * 2;
         let cell = row.wrapping_add(offset);
         m.ram(cell, 1)?;
@@ -43,10 +40,10 @@ impl Transition {
     }
 }
 pub(super) fn transition(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let state = c.gpr[27].wrapping_add(28);
+    let state = host::state(m, c.gpr[27])?;
     let entry = Transition::read(m, state, c.gpr[28])?;
     let cell = entry.row.wrapping_add(entry.offset);
-    put(m, state, entry.next)?;
+    host::transition(m, c.gpr[27], entry.next as u8)?;
     // The updated state can alias the action byte, even via a RAM mirror.
     let action = byte(m, cell).unwrap();
     c.gpr[4] = entry.offset;
@@ -67,7 +64,7 @@ pub(super) fn dispatch(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     call(c, handler & !3, c.pc + 32)
 }
 pub(super) fn changed(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[27].wrapping_add(28))?;
+    let v = host::state(m, c.gpr[27])?;
     let old = c.gpr[30];
     c.gpr[3] = v;
     branch(c, old.cmp(&v), old == v, 0x801f_fcac, 12)
@@ -76,7 +73,7 @@ pub(super) fn receive(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[3];
     m.ram(p, 2)?;
     push::<16, 30>(c, m)?;
-    let v = u32::from(half(m, p).unwrap());
+    let v = u32::from(hh::event(m, p).unwrap());
     c.gpr[0] = v;
     c.gpr[6] = 16;
     c.gpr[31] = 0;
@@ -96,7 +93,7 @@ pub(super) fn opcode<const OP: u32, const EQ: bool, const TARGET: u32>(
     branch(c, order, (v == OP) == EQ, TARGET, 8)
 }
 pub(super) fn maintenance(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = u32::from(half(m, c.gpr[3].wrapping_add(16))?);
+    let v = u32::from(hh::sub_event(m, c.gpr[3])?);
     c.gpr[0] = v;
     branch(c, v.cmp(&11), v != 11, 0x801f_fd6c, 12)
 }
@@ -109,13 +106,13 @@ pub(super) fn index(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     Some(0x801f_fda0)
 }
 pub(super) fn handle(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = u32::from(half(m, c.gpr[3].wrapping_add(6))?);
+    let v = u32::from(packet::report_layer(m, c.gpr[3])?);
     c.gpr[0] = v;
     branch(c, v.cmp(&16), v >= 16, 0x801f_fda0, 12)
 }
 pub(super) fn lookup(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = HID.wrapping_add(c.gpr[0]);
-    let v = byte(m, p.wrapping_add(0x214))?;
+    let v = host::lookup(m, c.gpr[0])?;
     c.gpr[3] = p;
     c.gpr[6] = v;
     c.gpr[0] = v;
@@ -135,7 +132,7 @@ pub(super) fn control(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     branch(c, v.cmp(&5), v < 5, 0x801f_fde4, 32)
 }
 pub(super) fn invoke(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[4] = half(m, c.gpr[30])?.into();
+    c.gpr[4] = hh::event(m, c.gpr[30])?.into();
     c.gpr[3] = c.gpr[31];
     c.gpr[5] = c.gpr[30];
     call(c, 0x801f_f970, c.pc + 16)
