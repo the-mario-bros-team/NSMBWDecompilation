@@ -1464,11 +1464,11 @@ pub unsafe fn spawn_stage_child_records_807b7080(this: usize) -> u32 {
     }
 
     let primary = abi_call4!(0x8016_2B00, 0x2CD, this, 0, 0);
-    let primary_fields = UirScStagePrimary::at(primary as usize);
     platform::write_u32(0x8042_A1F0, primary);
     let handle = abi_call4!(0x8016_2B00, 0x2C0, this, 0, 0);
     stage.set_unk_1204(handle);
-    primary_fields.set_unk_ac(handle);
+    // observed: the global is loaded again after the call.
+    UirScStagePrimary::at(platform::read_u32(0x8042_A1F0) as usize).set_unk_ac(handle);
     stage.set_unk_11f4(0);
 
     if platform::read_u32(0x8042_A220) == 0 {
@@ -1502,7 +1502,8 @@ pub unsafe fn spawn_stage_child_records_807b7080(this: usize) -> u32 {
         stage.set_unk_11f0(0);
     }
 
-    if mode == 4 {
+    // observed: the mode word is loaded again here.
+    if platform::read_u32(0x8042_A204) == 4 {
         let value = abi_call4!(0x8016_2B00, 0x2DD, this, 0, 0);
         stage.set_unk_11f8(value);
     } else {

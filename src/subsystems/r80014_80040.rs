@@ -1075,10 +1075,11 @@ pub unsafe fn get_base_state_number_8001d770(this: usize) -> u32 {
         if platform::call1(probe, child as u32) != 0 {
             return platform::call1(0x8015_F930, parent as u32);
         }
-        parent = child;
+        // observed: `+0x30` is loaded again after each probe.
+        parent = Obj8001d770Parent::at(parent).unk_30() as usize;
     }
-    let child = Obj8001d770Parent::at(parent).unk_30() as usize;
-    let found = platform::call1(0x8001_D850, child as u32) as usize;
+    // observed: the helper gets the fifth probed child itself.
+    let found = platform::call1(0x8001_D850, parent as u32) as usize;
     platform::call1(0x8015_F930, found as u32)
 }
 
@@ -5349,11 +5350,12 @@ pub unsafe fn get_base_state_number_8001f3e0(this: usize) -> u32 {
         if result != 0 {
             break;
         }
-        parent = child as usize;
+        // observed: `+0x30` is loaded again after each probe.
+        parent = Obj8001f3e0Parent::at(parent).unk_30() as usize;
     }
     let final_node = if result == 0 {
-        let child = Obj8001f3e0Parent::at(parent).unk_30();
-        platform::call1(0x8001_F4C0, child)
+        // observed: the helper gets the fifth probed child itself.
+        platform::call1(0x8001_F4C0, parent as u32)
     } else {
         parent as u32
     };

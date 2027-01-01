@@ -1531,12 +1531,15 @@ pub unsafe fn drive_pipe_appear_sequence_80789790(this: usize) {
             }
         }
         2 => {
+            // observed: the scene word is loaded at entry and kept in r30
+            // across this call; the anchor `+0x340` is loaded after it.
+            let scene = platform::read_u32(0x8042_A18C);
             abi_call1!(crate::platform::rel(0x8078_5600), 1u32);
             let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
             abi_call3!(
                 0x8010_0200,
                 point.as_mut_ptr() as u32,
-                platform::read_u32(0x8042_A18C),
+                scene,
                 boss_base.unk_340()
             );
             // observed: the body copies the transformed point to both stack
@@ -1552,8 +1555,9 @@ pub unsafe fn drive_pipe_appear_sequence_80789790(this: usize) {
                 platform::read_f32(crate::platform::rel(0x807C_FA50)), // observed: 1.0
                 this as u32,
                 target.as_mut_ptr() as u32,
-                // observed: `fctiwz` of the float at model+0x10.
-                (boss_member.unk_10() as i32) as u32,
+                // observed: `fctiwz` of the float at model+0x10 (NaN gives
+                // `0x80000000`).
+                (if boss_member.unk_10().is_nan() { i32::MIN } else { boss_member.unk_10() as i32 }) as u32,
                 0,
             );
             set_camera_focus_point_80789990(this, 0, feedback.as_mut_ptr() as usize, 0);

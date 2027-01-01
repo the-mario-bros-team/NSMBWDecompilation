@@ -950,10 +950,12 @@ pub unsafe fn sc_crsin_execute_state_init_sound_proc(this: usize) {
         if table != 0 {
             let mut node = DCdFile::at(table as usize).areas() as usize;
             if node != 0 {
-                let count = DCdFile::at(table as usize).unk_9c();
-                for _ in 0..count {
+                // observed: the count `+0x9C` is loaded again for every test.
+                let mut walked = 0u32;
+                while walked < DCdFile::at(table as usize).unk_9c() {
                     abi_call1!(0x8006_A750, UirScCrsinNode::at(node).unk_16());
                     node += 0x18;
+                    walked += 1;
                 }
             }
         }

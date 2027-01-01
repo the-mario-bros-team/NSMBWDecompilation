@@ -1102,7 +1102,8 @@ pub unsafe fn ease_camera_to_target_807bf930(this: usize) {
     let state = camera.unk_608();
     if state == 0 {
         snapshot_start_position_807bf560(this);
-        if camera.unk_5ec() != 2750.0 {
+        // observed: the 2750.0 is loaded from the data word `0x8082155C`.
+        if camera.unk_5ec() != platform::read_f32(crate::platform::rel(0x8082_155C)) {
             camera.set_unk_608(2);
             abi_call1!(crate::platform::rel(0x807B_F5A0), this);
             return;
@@ -1118,23 +1119,25 @@ pub unsafe fn ease_camera_to_target_807bf930(this: usize) {
             call_f32x4_u32(S_LIB_ADD_CALC, 1.0, f32::from_bits(0x3D4C_CCCC), 0.09, 0.03, (this + 0x60C) as u32);
         } else {
             // observed: fctiwz truncates the 30.0 at 0x8082156C to an int.
-            let frames = platform::read_f32(crate::platform::rel(0x8082_156C)) as i32;
+            let length = platform::read_f32(crate::platform::rel(0x8082_156C));
+            let frames = if length.is_nan() { i32::MIN } else { length as i32 };
             let value = camera.unk_620() + 1.0 / frames as f32;
             camera.set_unk_620(value);
             let eased = crate::platform::guest_fn!(crate::platform::rel(0x807B_E3D0usize), fn(f64, f64, u32) -> f64)(value as f64, platform::read_f32(crate::platform::rel(0x807D_0B20usize)) as f64, 0) as f32;
             camera.set_unk_60c(eased);
         }
 
-        let anim = camera.unk_60c();
         call_f32_u32x3(
             0x8016_10B0,
-            anim,
+            camera.unk_60c(),
             (this + 0x610) as u32,
             camera.unk_5f4() as u32,
             (this + 0x4BC) as u32,
         );
+        // observed: `+0x60C` is loaded again after the call.
+        let anim = camera.unk_60c();
         let base = camera.unk_61c();
-        camera.set_unk_5ec(base + anim * (2750.0 - base));
+        camera.set_unk_5ec(base + anim * (platform::read_f32(crate::platform::rel(0x8082_155C)) - base));
         if (anim - 1.0).abs() <= platform::read_f32(crate::platform::rel(0x807D_0B10)) {
             camera.set_unk_5f4(0);
         }

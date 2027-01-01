@@ -1619,7 +1619,8 @@ pub unsafe fn super_id(this: usize) -> usize {
         if platform::call1(method, next as u32) != 0 {
             return node;
         }
-        node = next;
+        // observed: `+0x30` is loaded again after each probe.
+        node = BlockBaseNode::at(node as usize).unk_30() as usize;
     }
     crate::platform::in_frame(0x8002_3A60, || super_id(node))
 }
