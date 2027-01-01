@@ -111,7 +111,7 @@ pub unsafe fn da_kokoopa_ring_initialize_state_vanish(actor: usize) {
 /// packed effect argument are not used by this body but their meaning is not
 /// visible here.
 pub unsafe fn probe_down_emit_impact_806b7b70(this: usize, value: f32) {
-    let mut distance = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut distance = crate::platform::GuestLocal::new( [value.to_bits(), 0u32]);
     let origin = crate::platform::GuestLocal::new( [
         DBaseActor::at(this as usize).pos().x().to_bits(),
         value.to_bits(),
@@ -165,15 +165,19 @@ pub unsafe fn probe_down_emit_impact_806b7b70(this: usize, value: f32) {
     );
 
     let mut line = crate::platform::GuestLocal::new( [0u32; 3]);
+    // observed 0x806B7C78..0x806B7C7C: the flag byte and the sound object are
+    // both loaded before the call to 0x8006A4B0.
+    let flag_byte = DaKokoopaRing::at(this as usize).unk_1040() as u32;
+    let sound = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, line.as_mut_ptr() as usize, origin.as_ptr() as usize);
     abi_call5!(
         0x8019_8FC0,
-        platform::read_u32(0x8042_9D60),
+        sound,
         0x282,
         line.as_ptr() as usize,
         // observed 0x806B7C78..0x806B7C94: `lbz` then `extsh r6,r30`, so the
         // byte reaches the callee zero-extended, not sign-extended as `i8`.
-        DaKokoopaRing::at(this as usize).unk_1040() as u32,
+        flag_byte,
         0
     );
 }

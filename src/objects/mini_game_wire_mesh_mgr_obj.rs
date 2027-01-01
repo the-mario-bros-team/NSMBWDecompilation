@@ -92,11 +92,13 @@ pub unsafe fn effect_cursor2d(manager: usize) {
     );
 
     let set_alpha = ptr_at(ptr_at(cursor) + 0x60);
+    // observed 0x806FD69C, 0x806FD6AC: both alpha bytes are loaded from the
+    // colours on the stack after the set_pair call.
     abi_call5!(
         set_alpha,
         cursor as u32,
-        outer & 0xFF,
-        inner & 0xFF,
+        outer_colour[0] & 0xFF,
+        inner_colour[0] & 0xFF,
         0,
         3
     );
