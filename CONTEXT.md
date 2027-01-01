@@ -36,6 +36,8 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
+- Codex (WitherBlitz), since 2027-01-01: E1 DVD waiting lists
+  (`0x803958B0`, `hle-os/direct_sdk/disc/queue.rs`) on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: 68 additional E1 SDK blocks
   from 1-2 and 3-1 in `hle-os/direct_sdk` (NW4R, `0x8019BC30`,
   `0x801B4D0C`) on `local/v38-verification`.
