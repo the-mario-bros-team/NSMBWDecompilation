@@ -7946,7 +7946,7 @@ pub unsafe fn step_through_virtual_80a188a0(this: usize, arg4: u32, arg5: usize)
     if field_2d == 1 {
         let object_60 = read_u32(this + 0x60) as usize;
         let method = read_u32(object_60 + 0x130) as usize;
-        let result = call1(method, this as u32);
+        let result = call3(method, this as u32, arg4, arg5 as u32);
         if result == 0 {
             let field_2d_2 = u32::from(read_u8(arg5 + 0x2D));
             let chosen_2: u32;
