@@ -1,5 +1,6 @@
 //! Controller initialization, reset callbacks and timer handling.
 use super::*;
+use crate::direct_sdk::bt_host::native;
 
 pub(super) fn init(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     push::<16, 31>(c, m)?;
@@ -16,7 +17,7 @@ pub(super) fn defaults(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     for (off, kind) in [(0x584, 1), (0x5a0, 2), (0x5bc, 4)] {
         m.write_u32(p + off, kind).unwrap();
     }
-    m.write_u16(p + 0x654, 0xcc18).unwrap();
+    native::set_supported(m, p, 0xcc18).unwrap();
     m.write_u16(p + 0x656, 63).unwrap();
     m.write_u8(p + 0x27bd, 255).unwrap();
     m.write_u8(p + 0x27be, 255).unwrap();
@@ -91,7 +92,7 @@ pub(super) fn channels(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     branch(c, v.cmp(&3), v < 3, 0x8020_2984, 48)
 }
 pub(super) fn supported(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let features = byte(m, BTM + 0x645)?;
+    let features = native::feature(m, BTM + 0x645)?;
     let v = features & 8;
     c.gpr[3] = BTM;
     c.gpr[4] = features;

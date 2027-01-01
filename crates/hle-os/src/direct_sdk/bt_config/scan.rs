@@ -20,7 +20,7 @@ pub(super) fn supported<const BIT: u32, const REG: usize, const TARGET: u32>(
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let v = byte(m, BTM + 0x643)?;
+    let v = crate::direct_sdk::bt_host::native::feature(m, BTM + 0x643)?;
     c.gpr[REG] = BTM;
     masked(c, v & BIT, true, TARGET, 20)
 }

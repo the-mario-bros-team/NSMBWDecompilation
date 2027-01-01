@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: native Bluetooth manager connection, policy and power records in `crates/hle-os/src/direct_sdk/{bt_host,bt_power,bt_config,acl}`, `crates/hle-os/upstream/bte/btm.c` and `crates/hle-os/build.rs` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -193,6 +192,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   each link's pending packet now use host records. Queue handoffs check
   the bytes before retaining a packet prefix. E1 still owns the backing
   storage for payloads and can change the header between blocks.
+  The Bluetooth manager keeps four native ACL connections, four
+  power records and two listener records per session. Controller
+  configuration, feature reports, power requests and status callbacks
+  share them. E1 still reads the RAM mirrors for peer addresses, names
+  and callbacks. A checkpoint or a callback can change a record.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -682,6 +686,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 Bluetooth manager.**
+  - Reused Broadcom's Apache-2.0 [connection](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/btm/btm_acl.c),
+    [controller](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/btm/btm_devctl.c)
+    and [power](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/btm/btm_pm.c)
+    routines from ogws. E1 copies each request as two pairs of
+    halfwords and a final halfword containing the mode and padding.
+    Completion releases the pending link after the callback and leaves
+    the caller ID intact. The two listener masks clear independently
+    of their callback handles.
+  - Standard and four-player profiles exercised 95 and 100 affected
+    blocks respectively. Each passed 188 comparisons against the CPU
+    in one session spanning all four links. The C layout checks passed
+    on Linux and Windows x64 and Apple arm64 targets. ASan and UBSan
+    passed 65,536 sequences. Linux passed 298 focused tests, 876 SDK
+    tests per profile, 1,763 library tests, 37 CPU integration tests,
+    186 frontend tests and 32 replay-tool tests. The separate ignored
+    guest-cpu speed benchmark fails in its floating-point loop at
+    0x800. It does not link hle-os.
+  - All 14 replays matched 413 RAM/GX pairs, 3,440 player samples
+    and their save files. Both strict 1-1 runs used zero interpreter
+    instructions. The maps still used 6,940 single steps in the SDK
+    range. Both 7-3 logs show a write fault in 0x801c0500 at differing
+    addresses. The installed launcher is unchanged.
 - **2027-01-01, Codex, E1 Bluetooth packet framing.**
   - Adapted Broadcom's Apache-2.0 [l2cu_build_header](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/l2cap/l2c_utils.c)
     and [l2c_rcv_acl_data](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/l2cap/l2c_main.c)

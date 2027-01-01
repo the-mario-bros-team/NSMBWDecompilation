@@ -1,5 +1,6 @@
 //! Controller feature reply, packet types and default link policy.
 use super::*;
+use crate::direct_sdk::bt_host::native;
 
 const ACL: u32 = BTM + 0x654;
 const SCO: u32 = BTM + 0x656;
@@ -17,47 +18,31 @@ pub(super) fn start(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     branch(c, status.cmp(&0), status != 0, 0x8020_34e4, 40)
 }
 
-struct FeatureReply {
-    first: u32,
-    last: u32,
-}
-impl FeatureReply {
-    fn publish(m: &mut Mem, src: u32, base: u32) -> Option<Self> {
-        let dst = base.wrapping_add(0x640);
-        m.ram(src, 8)?;
-        m.ram(dst, 22)?;
-        m.write_u8(dst + 14, 5).unwrap();
-        // Copy one byte at a time. The report may overlap the controller table.
-        let first = byte(m, src).unwrap();
-        m.write_u8(dst, first as u8).unwrap();
-        let mut last = first;
-        for i in 1..8 {
-            last = byte(m, src + i).unwrap();
-            m.write_u8(dst + i, last as u8).unwrap();
-        }
-        m.write_u16(dst + 20, 24).unwrap();
-        Some(Self { first, last })
-    }
-}
 pub(super) fn install(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let reply = FeatureReply::publish(m, c.gpr[3].wrapping_add(1), c.gpr[31])?;
-    c.gpr[0] = reply.last;
+    let features = native::local_features(m, c.gpr[31], c.gpr[3].wrapping_add(1))?;
+    c.gpr[0] = features[7].into();
     c.gpr[4] = 24;
-    let bit = reply.first & 1;
+    let bit = u32::from(features[0] & 1);
     branch(c, bit.cmp(&0), bit == 0, 0x8020_309c, 88)
 }
 pub(super) fn multi_slot(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let base = c.gpr[31];
     let p = base.wrapping_add(0x640);
     m.ram(p, 1)?;
-    write_half(m, base.wrapping_add(0x654), c.gpr[4] | 0xc00)?;
-    masked(c, byte(m, p).unwrap() & 2, false, 0x8020_30bc, 20)
+    native::set_supported(m, base, c.gpr[4] as u16 | 0xc00)?;
+    masked(
+        c,
+        native::feature(m, p).unwrap() & 2,
+        false,
+        0x8020_30bc,
+        20,
+    )
 }
 pub(super) fn version(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(BTM + 0x636, 1)?;
     let mask = half(m, ACL)? | 0xc000;
-    m.write_u16(ACL, mask).unwrap();
-    let v = byte(m, BTM + 0x636).unwrap();
+    native::set_supported(m, BTM, mask).unwrap();
+    let v = native::version(m).unwrap();
     c.gpr[3] = BTM;
     c.gpr[0] = v;
     branch(c, v.cmp(&3), v < 3, 0x8020_315c, 40)
@@ -66,14 +51,14 @@ pub(super) fn test<const INDEX: u32, const BIT: u32, const SET: bool, const TARG
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let v = byte(m, c.gpr[31].wrapping_add(0x640 + INDEX))?;
+    let v = native::feature(m, c.gpr[31].wrapping_add(0x640 + INDEX))?;
     masked(c, v & BIT, SET, TARGET, 12)
 }
 pub(super) fn test_saved<const INDEX: u32, const BIT: u32, const SET: bool, const TARGET: u32>(
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let v = byte(m, c.gpr[31].wrapping_add(0x640 + INDEX))?;
+    let v = native::feature(m, c.gpr[31].wrapping_add(0x640 + INDEX))?;
     c.gpr[3] = v;
     masked(c, v & BIT, SET, TARGET, 12)
 }
@@ -84,7 +69,7 @@ pub(super) fn trace<const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> 
     branch(c, v.cmp(&5), v < 5, TARGET, 20)
 }
 pub(super) fn reset_sco(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[31].wrapping_add(0x641))?;
+    let v = native::feature(m, c.gpr[31].wrapping_add(0x641))?;
     m.ram(AVAILABLE, 1)?;
     write_half(m, SCO, 0)?;
     m.write_u8(AVAILABLE, 0).unwrap();
@@ -103,7 +88,13 @@ pub(super) fn second_sco(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[31].wrapping_add(0x641);
     m.ram(p, 1)?;
     write_half(m, c.gpr[4].wrapping_add(0x656), c.gpr[0] | 2)?;
-    masked(c, byte(m, p).unwrap() & 32, false, 0x8020_31dc, 20)
+    masked(
+        c,
+        native::feature(m, p).unwrap() & 32,
+        false,
+        0x8020_31dc,
+        20,
+    )
 }
 pub(super) fn extend_sco<const ADD: u16, const INDEX: u32, const BIT: u32, const TARGET: u32>(
     c: &mut Cpu,
@@ -114,7 +105,7 @@ pub(super) fn extend_sco<const ADD: u16, const INDEX: u32, const BIT: u32, const
     let mask = half(m, SCO)? | ADD;
     m.write_u16(SCO, mask).unwrap();
     c.gpr[3] = BTM;
-    masked(c, byte(m, p).unwrap() & BIT, false, TARGET, 32)
+    masked(c, native::feature(m, p).unwrap() & BIT, false, TARGET, 32)
 }
 pub(super) fn last_sco(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let mask = half(m, SCO)? | 32;
@@ -124,7 +115,7 @@ pub(super) fn last_sco(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     masked(c, c.gpr[3] & 0x38, false, 0x8020_32c0, 40)
 }
 pub(super) fn available(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[31].wrapping_add(0x645))?;
+    let v = native::feature(m, c.gpr[31].wrapping_add(0x645))?;
     put(m, c.gpr[4].wrapping_add(0x1908), 1)?;
     c.gpr[5] = v;
     masked(c, v & 32, false, 0x8020_3278, 20)
@@ -133,8 +124,7 @@ pub(super) fn high<const REG: usize, const TARGET: u32>(c: &mut Cpu, _: &mut Mem
     masked(c, c.gpr[REG] & 128, true, TARGET, 8)
 }
 pub(super) fn policy<const BIT: u16, const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let mask = half(m, BTM + 0x4c4)? | BIT;
-    m.write_u16(BTM + 0x4c4, mask).unwrap();
+    let mask = native::enable_policy(m, BIT)?;
     c.gpr[3] = BTM;
     c.gpr[0] = mask.into();
     Some(TARGET)

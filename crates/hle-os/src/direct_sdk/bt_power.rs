@@ -1,7 +1,9 @@
 //! E1 remote names, power mode requests and service registration.
+use super::bt_host::{native, BTM, STRIDE};
 use super::transport::{enter, finish, half, leave};
 use super::wpad::call;
 use super::{branch, byte, pop, push, put, result, word, Cpu, Mem, Native};
+use native::{ACTIVE, POOL, SIZE};
 mod change;
 mod command;
 mod name;
@@ -9,11 +11,6 @@ mod power;
 mod service;
 #[cfg(test)]
 mod tests;
-const BTM: u32 = 0x803d_1b78;
-const ACTIVE: u32 = BTM + 0x564;
-const STRIDE: u32 = 0x11c;
-const POOL: u32 = BTM + 0x4cc;
-const SIZE: u32 = 34;
 const COPY: u32 = 0x8000_4364;
 const CLEAR: u32 = 0x8000_46b4;
 fn zero<const REG: usize, const EQ: bool, const TARGET: u32>(

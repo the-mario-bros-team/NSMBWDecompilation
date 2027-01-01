@@ -2,9 +2,11 @@
 use super::transport::{enter, finish, half, leave};
 use super::wpad::call;
 use super::{branch, byte, compare, pop, push, put, result, word, Cpu, Mem, Native};
+use native::active;
 
 mod events;
 mod links;
+pub(super) mod native;
 mod policy;
 mod report;
 mod request;
@@ -15,15 +17,12 @@ const ZERO: u32 = 0x8000_46b4;
 const COPY: u32 = 0x8000_4364;
 const COPY_ADDRESS: u32 = 0x801f_a3a4;
 const HID: u32 = 0x803d_1948;
-const BTM: u32 = 0x803d_1b78;
+pub(super) const BTM: u32 = 0x803d_1b78;
 const FIRST: u32 = BTM + 52;
-const STRIDE: u32 = 0x11c;
+pub(super) const STRIDE: u32 = 0x11c;
 const FIND: u32 = 0x8020_23a8;
 const COMPARE: u32 = 0x802d_f098;
 
-fn active(m: &Mem, slot: u32) -> Option<u32> {
-    byte(m, slot.wrapping_add(0x119))
-}
 fn count_down(c: &mut Cpu, target: u32, next: u32) -> Option<u32> {
     c.ctr = c.ctr.wrapping_sub(1);
     Some(if c.ctr != 0 { target } else { c.pc + next })

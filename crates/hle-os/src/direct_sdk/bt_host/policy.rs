@@ -9,7 +9,7 @@ pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     call(c, 0x8020_37a4, c.pc + 48)
 }
 pub(super) fn mask(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = u32::from(half(m, c.gpr[29])?);
+    let v = u32::from(native::policy(m, c.gpr[29])?);
     c.gpr[4] = v;
     c.gpr[31] = c.gpr[3];
     branch(c, v.cmp(&0), v == 0, 0x8020_0c30, 16)
@@ -20,7 +20,7 @@ pub(super) fn first_bit(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     branch(c, v.cmp(&0), v == 0, 0x8020_0b58, 8)
 }
 pub(super) fn bit<const BIT: u32, const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let policy = u32::from(half(m, c.gpr[29])?);
+    let policy = u32::from(native::policy(m, c.gpr[29])?);
     let v = policy & BIT;
     c.gpr[3] = policy;
     c.gpr[0] = v;
@@ -30,7 +30,7 @@ pub(super) fn capability<const REG: usize, const BIT: u32, const TARGET: u32>(
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let v = byte(m, c.gpr[REG])? & BIT;
+    let v = native::feature(m, c.gpr[REG])? & BIT;
     c.gpr[0] = v;
     branch(c, v.cmp(&0), v != 0, TARGET, 12)
 }
@@ -48,8 +48,8 @@ struct LinkPolicy {
 }
 pub(super) fn set(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let policy = LinkPolicy {
-        handle: half(m, c.gpr[31])?,
-        mask: half(m, c.gpr[29])?,
+        handle: native::handle(m, c.gpr[31])?,
+        mask: native::policy(m, c.gpr[29])?,
     };
     c.gpr[3] = policy.handle.into();
     c.gpr[4] = policy.mask.into();

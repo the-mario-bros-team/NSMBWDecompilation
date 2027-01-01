@@ -8,8 +8,8 @@ pub(super) fn request(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     branch(c, hint.cmp(&2), hint < 2, 0x8020_5d18, 20)
 }
 pub(super) fn first(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let mode = byte(m, c.gpr[5].wrapping_add(8))?;
-    let used = byte(m, BTM + 52 + 0x119)?;
+    let mode = native::mode(m, c.gpr[5])?;
+    let used = native::active(m, BTM + 52)?;
     c.gpr[0] = used;
     c.gpr[3] = BTM;
     c.gpr[29] = 0;
@@ -18,7 +18,7 @@ pub(super) fn first(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     branch(c, used.cmp(&0), used == 0, 0x8020_5d64, 36)
 }
 pub(super) fn empty(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[30].wrapping_add(0x119))?;
+    let v = native::active(m, c.gpr[30])?;
     c.gpr[0] = v;
     branch(c, v.cmp(&0), v == 0, 0x8020_5d64, 12)
 }
@@ -57,14 +57,14 @@ pub(super) fn supports(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = masks.wrapping_add(c.gpr[26]);
     let bit = byte(m, p.wrapping_sub(4))?;
     let mask = byte(m, p)?;
-    let v = mask & byte(m, c.gpr[3].wrapping_add(bit))?;
+    let v = mask & native::feature(m, c.gpr[3].wrapping_add(bit))?;
     c.gpr[4] = mask;
     c.gpr[5] = masks;
     c.gpr[0] = v;
     branch(c, v.cmp(&0), v != 0, 0x8020_5dd0, 28)
 }
 pub(super) fn different(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let old = byte(m, c.gpr[29].wrapping_add(32))?;
+    let old = native::state(m, c.gpr[29])?;
     let new = c.gpr[31] & 255;
     c.gpr[0] = old;
     c.gpr[3] = new;
@@ -76,44 +76,16 @@ pub(super) fn anonymous(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 pub(super) fn registered(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let base = BTM + (c.gpr[27] & 255) * 8;
-    let bit = byte(m, base + 0x558)? & 1;
+    let bit = native::mask(m, base)? & 1;
     c.gpr[3] = base;
     c.gpr[0] = bit;
     branch(c, bit.cmp(&0), bit == 0, 0x8020_5e64, 28)
 }
-// Read each pair before either store. The second pair and mode must see
-// any aliased writes from the previous pair.
-struct RangePair {
-    first: u16,
-    second: u16,
-}
-impl RangePair {
-    fn transfer(m: &mut Mem, src: u32, dst: u32) -> Self {
-        let pair = Self {
-            first: half(m, src).unwrap(),
-            second: half(m, src + 2).unwrap(),
-        };
-        m.write_u16(dst, pair.first).unwrap();
-        m.write_u16(dst + 2, pair.second).unwrap();
-        pair
-    }
-}
 pub(super) fn install(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let src = c.gpr[28];
-    let slot = c.gpr[29];
-    let dst = slot.wrapping_add(c.gpr[27].wrapping_mul(10));
-    m.ram(src, 10)?;
-    m.ram(dst, 10)?;
-    m.ram(slot.wrapping_add(32), 2)?;
-    RangePair::transfer(m, src, dst);
-    let timing = RangePair::transfer(m, src + 4, dst + 4);
-    let mode = half(m, src + 8).unwrap();
-    m.write_u16(dst + 8, mode).unwrap();
-    m.write_u8(slot.wrapping_add(33), 1).unwrap();
-    let state = byte(m, slot.wrapping_add(32)).unwrap();
-    c.gpr[4] = timing.first.into();
+    let (state, mode, attempt, dst) = native::install(m, c.gpr[29], c.gpr[28], c.gpr[27])?;
+    c.gpr[4] = attempt;
     c.gpr[5] = dst;
-    c.gpr[3] = mode.into();
+    c.gpr[3] = mode;
     c.gpr[0] = state;
     branch(c, state.cmp(&1), state == 1, 0x8020_5e8c, 64)
 }
@@ -122,7 +94,7 @@ pub(super) fn waiting(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     branch(c, v.cmp(&4), v == 4, 0x8020_5e8c, 8)
 }
 pub(super) fn idle(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, ACTIVE)?;
+    let v = native::pending(m, BTM)?;
     c.gpr[3] = BTM;
     c.gpr[0] = v;
     branch(c, v.cmp(&4), v == 4, 0x8020_5e94, 20)
@@ -138,7 +110,7 @@ pub(super) fn send(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     call(c, 0x8020_63b8, c.pc + 16)
 }
 pub(super) fn reset(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, ACTIVE + 1)?;
+    let v = native::source(m)?;
     c.gpr[3] = BTM;
     c.gpr[12] = 0;
     c.gpr[0] = v;
@@ -146,16 +118,13 @@ pub(super) fn reset(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 pub(super) fn listener(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[3].wrapping_add((c.gpr[0] & 255) * 8);
-    let v = byte(m, p.wrapping_add(0x558))? & 2;
+    let v = native::mask(m, p)? & 2;
     c.gpr[0] = v;
     c.gpr[3] = p;
     branch(c, v.cmp(&0), v == 0, 0x8020_5fa4, 20)
 }
 pub(super) fn clear(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    m.ram(BTM + 0x558, 13)?;
-    m.write_u8(BTM + 0x558, 0).unwrap();
-    m.write_u8(ACTIVE, 4).unwrap();
-    m.write_u8(BTM + 0x560, 0).unwrap();
+    native::reset(m)?;
     c.gpr[3] = BTM;
     c.gpr[0] = 0;
     c.gpr[4] = 4;
@@ -174,7 +143,7 @@ pub(super) fn allocate(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 pub(super) fn finish_slot(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(c.gpr[1], 24)?;
-    put(m, c.gpr[31].wrapping_add(32), 0)?;
+    native::allocate(m, c.gpr[31])?;
     pop::<16, 31>(c, m)
 }
 pub(super) fn merge(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
@@ -186,12 +155,12 @@ pub(super) fn merge(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     branch(c, (p as i32).cmp(&0), p == 0, 0x8020_62c8, 24)
 }
 pub(super) fn forced(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[5].wrapping_add(8))? & 16;
+    let v = native::mode(m, c.gpr[5])? & 16;
     c.gpr[0] = v;
     branch(c, v.cmp(&0), v == 0, 0x8020_62c8, 12)
 }
 pub(super) fn first_range(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, BTM + 0x558)? & 1;
+    let v = native::mask(m, BTM)? & 1;
     c.gpr[31] = BTM;
     c.gpr[30] = c.gpr[4];
     c.gpr[29] = 0;
@@ -199,12 +168,12 @@ pub(super) fn first_range(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     branch(c, v.cmp(&0), v == 0, 0x8020_631c, 28)
 }
 pub(super) fn enabled(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[31].wrapping_add(0x558))? & 1;
+    let v = native::mask(m, c.gpr[31])? & 1;
     c.gpr[0] = v;
     branch(c, v.cmp(&0), v == 0, 0x8020_631c, 12)
 }
 pub(super) fn range(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[30].wrapping_add(8))?;
+    let v = native::mode(m, c.gpr[30])?;
     c.gpr[0] = v;
     branch(c, v.cmp(&0), v != 0, 0x8020_62f8, 12)
 }
@@ -235,7 +204,7 @@ pub(super) fn mode(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     branch(c, v.cmp(&128), v != 128, 0x8020_639c, 8)
 }
 pub(super) fn merged(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[3] = byte(m, c.gpr[28].wrapping_add(8))?;
+    c.gpr[3] = native::mode(m, c.gpr[28])?;
     c.gpr[11] = c.gpr[1].wrapping_add(32);
     call(c, 0x802d_cdbc, c.pc + 12)
 }

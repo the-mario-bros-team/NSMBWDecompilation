@@ -70,7 +70,7 @@ pub(super) fn version(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(dst, 10)?;
     m.ram(BTM + 0x64e, 2)?;
     let hci = byte(m, p + 1)?;
-    m.write_u8(dst, hci as u8).unwrap();
+    crate::direct_sdk::bt_host::native::set_version(m, c.gpr[5], hci as u8).unwrap();
     let revision = ReplyWord::read(m, p + 2);
     m.write_u16(dst + 2, revision.value()).unwrap();
     let lmp = byte(m, p + 4).unwrap();

@@ -20,11 +20,8 @@ pub(super) fn link(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 pub(super) fn store_mode(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let base = BTM.wrapping_add(c.gpr[29].wrapping_mul(SIZE));
-    let dst = base.wrapping_add(0x4ea);
     let mode = c.gpr[27];
-    m.ram(dst, 3)?;
-    m.write_u8(dst + 2, mode as u8).unwrap();
-    m.write_u16(dst, c.gpr[28] as u16).unwrap();
+    native::change(m, base, mode as u8, c.gpr[28] as u16)?;
     c.gpr[0] = 0;
     c.gpr[3] = BTM;
     c.gpr[4] = base;
@@ -36,24 +33,24 @@ pub(super) fn range(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     branch(c, v.cmp(&0), v != 0, 0x8020_6790, 12)
 }
 pub(super) fn pending(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[4].wrapping_add(0x4ed))?;
+    let v = native::changed(m, c.gpr[4].wrapping_add(0x4cc))?;
     c.gpr[0] = v;
     branch(c, v.cmp(&1), v != 1, 0x8020_67ac, 12)
 }
 pub(super) fn first(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, BTM + 0x558)? & 2;
+    let v = native::mask(m, BTM)? & 2;
     c.gpr[24] = BTM;
     c.gpr[29] = 0;
     c.gpr[0] = v;
     branch(c, v.cmp(&0), v == 0, 0x8020_67e0, 24)
 }
 pub(super) fn next(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[24].wrapping_add(0x558))? & 2;
+    let v = native::mask(m, c.gpr[24])? & 2;
     c.gpr[0] = v;
     branch(c, v.cmp(&0), v == 0, 0x8020_67e0, 12)
 }
 pub(super) fn notify(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let cb = word(m, c.gpr[24].wrapping_add(0x554))?;
+    let cb = native::listener_callback(m, c.gpr[24])?;
     c.gpr[12] = cb;
     c.gpr[4] = c.gpr[27];
     c.gpr[5] = c.gpr[28];
@@ -70,7 +67,7 @@ pub(super) fn advance(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 pub(super) fn check(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = BTM.wrapping_add(c.gpr[30]);
-    let v = byte(m, p.wrapping_add(0x14f))?;
+    let v = native::switch_role(m, p.wrapping_add(52))?;
     c.gpr[3] = BTM;
     c.gpr[28] = p;
     c.gpr[0] = v;

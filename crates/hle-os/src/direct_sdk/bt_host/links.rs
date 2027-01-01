@@ -1,10 +1,7 @@
 //! ACL defaults, allocation and link table walks.
 use super::*;
 pub(super) fn init(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    m.ram(BTM + 0x4c6, 2)?;
-    m.ram(BTM + 0x27bf, 1)?;
-    m.write_u16(BTM + 0x4c6, 32000).unwrap();
-    m.write_u8(BTM + 0x27bf, 255).unwrap();
+    native::init(m)?;
     c.gpr[3] = BTM;
     c.gpr[4] = 32000;
     c.gpr[0] = 255;
@@ -62,24 +59,9 @@ pub(super) fn occupied(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[0] = flag;
     branch(c, flag.cmp(&0), flag != 0, 0x8020_0600, 12)
 }
-struct NewLink {
-    handle: u16,
-    role: u8,
-    index: u8,
-}
 pub(super) fn install(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[31];
-    m.ram(p, 0x11b)?;
-    let link = NewLink {
-        handle: c.gpr[27] as u16,
-        role: c.gpr[28] as u8,
-        index: c.gpr[4] as u8,
-    };
-    m.write_u8(p + 0x119, 1).unwrap();
-    m.write_u16(p, link.handle).unwrap();
-    m.write_u8(p + 0x11a, link.role).unwrap();
-    m.write_u16(p + 4, 0).unwrap();
-    c.gpr[3] = link.index.into();
+    native::create(m, c.gpr[31], c.gpr[27] as u16, c.gpr[28] as u8)?;
+    c.gpr[3] = c.gpr[4] & 255;
     c.gpr[0] = 0;
     call(c, 0x8020_5fec, c.pc + 32)
 }
@@ -93,7 +75,7 @@ pub(super) fn copy<const SRC: usize, const OFFSET: u32, const SIZE: u32>(
     call(c, COPY, c.pc + 16)
 }
 pub(super) fn handle<const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[3] = half(m, c.gpr[31])?.into();
+    c.gpr[3] = native::handle(m, c.gpr[31])?.into();
     call(c, TARGET, c.pc + 8)
 }
 pub(super) fn device(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
