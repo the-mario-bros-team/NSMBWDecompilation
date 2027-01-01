@@ -1,5 +1,6 @@
 //! ACL defaults, allocation and link table walks.
 use super::*;
+use crate::direct_sdk::bt_access::records;
 pub(super) fn init(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     native::init(m)?;
     c.gpr[3] = BTM;
@@ -90,7 +91,7 @@ pub(super) fn found(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 pub(super) fn features<const START: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let i = if START { 0 } else { c.gpr[6] & 255 };
     let p = c.gpr[3].wrapping_add(i);
-    let feature = byte(m, p.wrapping_add(0x77))?;
+    let feature = records::feature(m, c.gpr[3], i)?;
     if START {
         c.gpr[6] = 0;
         c.ctr = 8;

@@ -28,7 +28,7 @@ pub(super) fn forward(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     call(c, 0x8021_471c, c.pc + 8)
 }
 pub(super) fn init(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    put(m, BTM + 0x1978, c.gpr[3])?;
+    records::set_mode(m, c.gpr[3])?;
     c.gpr[6] = BTM;
     c.gpr[4] = 255;
     c.gpr[5] = 6;
@@ -38,7 +38,7 @@ pub(super) fn init(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 pub(super) fn reset(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(BTM + 0x1978, 1)?;
     push::<16, 32>(c, m)?;
-    let v = byte(m, BTM + 0x1978).unwrap();
+    let v = records::mode(m).unwrap();
     c.gpr[0] = v;
     c.gpr[3] = BTM;
     branch(c, v.cmp(&3), v != 3, 0x8020_89d4, 32)
@@ -61,11 +61,9 @@ pub(super) fn copy_name(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     call(c, COPY, c.pc + 16)
 }
 pub(super) fn publish(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[31].wrapping_add(0x76);
-    let flags = byte(m, p)? | 8;
     m.ram(BTM + 0x192c, 4)?;
-    put(m, p, flags)?;
-    let cb = word(m, BTM + 0x192c).unwrap();
+    let flags = records::mark(m, c.gpr[31], records::Update::Named)?;
+    let cb = records::listener(m, BTM + 0x192c).unwrap();
     c.gpr[0] = flags;
     c.gpr[29] = BTM;
     c.gpr[28] = 0;
@@ -73,7 +71,7 @@ pub(super) fn publish(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     branch(c, (cb as i32).cmp(&0), cb == 0, 0x8020_8c0c, 36)
 }
 pub(super) fn next(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let cb = word(m, c.gpr[29].wrapping_add(0x192c))?;
+    let cb = records::listener(m, c.gpr[29].wrapping_add(0x192c))?;
     c.gpr[12] = cb;
     branch(c, (cb as i32).cmp(&0), cb == 0, 0x8020_8c0c, 12)
 }
@@ -84,7 +82,7 @@ pub(super) fn advance(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     branch(c, (i as i32).cmp(&2), (i as i32) < 2, 0x8020_8bec, 16)
 }
 pub(super) fn clear(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    put(m, c.gpr[31].wrapping_add(0x7f), 0)?;
+    records::set_state(m, c.gpr[31], 0)?;
     c.gpr[29] = 0;
     let status = c.gpr[30] as i32;
     branch(c, status.cmp(&0), status == 0, 0x8020_8d34, 16)
@@ -95,7 +93,7 @@ pub(super) fn result(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     branch(c, v.cmp(&1), v == 1, 0x8020_8d68, 12)
 }
 pub(super) fn callback(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let cb = word(m, c.gpr[31].wrapping_add(4))?;
+    let cb = records::callback(m, c.gpr[31])?;
     c.gpr[12] = cb;
     branch(c, (cb as i32).cmp(&0), cb == 0, 0x8020_8d68, 12)
 }

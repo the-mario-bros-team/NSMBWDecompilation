@@ -1,10 +1,8 @@
 //! Bluetooth device database lookup and publication.
 use super::*;
-const TABLE: u32 = BTM + 0x1f30;
-const NEXT_ID: u32 = BTM + 0x1974;
-const STRIDE: u32 = 0x88;
+use crate::direct_sdk::bt_access::records::{self, STRIDE, TABLE};
 fn occupied(m: &Mem, p: u32) -> Option<u32> {
-    Some(byte(m, p.wrapping_add(0x76))? & 0x80)
+    Some(records::flags(m, p)? & 0x80)
 }
 pub(super) fn search(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let v = occupied(m, TABLE)?;
@@ -60,23 +58,12 @@ pub(super) fn clear<const REG: usize, const OFFSET: u32, const SIZE: u32>(
     call(c, 0x8000_46b4, c.pc + 16)
 }
 pub(super) fn values(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let src = c.gpr[28];
-    let dst = c.gpr[30].wrapping_add(16);
-    m.ram(src, 8)?;
-    m.ram(dst, 8)?;
-    let first = word(m, src)?;
-    m.write_u32(dst, first).unwrap();
-    let second = word(m, src + 4).unwrap();
-    m.write_u32(dst + 4, second).unwrap();
-    c.gpr[0] = second;
+    c.gpr[0] = records::trust(m, c.gpr[30], c.gpr[28])?;
     let p = c.gpr[29] as i32;
     branch(c, p.cmp(&0), p == 0, 0x8020_2120, 24)
 }
 pub(super) fn payload(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let flags = c.gpr[30].wrapping_add(0x76);
-    let v = byte(m, flags)? | 16;
-    put(m, flags, v)?;
-    c.gpr[0] = v;
+    c.gpr[0] = records::mark(m, c.gpr[30], records::Update::Payload)?;
     c.gpr[4] = c.gpr[29];
     c.gpr[3] = c.gpr[30].wrapping_add(37);
     c.gpr[5] = 16;
@@ -123,9 +110,7 @@ pub(super) fn present(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 pub(super) fn inquiry(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[31];
-    m.ram(p, 0x86)?;
-    m.write_u8(p + 0x76, 0x80).unwrap();
-    m.write_u8(p + 0x85, 0).unwrap();
+    records::allocate(m, p)?;
     c.gpr[3] = c.gpr[30];
     c.gpr[0] = 0;
     call(c, 0x8020_4b6c, c.pc + 24)
@@ -151,26 +136,17 @@ pub(super) fn handle(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     c.gpr[3] = c.gpr[30];
     call(c, 0x8020_11e8, c.pc + 8)
 }
-struct DeviceIdentity {
-    record: u32,
-    id: u32,
-}
 pub(super) fn publish(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[31];
     m.ram(p, 26)?;
-    m.ram(NEXT_ID, 4)?;
+    m.ram(BTM + 0x1974, 4)?;
     m.ram(c.gpr[1], 24)?;
     // Read the sequence after installing the handle. Either store can
     // overlap the saved registers, which are restored last.
-    m.write_u16(p + 24, c.gpr[3] as u16).unwrap();
-    let device = DeviceIdentity {
-        record: p,
-        id: word(m, NEXT_ID).unwrap(),
-    };
-    m.write_u32(device.record + 12, device.id).unwrap();
-    m.write_u32(NEXT_ID, device.id.wrapping_add(1)).unwrap();
+    records::set_handle(m, p, c.gpr[3] as u16).unwrap();
+    let id = records::timestamp(m, p).unwrap();
     c.gpr[5] = BTM;
-    c.gpr[3] = device.record;
-    c.gpr[4] = device.id;
+    c.gpr[3] = p;
+    c.gpr[4] = id;
     pop::<16, 30>(c, m)
 }

@@ -52,22 +52,19 @@ pub(super) fn reset(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let base = c.gpr[31];
     let flags = base.wrapping_add(0x81);
     m.ram(flags, 1)?;
-    put(m, base.wrapping_add(0x7f), 0)?;
-    let v = byte(m, flags).unwrap();
+    records::set_state(m, base, 0)?;
+    let v = records::required(m, base).unwrap();
     c.gpr[29] = 0;
     c.gpr[3] = v;
     test(c, v & 64, false, 0x8020_8fc8, 20)
 }
 pub(super) fn resume(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[31].wrapping_add(0x76);
-    let v = byte(m, p)? | 2;
-    put(m, p, v)?;
-    c.gpr[0] = v;
+    c.gpr[0] = records::mark(m, c.gpr[31], records::Update::Authenticated)?;
     c.gpr[3] = c.gpr[31];
     call(c, EXECUTE, c.pc + 20)
 }
 pub(super) fn callback<const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let cb = word(m, c.gpr[31].wrapping_add(4))?;
+    let cb = records::callback(m, c.gpr[31])?;
     c.gpr[0] = cb;
     branch(c, (cb as i32).cmp(&0), cb == 0, TARGET, 12)
 }
@@ -78,8 +75,8 @@ struct Completion {
 pub(super) fn deliver(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[31];
     let event = Completion {
-        callback: word(m, p.wrapping_add(4))?,
-        context: word(m, p.wrapping_add(8))?,
+        callback: records::callback(m, p)?,
+        context: records::context(m, p)?,
     };
     c.gpr[12] = event.callback;
     c.gpr[5] = c.gpr[4] & 255;
@@ -89,7 +86,7 @@ pub(super) fn deliver(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     call(c, event.callback & !3, c.pc + 24)
 }
 pub(super) fn clear(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    store(m, c.gpr[31].wrapping_add(4), 0)?;
+    records::clear(m, c.gpr[31])?;
     c.gpr[0] = 0;
     c.gpr[11] = c.gpr[1].wrapping_add(32);
     call(c, 0x802d_cdbc, c.pc + 16)
@@ -99,42 +96,28 @@ pub(super) fn connection(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     call(c, FIND, c.pc + 20)
 }
 pub(super) fn assign(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[31];
-    m.ram(p, 0x86)?;
-    let id = word(m, BTM + 0x1974)?;
-    m.write_u32(p + 12, id).unwrap();
-    m.write_u32(BTM + 0x1974, id.wrapping_add(1)).unwrap();
-    m.write_u8(p + 0x85, 1).unwrap();
-    let flags = byte(m, p + 0x81).unwrap();
+    let (next, flags) = records::assign(m, c.gpr[31])?;
     c.gpr[4] = BTM;
-    c.gpr[3] = id.wrapping_add(1);
+    c.gpr[3] = next;
     test(c, flags & 64, false, 0x8020_9480, 44)
 }
 pub(super) fn service(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let flags = byte(m, c.gpr[31].wrapping_add(0x81))?;
+    let flags = records::required(m, c.gpr[31])?;
     test(c, flags & 64, false, 0x8020_96d0, 12)
 }
 pub(super) fn handle(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[31];
-    m.ram(p, 0x77)?;
-    m.write_u16(p + 24, c.gpr[28] as u16).unwrap();
-    let flags = byte(m, p + 0x76).unwrap() & 0xf8;
-    m.write_u8(p + 0x76, flags as u8).unwrap();
-    c.gpr[0] = flags;
+    c.gpr[0] = records::connect(m, c.gpr[31], c.gpr[28] as u16)?;
     let status = c.gpr[30] as i32;
     branch(c, status.cmp(&0), status == 0, 0x8020_96f4, 24)
 }
 pub(super) fn mode(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, BTM + 0x1978)?;
+    let v = records::mode(m)?;
     c.gpr[3] = BTM;
     c.gpr[0] = v;
     branch(c, v.cmp(&3), v != 3, 0x8020_9714, 20)
 }
 pub(super) fn name(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[31];
-    m.ram(p, 0x85)?;
-    m.write_u8(p + 0x84, 0).unwrap();
-    let flags = byte(m, p + 0x76).unwrap();
+    let flags = records::reset_name(m, c.gpr[31])?;
     test(c, flags & 8, false, 0x8020_9734, 20)
 }
 pub(super) fn clock(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
@@ -143,11 +126,7 @@ pub(super) fn clock(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     call(c, FIND_HANDLE, c.pc + 24)
 }
 pub(super) fn offset(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[3].wrapping_add(26);
-    m.ram(p, 2)?;
-    let value = c.gpr[31] | 0x8000;
-    m.write_u16(p, value as u16).unwrap();
-    c.gpr[31] = value;
-    c.gpr[3] = p + 2;
+    c.gpr[31] = records::clock(m, c.gpr[3], c.gpr[31])?;
+    c.gpr[3] = c.gpr[3].wrapping_add(28);
     call(c, 0x8020_4b6c, c.pc + 16)
 }

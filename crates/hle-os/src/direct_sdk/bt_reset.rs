@@ -1,7 +1,7 @@
 //! E1 device database and controller initialization.
 use super::transport::{enter, finish};
 use super::wpad::call;
-use super::{branch, byte, compare, pop, push, put, result, store, word, Cpu, Mem, Native};
+use super::{branch, byte, compare, pop, push, result, store, word, Cpu, Mem, Native};
 mod devices;
 mod replies;
 mod reset;

@@ -5,6 +5,7 @@ use super::{branch, byte, compare, pop, push, put, result, store, word, Cpu, Mem
 mod access;
 mod complete;
 mod procedure;
+pub(super) mod records;
 mod request;
 #[cfg(test)]
 mod tests;
@@ -42,7 +43,7 @@ fn pending<const REG: usize, const TARGET: u32>(c: &mut Cpu, _: &mut Mem) -> Opt
     branch(c, status.cmp(&1), status == 1, TARGET, 16)
 }
 fn listener<const OFFSET: u32, const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let cb = word(m, BTM + OFFSET)?;
+    let cb = records::listener(m, BTM + OFFSET)?;
     c.gpr[3] = BTM;
     c.gpr[12] = cb;
     branch(c, (cb as i32).cmp(&0), cb == 0, TARGET, 20)
@@ -51,12 +52,17 @@ fn device<const OFFSET: u32, const VALUE: u32, const EQ: bool, const TARGET: u32
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let v = byte(m, c.gpr[31].wrapping_add(OFFSET))?;
+    let v = match OFFSET {
+        0x7f => records::state(m, c.gpr[31])?,
+        0x80 => records::origin(m, c.gpr[31])?,
+        0x82 => records::pending(m, c.gpr[31])?,
+        _ => return None,
+    };
     c.gpr[0] = v;
     branch(c, v.cmp(&VALUE), (v == VALUE) == EQ, TARGET, 12)
 }
 fn service_flag<const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let flags = byte(m, c.gpr[31].wrapping_add(0x81))?;
+    let flags = records::required(m, c.gpr[31])?;
     c.gpr[3] = flags;
     test(c, flags & 64, false, TARGET, 12)
 }

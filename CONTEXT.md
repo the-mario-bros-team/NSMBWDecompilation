@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: Bluetooth peer and service records in `crates/hle-os/src/direct_sdk/{bt_reset/devices.rs,bt_access,bt_power/service.rs,bt_host/links.rs}`, `crates/hle-os/upstream/bte/btm_dev.c` and `crates/hle-os/build.rs` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -204,6 +203,12 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   Enable, maintenance, write and callback messages use typed fields
   in the same packet pool as HCI and L2CAP. E1 still copies addresses
   and descriptors and can edit queued buffers and callback handles.
+  BTM keeps the 16 known peer records separate from the two HID
+  tables. The allocator and access handlers share handles, timestamps,
+  flags, clock offsets, requests and callbacks. The ACL scan uses peer
+  feature bytes. Service creation, L2CAP and multiplexed requests share
+  24 service records. Names, addresses and opaque payloads still use
+  E1 copies. The runtime's device lookups still read the RAM mirrors.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -693,6 +698,25 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 Bluetooth peers and services.**
+  - Reused Broadcom's Apache-2.0 [device manager](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/btm/btm_dev.c)
+    and [service and access code](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/btm/btm_sec.c)
+    from ogws. BTM has 16 peers, 24 services, six registered callbacks
+    and two name listeners. E1 reloads the second mask word after the
+    first store, and the service flags after binding a peer. Both can
+    overlap their inputs. Raw callback stores can change a record
+    without changing the RAM write generation.
+  - Each input profile passed 1,069 CPU comparisons over 63 blocks in
+    a shared session. Checked C layouts for Linux and Windows x64 and
+    Apple arm64. ASan and UBSan passed 65,536 sequences. Linux passed
+    312 focused tests, 883 SDK tests per profile, 1,770 library tests,
+    37 CPU integration tests and 32 replay script tests.
+    All 186 frontend tests passed, including three GPU checks.
+    All 14 replays matched 413 RAM/GX pairs, 3,440 player samples and
+    save trees. Both strict 1-1 runs used zero interpreter instructions.
+    Map runs still used 6,940 single steps at 62 SDK addresses. Both 7-3
+    runs still logged the write fault in 0x801c0500 with differing
+    destinations. The installed launcher is unchanged.
 - **2027-01-01, Codex, E1 application HID host.**
   - Adapted Broadcom's Apache-2.0 [HID API](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/bta/hh/bta_hh_api.c),
     [actions](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/bta/hh/bta_hh_act.c),
