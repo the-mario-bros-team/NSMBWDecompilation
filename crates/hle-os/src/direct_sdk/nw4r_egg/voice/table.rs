@@ -656,8 +656,10 @@ pub(in super::super) fn lookup(pc: u32, len: usize) -> Option<(u64, Native)> {
         (0x8028_1ed8, 2) => (0x940e_f327_26e7_ca15, leave::<32, 0x802d_cdc0>),
         (0x8028_1ee0, 4) => (0x14e4_0812_7a44_b65a, finish::<32>),
         // calc_mix_param
-        (0x8028_21e0, 32) => (0x0b22_2658_64c3_30c2, voice::calc_mix_param),
-        (0x8028_2260, 19) => (0xfb97_897a_7b58_830d, voice::calc_mix_param_2),
+        (0x8028_21e0, 32) => (0x0b22_2658_64c3_30c2, voice::calc_mix_param::<false>),
+        (0x8028_21e8, 32) => (0x1f2c_d44d_97a0_8eff, voice::calc_mix_param::<true>),
+        (0x8028_2260, 19) => (0xfb97_897a_7b58_830d, voice::calc_mix_param_2::<false>),
+        (0x8028_2268, 17) => (0x3b3f_c52f_5785_da41, voice::calc_mix_param_2::<true>),
         (0x8028_22ac, 9) => (0xcf5f_8a40_0053_3533, voice::calc_mix_param_3),
         (0x8028_22b0, 8) => (0x93d5_765c_793c_885c, voice::calc_mix_param_4),
         (0x8028_22d4, 5) => (0x5e04_50a8_b636_4ca7, voice::calc_mix_param_5),

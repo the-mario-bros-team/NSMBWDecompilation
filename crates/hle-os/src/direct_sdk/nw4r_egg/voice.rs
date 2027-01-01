@@ -947,93 +947,44 @@ pub(super) fn reset_delta(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     Some(0x8028_1eb8)
 }
 
-pub(super) fn calc_mix_param(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let mut fields = Edits::<38>::new();
+// If an FP exception splits the prologue, the stack has already moved
+// and r0 contains the saved link. The first 32 words then include f19.
+pub(super) fn calc_mix_param<const RESUMED: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     paired(c, false, true)?;
-    fields.stage(m, c.gpr[1].wrapping_sub(0x160), 4, c.gpr[1])?;
-    let value = c.gpr[1].wrapping_sub(0x160);
+    let mut fields = Edits::<40>::new();
+    let (sp, link, first) = if RESUMED {
+        (c.gpr[1], c.gpr[0], 19)
+    } else {
+        let sp = c.gpr[1].wrapping_sub(0x160);
+        fields.stage(m, sp, 4, c.gpr[1])?;
+        (sp, c.lr, 20)
+    };
     let sample = single(u32::from_be_bytes(
         fields.read(m, c.gpr[2].wrapping_sub(0x4574))?,
     ));
-    fields.stage(m, value.wrapping_add(0x164), 4, c.lr)?;
-    SavedFloat(c.fpr[31]).stage(&mut fields, m, value.wrapping_add(0x150))?;
-    SavedFloat(c.fpr[30]).stage(&mut fields, m, value.wrapping_add(0x140))?;
-    SavedFloat(c.fpr[29]).stage(&mut fields, m, value.wrapping_add(0x130))?;
-    SavedFloat(c.fpr[28]).stage(&mut fields, m, value.wrapping_add(0x120))?;
-    SavedFloat(c.fpr[27]).stage(&mut fields, m, value.wrapping_add(0x110))?;
-    SavedFloat(c.fpr[26]).stage(&mut fields, m, value.wrapping_add(0x100))?;
-    SavedFloat(c.fpr[25]).stage(&mut fields, m, value.wrapping_add(240))?;
-    SavedFloat(c.fpr[24]).stage(&mut fields, m, value.wrapping_add(224))?;
-    SavedFloat(c.fpr[23]).stage(&mut fields, m, value.wrapping_add(208))?;
-    SavedFloat(c.fpr[22]).stage(&mut fields, m, value.wrapping_add(192))?;
-    SavedFloat(c.fpr[21]).stage(&mut fields, m, value.wrapping_add(176))?;
-    SavedFloat(c.fpr[20]).stage(&mut fields, m, value.wrapping_add(160))?;
+    fields.stage(m, sp.wrapping_add(0x164), 4, link)?;
+    for reg in (first..32).rev() {
+        let addr = sp.wrapping_add((reg as u32 - 10) * 16);
+        SavedFloat(c.fpr[reg]).stage(&mut fields, m, addr)?;
+    }
     fields.commit(m);
-    c.gpr[0] = c.lr;
-    c.gpr[1] = value;
+    c.gpr[0] = link;
+    c.gpr[1] = sp;
     c.fpr[2] = [sample; 2];
-    c.fpr[3][0] = sample;
-    c.fpr[4][0] = sample;
-    c.fpr[5][0] = sample;
-    c.fpr[6][0] = sample;
+    for f in &mut c.fpr[3..=6] {
+        f[0] = sample;
+    }
     Some(c.pc + 128)
 }
 
-pub(super) fn calc_mix_param_2(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+pub(super) fn calc_mix_param_2<const RESUMED: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let mut fields = Edits::<16>::new();
     paired(c, false, true)?;
-    fields.stage(m, c.gpr[1].wrapping_add(144), 8, c.fpr[19][0].to_bits())?;
-    fields.stage(
-        m,
-        c.gpr[1].wrapping_add(152),
-        4,
-        fp::double_to_single(c.fpr[19][0].to_bits()),
-    )?;
-    fields.stage(
-        m,
-        c.gpr[1].wrapping_add(156),
-        4,
-        fp::double_to_single(c.fpr[19][1].to_bits()),
-    )?;
-    fields.stage(m, c.gpr[1].wrapping_add(128), 8, c.fpr[18][0].to_bits())?;
-    fields.stage(
-        m,
-        c.gpr[1].wrapping_add(136),
-        4,
-        fp::double_to_single(c.fpr[18][0].to_bits()),
-    )?;
-    fields.stage(
-        m,
-        c.gpr[1].wrapping_add(140),
-        4,
-        fp::double_to_single(c.fpr[18][1].to_bits()),
-    )?;
-    fields.stage(m, c.gpr[1].wrapping_add(112), 8, c.fpr[17][0].to_bits())?;
-    fields.stage(
-        m,
-        c.gpr[1].wrapping_add(120),
-        4,
-        fp::double_to_single(c.fpr[17][0].to_bits()),
-    )?;
-    fields.stage(
-        m,
-        c.gpr[1].wrapping_add(124),
-        4,
-        fp::double_to_single(c.fpr[17][1].to_bits()),
-    )?;
-    fields.stage(m, c.gpr[1].wrapping_add(96), 8, c.fpr[16][0].to_bits())?;
-    fields.stage(
-        m,
-        c.gpr[1].wrapping_add(104),
-        4,
-        fp::double_to_single(c.fpr[16][0].to_bits()),
-    )?;
-    fields.stage(
-        m,
-        c.gpr[1].wrapping_add(108),
-        4,
-        fp::double_to_single(c.fpr[16][1].to_bits()),
-    )?;
+    let end = if RESUMED { 19 } else { 20 };
+    for reg in (16..end).rev() {
+        let addr = c.gpr[1].wrapping_add((reg as u32 - 10) * 16);
+        SavedFloat(c.fpr[reg]).stage(&mut fields, m, addr)?;
+    }
     fields.stage(m, c.gpr[1].wrapping_add(92), 4, c.gpr[31])?;
     fields.stage(m, c.gpr[1].wrapping_add(88), 4, c.gpr[30])?;
     fields.stage(m, c.gpr[1].wrapping_add(84), 4, c.gpr[29])?;
@@ -1048,7 +999,11 @@ pub(super) fn calc_mix_param_2(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[29] = c.gpr[5];
     c.gpr[30] = c.gpr[6];
     c.gpr[31] = c.gpr[7];
-    Some(if c.cr_bit(2) { 0x8028_22dc } else { c.pc + 76 })
+    Some(if c.cr_bit(2) {
+        0x8028_22dc
+    } else {
+        0x8028_22ac
+    })
 }
 
 pub(super) fn calc_mix_param_3(c: &mut Cpu, m: &mut Mem) -> Option<u32> {

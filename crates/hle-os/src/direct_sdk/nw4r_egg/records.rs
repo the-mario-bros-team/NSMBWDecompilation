@@ -14,10 +14,14 @@ impl Dispatch {
     }
 
     pub(super) fn invoke(self, c: &mut Cpu) -> Option<u32> {
+        self.invoke_at(c, 20)
+    }
+
+    pub(super) fn invoke_at(self, c: &mut Cpu, length: u32) -> Option<u32> {
         c.gpr[3] = self.receiver;
         c.gpr[12] = self.method;
         c.ctr = self.method;
-        call(c, self.method & !3, c.pc + 20)
+        call(c, self.method & !3, c.pc + length)
     }
 }
 

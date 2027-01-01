@@ -56,6 +56,7 @@ fn callback<const SRC: usize, const SLOT: u32>(c: &mut Cpu, m: &mut Mem) -> Opti
 
 mod archive;
 mod channels;
+mod command;
 mod controller;
 mod display;
 mod draw;
@@ -75,6 +76,9 @@ mod voice;
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (expected, run): (u64, Native) = match (pc, words.len()) {
         (0x8026_3768..=0x8026_9ee0, n) => channels::table::lookup(pc, n)?,
+        (0x8026_e2b0..=0x8026_f4c0 | 0x8027_1ce0 | 0x8027_1ce8 | 0x8027_33a8..=0x8027_3410, n) => {
+            command::table::lookup(pc, n)?
+        }
         (0x8026_a010..=0x8027_1ff4, n) => players::table::lookup(pc, n)?,
         (0x8027_2008..=0x8027_5d40, n) => sequence::table::lookup(pc, n)?,
         (0x8027_6660..=0x8027_ab74, n) => archive::table::lookup(pc, n)?,

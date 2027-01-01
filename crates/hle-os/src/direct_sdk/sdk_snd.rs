@@ -208,6 +208,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x8019_bbcc, 10) => (0x2ff3_f4ce_75dd_b203, scene::stop_vcall),
         (0x8019_bbf4, 3) => (0x7bb1_b4da_f224_d0ed, scene::stop_notify),
         (0x8019_bc00, 6) => (0xecd1_cfdc_2ccb_727f, scene::stop_exit),
+        (0x8019_bc30, 5) => (0xf5a1_340e_7340_b96c, scene::clear_scene_flag),
         (0x8019_ddd0, 6) => (
             0x7668_2dda_d0c5_c3f1,
             singleton_check::<0x51d0, 0x8019_de04>,

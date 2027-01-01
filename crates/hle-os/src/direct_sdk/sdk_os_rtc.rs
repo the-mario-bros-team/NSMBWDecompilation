@@ -1,5 +1,5 @@
 //! Checked E1 OS ROM/SRAM, thread initialization/scheduling/lifecycle and
-//! IOS/STM state blocks (`0x801b_4310..0x801b_6d60`, 151 blocks).
+//! IOS/STM state blocks (`0x801b_4310..0x801b_6d60`, 152 blocks).
 
 use super::transport::{enter, finish, half};
 use super::wpad::call;
@@ -94,7 +94,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x801b_4ad8, 7) => (0xd276_a9a8_8da4_81bb, thread_init::init_active_tail),
         (0x801b_4af4, 8) => (0x86c8_45ed_4166_f8ee, thread_init::finish),
 
-        // Thread queues, scheduler lock, run-queue & priority (26)
+        // Thread queues, scheduler lock, run-queue & priority (27)
         (0x801b_4b20, 4) => (0xfbb2_2984_0b95_84ef, thread_sched::init_queue),
         (0x801b_4b30, 3) => (0xfa8d_762c_bee0_0d2a, thread_sched::current_thread),
         (0x801b_4b70, 5) => (0x9b0e_9502_7471_da96, thread_sched::sched_enter),
@@ -112,6 +112,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x801b_4ca0, 10) => (0x008d_7303_bb85_ad66, thread_sched::set_prio_enter),
         (0x801b_4ce0, 9) => (0xbe48_8436_f4cd_a1a3, enqueue_head::<30, 31, 0x801b_4d0c>),
         (0x801b_4d04, 2) => (0xc2f4_c52e_5885_67ab, store_head::<30, 0x801b_4d10>),
+        (0x801b_4d0c, 15) => (0x83cc_8337_f33a_8475, enqueue_tail::<30, 0x801b_4e2c>),
         (0x801b_4d10, 14) => (0x3564_3085_fd5a_9340, enqueue_tail::<30, 0x801b_4e2c>),
         (0x801b_4e2c, 7) => (0x1aeb_5ca2_dd2c_e4c6, pop_const::<16, 30, 0>),
         (0x801b_4e50, 8) => (0x29a8_5f3e_55e6_b111, thread_sched::promote_enter),
@@ -309,30 +310,31 @@ fn store_head<const THREAD: usize, const NEXT: u32>(c: &mut Cpu, m: &mut Mem) ->
 
 fn enqueue_tail<const THREAD: usize, const NEXT: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let t = c.gpr[THREAD];
+    let mut fields = super::edits::Edits::<6>::new();
+    // With a previous tail its link is updated first. That store can
+    // change the queue pointer, including via a different RAM mirror.
+    if c.pc == 0x801b_4d0c {
+        fields.stage(m, c.gpr[4].wrapping_add(0x2e0), 4, t)?;
+    }
     let a_prev = t.wrapping_add(0x2e4);
     let a_next = t.wrapping_add(0x2e0);
     let a_prio = t.wrapping_add(0x2d0);
-    let q = word(m, t.wrapping_add(0x2dc))?;
+    fields.stage(m, a_prev, 4, c.gpr[4])?;
+    let q = u32::from_be_bytes(fields.read(m, t.wrapping_add(0x2dc))?);
     let a_q_tail = q.wrapping_add(4);
     let a_mask = c.gpr[13].wrapping_sub(0x4f78);
     let a_resched = c.gpr[13].wrapping_sub(0x4f7c);
-    m.ram(a_prev, 4)?;
-    m.ram(a_next, 4)?;
-    m.ram(a_q_tail, 4)?;
-    m.ram(a_prio, 4)?;
-    m.ram(a_mask, 4)?;
-    m.ram(a_resched, 4)?;
-    m.write_u32(a_prev, c.gpr[4]).unwrap();
-    m.write_u32(a_next, 0).unwrap();
-    m.write_u32(a_q_tail, t).unwrap();
-    let prio = word(m, a_prio).unwrap();
-    let mask = word(m, a_mask).unwrap();
+    fields.stage(m, a_next, 4, 0u32)?;
+    fields.stage(m, a_q_tail, 4, t)?;
+    let prio = u32::from_be_bytes(fields.read(m, a_prio)?);
+    let mask = u32::from_be_bytes(fields.read(m, a_mask)?);
     let shift = 31u32.wrapping_sub(prio);
     let n = shift & 0x3f;
     let bit = if n > 31 { 0 } else { 1u32 << n };
     let updated = mask | bit;
-    m.write_u32(a_mask, updated).unwrap();
-    m.write_u32(a_resched, 1).unwrap();
+    fields.stage(m, a_mask, 4, updated)?;
+    fields.stage(m, a_resched, 4, 1u32)?;
+    fields.commit(m);
     c.xer = (c.xer & !XER_CA) | if prio <= 31 { XER_CA } else { 0 };
     c.gpr[0] = updated;
     c.gpr[3] = 1;

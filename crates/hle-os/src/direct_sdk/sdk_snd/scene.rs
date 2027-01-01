@@ -165,6 +165,16 @@ pub(super) fn stop_exit(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     Some(saved & !3)
 }
 
+pub(super) fn clear_scene_flag(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let flag = c.gpr[3].wrapping_add(0x3f);
+    let manager = word_after(m, c.gpr[13].wrapping_sub(0x51f8), &[(flag, &[0])])?;
+    m.write_u8(flag, 0).unwrap();
+    c.gpr[0] = 0;
+    c.gpr[4] = 0;
+    c.gpr[3] = manager;
+    Some(0x8019_5f10)
+}
+
 pub(super) fn ctor_c_fields(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     available(c)?;
     let f = single(word(m, c.gpr[2].wrapping_sub(0x51a8))?);

@@ -38,9 +38,6 @@ claims are released. Still held:
 
 - Codex (WitherBlitz), since 2027-01-01: E1 DVD waiting lists
   (`0x803958B0`, `hle-os/direct_sdk/disc/queue.rs`) on `local/v38-verification`.
-- Codex (WitherBlitz), since 2027-01-01: 68 additional E1 SDK blocks
-  from 1-2 and 3-1 in `hle-os/direct_sdk` (NW4R, `0x8019BC30`,
-  `0x801B4D0C`) on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -150,8 +147,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   union of their local tables.
   Direct host calls now stop at the return address even when a hook
   returns before a CPU step. From a field 6000 map checkpoint, 1-2
-  and 3-1 reached field 7600 and matched SDK-off replays. Together
-  they exposed 68 more multi-instruction SDK candidates.
+  and 3-1 reached field 7600 and matched SDK-off replays. The 68
+  additional multi-instruction SDK blocks from those routes now run
+  in Rust. With the reduced 1-1 table, 9 and 12 single steps in
+  `0x80190000..0x802F0000` still used the interpreter. Another 20,679
+  instructions outside that range used it on 3-1.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
@@ -605,6 +605,21 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 additional course SDK paths.**
+  - Added 64 NW4R sequence command blocks, two mix frame variants
+    after an FP exception, a scene flag and the nonempty run-queue
+    case. Cursor updates precede byte reads even when mirrored.
+    Interrupts and callbacks still return to dispatch.
+  - Run the `course_command_blocks_match_cpu_steps` test alone with
+    `NSMBW_TEST_DIRECT_PROFILE` pointing at each SDK-off course profile.
+    Compared 64 cases per block on 1-2 and 3-1, 8,448 cases total.
+    Both 1-1 profiles passed 795 SDK tests. All 1,575 library and
+    186 frontend tests passed, including three opt-in Vulkan tests.
+  - The new blocks handled 354 and 423 instructions respectively.
+    Both routes matched all 34 RAM/GX pairs, 218 player samples and
+    all native counters, steps and geometry against SDK-off runs.
+    Strict standard and four-player 1-1 retained the same 209 pairs,
+    2,495 player samples and zero interpreted instructions.
 - **2027-01-01, Codex, E1 IPC request ring.**
   - Submission and interrupt delivery now share Rust counters, cursors
     and request slots for the lifetime of the direct session. Reconcile

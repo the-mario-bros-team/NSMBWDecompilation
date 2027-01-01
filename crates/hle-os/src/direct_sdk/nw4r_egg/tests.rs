@@ -302,3 +302,165 @@ fn pitch_ratio_replaces_incoming_count_and_carry() {
         }
     }
 }
+
+// Additional E1 course profiles exercise the parser, a split mix frame
+// after an FP trap, a scene flag and a nonempty scheduling queue.
+#[test]
+fn course_command_blocks_match_cpu_steps() {
+    let Some(path) = std::env::var_os("NSMBW_TEST_DIRECT_PROFILE") else {
+        return;
+    };
+    let profile = std::fs::read_to_string(path).unwrap();
+    let has = |pc: &str| profile.lines().any(|row| row.starts_with(pc));
+    if !has("8026e2b0\t") {
+        return;
+    }
+    recorded(
+        0x8019_bc30..0x8028_226c,
+        if has("801b4d0c\t") { 68 } else { 64 },
+        memory,
+        |pc, words| match pc {
+            0x8019_bc30
+            | 0x801b_4d0c
+            | 0x8026_e2b0..=0x8026_f4c0
+            | 0x8027_1ce0
+            | 0x8027_1ce8
+            | 0x8027_33a8..=0x8027_3410
+            | 0x8028_21e8
+            | 0x8028_2268 => crate::direct_sdk::select(pc, words),
+            _ => None,
+        },
+        |pc, len, run, m, oracle| {
+            // The harness just installed the block. Only data written
+            // after this point belongs to the per-case reset.
+            m.clear_dirty();
+            oracle.clear_dirty();
+            for i in 0..64u32 {
+                let setup = |mem: &mut Mem| {
+                    let mut c = fixture(pc, i, mem);
+                    let ptr = 0x8003_0000 + i;
+                    let track = c.gpr[4];
+                    let field = track + 32;
+                    let cmd = [
+                        0xa2, 0xa3, 0xa4, 0xa5, 0xa0, 0xa1, 0x80, 0xf0, 0xfe, 0xff, 0x7f, 0x81,
+                        0x8a, 0x84, 0x00, 0x100,
+                    ][i as usize % 16];
+                    match pc {
+                        0x8019_bc30 => {
+                            if i & 1 != 0 {
+                                c.gpr[3] = (c.gpr[13] - 0x51f8 + (i & 3) - 63) | 0x4000_0000;
+                            }
+                            mem.write_u32(c.gpr[13] - 0x51f8, !i).unwrap();
+                        }
+                        0x801b_4d0c => {
+                            let t = c.gpr[30];
+                            mem.write_u32(t + 0x2dc, ptr).unwrap();
+                            mem.write_u32(t + 0x2d0, i).unwrap();
+                            c.gpr[4] = match i % 4 {
+                                0 => (t - 4) | 0xc000_0000,
+                                1 => t - 16,
+                                2 => (c.gpr[13] - 0x4f78 - 0x2e0) | 0x4000_0000,
+                                _ => c.gpr[4],
+                            };
+                        }
+                        0x8026_e2c4 | 0x8026_e804 | 0x8026_e890 | 0x8026_f324 | 0x8026_f348
+                        | 0x8026_f350 => {
+                            let cursor = if pc >= 0x8026_f000 { track } else { field };
+                            mem.write_u16(ptr, (cmd as u16) << 8 | 0x5a).unwrap();
+                            let data = if i & 16 == 0 {
+                                ptr
+                            } else {
+                                (cursor - 1 + (i & 7)) | 0xc000_0000
+                            };
+                            mem.write_u32(cursor, data).unwrap();
+                            if i & 32 != 0 {
+                                c.gpr[3] = 0;
+                            }
+                        }
+                        0x8026_e8cc | 0x8026_e8fc | 0x8027_33b8 => {
+                            let receiver = if pc == 0x8027_33b8 {
+                                c.gpr[30]
+                            } else {
+                                c.gpr[25]
+                            };
+                            mem.write_u32(receiver, ptr).unwrap();
+                            mem.write_u32(ptr + 8, !i).unwrap();
+                            mem.write_u32(ptr + 12, !i).unwrap();
+                        }
+                        0x8026_e988 => {
+                            c.gpr[0] = i;
+                            mem.write_u32(0x8034_ecd8 + i * 4, !i).unwrap();
+                        }
+                        0x8027_1ce0 | 0x8027_1ce8 => c.gpr[4] = i.wrapping_sub(16),
+                        0x8027_33d0 => c.gpr[3] = i % 3,
+                        0x8028_21e8 => mem.write_u32(c.gpr[2] - 0x4574, !i).unwrap(),
+                        0x8028_2268 => {
+                            if i & 2 != 0 {
+                                c.gpr[3] = (c.gpr[1] + 80 - 188) | 0x4000_0000;
+                            }
+                            mem.write_u32(c.gpr[3] + 188, i).unwrap();
+                        }
+                        _ => {
+                            c.gpr[5] = cmd;
+                            c.gpr[6] = i;
+                            c.gpr[7] = i % 4;
+                            c.gpr[26] = cmd;
+                            c.gpr[28] = cmd;
+                            c.gpr[29] = i & 1;
+                        }
+                    }
+                    c
+                };
+                let mut c = setup(m);
+                let mut expected = setup(oracle);
+                for _ in 0..len {
+                    expected
+                        .step(oracle)
+                        .unwrap_or_else(|e| panic!("CPU {pc:x}, case {i}: {e:?}"));
+                }
+                assert_eq!(run(&mut c, m), Some(expected.pc), "PC {pc:x}, case {i}");
+                expected.finish_native_leaf(0);
+                expected.pc = pc;
+                expected.cycles -= len as u64;
+                assert_eq!(c.gpr, expected.gpr, "registers {pc:x}, case {i}");
+                check(&c, &expected, m, oracle);
+                reset(m);
+                reset(oracle);
+            }
+        },
+    );
+}
+
+#[test]
+fn course_command_reads_do_not_publish_a_partial_cursor() {
+    let mut m = memory();
+    let mut c = Cpu::new();
+    c.pc = 0x8026_f324;
+    c.gpr[4] = 0x8001_0000;
+    let run = command::table::lookup(c.pc, 9).unwrap().1;
+    for addr in [0x817f_ffff, 0xcc00_8000] {
+        m.write_u32(c.gpr[4], addr).unwrap();
+        decline(run, &mut c, &mut m);
+        assert_eq!(word(&m, c.gpr[4]), Some(addr));
+    }
+    // The first and second cursor stores feed successive aliased reads.
+    m.write_u32(c.gpr[4], 0xc001_0002).unwrap();
+    assert_eq!(run(&mut c, &mut m), Some(0x8026_f428));
+    assert_eq!(c.gpr[3], 4);
+    assert_eq!(word(&m, c.gpr[4]), Some(0xc001_0004));
+}
+
+#[test]
+fn resumed_mix_frame_checks_fp_and_the_last_read_before_writing() {
+    let mut m = memory();
+    let mut c = Cpu::new();
+    c.gpr[1] = 0x8003_0000;
+    c.gpr[2] = 0x8002_0000;
+    c.gpr[3] = 0xcc00_0000;
+    c.msr = 0;
+    c.pc = 0x8028_21e8;
+    decline(voice::calc_mix_param::<true>, &mut c, &mut m);
+    c.pc = 0x8028_2268;
+    c.msr = MSR_FP;
+    decline(voice::calc_mix_param_2::<true>, &mut c, &mut m);
+}
