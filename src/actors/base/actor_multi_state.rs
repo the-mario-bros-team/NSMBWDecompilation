@@ -303,7 +303,8 @@ pub unsafe fn s_f_state_virtual_id_d_actor_multi_state_super_id(object: usize) -
         if platform::call1(method, child as u32) != 0 {
             return parent;
         }
-        parent = child;
+        // 0x80067CB0: `+0x30` is loaded again after the probe.
+        parent = ActUnkSFStateVirtualIdDActorMultiStateSuperIdParent::at(parent as usize).unk_30() as usize;
         stage += 1;
     }
     s_f_state_virtual_id_d_actor_multi_state_super_id(parent)

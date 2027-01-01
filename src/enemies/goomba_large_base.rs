@@ -1265,7 +1265,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_lkuribo_base_super_id(this: usize) -> u
         if platform::call1(vtable_method(child, 0, 0x0C), p32(child)) != 0 {
             return node;
         }
-        node = child;
+        // 0x80035500: `+0x30` is loaded again after the probe.
+        node = GoombaLargeBaseNode::at(node as usize).unk_30() as usize;
     }
 }
 

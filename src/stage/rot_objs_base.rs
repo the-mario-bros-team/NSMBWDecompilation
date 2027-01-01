@@ -548,7 +548,8 @@ pub unsafe fn s_f_state_virtual_id_c_da_rot_objs_base_c_super_id(this: usize) ->
         if platform::call1(method, child as u32) != 0 {
             return node;
         }
-        node = child;
+        // 0x80062D30: `+0x30` is loaded again after the probe.
+        node = SFStateVirtualID::at(node as usize).unk_30() as usize;
         probe += 1;
     }
     crate::platform::in_frame(0x8006_2D00, || s_f_state_virtual_id_c_da_rot_objs_base_c_super_id(node))

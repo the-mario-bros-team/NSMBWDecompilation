@@ -503,8 +503,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_kuribo_base_destruct(this: usize, mode:
 ///
 /// # Returns
 /// The first node whose child's `+0x0C` slot answers non-zero, or, when five
-/// links answer zero first, the result of the same search one link further
-/// along.
+/// links answer zero first, the result of the same search from the fifth
+/// child.
 ///
 /// # Side effects
 /// One virtual call per link visited; no writes.
@@ -524,13 +524,13 @@ pub unsafe fn s_f_state_virtual_id_da_en_kuribo_base_super_id(node: usize) -> us
         if keep != 0 {
             return current;
         }
-        current = child;
+        // 0x80033010: `+0x30` is loaded again after the probe.
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
 
-    // Recursion head: the child of the fifth node, matching `lwz r3,0x30(r31)`
-    // at `0x80033094` followed by `bl 0x80032fe0`.
-    let child = AgOwnerChainNode::at(current as usize).owner() as usize;
-    platform::in_frame(0x8003_2FE0u32, || s_f_state_virtual_id_da_en_kuribo_base_super_id(child))
+    // Recursion head: the fifth child, the last one tested (`lwz r3,0x30(r31)`
+    // at `0x80033094` with r31 = its parent, then `bl 0x80032fe0`).
+    platform::in_frame(0x8003_2FE0u32, || s_f_state_virtual_id_da_en_kuribo_base_super_id(current))
 }
 
 /// Compares the tail of `name` after the first `':'` against this object's

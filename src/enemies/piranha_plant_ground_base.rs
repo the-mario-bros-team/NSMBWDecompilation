@@ -1139,11 +1139,13 @@ pub unsafe fn s_f_state_virtual_id_da_en_jimen_pakkun_base_super_id(this: usize)
             return node;
         }
         if level == 4 {
-            // observed: the fifth successful test recurses on the child it
-            // just accepted rather than advancing the parent again.
-            return platform::in_frame(0x8003_0FE0u32, || s_f_state_virtual_id_da_en_jimen_pakkun_base_super_id(child));
+            // 0x80031094: after the fifth zero the recursion gets the child
+            // just tested, loaded again from the parent.
+            let next = ChainNode::at(node).child() as usize;
+            return platform::in_frame(0x8003_0FE0u32, || s_f_state_virtual_id_da_en_jimen_pakkun_base_super_id(next));
         }
-        node = child;
+        // 0x80031010: `+0x30` is loaded again after the probe.
+        node = ChainNode::at(node).child() as usize;
         level += 1;
     }
 }

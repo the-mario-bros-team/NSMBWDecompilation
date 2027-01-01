@@ -316,7 +316,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_super_id(this: usize) ->
         if platform::call1(method, p32(child)) != 0 {
             return node;
         }
-        node = child;
+        // 0x8003DA00: `+0x30` is loaded again after the probe.
+        node = SuperBigPileNode::at(node as usize).unk_30() as usize;
     }
     platform::in_frame(0x8003_D9D0u32, || s_f_state_virtual_id_da_en_super_big_pile_super_id(node))
 }

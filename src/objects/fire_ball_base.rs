@@ -98,7 +98,8 @@ pub unsafe fn state_virtual_id_super_id_80041a00(this: usize) -> usize {
         if platform::call1(method, child as u32) != 0 {
             return node;
         }
-        node = child;
+        // 0x80041A30: `+0x30` is loaded again after the probe.
+        node = DaFireBallBaseNode::at(node as usize).unk_30() as usize;
         probe += 1;
     }
     // observed: the fifth probe decides between returning `node` and recursing
@@ -109,7 +110,9 @@ pub unsafe fn state_virtual_id_super_id_80041a00(this: usize) -> usize {
     if platform::call1(method, child as u32) != 0 {
         return node;
     }
-    crate::platform::in_frame(0x8004_1A00, || state_virtual_id_super_id_80041a00(child))
+    // 0x80041AB4: `+0x30` is loaded again after the probe.
+    let next = DaFireBallBaseNode::at(node as usize).unk_30() as usize;
+    crate::platform::in_frame(0x8004_1A00, || state_virtual_id_super_id_80041a00(next))
 }
 
 // ---------------------------------------------------------------------------

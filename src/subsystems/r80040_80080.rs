@@ -712,7 +712,8 @@ pub unsafe fn forward_member30_vslot0c_80062c20(this: u32, _arg: u32) -> u32 {
         if platform::call1(entry, child as u32) != 0 {
             break;
         }
-        node = child;
+        // 0x80062C50: `+0x30` is loaded again after the probe.
+        node = Obj80041920::at(node).child() as usize;
     }
     read_u32(node + 8)
 }
@@ -2950,7 +2951,7 @@ pub unsafe fn destroy_object_80045650(this: usize, free_it: i32) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Walks up to five `+0x30` links while each child's vtable slot `+0x0C` tests
-/// zero, then hands the sixth child to `tail` and returns `0x8015F930` of that
+/// zero, then hands the fifth child to `tail` and returns `0x8015F930` of that
 /// result.
 ///
 /// # Safety
@@ -2963,10 +2964,11 @@ unsafe fn lane_p61_chain_tail(this: u32, tail: usize) -> u32 {
         if crate::game::bases::vmethod0(child, 0x0C) != 0 {
             return platform::call1(0x8015_F930, node as u32);
         }
-        node = child;
+        // 0x8005B180, 0x80061E40: `+0x30` is loaded again after the probe.
+        node = Obj80041920::at(node).child() as usize;
     }
-    let child = Obj80041920::at(node).child() as usize;
-    let result = platform::call1(tail, child as u32) as usize;
+    // 0x8005B204, 0x80061EC4: the tail gets the fifth child, the last one tested.
+    let result = platform::call1(tail, node as u32) as usize;
     platform::call1(0x8015_F930, result as u32)
 }
 
@@ -3125,14 +3127,14 @@ pub unsafe fn call_lane_p61_chain_tail_8005b150(this: u32) -> u32 {
 }
 
 /// Same five-step `+0x30` chain probe as [`call_lane_p61_chain_tail_8005b150`], with `0x80061EF0`
-/// as the constructor for the sixth child.
+/// as the tail helper for the fifth child.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80061E10`.
 /// - Address: `0x80061E10`, extent `0xDC` bytes (end `0x80061EEC`), ending at
 ///   the `bclr 20,0` at `0x80061EE8`.
 /// - Table: slot `7` of `0x803098D4` (word at `0x803098F0`), role unknown.
-/// - Observed: instruction-identical to `0x8005B150` except that the sixth
+/// - Observed: instruction-identical to `0x8005B150` except that the fifth
 ///   child is passed to `0x80061EF0`; both tails return the node for
 ///   `0x8015F930`.
 ///
@@ -4252,11 +4254,12 @@ pub unsafe fn call_child_method_0c_80067ba0(this: u32) -> u32 {
         if crate::game::bases::vmethod0(child, vslot::S_STATE_ID_IS_NULL) != 0 {
             return platform::call1(0x8015_F930, node as u32);
         }
-        node = child;
+        // 0x80067BD0: `+0x30` is loaded again after the probe.
+        node = Obj80041920::at(node).child() as usize;
         probe += 1;
     }
-    let child = Obj80041920::at(node).child() as usize;
-    let tail = platform::call1(0x8006_7C80, child as u32) as usize;
+    // 0x80067C54: the tail walker gets the fifth child, the last one tested.
+    let tail = platform::call1(0x8006_7C80, node as u32) as usize;
     platform::call1(0x8015_F930, tail as u32)
 }
 

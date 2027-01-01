@@ -440,7 +440,7 @@ pub unsafe fn s_f_state_virtual_id_c_da_light_base_c_dt(handle: usize, count: i3
 ///
 /// # Returns
 /// The first parent whose child's `vtable[3]` predicate is non-zero, or the
-/// result of the recursive walk from the sixth link.
+/// result of the recursive walk from the fifth child.
 ///
 /// # Confidence
 /// high - five identical stages with distinct branch targets are literal; the
@@ -457,11 +457,12 @@ pub unsafe fn s_f_state_virtual_id_c_da_light_base_c_super_id(object: usize) -> 
         if platform::call1(method, child as u32) != 0 {
             return parent;
         }
-        parent = child;
+        // 0x80061F20: `+0x30` is loaded again after the probe.
+        parent = SFStateVirtualID::at(parent as usize).unk_30() as usize;
         stage += 1;
     }
-    let next = SFStateVirtualID::at(parent as usize).unk_30() as usize;
-    crate::platform::in_frame(0x8006_1EF0, || s_f_state_virtual_id_c_da_light_base_c_super_id(next))
+    // 0x80061FA4: the recursion gets the fifth child, the last one tested.
+    crate::platform::in_frame(0x8006_1EF0, || s_f_state_virtual_id_c_da_light_base_c_super_id(parent))
 }
 
 // ---------------------------------------------------------------------------

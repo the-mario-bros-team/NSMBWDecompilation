@@ -195,7 +195,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_super_id(node: usize) -> usize 
         if keep != 0 {
             return current;
         }
-        current = child;
+        // 0x8002C9A0: `+0x30` is loaded again after the probe.
+        current = ChainNode::at(current).child() as usize;
     }
 
     // `lwz r3,0x30(r31)` at 0x8002CA24 with r31 = the fourth link: the fifth link.

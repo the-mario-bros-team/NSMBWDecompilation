@@ -10491,7 +10491,8 @@ pub unsafe fn s_f_state_virtual_id_da_pl_base_super_id(this: usize) -> usize {
         if platform::call1(method, child as u32) != 0 {
             return node;
         }
-        node = child;
+        // 0x8005B260: `+0x30` is loaded again after the probe.
+        node = SFStateVirtualID::at(node as usize).unk_30() as usize;
         probe += 1;
     }
     // observed: the fifth probe decides between returning `node` and recursing
@@ -10502,7 +10503,9 @@ pub unsafe fn s_f_state_virtual_id_da_pl_base_super_id(this: usize) -> usize {
     if platform::call1(method, child as u32) != 0 {
         return node;
     }
-    s_f_state_virtual_id_da_pl_base_super_id(child)
+    // 0x8005B2E4: `+0x30` is loaded again after the probe.
+    let next = SFStateVirtualID::at(node as usize).unk_30() as usize;
+    s_f_state_virtual_id_da_pl_base_super_id(next)
 }
 
 // ---------------------------------------------------------------------------

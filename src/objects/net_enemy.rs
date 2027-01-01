@@ -131,7 +131,8 @@ pub unsafe fn state_virtual_id_super_id_80044ff0(this: usize) -> usize {
         if platform::call1(method, child as u32) != 0 {
             return node;
         }
-        node = child;
+        // 0x80045020: `+0x30` is loaded again after the probe.
+        node = DaNetEnemyNode::at(node as usize).unk_30() as usize;
         probe += 1;
     }
     let child = DaNetEnemyNode::at(node as usize).unk_30() as usize;
@@ -140,7 +141,9 @@ pub unsafe fn state_virtual_id_super_id_80044ff0(this: usize) -> usize {
     if platform::call1(method, child as u32) != 0 {
         return node;
     }
-    crate::platform::in_frame(0x8004_4FF0, || state_virtual_id_super_id_80044ff0(child))
+    // 0x800450A4: `+0x30` is loaded again after the probe.
+    let next = DaNetEnemyNode::at(node as usize).unk_30() as usize;
+    crate::platform::in_frame(0x8004_4FF0, || state_virtual_id_super_id_80044ff0(next))
 }
 
 // ---------------------------------------------------------------------------

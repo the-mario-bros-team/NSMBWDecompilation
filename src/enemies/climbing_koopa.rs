@@ -559,9 +559,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_net_noko_destruct(this: usize, free: i3
 /// `lwz r12,0xc(r12)` / `bcctr` groups, the four `lwz r31,0x30(r31)` advances
 /// and the `bl` at `0x800367E8` map one-to-one onto the loop below, which
 /// keeps `node` at the parent of the child being tested so the failure return
-/// is exact. Note that the recursion argument is the *sixth* node
-/// (`*(fifth + 0x30)`), so the sixth node itself is never tested here - the
-/// callee tests its child - exactly as the original does.
+/// is exact. Note that the recursion argument is the fifth tested child; the
+/// callee goes on with that node's own child, exactly as the original does.
 ///
 /// Ghidra: 80036730 80036730_FUN_80036730.c
 pub unsafe fn s_f_state_virtual_id_da_en_net_noko_super_id(this: usize) -> usize {
@@ -569,18 +568,18 @@ pub unsafe fn s_f_state_virtual_id_da_en_net_noko_super_id(this: usize) -> usize
     let mut level = 0u32;
     loop {
         let child = ClimbingKoopaNode::at(node as usize).unk_30() as usize;
-        let child_obj = ClimbingKoopaChild::at(child as usize);
         let matched = platform::call1(vtable_method(child, 0x00, 0x0C), p32(child));
         if matched != 0 {
             return node;
         }
         if level == 4 {
-            // observed: `lwz r31,0x30(r31)` then `lwz r3,0x30(r31)` - the
-            // recursion is entered one link below the fifth tested node.
-            let next = child_obj.unk_30() as usize;
+            // 0x800367E4: `lwz r3,0x30(r31)` with r31 = the parent of the
+            // fifth tested child - the recursion gets that child.
+            let next = ClimbingKoopaNode::at(node as usize).unk_30() as usize;
             return platform::in_frame(0x8003_6730u32, || s_f_state_virtual_id_da_en_net_noko_super_id(next));
         }
-        node = child;
+        // 0x80036760: `+0x30` is loaded again after the probe.
+        node = ClimbingKoopaNode::at(node as usize).unk_30() as usize;
         level += 1;
     }
 }

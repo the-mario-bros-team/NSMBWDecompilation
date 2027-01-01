@@ -801,7 +801,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_dfpakkun_super_id(node: usize) -> usize
         if keep != 0 {
             return current;
         }
-        current = child;
+        // 0x8002A970: `+0x30` is loaded again after the probe.
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
 }
 

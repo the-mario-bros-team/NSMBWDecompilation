@@ -550,11 +550,13 @@ pub unsafe fn s_f_state_virtual_id_super_id(first: usize) -> usize {
         if level == 4 {
             // observed 0x800407D4/0x800407D8: reload `*(parent + 0x30)` -
             // that is the fifth node itself - and tail-call this function.
-            return platform::in_frame(0x8004_0720, || s_f_state_virtual_id_super_id(node));
+            let next = SFStateVirtualId::at(parent).unk_30() as usize;
+            return platform::in_frame(0x8004_0720, || s_f_state_virtual_id_super_id(next));
         }
 
-        parent = node;
-        node = SFStateVirtualId::at(node).unk_30() as usize;
+        // 0x80040750: `+0x30` is loaded again after the probe.
+        parent = SFStateVirtualId::at(parent).unk_30() as usize;
+        node = SFStateVirtualId::at(parent).unk_30() as usize;
         level += 1;
     }
 

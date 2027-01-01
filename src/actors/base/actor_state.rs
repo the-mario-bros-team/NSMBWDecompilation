@@ -293,7 +293,7 @@ pub unsafe fn s_f_state_virtual_id_d_actor_state_dtor(this: usize, delete_flag: 
 ///
 /// # Side effects
 /// The virtual `+0xC` predicate on every stage's child and the final
-/// `0x8015F930(released)` read of `released + 0x08`.
+/// `0x8015F930` read of `+0x08` of the node found, on every path.
 ///
 /// # Confidence
 /// high - the five stages, the `bl 0x80067E40` at `0x80067E18` and the
@@ -309,9 +309,12 @@ pub unsafe fn s_f_state_virtual_id_d_actor_state_number(object: usize) {
         let vtable = platform::read_u32(child) as usize;
         let method = ActUnkSFStateVirtualIdDActorStateNumberVtableView::at(vtable).unk_c() as usize;
         if platform::call1(method, child as u32) != 0 {
+            // 0x80067E20: this arm reads the number of its parent too.
+            platform::call1(FN_8015F930_D, parent as u32);
             return;
         }
-        parent = child;
+        // 0x80067D90: `+0x30` is loaded again after the probe.
+        parent = ActUnkSFStateVirtualIdDActorStateNumberParent::at(parent as usize).unk_30() as usize;
         stage += 1;
     }
     let released = s_f_state_virtual_id_d_actor_state_super_id(parent);
@@ -334,7 +337,7 @@ pub unsafe fn s_f_state_virtual_id_d_actor_state_number(object: usize) {
 ///
 /// # Returns
 /// The first parent whose child's `vtable[3]` predicate is non-zero, or the
-/// result of the recursive walk from the sixth link.
+/// result of the recursive walk from the fifth child.
 ///
 /// # Confidence
 /// high - same literal stage pattern as [`s_f_state_virtual_id_d_actor_multi_state_super_id`], with the recursion
@@ -352,7 +355,8 @@ pub unsafe fn s_f_state_virtual_id_d_actor_state_super_id(object: usize) -> usiz
         if platform::call1(method, child as u32) != 0 {
             return parent;
         }
-        parent = child;
+        // 0x80067E70: `+0x30` is loaded again after the probe.
+        parent = ActUnkSFStateVirtualIdDActorStateSuperIdParent::at(parent as usize).unk_30() as usize;
         stage += 1;
     }
     s_f_state_virtual_id_d_actor_state_super_id(parent)

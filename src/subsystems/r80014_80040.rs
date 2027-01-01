@@ -4507,7 +4507,8 @@ pub unsafe fn get_inherited_state_number_80036650(this: usize) -> u32 {
             return platform::call1(0x8015_F930, parent as u32);
         }
         if step != 4 {
-            parent = child;
+            // 0x80036680: `+0x30` is loaded again after the probe.
+            parent = Obj80036650Parent::at(parent).unk_30() as usize;
         }
     }
     let child = Obj80036650Parent::at(parent).unk_30() as usize;
