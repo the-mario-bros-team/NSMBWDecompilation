@@ -5,6 +5,7 @@ fn main() {
         "upstream/bte/gki_ppc.c",
         "upstream/bte/gki_buffer.c",
         "upstream/bte/gki_time.c",
+        "upstream/bte/hci.c",
     ];
     for source in sources {
         println!("cargo:rerun-if-changed={source}");

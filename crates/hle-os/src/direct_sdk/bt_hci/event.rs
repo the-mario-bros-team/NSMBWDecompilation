@@ -1,5 +1,6 @@
 //! Controller event dispatch. Each handler receives one checked payload.
 use super::*;
+use crate::direct_sdk::bt_commands::packet;
 
 // The packet offset is read after the frame stores. Predict both bytes
 // separately, since even a single saved byte can change the payload address.
@@ -22,10 +23,6 @@ fn saved_offset(c: &Cpu, m: &Mem, sp: u32) -> Option<u32> {
     }
     Some(u16::from_be_bytes(bytes).into())
 }
-struct Header {
-    event: u32,
-    length: u32,
-}
 pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let sp = c.gpr[1].wrapping_sub(64);
     m.ram(sp, 72)?;
@@ -36,15 +33,12 @@ pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(p, 2)?;
     push::<64, 28>(c, m)?;
     let state = byte(m, STATE).unwrap();
-    let header = Header {
-        event: byte(m, p).unwrap(),
-        length: byte(m, p + 1).unwrap(),
-    };
+    let (event, length) = packet::event(m, c.gpr[3], p).unwrap();
     c.gpr[0] = state;
-    c.gpr[4] = header.length;
+    c.gpr[4] = length;
     c.gpr[5] = offset;
     c.gpr[7] = base;
-    c.gpr[3] = header.event;
+    c.gpr[3] = event;
     branch(c, state.cmp(&0), state != 0, 0x8020_a710, 64)
 }
 pub(super) fn reset(c: &mut Cpu, _: &mut Mem) -> Option<u32> {

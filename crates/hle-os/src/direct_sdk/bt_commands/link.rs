@@ -42,14 +42,7 @@ impl Command {
     /// # Confidence
     /// The name command declares 248 bytes before any payload copies run.
     pub(super) fn start(self, m: &mut Mem, p: u32, checked_payload: usize) -> Option<u32> {
-        m.ram(p, 11 + checked_payload)?;
-        m.write_u16(p + 2, 3 + self.length as u16).unwrap();
-        m.write_u16(p + 4, 0).unwrap();
-        let [lo, hi] = self.opcode.to_le_bytes();
-        m.write_u8(p + 8, lo).unwrap();
-        m.write_u8(p + 9, hi).unwrap();
-        m.write_u8(p + 10, self.length).unwrap();
-        Some(p + 11)
+        packet::command(m, p, self.opcode, self.length.into(), &[], checked_payload)
     }
 
     /// Write the header and the complete parameter list in packet order.
@@ -60,10 +53,7 @@ impl Command {
     /// # Confidence
     /// Checked against single stepping with watched guest memory.
     pub(super) fn emit(self, m: &mut Mem, p: u32, params: &[u8]) -> Option<()> {
-        let out = self.start(m, p, params.len())?;
-        for (i, &b) in params.iter().enumerate() {
-            m.write_u8(out + i as u32, b).unwrap();
-        }
+        packet::command(m, p, self.opcode, self.length.into(), params, params.len())?;
         Some(())
     }
 }

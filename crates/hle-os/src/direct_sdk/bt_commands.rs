@@ -5,6 +5,7 @@ use super::{branch, byte, compare, pop, push, put, result, Cpu, Mem, Native};
 mod events;
 mod hid;
 mod link;
+pub(super) mod packet;
 mod settings;
 #[cfg(test)]
 mod tests;

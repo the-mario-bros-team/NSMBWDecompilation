@@ -1,5 +1,6 @@
 //! Controller command credits, deferred packets and connection events.
 use super::*;
+use crate::direct_sdk::bt_commands::packet;
 const PUSH: u32 = 0x801f_7670;
 pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     push::<32, 29>(c, m)?;
@@ -19,7 +20,7 @@ pub(super) fn enqueue(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     call(c, PUSH, c.pc + 12)
 }
 pub(super) fn credits<const CLEAR: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = u32::from(half(m, HCI + 0x80)?);
+    let v = packet::credits(m, HCI + 0x80)?;
     if CLEAR {
         c.gpr[31] = 0;
     }
@@ -41,7 +42,9 @@ pub(super) fn state(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 pub(super) fn refill(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[4];
-    let n = u32::from(half(m, p.wrapping_add(0x6c))?) + 1;
+    let count = half(m, p.wrapping_add(0x6c))?;
+    m.ram(p.wrapping_add(0x80), 2)?;
+    let n = packet::refill(count);
     write_half(m, p.wrapping_add(0x80), n)?;
     c.gpr[0] = n;
     drain(c, m)
@@ -66,7 +69,7 @@ pub(super) fn received<const REG: usize, const TARGET: u32>(
 pub(super) fn opcode(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let packet = c.gpr[31];
     let offset = u32::from(half(m, packet.wrapping_add(4))?);
-    let op = le(m, packet.wrapping_add(offset + 8))?;
+    let op = packet::opcode(m, packet, packet.wrapping_add(offset + 8))?;
     c.gpr[0] = op;
     c.gpr[3] = op & 255;
     branch(c, op.cmp(&0xc03), op == 0xc03, 0x8020_ada4, 36)
@@ -103,7 +106,8 @@ pub(super) fn payload(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[4] = src.wrapping_add(u32::from(body.src_offset) + 8);
     call(c, COPY, c.pc + 32)
 }
-pub(super) fn save(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+pub(super) fn save(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    packet::saved(m, c.gpr[29]);
     c.gpr[4] = c.gpr[29];
     c.gpr[3] = c.gpr[30].wrapping_add(0x70);
     call(c, PUSH, c.pc + 12)
@@ -116,17 +120,17 @@ pub(super) fn timer(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 pub(super) fn send(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[30].wrapping_add(0x80);
-    let credits = u32::from(half(m, p)?);
-    let remain = credits.wrapping_sub(1);
+    let credits = half(m, p)?;
+    let remain = packet::send(credits);
     m.write_u16(p, remain as u16).unwrap();
-    c.gpr[5] = credits;
+    c.gpr[5] = credits.into();
     c.gpr[3] = c.gpr[31];
     c.gpr[4] = 0x2000;
     c.gpr[0] = remain;
     call(c, 0x801f_9b50, c.pc + 24)
 }
 pub(super) fn more<const CLEAR: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let n = u32::from(half(m, c.gpr[30].wrapping_add(0x80))?);
+    let n = packet::credits(m, c.gpr[30].wrapping_add(0x80))?;
     if CLEAR {
         c.gpr[31] = 0;
     }

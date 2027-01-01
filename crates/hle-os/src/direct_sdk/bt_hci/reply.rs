@@ -1,5 +1,6 @@
 //! Command completion and status messages.
 use super::*;
+use crate::direct_sdk::bt_commands::packet;
 pub(super) fn command(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     let op = c.gpr[3] as i32;
     c.gpr[6] = c.gpr[3];
@@ -29,7 +30,8 @@ pub(super) fn vendor(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 // and the counter may refer to the same physical bytes.
 fn publish(m: &mut Mem, p: u32) -> u32 {
     let credits = byte(m, p).unwrap();
-    m.write_u16(HCI + 0x80, credits as u16).unwrap();
+    m.write_u16(HCI + 0x80, packet::complete(credits as u8))
+        .unwrap();
     le(m, p + 1).unwrap()
 }
 pub(super) fn complete(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
@@ -58,7 +60,7 @@ pub(super) fn pop_packet<const REG: usize>(c: &mut Cpu, _: &mut Mem) -> Option<u
     call(c, 0x801f_78f0, c.pc + 8)
 }
 pub(super) fn original(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let op = le(m, c.gpr[3].wrapping_add(8))?;
+    let op = packet::opcode(m, c.gpr[3], c.gpr[3].wrapping_add(8))?;
     let expected = c.gpr[30];
     c.gpr[0] = op;
     c.gpr[4] = op & 255;
@@ -129,7 +131,7 @@ pub(super) fn envelope(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 pub(super) fn saved(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let packet = c.gpr[3];
     let base = packet.wrapping_add(u32::from(half(m, packet.wrapping_add(4))?));
-    let op = le(m, base.wrapping_add(8))?;
+    let op = packet::opcode(m, packet, base.wrapping_add(8))?;
     let expected = c.gpr[28];
     c.gpr[0] = op;
     c.gpr[3] = op & 255;

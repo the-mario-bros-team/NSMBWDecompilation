@@ -134,16 +134,11 @@ pub(super) fn send_name(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 
 pub(super) fn vendor(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[3];
-    m.ram(p, 11)?;
     let opcode = c.gpr[4] | 0xfc00;
     let length = c.gpr[5];
     let total = length.wrapping_add(3);
     // The outer length is a halfword even if the HCI length byte wraps.
-    m.write_u16(p + 2, total as u16).unwrap();
-    m.write_u16(p + 4, 0).unwrap();
-    m.write_u8(p + 8, opcode as u8).unwrap();
-    m.write_u8(p + 9, (opcode >> 8) as u8).unwrap();
-    m.write_u8(p + 10, length as u8).unwrap();
+    packet::command(m, p, opcode as u16, length as u16, &[], 0)?;
     c.gpr[0] = signed_high(c, opcode);
     c.gpr[4] = 0;
     c.gpr[7..11].copy_from_slice(&[total, opcode, p + 11, 0]);

@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: native HCI packets in `crates/hle-os/src/direct_sdk/{bt_commands.rs,bt_commands/link.rs,bt_commands/settings.rs,bt_commands/packet*,bt_hci/queue.rs,bt_hci/reply.rs,bt_hci/event.rs}` and `crates/hle-os/{build.rs,upstream/bte/hci.c}` on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: native OS mutex and owning thread records in `crates/hle-os/src/direct_sdk/{mutex.rs,mutex/native*}` and `crates/hle-os/{build.rs,upstream/ogws/os_mutex.c}` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -152,7 +151,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   and the shared interrupt stack. The direct GKI timer paths also
   keep eight tasks, relative timer lists and entries in host records.
   A restored checkpoint or the separate timer update hook can still
-  change the RAM mirror. Packet payloads still use guest memory.
+  change the RAM mirror. HCI command and event handlers share native
+  packet records and a command window. Guest copies, callbacks and
+  other Bluetooth channels still depend on RAM.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -642,6 +643,20 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 HCI packets and command credits.**
+  - Reused Broadcom's [command builders](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/hcic/hcicmds.c#L1110),
+    [event and credit handling](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/btu/btu_hcif.c#L217)
+    and [stream macros](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/include/revolution/BTE/stack/include/bt_types.h).
+    Preserved the big-endian buffer lengths, little-endian opcodes and
+    byte writes. Saved commands can have new offsets after a copy.
+    A short mapping can still dispatch two bytes.
+  - Verified command construction, copy, credit wrap, send, event,
+    completion and vendor lengths against CPU steps. ASan and UBSan
+    covered all 65,536 opcode and credit values. All 74 focused tests,
+    847 SDK tests per profile, 1,734 library tests and 186 frontend
+    checks passed. Matched 413 RAM/GX pairs, 3,440 player samples and
+    all saves across 14 replays, with zero interpreted instructions
+    in both strict 1-1 runs.
 - **2027-01-01, Codex, E1 GKI timers.**
   - Adapted the [Broadcom timer routines](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/gki/common/gki_time.c#L838)
     for the recorded direct blocks. Bluetooth tasks and system events
