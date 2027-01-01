@@ -2,6 +2,7 @@
 //! src/runtime/bt.rs::ios_ipc2. No device register is accessed here.
 
 use super::queue::{self, BASE as QUEUE, SLOTS};
+use super::records::Request;
 use super::{begin_frame, call, compare, end_frame, word, Cpu, Mem, Native, FLUSH};
 
 const START: u32 = 0x8022_4910;
@@ -111,7 +112,10 @@ pub(super) fn enqueue(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     // A request can alias one of the three published words.
     cpu.gpr[0] = count;
     cpu.gpr[3] = request;
-    cpu.gpr[4] = word(mem, descriptor).unwrap();
+    cpu.gpr[4] = Request::observe(mem, request)
+        .map(|r| r.descriptor)
+        .or_else(|| word(mem, descriptor))
+        .unwrap();
     cpu.gpr[5] = next;
     cpu.gpr[6] = QUEUE;
     call(cpu, 0x8022_6370, 0x8022_49f8)
@@ -138,7 +142,7 @@ fn front(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 }
 
 fn check_request(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    cpu.gpr[0] = word(mem, cpu.gpr[4].wrapping_add(40))?;
+    cpu.gpr[0] = Request::reboot(mem, cpu.gpr[4])?;
     zero::<0, 0x8022_4a98, 0x8022_4a8c>(cpu, mem)
 }
 
@@ -181,7 +185,9 @@ fn restore(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn result(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    cpu.gpr[31] = word(mem, cpu.gpr[28].wrapping_add(4))?;
+    cpu.gpr[31] = Request::observe(mem, cpu.gpr[28])
+        .map(|r| r.result)
+        .or_else(|| word(mem, cpu.gpr[28].wrapping_add(4)))?;
     zero::<28, FINISH, 0x8022_4b18>(cpu, mem)
 }
 

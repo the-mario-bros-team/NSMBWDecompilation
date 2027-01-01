@@ -37,13 +37,13 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     (super::super::fingerprint(words) == expected).then_some(run)
 }
 
-struct Vector {
-    address: u32,
-    length: u32,
-}
+use super::records::{Request, Vector};
 
 impl Vector {
     fn read(mem: &Mem, addr: u32) -> Option<Self> {
+        if let Some(v) = Self::observe(mem, addr) {
+            return Some(v);
+        }
         Some(Self {
             address: word(mem, addr)?,
             length: word(mem, addr.wrapping_add(4))?,
@@ -72,6 +72,7 @@ pub(super) fn initialize(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     for (i, value) in cpu.gpr[4..8].iter().enumerate() {
         mem.write_u32(start + 4 * i as u32, *value).unwrap();
     }
+    Request::observe(mem, cpu.gpr[3]);
     cpu.gpr[26] = 0;
     cpu.gpr[27] = cpu.gpr[5] << 3;
     cpu.gpr[28] = 0;
@@ -85,7 +86,7 @@ fn inputs(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn location<const OUT: bool>(cpu: &Cpu, mem: &Mem) -> Option<(u32, u32)> {
-    let base = word(mem, cpu.gpr[29].wrapping_add(24))?;
+    let base = Request::arg(mem, cpu.gpr[29], 3)?;
     let offset = if OUT {
         cpu.gpr[27].wrapping_add(cpu.gpr[28])
     } else {
@@ -105,7 +106,7 @@ pub(super) fn flush<const OUT: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32
 
 pub(super) fn reload<const OUT: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let (base, offset) = location::<OUT>(cpu, mem)?;
-    let address = word(mem, base.wrapping_add(offset))?;
+    let address = Vector::address(mem, base.wrapping_add(offset))?;
     compare(cpu, (address as i32).cmp(&0));
     Some(if OUT {
         cpu.gpr[3] = offset;
@@ -150,7 +151,7 @@ fn bound<const OUT: bool>(cpu: &mut Cpu, count: u32) -> Option<u32> {
 }
 
 fn check<const OUT: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let count = word(mem, cpu.gpr[29].wrapping_add(if OUT { 20 } else { 16 }))?;
+    let count = Request::arg(mem, cpu.gpr[29], if OUT { 2 } else { 1 })?;
     bound::<OUT>(cpu, count)
 }
 
@@ -164,7 +165,7 @@ pub(super) fn advance<const OUT: bool, const NULL: bool>(
     let value = if NULL { 0 } else { cpu.gpr[0] };
     store(mem, dst, value)?;
     // The pointer store may have changed the bound via a RAM mirror.
-    let limit = word(mem, count).unwrap();
+    let limit = Request::arg(mem, cpu.gpr[29], if OUT { 2 } else { 1 }).unwrap();
     let index = if OUT { 26 } else { 27 };
     cpu.gpr[0] = value;
     cpu.gpr[index] = cpu.gpr[index].wrapping_add(1);
@@ -174,8 +175,8 @@ pub(super) fn advance<const OUT: bool, const NULL: bool>(
 
 fn flush_table(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     // The input count is the result of the previous block's bound check.
-    let outputs = word(mem, cpu.gpr[29].wrapping_add(20))?;
-    let table = word(mem, cpu.gpr[29].wrapping_add(24))?;
+    let outputs = Request::arg(mem, cpu.gpr[29], 2)?;
+    let table = Request::arg(mem, cpu.gpr[29], 3)?;
     cpu.gpr[0] = outputs.wrapping_add(cpu.gpr[4]);
     cpu.gpr[3] = table;
     cpu.gpr[4] = cpu.gpr[0] << 3;
@@ -190,6 +191,7 @@ fn has_table(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 
 pub(super) fn publish(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     store(mem, cpu.gpr[29].wrapping_add(24), cpu.gpr[0])?;
+    Request::observe(mem, cpu.gpr[29]);
     cpu.gpr[3] = cpu.gpr[31];
     cpu.gpr[11] = cpu.gpr[1].wrapping_add(32);
     call(cpu, 0x802d_cdbc, 0x8022_589c)

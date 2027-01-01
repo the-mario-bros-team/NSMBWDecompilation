@@ -6,6 +6,8 @@ use guest_cpu::Cpu;
 use guest_mem::Mem;
 
 pub(super) mod queue;
+pub(super) mod records;
+use records::{Request, Vector};
 mod submit;
 #[cfg(test)]
 mod validation;
@@ -69,8 +71,8 @@ struct VectorCounts {
 
 impl VectorCounts {
     fn load(mem: &Mem, request: u32) -> Option<Self> {
-        let inputs = word(mem, request.wrapping_add(16))?;
-        let outputs = word(mem, request.wrapping_add(20))?;
+        let inputs = Request::arg(mem, request, 1)?;
+        let outputs = Request::arg(mem, request, 2)?;
         Some(Self {
             inputs,
             total: inputs.wrapping_add(outputs),
@@ -109,8 +111,8 @@ fn bound<const STEP: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 }
 
 fn fetch(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let entries = word(mem, cpu.gpr[31].wrapping_add(24))?;
-    let value = word(mem, entries.wrapping_add(cpu.gpr[29]))?;
+    let entries = Request::arg(mem, cpu.gpr[31], 3)?;
+    let value = Vector::address(mem, entries.wrapping_add(cpu.gpr[29]))?;
     cpu.gpr[3] = value;
     compare(cpu, (value as i32).cmp(&0));
     Some(if value == 0 { NULL } else { ADJUST })
@@ -125,7 +127,7 @@ fn update<const CLEAR: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let field = cpu.gpr[31].wrapping_add(24);
     let offset = cpu.gpr[29];
     let value = if CLEAR { 0 } else { cpu.gpr[0] };
-    let mut bytes = word(mem, field)?.to_be_bytes();
+    let mut bytes = Request::arg(mem, cpu.gpr[31], 3)?.to_be_bytes();
     let dst = u32::from_be_bytes(bytes).wrapping_add(offset);
     // The adjusted pointer is stored before the table base is reloaded.
     // Preview overlapping bytes to validate the new entry before writing.
@@ -141,8 +143,9 @@ fn update<const CLEAR: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     mem.ram(entry, 8)?;
     mem.write_u32(dst, value).unwrap();
     cpu.gpr[0] = value;
-    cpu.gpr[3] = word(mem, entry).unwrap();
-    cpu.gpr[4] = word(mem, entry + 4).unwrap();
+    let vector = Vector::observe(mem, entry).unwrap();
+    cpu.gpr[3] = vector.address;
+    cpu.gpr[4] = vector.length;
     cpu.lr = ADVANCE;
     cpu.calls += 1;
     Some(INVALIDATE)

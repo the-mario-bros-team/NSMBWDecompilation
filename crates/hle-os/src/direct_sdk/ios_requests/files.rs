@@ -59,24 +59,7 @@ pub(super) fn allocated<const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u
     branch(c, (p as i32).cmp(&0), p != 0, TARGET, 12)
 }
 
-struct Request {
-    command: u32,
-    descriptor: u32,
-    callback: u32,
-    argument: u32,
-}
-
-// Reload the stack pointer after each individual callback store. Simulate
-// overlapping bytes first so a bad second destination leaves no partial request.
-fn reload(m: &Mem, src: u32, bytes: &mut [u8; 4], dst: u32, value: u32) -> Option<u32> {
-    let input = m.ram(src, 4)?;
-    for (i, b) in m.ram(dst, 4)?.iter().enumerate() {
-        if let Some(j) = input.iter().position(|v| std::ptr::eq(v, b)) {
-            bytes[j] = value.to_be_bytes()[i];
-        }
-    }
-    Some(u32::from_be_bytes(*bytes))
-}
+use crate::direct_sdk::IpcRequest;
 
 pub(super) fn init<const CMD: u32, const ASYNC: bool, const TARGET: u32>(
     c: &mut Cpu,
@@ -84,35 +67,24 @@ pub(super) fn init<const CMD: u32, const ASYNC: bool, const TARGET: u32>(
 ) -> Option<u32> {
     let p = c.gpr[3];
     let out = c.gpr[1].wrapping_add(8);
-    let request = Request {
-        command: CMD,
-        descriptor: match CMD {
+    let request = IpcRequest::new(
+        CMD,
+        match CMD {
             1 => 0,
             2 if ASYNC => c.gpr[28],
             2 => c.gpr[30],
             _ => c.gpr[26],
         },
-        callback: if ASYNC { c.gpr[29] } else { 0 },
-        argument: if !ASYNC {
+        if ASYNC { c.gpr[29] } else { 0 },
+        if !ASYNC {
             0
         } else if CMD == 2 {
             c.gpr[30]
         } else {
             c.gpr[31]
         },
-    };
-    m.ram(p, 36)?;
-    let mut bytes = word(m, out)?.to_be_bytes();
-    let first = reload(m, out, &mut bytes, p + 32, request.callback)?;
-    let arg = first.wrapping_add(36);
-    let second = reload(m, out, &mut bytes, arg, request.argument)?;
-    let flags = second.wrapping_add(40);
-    m.ram(flags, 4)?;
-    m.write_u32(p + 32, request.callback).unwrap();
-    m.write_u32(arg, request.argument).unwrap();
-    m.write_u32(flags, 0).unwrap();
-    m.write_u32(p, request.command).unwrap();
-    m.write_u32(p + 8, request.descriptor).unwrap();
+    );
+    let second = request.publish(m, p, out)?;
     c.gpr[5] = 0;
     c.gpr[0] = CMD;
     c.gpr[4] = second;

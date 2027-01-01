@@ -6,22 +6,64 @@ pub(in crate::direct_sdk) const BASE: u32 = 0x803d_9e80;
 pub(super) const SLOTS: u32 = 16;
 const DATA: u32 = BASE + 16;
 
-#[derive(Default)]
-struct Requests {
-    consumed: u32,
-    submitted: u32,
-    read: u32,
-    write: u32,
-    slots: [u32; SLOTS as usize],
+unsafe extern "C" {
+    fn ogws_ipc_push(responses: *mut Requests, request: u32);
+    fn ogws_ipc_advance(responses: *mut Requests);
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct Requests {
+    pub consumed: u32,
+    pub submitted: u32,
+    pub read: u32,
+    pub write: u32,
+    pub slots: [u32; SLOTS as usize],
 }
 
 impl Requests {
-    // Only the front slot is observable. An intervening producer, raw
-    // store or checkpoint load can replace it even if the counters match.
+    /// Sample the E1 request ring before an interrupt or submission.
+    ///
+    /// # Original
+    /// E1 0x803D9E80, IPCRequestQueue.
+    /// # Confidence
+    /// Reconcile all sixteen slots, including raw stores through RAM aliases.
+    pub fn observe(m: &Mem) -> Option<Self> {
+        access(m, |q| Some(*q))
+    }
+
+    /// Stage the slot and both counters after the capacity check.
+    ///
+    /// # Original
+    /// E1 0x802249B8, __ipcQueueRequest.
+    /// # Confidence
+    /// Invalid write indices are handled by the caller's scalar path.
+    pub fn enqueue(&mut self, request: u32) -> Option<u32> {
+        let slot = self.write;
+        self.slots.get(slot as usize)?;
+        // SAFETY: repr(C) IPCRequestQueue, checked back index and no retained pointer.
+        unsafe { ogws_ipc_push(self, request) };
+        Some(slot)
+    }
+
+    /// Advance the front after the mailbox accepts the request.
+    ///
+    /// # Original
+    /// E1 0x80224A60, __ipcSendRequest.
+    /// # Confidence
+    /// Unsigned counters wrap independently of the 16-entry index.
+    pub fn advance(&mut self) {
+        // SAFETY: the C function only advances two words in this repr(C) record.
+        unsafe { ogws_ipc_advance(self) };
+    }
+
     fn reconcile(&mut self, header: [u32; 4], slots: &[[u8; 4]]) {
         if [self.consumed, self.submitted, self.read, self.write] == header
-            && self.read < SLOTS
-            && self.slots[self.read as usize].to_be_bytes() == slots[self.read as usize]
+            && self
+                .slots
+                .iter()
+                .zip(slots)
+                .all(|(a, b)| a.to_be_bytes() == *b)
         {
             return;
         }
@@ -58,10 +100,7 @@ pub(in crate::direct_sdk) fn front(m: &Mem) -> Option<(u32, u32)> {
 
 pub(super) fn submit(m: &mut Mem, request: u32) -> Option<(u32, u32)> {
     let (slot, next, count) = access(m, |q| {
-        let slot = q.write;
-        *q.slots.get_mut(slot as usize)? = request;
-        q.write = (slot + 1) & (SLOTS - 1);
-        q.submitted = q.submitted.wrapping_add(1);
+        let slot = q.enqueue(request)?;
         Some((slot, q.write, q.submitted))
     })?;
     // Keep the original publication order and per-store notifications.
@@ -74,8 +113,7 @@ pub(super) fn submit(m: &mut Mem, request: u32) -> Option<(u32, u32)> {
 pub(in crate::direct_sdk) fn advance(m: &mut Mem) -> Option<(u32, u32)> {
     let (old, next, count) = access(m, |q| {
         let old = q.read;
-        q.read = old.wrapping_add(1) & (SLOTS - 1);
-        q.consumed = q.consumed.wrapping_add(1);
+        q.advance();
         Some((old, q.read, q.consumed))
     })?;
     m.write_u32(BASE, count).unwrap();

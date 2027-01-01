@@ -116,6 +116,11 @@ pub use bt_devices::host::{hid_application, hid_control};
 pub use bt_host::native::acl_link;
 pub use bt_l2cap::native::runtime as l2cap;
 pub use bt_reports::native::hid_transport;
+pub use ipc::queue::Requests as IpcQueue;
+pub use ipc::records::{
+    buffer as ipc_buffer, Completion as IsfsCompletion, Reply as IsfsReply, Request as IpcRequest,
+    Vector as IpcVector,
+};
 pub use pad_io::radio::average as wpad_radio_average;
 pub use steps::select_step;
 pub use wpad::input::{changed as wpad_buttons_changed, Input as WpadInput};

@@ -119,7 +119,9 @@ pub(super) fn cb_enter(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn cb_kind(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let kind = word(m, c.gpr[4].wrapping_add(0x108))?;
+    let kind = crate::direct_sdk::IsfsCompletion::observe(m, c.gpr[4])
+        .map(|r| r.state)
+        .or_else(|| word(m, c.gpr[4].wrapping_add(0x108)))?;
     c.gpr[0] = kind;
     branch(c, kind.cmp(&1), kind == 1, 0x8022_6614, 12)
 }
@@ -136,14 +138,19 @@ pub(super) fn cb_finish(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(slot, 4)?;
     m.write_u32(busy, 0).unwrap();
     // Reload the callback pointer after clearing the busy flag.
-    let cb = word(m, slot).unwrap();
+    let cb = crate::direct_sdk::IsfsCompletion::observe(m, c.gpr[31])
+        .map(|r| r.callback)
+        .or_else(|| word(m, slot))
+        .unwrap();
     c.gpr[0] = 0;
     c.gpr[12] = cb;
     branch(c, (cb as i32).cmp(&0), cb == 0, 0x8022_6710, 20)
 }
 
 pub(super) fn cb_invoke(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let arg = word(m, c.gpr[31].wrapping_add(0x104))?;
+    let arg = crate::direct_sdk::IsfsCompletion::observe(m, c.gpr[31])
+        .map(|r| r.argument)
+        .or_else(|| word(m, c.gpr[31].wrapping_add(0x104)))?;
     c.gpr[3] = c.gpr[30];
     c.gpr[4] = arg;
     c.ctr = c.gpr[12];

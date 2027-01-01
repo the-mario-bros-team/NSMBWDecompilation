@@ -131,17 +131,7 @@ fn allocated(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     branch(c, (p as i32).cmp(&0), p != 0, c.pc + 20, 12)
 }
 
-// Reload the stack pointer after each individual callback store. Simulate
-// overlapping bytes first so a bad second destination leaves no partial request.
-fn reload(m: &Mem, src: u32, bytes: &mut [u8; 4], dst: u32, value: u32) -> Option<u32> {
-    let input = m.ram(src, 4)?;
-    for (i, b) in m.ram(dst, 4)?.iter().enumerate() {
-        if let Some(j) = input.iter().position(|v| std::ptr::eq(v, b)) {
-            bytes[j] = value.to_be_bytes()[i];
-        }
-    }
-    Some(u32::from_be_bytes(*bytes))
-}
+use crate::direct_sdk::IpcRequest;
 
 fn init<
     const CMD: u32,
@@ -157,18 +147,8 @@ fn init<
     let out = c.gpr[1].wrapping_add(8);
     let callback = if ASYNC { c.gpr[29] } else { 0 };
     let argument = if ASYNC { c.gpr[30] } else { 0 };
-    m.ram(p, 36)?;
-    let mut bytes = word(m, out)?.to_be_bytes();
-    let first = reload(m, out, &mut bytes, p + 32, callback)?;
-    let arg = first.wrapping_add(36);
-    let second = reload(m, out, &mut bytes, arg, argument)?;
-    let flags = second.wrapping_add(40);
-    m.ram(flags, 4)?;
-    m.write_u32(p + 32, callback).unwrap();
-    m.write_u32(arg, argument).unwrap();
-    m.write_u32(flags, 0).unwrap();
-    m.write_u32(p, CMD).unwrap();
-    m.write_u32(p + 8, c.gpr[FD]).unwrap();
+    let request = IpcRequest::new(CMD, c.gpr[FD], callback, argument);
+    let second = request.publish(m, p, out)?;
     c.gpr[5] = 0;
     c.gpr[0] = CMD;
     c.gpr[4] = second;

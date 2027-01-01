@@ -76,7 +76,7 @@ pub(super) fn front(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn pending(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let flag = word(m, c.gpr[4].wrapping_add(40))?;
+    let flag = crate::direct_sdk::IpcRequest::reboot(m, c.gpr[4])?;
     c.gpr[0] = flag;
     branch(c, (flag as i32).cmp(&0), flag == 0, 0x8022_4760, 12)
 }
