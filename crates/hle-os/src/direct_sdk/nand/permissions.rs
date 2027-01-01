@@ -12,11 +12,34 @@ struct Permissions {
 
 unsafe extern "C" {
     fn ogws_split_perm(perm: u8) -> Permissions;
+    fn ogws_compose_perm(owner: u32, group: u32, other: u32) -> u8;
 }
 
 fn split(mode: u32) -> Permissions {
     // SAFETY: nand_fs.c takes a byte and returns three u32 fields by value.
     unsafe { ogws_split_perm(mode as u8) }
+}
+
+/// Decode an access byte, retaining the order of writes for the caller.
+///
+/// # Original
+/// E1 0x801D9130, nandSplitPerm.
+/// # Confidence
+/// Two bits each for owner, group and other access.
+pub fn split_fields(mode: u32) -> [u32; 3] {
+    let p = split(mode);
+    [p.owner, p.group, p.other]
+}
+
+/// Compose the permission byte returned by a status request.
+///
+/// # Original
+/// E1 0x801D90D0, nandComposePerm.
+/// # Confidence
+/// The SDK ignores bits above the two access flags in each group.
+pub fn compose(owner: u32, group: u32, other: u32) -> u8 {
+    // SAFETY: the bridge accepts three integer flags and returns one byte.
+    unsafe { ogws_compose_perm(owner, group, other) }
 }
 
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {

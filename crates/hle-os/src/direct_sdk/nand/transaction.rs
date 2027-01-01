@@ -29,6 +29,17 @@ pub(super) fn file(base: u32) -> SafeFile {
     unsafe { ogws_safe_file(base) }
 }
 
+/// Return the original and temporary path addresses in a safe file.
+///
+/// # Original
+/// E1 NANDSimpleSafeOpen and NANDSimpleSafeClose.
+/// # Confidence
+/// Both paths have the offsets supplied by ogws NANDFileInfo.
+pub fn file_paths(base: u32) -> (u32, u32) {
+    let f = file(base);
+    (f.original, f.temporary)
+}
+
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (expected, run): (u64, Native) = match (pc, words.len()) {
         (0x801d_9a48, 4) => (0x05fc_4da1_5e98_4b71, writable::<27, 0x801d_9cec>),
@@ -217,7 +228,7 @@ fn read_write(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn opened(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let fd = word(m, file(c.gpr[28]).fd)? as i32;
+    let fd = records::File::descriptor(m, c.gpr[28])? as i32;
     c.gpr[3] = fd as u32;
     branch(c, fd.cmp(&0), fd >= 0, 0x801d_9c3c, 12)
 }
@@ -267,7 +278,7 @@ fn copy_error(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn rewind(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[3] = word(m, file(c.gpr[28]).fd)?;
+    c.gpr[3] = records::File::descriptor(m, c.gpr[28])?;
     c.gpr[4] = 0;
     c.gpr[5] = 0;
     call(c, 0x8022_7800, c.pc + 16)

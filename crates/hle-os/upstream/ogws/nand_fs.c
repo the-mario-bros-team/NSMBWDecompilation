@@ -34,6 +34,44 @@ typedef enum {
     NAND_PERM_RWALL = NAND_PERM_RALL | NAND_PERM_WALL
 } NANDPermission;
 
+// src/revolution/NAND/nand.c, lines 356-385
+static void nandComposePerm(u8* out, u32 ownerPerm, u32 groupPerm,
+                            u32 otherPerm) {
+    u32 perm = 0;
+
+    if (ownerPerm & NAND_ACCESS_READ) {
+        perm |= NAND_PERM_RUSR;
+    }
+
+    if (ownerPerm & NAND_ACCESS_WRITE) {
+        perm |= NAND_PERM_WUSR;
+    }
+
+    if (groupPerm & NAND_ACCESS_READ) {
+        perm |= NAND_PERM_RGRP;
+    }
+
+    if (groupPerm & NAND_ACCESS_WRITE) {
+        perm |= NAND_PERM_WGRP;
+    }
+
+    if (otherPerm & NAND_ACCESS_READ) {
+        perm |= NAND_PERM_ROTH;
+    }
+
+    if (otherPerm & NAND_ACCESS_WRITE) {
+        perm |= NAND_PERM_WOTH;
+    }
+
+    *out = perm;
+}
+
+u8 ogws_compose_perm(u32 owner, u32 group, u32 other) {
+    u8 perm;
+    nandComposePerm(&perm, owner, group, other);
+    return perm;
+}
+
 // src/revolution/NAND/nand.c, lines 387-416
 static void nandSplitPerm(u8 perm, u32* ownerPerm, u32* groupPerm,
                           u32* otherPerm) {

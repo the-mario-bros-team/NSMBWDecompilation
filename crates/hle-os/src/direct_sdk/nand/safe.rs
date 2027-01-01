@@ -89,13 +89,13 @@ pub(super) fn simple_mode(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn access(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let mode = byte(m, file(c.gpr[29]).access)?;
+    let mode = records::File::access(m, c.gpr[29])?;
     c.gpr[3] = mode;
     branch(c, mode.cmp(&1), mode != 1, 0x801d_9e0c, 12)
 }
 
 pub(super) fn close(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[3] = word(m, file(c.gpr[29]).fd)?;
+    c.gpr[3] = records::File::descriptor(m, c.gpr[29])?;
     call(c, 0x8022_7a40, c.pc + 8)
 }
 

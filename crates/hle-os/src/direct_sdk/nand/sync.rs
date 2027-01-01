@@ -23,6 +23,17 @@ impl FileStatus {
     }
 }
 
+/// Return the descriptor and mark published by a successful open or close.
+///
+/// # Original
+/// E1 0x801D95B0 and 0x801D9850.
+/// # Confidence
+/// On close only the mark is published.
+pub fn status(fd: u32, opening: bool) -> (u32, u8) {
+    let update = FileStatus::update(fd, opening);
+    (update.fd as u32, update.mark as u8)
+}
+
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (expected, run): (u64, Native) = match (pc, words.len()) {
         (0x801d_84e0, 10) => (0x776f_3e77_f653_21f6, begin_create),
@@ -123,7 +134,7 @@ fn create(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 fn write(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[3] = word(m, c.gpr[29])?;
+    c.gpr[3] = records::File::descriptor(m, c.gpr[29])?;
     c.gpr[4] = c.gpr[30];
     c.gpr[5] = c.gpr[31];
     call(c, 0x8022_7970, c.pc + 16)
@@ -173,13 +184,13 @@ fn begin_close(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 fn mark(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let open = FileStatus::update(0, true);
-    let mark = byte(m, c.gpr[31].wrapping_add(open.mark_offset))?;
+    let mark = records::File::mark(m, c.gpr[31])?;
     c.gpr[0] = mark;
     branch(c, mark.cmp(&open.mark), mark == open.mark, 0x801d_988c, 12)
 }
 
 fn close(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[3] = word(m, c.gpr[31])?;
+    c.gpr[3] = records::File::descriptor(m, c.gpr[31])?;
     call(c, 0x8022_7a40, c.pc + 8)
 }
 

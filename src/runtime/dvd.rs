@@ -523,9 +523,9 @@
 
 use crate::game::layouts::{GXProjectionParams, GXStageState, GXViewportParams, MVec3, Mtx34, Mtx44, Quaternion};
 use crate::game::layouts::SettingsRecord801dc280;
-use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, NANDBannerHeader801dafa0, NANDFile801d9320, NANDRequestBlock801d86e0, NANDStatusBlock801d91c0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WpadPositionRecord801de010};
+use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WpadPositionRecord801de010};
 pub(super) mod records;
-use records::{Command as DiscCommand, File as DiscFile, FstBuffer, Links as DiscLinks};
+use records::{Command as DiscCommand, File as DiscFile, FstBuffer, Links as DiscLinks, NandFile, NandRequest};
 use super::input::queue::{copied_id, Ring};
 use super::input::records::{buttons_changed, WPADControlBlock};
 use crate::platform::{self, call4, call5, call6, call7};
@@ -19075,25 +19075,10 @@ pub unsafe fn nand_move_801d8fd0(path: u32, second: u32) -> u32 {
 /// reading is `// inferred:` from the three-argument shape of
 /// [`nand_split_perm`].
 pub unsafe fn nand_compose_perm(out: usize, owner: u32, group: u32, other: u32) {
-    let mut bits = 0u8;
-    if owner & 1 != 0 {
-        bits = 0x10;
-    }
-    if owner & 2 != 0 {
-        bits |= 0x20;
-    }
-    if group & 1 != 0 {
-        bits |= 0x04;
-    }
-    if group & 2 != 0 {
-        bits |= 0x08;
-    }
-    if other & 1 != 0 {
-        bits |= 0x01;
-    }
-    if other & 2 != 0 {
-        bits |= 0x02;
-    }
+    #[cfg(feature = "guest-memory")]
+    let bits = hle_os::direct_sdk::nand_compose(owner, group, other);
+    #[cfg(not(feature = "guest-memory"))]
+    let bits = (((owner & 3) << 4) | ((group & 3) << 2) | (other & 3)) as u8;
     platform::write_u8(out, bits);
 }
 
@@ -19122,26 +19107,21 @@ pub unsafe fn nand_compose_perm(out: usize, owner: u32, group: u32, other: u32) 
 /// high - the initial stores, the six tests and the OR-in pattern match the
 /// packer exactly and are literal in the export.
 pub unsafe fn nand_split_perm(attr: u32, owner: usize, group: usize, other: usize) {
-    platform::write_u32(owner, 0);
-    platform::write_u32(group, 0);
-    platform::write_u32(other, 0);
-    if attr & 0x10 != 0 {
-        platform::write_u32(owner, platform::read_u32(owner) | 1);
+    #[cfg(feature = "guest-memory")]
+    let modes = hle_os::direct_sdk::nand_split(attr);
+    #[cfg(not(feature = "guest-memory"))]
+    let modes = [(attr >> 4) & 3, (attr >> 2) & 3, attr & 3];
+    let outputs = [owner, group, other];
+    for addr in outputs {
+        platform::write_u32(addr, 0);
     }
-    if attr & 0x20 != 0 {
-        platform::write_u32(owner, platform::read_u32(owner) | 2);
-    }
-    if attr & 0x04 != 0 {
-        platform::write_u32(group, platform::read_u32(group) | 1);
-    }
-    if attr & 0x08 != 0 {
-        platform::write_u32(group, platform::read_u32(group) | 2);
-    }
-    if attr & 0x01 != 0 {
-        platform::write_u32(other, platform::read_u32(other) | 1);
-    }
-    if attr & 0x02 != 0 {
-        platform::write_u32(other, platform::read_u32(other) | 2);
+    // The three destinations can overlap. Each set bit reads the last store.
+    for (addr, mode) in outputs.into_iter().zip(modes) {
+        for bit in [1, 2] {
+            if mode & bit != 0 {
+                platform::write_u32(addr, platform::read_u32(addr) | bit);
+            }
+        }
     }
 }
 
@@ -19206,8 +19186,8 @@ pub unsafe fn nand_private_get_status_async(path: u32, file: u32, completion: u3
         return 0xFFFF_FF80;
     }
     let ctx = block as usize;
-    NANDRequestBlock801d86e0::at(ctx).set_unk_4(completion);
-    NANDRequestBlock801d86e0::at(ctx).set_unk_14(file);
+    NandRequest::at(ctx).set_callback(completion);
+    NandRequest::at(ctx).set_status(file);
     map_isfs_error(platform::call5(ISFS_GET_ATTR, path, file, block, 1, 1))
 }
 
@@ -19245,8 +19225,7 @@ pub unsafe fn nand_open_801d95b0(path: u32, file: u32, context: u32) -> u32 {
     if (result as i32) < 0 {
         return map_isfs_error(result);
     }
-    platform::write_u32(file as usize, result);
-    NANDFile801d9320::at(file as usize).set_unk_8a(1);
+    NandFile::at(file as usize).opened(result);
     0
 }
 
@@ -19281,8 +19260,7 @@ pub unsafe fn nand_private_open(path: u32, file: u32, context: u32) -> u32 {
     if (result as i32) < 0 {
         return map_isfs_error(result);
     }
-    platform::write_u32(file as usize, result);
-    NANDFile801d9320::at(file as usize).set_unk_8a(1);
+    NandFile::at(file as usize).opened(result);
     0
 }
 
@@ -19312,12 +19290,12 @@ pub unsafe fn nand_close(file: usize) -> u32 {
     if platform::guest_fn!(0x801D_A550usize, fn() -> u32)() == 0 {
         return 0xFFFF_FF80;
     }
-    if NANDFile801d9320::at(file).unk_8a() != 1 {
+    if NandFile::at(file).mark() != 1 {
         return 0xFFFF_FFF8;
     }
-    let result = platform::call1(ISFS_CLOSE, platform::read_u32(file));
+    let result = platform::call1(ISFS_CLOSE, NandFile::at(file).fd());
     if result == 0 {
-        NANDFile801d9320::at(file).set_unk_8a(2);
+        NandFile::at(file).closed();
     }
     platform::call1(0x801D_A570, result)
 }
@@ -19351,16 +19329,16 @@ pub unsafe fn nand_close_async(file: usize, completion: u32, context: usize) -> 
     if platform::guest_fn!(0x801D_A550usize, fn() -> u32)() == 0 {
         return 0xFFFF_FF80;
     }
-    if NANDFile801d9320::at(file).unk_8a() != 1 {
+    if NandFile::at(file).mark() != 1 {
         return 0xFFFF_FFF8;
     }
-    NANDRequestBlock801d86e0::at(context).set_unk_4(completion);
-    NANDRequestBlock801d86e0::at(context).set_unk_8(file as u32);
+    NandRequest::at(context).set_callback(completion);
+    NandRequest::at(context).set_file(file as u32);
     platform::call1(
         0x801D_A570,
         platform::call3(
             ISFS_READ_DIR_ASYNC,
-            platform::read_u32(file),
+            NandFile::at(file).fd(),
             ISFS_READ_DIR_CALLBACK,
             context as u32,
         ),
@@ -19657,7 +19635,7 @@ pub unsafe fn nand_get_home_dir_801daaf0(out: usize) -> u32 {
 /// arguments are literal.
 pub unsafe fn nand_callback(result: u32, context: usize) {
     let mapped = nand_convert_error_code(result);
-    let callback = NANDRequestBlock801d86e0::at(context).unk_4() as usize;
+    let callback = NandRequest::at(context).callback() as usize;
     let func = crate::platform::guest_fn!(callback, fn(u32, u32));
     func(mapped, context as u32);
 }
@@ -21642,7 +21620,7 @@ pub unsafe fn nand_private_delete_async(path: u32, callback: u32, context: u32) 
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    NANDRequestBlock801d86e0::at(context as usize).set_unk_4(callback);
+    NandRequest::at(context as usize).set_callback(callback);
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x40]);
     platform::in_frame(0x801D_A6E0, || nand_generate_abs_path(buffer.as_mut_ptr() as usize, path as usize));
     let result = platform::call3(
@@ -21681,7 +21659,7 @@ pub unsafe fn nand_read(handle: usize, a: u32, b: u32) -> u32 {
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    let result = platform::call3(ISFS_OP_278A0, platform::read_u32(handle), a, b);
+    let result = platform::call3(ISFS_OP_278A0, NandFile::at(handle).fd(), a, b);
     map_isfs_error(result)
 }
 
@@ -21711,7 +21689,7 @@ pub unsafe fn nand_write(handle: usize, a: u32, b: u32) -> u32 {
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    let result = platform::call3(ISFS_OP_27970, platform::read_u32(handle), a, b);
+    let result = platform::call3(ISFS_OP_27970, NandFile::at(handle).fd(), a, b);
     map_isfs_error(result)
 }
 
@@ -21750,7 +21728,7 @@ pub unsafe fn nand_seek(handle: usize, a: u32, mode: u32) -> u32 {
     };
     let result = platform::call3(
         ISFS_SET_MODE,
-        platform::read_u32(handle),
+        NandFile::at(handle).fd(),
         a,
         mapped_mode,
     );
@@ -21787,7 +21765,7 @@ pub unsafe fn nand_get_length(handle: usize, out: u32) -> u32 {
     let mut stats = crate::platform::GuestLocal::new( [0u32; 14]);
     let result = platform::call2(
         ISFS_GET_STATS,
-        platform::read_u32(handle),
+        NandFile::at(handle).fd(),
         stats.as_mut_ptr() as u32,
     );
     if result == 0 && out != 0 {
@@ -21822,17 +21800,17 @@ pub unsafe fn nand_get_length(handle: usize, out: u32) -> u32 {
 /// literal.
 pub unsafe fn nand_get_status_callback(result: u32, context: usize) {
     if result == 0 {
-        let file = NANDRequestBlock801d86e0::at(context).unk_14() as usize;
-        platform::write_u8(file + 6, NANDRequestBlock801d86e0::at(context).unk_20() as u8);
+        let file = NandRequest::at(context).status() as usize;
+        platform::write_u8(file + 6, NandRequest::at(context).attribute() as u8);
         nand_compose_perm(
             file + 7,
-            NANDRequestBlock801d86e0::at(context).unk_24(),
-            NANDRequestBlock801d86e0::at(context).unk_28(),
-            NANDRequestBlock801d86e0::at(context).unk_2c(),
+            NandRequest::at(context).owner(),
+            NandRequest::at(context).group(),
+            NandRequest::at(context).other(),
         );
     }
     let mapped = nand_convert_error_code(result);
-    let callback = NANDRequestBlock801d86e0::at(context).unk_4() as usize;
+    let callback = NandRequest::at(context).callback() as usize;
     let func = crate::platform::guest_fn!(callback, fn(u32, u32));
     func(mapped, context as u32);
 }
@@ -21935,8 +21913,8 @@ pub unsafe fn nand_open_async(
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    NANDRequestBlock801d86e0::at(context as usize).set_unk_4(callback);
-    NANDRequestBlock801d86e0::at(context as usize).set_unk_8(file);
+    NandRequest::at(context as usize).set_callback(callback);
+    NandRequest::at(context as usize).set_file(file);
     // observed 0x801D9728 `bl 0x801D94A0` + 0x801D972C `bl 0x801DA570`.
     map_isfs_error(platform::in_frame(0x801D_94A0, || nand_open_801d94a0(path, mode, context, 1, 0)))
 }
@@ -21977,8 +21955,8 @@ pub unsafe fn nand_private_open_async(
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    NANDRequestBlock801d86e0::at(context as usize).set_unk_4(callback);
-    NANDRequestBlock801d86e0::at(context as usize).set_unk_8(file);
+    NandRequest::at(context as usize).set_callback(callback);
+    NandRequest::at(context as usize).set_file(file);
     // observed 0x801D97A8 `bl 0x801D94A0` + 0x801D97AC `bl 0x801DA570`.
     map_isfs_error(platform::in_frame(0x801D_94A0, || nand_open_801d94a0(path, mode, context, 1, 1)))
 }
@@ -22009,12 +21987,13 @@ pub unsafe fn nand_private_open_async(
 /// still in `r3` at that point).
 pub unsafe fn nand_close_callback(result: u32, context: usize) {
     if result == 0 {
-        let file = NANDRequestBlock801d86e0::at(context).unk_8() as usize;
-        NANDFile801d9320::at(file).set_unk_89(7);
-        NANDFile801d9320::at(file).set_unk_8a(2);
+        // 0x801D9F2C reloads the file pointer after the stage store.
+        let request = NandRequest::at(context);
+        NandFile::at(request.file() as usize).set_stage(7);
+        NandFile::at(request.file() as usize).closed();
     }
     let mapped = nand_convert_error_code(result);
-    let callback = NANDRequestBlock801d86e0::at(context).unk_4() as usize;
+    let callback = NandRequest::at(context).callback() as usize;
     let func = crate::platform::guest_fn!(callback, fn(u32, u32));
     func(mapped, context as u32);
 }
@@ -22160,7 +22139,7 @@ pub unsafe fn nand_private_get_type_async(path: u32, file: u32, callback: u32, c
     if platform::read_i32(ISFS_STATE) != 2 {
         return 0xFFFF_FF80;
     }
-    NANDRequestBlock801d86e0::at(context as usize).set_unk_4(callback);
+    NandRequest::at(context as usize).set_callback(callback);
     let result = platform::call5(ISFS_OPEN_CORE, path, file, context, 1, 1);
     // `bl 0x801DA570`, called by address as the listing does.
     platform::call1(0x801D_A570, result)
@@ -22196,15 +22175,15 @@ pub unsafe fn nand_get_type_callback(result: u32, context: usize) {
     let mut code = result;
     if code == 0 || code == 0xFFFF_FF9A {
         code = 0;
-        let state = NANDRequestBlock801d86e0::at(context).unk_88() as usize;
+        let state = NandRequest::at(context).kind() as usize;
         platform::write_u8(state, 2);
     } else if code == 0xFFFF_FF9B {
         code = 0;
-        let state = NANDRequestBlock801d86e0::at(context).unk_88() as usize;
+        let state = NandRequest::at(context).kind() as usize;
         platform::write_u8(state, 1);
     }
     let mapped = nand_convert_error_code(code);
-    let callback = NANDRequestBlock801d86e0::at(context).unk_4() as usize;
+    let callback = NandRequest::at(context).callback() as usize;
     let func = crate::platform::guest_fn!(callback, fn(u32, u32));
     func(mapped, context as u32);
 }
@@ -22261,20 +22240,29 @@ pub unsafe fn nand_get_home_dir_801daf90() -> usize {
 /// medium - the clear size, the magic, the two compares and the four copies are
 /// literal; the "WIBN header" reading is `// inferred:` from the magic itself.
 pub unsafe fn nand_init_banner(header: usize, id: u32, name: u32, name2: u32) {
-    platform::call3(MEMSET, header as u32, 0, 0xF0A0);
-    NANDBannerHeader801dafa0::at(header).set_unk_4(id);
-    platform::write_u32(header, 0x5749_424E);
+    #[cfg(feature = "guest-memory")]
+    let (size, magic, flags, title, subtitle, count) = {
+        let b = hle_os::direct_sdk::nand_banner(id);
+        (b.size, b.magic, b.flags, b.title, b.subtitle, b.count)
+    };
+    #[cfg(not(feature = "guest-memory"))]
+    let (size, magic, flags, title, subtitle, count) = (0xF0A0, 0x5749_424E, id, 0x20, 0x60, 0x20);
+    let title = (header as u32).wrapping_add(title);
+    let subtitle = (header as u32).wrapping_add(subtitle);
+    platform::call3(MEMSET, header as u32, 0, size);
+    platform::write_u32(header + 4, flags);
+    platform::write_u32(header, magic);
     // observed 0x801DAFF4/0x801DB02C `bl 0x802E4498` (halfword strcmp) and
     // 0x801DB00C/0x1C/0x44/0x58 `bl 0x802E4454` (halfword memcpy).
     if platform::call2(STRCMP_W16, name, SDA_WIBN_KEY as u32) == 0 {
-        platform::call3(MEMCPY_W16, (header + 0x20) as u32, SDA_WIBN_VALUE as u32, 0x20);
+        platform::call3(MEMCPY_W16, title, SDA_WIBN_VALUE as u32, count);
     } else {
-        platform::call3(MEMCPY_W16, (header + 0x20) as u32, name, 0x20);
+        platform::call3(MEMCPY_W16, title, name, count);
     }
     if platform::call2(STRCMP_W16, name2, SDA_WIBN_KEY as u32) == 0 {
-        platform::call3(MEMCPY_W16, (header + 0x60) as u32, SDA_WIBN_VALUE as u32, 0x20);
+        platform::call3(MEMCPY_W16, subtitle, SDA_WIBN_VALUE as u32, count);
     } else {
-        platform::call3(MEMCPY_W16, (header + 0x60) as u32, name2, 0x20);
+        platform::call3(MEMCPY_W16, subtitle, name2, count);
     }
 }
 
@@ -25452,7 +25440,7 @@ pub unsafe fn nand_private_create_async(
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    NANDRequestBlock801d86e0::at(context as usize).set_unk_4(callback);
+    NandRequest::at(context as usize).set_callback(callback);
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x40]);
     platform::in_frame(0x801D_A6E0, || nand_generate_abs_path(buffer.as_mut_ptr() as usize, path as usize));
     let mut owner = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -25588,11 +25576,11 @@ pub unsafe fn nand_read_async(
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    NANDRequestBlock801d86e0::at(context as usize).set_unk_4(callback);
+    NandRequest::at(context as usize).set_callback(callback);
     // observed 0x801D8AAC: `lwz r3,0x0(r27)` - the op receives `*file`.
     let result = platform::call5(
         ISFS_OP_278C0,
-        platform::read_u32(file as usize),
+        NandFile::at(file as usize).fd(),
         buffer,
         size,
         ISFS_COMPLETION_AB50,
@@ -25639,11 +25627,11 @@ pub unsafe fn nand_write_async(
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    NANDRequestBlock801d86e0::at(context as usize).set_unk_4(callback);
+    NandRequest::at(context as usize).set_callback(callback);
     // observed 0x801D8B9C: `lwz r3,0x0(r27)`.
     let result = platform::call5(
         ISFS_OP_27990,
-        platform::read_u32(file as usize),
+        NandFile::at(file as usize).fd(),
         buffer,
         size,
         ISFS_COMPLETION_AB50,
@@ -25689,7 +25677,7 @@ pub unsafe fn nand_seek_async(
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    NANDRequestBlock801d86e0::at(context as usize).set_unk_4(callback);
+    NandRequest::at(context as usize).set_callback(callback);
     let mapped_mode = match mode {
         0 => 0,
         1 => 1,
@@ -25699,7 +25687,7 @@ pub unsafe fn nand_seek_async(
     // observed 0x801D8CB8: `lwz r3,0x0(r27)`.
     let result = platform::call5(
         ISFS_OP_27810,
-        platform::read_u32(file as usize),
+        NandFile::at(file as usize).fd(),
         buffer,
         mapped_mode,
         ISFS_COMPLETION_AB50,
@@ -25747,7 +25735,7 @@ pub unsafe fn nand_private_create_dir_async(
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    NANDRequestBlock801d86e0::at(context as usize).set_unk_4(callback);
+    NandRequest::at(context as usize).set_callback(callback);
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x40]);
     platform::in_frame(0x801D_A6E0, || nand_generate_abs_path(buffer.as_mut_ptr() as usize, path as usize));
     let mut owner = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -25921,7 +25909,7 @@ pub unsafe fn nand_get_status(
         );
         if result == 0 {
             nand_compose_perm(out as usize + 7, *owner, *group, *other);
-            NANDStatusBlock801d91c0::at(out as usize).set_unk_6(*mode as u8);
+            platform::write_u8(out.wrapping_add(6) as usize, *mode as u8);
         }
         result
     } else {
@@ -25966,19 +25954,18 @@ pub unsafe fn nand_get_status(
 /// high - the sign test, the two stores and the two indirect calls are literal;
 /// the success branch leaves `context` in `r4` (0x801D9818), so both branches pass two words.
 pub unsafe fn nand_open_callback(result: i32, context: usize) {
-    let callback = NANDRequestBlock801d86e0::at(context).unk_4() as usize;
-    if result < 0 {
-        let mapped = nand_convert_error_code(result as u32);
-        let func = crate::platform::guest_fn!(callback, fn(u32, u32));
-        func(mapped, context as u32);
+    let request = NandRequest::at(context);
+    let mapped = if result < 0 {
+        nand_convert_error_code(result as u32)
     } else {
-        let file = NANDRequestBlock801d86e0::at(context).unk_8() as usize;
-        platform::write_u32(file, result as u32);
-        NANDFile801d9320::at(file).set_unk_89(2);
-        NANDFile801d9320::at(file).set_unk_8a(1);
-        let func = crate::platform::guest_fn!(callback, fn(u32, u32));
-        func(0, context as u32);
-    }
+        // 0x801D9800 and 0x801D9808 reload the destination after each store.
+        NandFile::at(request.file() as usize).set_fd(result as u32);
+        NandFile::at(request.file() as usize).set_stage(2);
+        NandFile::at(request.file() as usize).set_mark(1);
+        0
+    };
+    let func = crate::platform::guest_fn!(request.callback() as usize, fn(u32, u32));
+    func(mapped, context as u32);
 }
 
 /// Closes or drains an open NAND file according to its state bytes.
@@ -26009,15 +25996,15 @@ pub unsafe fn nand_simple_safe_close(file: usize) -> u32 {
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    if NANDFile801d9320::at(file).unk_8a() != 5 {
+    if NandFile::at(file).mark() != 5 {
         return 0xFFFF_FFF8;
     }
-    let mode = NANDFile801d9320::at(file).unk_88();
+    let mode = NandFile::at(file).access();
     if mode == 1 {
-        let code = platform::call1(ISFS_CLOSE, platform::read_u32(file));
+        let code = platform::call1(ISFS_CLOSE, NandFile::at(file).fd());
         if code == 0 {
-            NANDFile801d9320::at(file).set_unk_89(7);
-            NANDFile801d9320::at(file).set_unk_8a(6);
+            NandFile::at(file).set_stage(7);
+            NandFile::at(file).set_mark(6);
         }
         return map_isfs_error(code);
     }
@@ -26026,20 +26013,21 @@ pub unsafe fn nand_simple_safe_close(file: usize) -> u32 {
         return 0xFFFF_FFF8;
     }
 
-    let mut code = platform::call1(ISFS_CLOSE, platform::read_u32(file));
+    let mut code = platform::call1(ISFS_CLOSE, NandFile::at(file).fd());
     if code != 0 {
         return map_isfs_error(code);
     }
-    NANDFile801d9320::at(file).set_unk_89(6);
-    code = platform::call1(ISFS_CLOSE, NANDFile801d9320::at(file).unk_4());
+    NandFile::at(file).set_stage(6);
+    code = platform::call1(ISFS_CLOSE, NandFile::at(file).original_fd());
     if code != 0 {
         return map_isfs_error(code);
     }
-    NANDFile801d9320::at(file).set_unk_89(7);
-    code = platform::call2(ISFS_OP_27040, (file + 0x48) as u32, (file + 8) as u32);
+    NandFile::at(file).set_stage(7);
+    let (original, temporary) = NandFile::at(file).paths();
+    code = platform::call2(ISFS_OP_27040, temporary as u32, original as u32);
     if code == 0 {
-        NANDFile801d9320::at(file).set_unk_89(8);
-        NANDFile801d9320::at(file).set_unk_8a(6);
+        NandFile::at(file).set_stage(8);
+        NandFile::at(file).set_mark(6);
     }
     map_isfs_error(code)
 }
@@ -26073,14 +26061,14 @@ pub unsafe fn nand_simple_safe_cancel(file: usize) -> u32 {
     if !isfs_ready() {
         return 0xFFFF_FF80;
     }
-    let mode = NANDFile801d9320::at(file).unk_88();
+    let mode = NandFile::at(file).access();
     if mode == 1 {
-        let state = NANDFile801d9320::at(file).unk_89();
+        let state = NandFile::at(file).stage();
         if state == 0 {
             return 0;
         }
         if state == 2 {
-            let code = platform::call1(ISFS_CLOSE, platform::read_u32(file));
+            let code = platform::call1(ISFS_CLOSE, NandFile::at(file).fd());
             return map_isfs_error(code);
         }
         return 0xFFFF_FFF8;
@@ -26088,45 +26076,45 @@ pub unsafe fn nand_simple_safe_cancel(file: usize) -> u32 {
     if mode.wrapping_sub(2) >= 2 {
         return 0xFFFF_FFF8;
     }
-    if NANDFile801d9320::at(file).unk_89() == 8 {
+    if NandFile::at(file).stage() == 8 {
         return 0xFFFF_FFF8;
     }
-    if NANDFile801d9320::at(file).unk_89() == 7 {
-        let code = platform::call1(ISFS_OP_26E90, (file + 0x48) as u32);
+    if NandFile::at(file).stage() == 7 {
+        let code = platform::call1(ISFS_OP_26E90, NandFile::at(file).paths().1 as u32);
         if code != 0 {
             return map_isfs_error(code);
         }
-        NANDFile801d9320::at(file).set_unk_89(0);
+        NandFile::at(file).set_stage(0);
     }
-    if NANDFile801d9320::at(file).unk_89() == 6 {
-        let code = platform::call1(ISFS_OP_26E90, (file + 0x48) as u32);
+    if NandFile::at(file).stage() == 6 {
+        let code = platform::call1(ISFS_OP_26E90, NandFile::at(file).paths().1 as u32);
         if code != 0 {
             return map_isfs_error(code);
         }
-        NANDFile801d9320::at(file).set_unk_89(2);
+        NandFile::at(file).set_stage(2);
     }
-    if NANDFile801d9320::at(file).unk_89() == 5 {
-        let code = platform::call1(ISFS_CLOSE, platform::read_u32(file));
+    if NandFile::at(file).stage() == 5 {
+        let code = platform::call1(ISFS_CLOSE, NandFile::at(file).fd());
         if code != 0 {
             return map_isfs_error(code);
         }
-        NANDFile801d9320::at(file).set_unk_89(4);
+        NandFile::at(file).set_stage(4);
     }
-    if NANDFile801d9320::at(file).unk_89() == 4 {
-        let code = platform::call1(ISFS_OP_26E90, (file + 0x48) as u32);
+    if NandFile::at(file).stage() == 4 {
+        let code = platform::call1(ISFS_OP_26E90, NandFile::at(file).paths().1 as u32);
         if code != 0 {
             return map_isfs_error(code);
         }
-        NANDFile801d9320::at(file).set_unk_89(2);
+        NandFile::at(file).set_stage(2);
     }
-    if NANDFile801d9320::at(file).unk_89() == 2 {
-        let code = platform::call1(ISFS_CLOSE, NANDFile801d9320::at(file).unk_4());
+    if NandFile::at(file).stage() == 2 {
+        let code = platform::call1(ISFS_CLOSE, NandFile::at(file).original_fd());
         if code != 0 {
             return map_isfs_error(code);
         }
-        NANDFile801d9320::at(file).set_unk_89(0);
+        NandFile::at(file).set_stage(0);
     }
-    if NANDFile801d9320::at(file).unk_89() < 2 {
+    if NandFile::at(file).stage() < 2 {
         0
     } else {
         0xFFFF_FFC0
@@ -26469,7 +26457,7 @@ pub unsafe fn nand_get_type_801dab90(
                 return 0xFFFF_FF9A;
             }
         }
-        platform::write_u32(file as usize + NANDFile801d9320::OFFSET_UNK_88, state);
+        NandRequest::at(file as usize).set_kind(state);
         platform::call5(
             ISFS_OP_26AA0,
             path_buffer as u32,
@@ -30380,21 +30368,23 @@ pub unsafe fn nand_simple_safe_open(
             return 0xFFFF_FFF8;
         }
 
-        NANDFile801d9320::at(context).set_unk_88(mode as u8);
-        NANDFile801d9320::at(context).set_unk_89(0);
-        platform::in_frame(0x801D_A6E0, || nand_generate_abs_path(context + 0x08, prefix as usize));
-        if scan_only == 0 && platform::in_frame(0x801D_A4B0, || nand_is_private_path(context + 0x08)) != 0 {
+        let file = NandFile::at(context);
+        let (original, temporary) = file.paths();
+        file.set_access(mode as u8);
+        file.set_stage(0);
+        platform::in_frame(0x801D_A6E0, || nand_generate_abs_path(original, prefix as usize));
+        if scan_only == 0 && platform::in_frame(0x801D_A4B0, || nand_is_private_path(original)) != 0 {
             return 0xFFFF_FFFF;
         }
 
         if mode == 1 {
-            let fd = platform::call2(ISFS_MODE_OP_SYNC, (context + 0x08) as u32, 1) as i32;
+            let fd = platform::call2(ISFS_MODE_OP_SYNC, original as u32, 1) as i32;
             if fd < 0 {
                 return nand_convert_error_code(fd as u32);
             }
-            platform::write_u32(context, fd as u32);
-            NANDFile801d9320::at(context).set_unk_89(2);
-            NANDFile801d9320::at(context).set_unk_8a(if second == 0 { 3 } else { 5 });
+            file.set_fd(fd as u32);
+            file.set_stage(2);
+            file.set_mark(if second == 0 { 3 } else { 5 });
             return 0;
         }
 
@@ -30409,7 +30399,7 @@ pub unsafe fn nand_simple_safe_open(
             return nand_convert_error_code(created);
         }
 
-        NANDFile801d9320::at(context).set_unk_89(1);
+        file.set_stage(1);
 
         let mut out_a = crate::platform::GuestLocal::<u32>::new( 0u32);
         let mut out_b = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -30419,7 +30409,7 @@ pub unsafe fn nand_simple_safe_open(
         let mut other = crate::platform::GuestLocal::<u32>::new( 0u32);
         let attributes = platform::call7(
             ISFS_OP_26BF0,
-            (context + 0x08) as u32,
+            original as u32,
             (out_a.as_mut_ptr() as *mut u32) as u32,
             (out_b.as_mut_ptr() as *mut u32) as u32,
             (kind.as_mut_ptr() as *mut u32) as u32,
@@ -30431,12 +30421,12 @@ pub unsafe fn nand_simple_safe_open(
             return nand_convert_error_code(attributes);
         }
 
-        let source = platform::call2(ISFS_MODE_OP_SYNC, (context + 0x08) as u32, 1) as i32;
-        NANDFile801d9320::at(context).set_unk_4(source as u32);
+        let source = platform::call2(ISFS_MODE_OP_SYNC, original as u32, 1) as i32;
+        file.set_original_fd(source as u32);
         if source < 0 {
             return nand_convert_error_code(source as u32);
         }
-        NANDFile801d9320::at(context).set_unk_89(2);
+        file.set_stage(2);
 
         if second == 0 {
             let lock = disable_interrupts();
@@ -30462,17 +30452,17 @@ pub unsafe fn nand_simple_safe_open(
             if scratch_created != 0 {
                 return nand_convert_error_code(scratch_created);
             }
-            NANDFile801d9320::at(context).set_unk_89(3);
+            file.set_stage(3);
         }
 
         let mut base = crate::platform::GuestLocal::new( [0u8; 0x10]);
         let base_ptr = base.as_mut_ptr() as usize;
-        platform::in_frame(0x801D_A2D0, || nand_get_relative_name(base_ptr, context + 0x08));
+        platform::in_frame(0x801D_A2D0, || nand_get_relative_name(base_ptr, original));
 
         if second == 0 {
             platform::call5(
                 SPRINTF,
-                (context + 0x48) as u32,
+                temporary as u32,
                 ISFS_TMP_NAME_FORMAT,
                 TMP_PATH,
                 platform::read_u32(SDA_ISFS_TMP_SEQ).wrapping_sub(1),
@@ -30481,7 +30471,7 @@ pub unsafe fn nand_simple_safe_open(
         } else {
             platform::call4(
                 SPRINTF,
-                (context + 0x48) as u32,
+                temporary as u32,
                 SDA_ISFS_TMP_JOIN as u32,
                 TMP_PATH,
                 base_ptr as u32,
@@ -30490,7 +30480,7 @@ pub unsafe fn nand_simple_safe_open(
 
         let destination = platform::call5(
             ISFS_OP_273A0,
-            (context + 0x48) as u32,
+            temporary as u32,
             *kind,
             *owner,
             *group,
@@ -30499,20 +30489,20 @@ pub unsafe fn nand_simple_safe_open(
         if destination != 0 {
             return nand_convert_error_code(destination);
         }
-        NANDFile801d9320::at(context).set_unk_89(4);
+        file.set_stage(4);
 
         if mode == 2 {
-            let fd = platform::call2(ISFS_MODE_OP_SYNC, (context + 0x48) as u32, 2) as i32;
-            platform::write_u32(context, fd as u32);
+            let fd = platform::call2(ISFS_MODE_OP_SYNC, temporary as u32, 2) as i32;
+            file.set_fd(fd as u32);
         } else {
-            let fd = platform::call2(ISFS_MODE_OP_SYNC, (context + 0x48) as u32, 3) as i32;
-            platform::write_u32(context, fd as u32);
+            let fd = platform::call2(ISFS_MODE_OP_SYNC, temporary as u32, 3) as i32;
+            file.set_fd(fd as u32);
         }
-        let destination_fd = platform::read_u32(context) as i32;
+        let destination_fd = file.fd() as i32;
         if destination_fd < 0 {
             return nand_convert_error_code(destination_fd as u32);
         }
-        NANDFile801d9320::at(context).set_unk_89(5);
+        file.set_stage(5);
 
         let mut status;
         loop {
@@ -30537,7 +30527,7 @@ pub unsafe fn nand_simple_safe_open(
         if closed != 0 {
             return nand_convert_error_code(closed as u32);
         }
-        NANDFile801d9320::at(context).set_unk_8a(if second == 0 { 3 } else { 5 });
+        file.set_mark(if second == 0 { 3 } else { 5 });
         nand_convert_error_code(0)
     })
 }

@@ -9,12 +9,19 @@ mod file;
 mod path;
 mod paths;
 mod permissions;
+mod records;
 mod safe;
 mod service;
 mod sync;
 #[cfg(test)]
 mod tests;
 mod transaction;
+
+pub use paths::banner;
+pub use permissions::{compose, split_fields as split};
+pub use records::{File, Request};
+pub use sync::status;
+pub use transaction::file_paths;
 
 const INITIALIZED: u32 = 0x801d_a550;
 const ERROR: u32 = 0x801d_a570;

@@ -224,20 +224,26 @@ fn copied(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 #[repr(C)]
-struct Banner {
-    size: u32,
-    magic: u32,
-    flags: u32,
-    title: u32,
-    subtitle: u32,
-    count: u32,
+pub struct Banner {
+    pub size: u32,
+    pub magic: u32,
+    pub flags: u32,
+    pub title: u32,
+    pub subtitle: u32,
+    pub count: u32,
 }
 
 unsafe extern "C" {
     fn ogws_banner(flags: u32) -> Banner;
 }
 
-fn banner(flags: u32) -> Banner {
+/// Return the banner size, header and both text fields.
+///
+/// # Original
+/// E1 0x801DAFA0, NANDInitBanner.
+/// # Confidence
+/// The ogws layout uses the same title and subtitle offsets as E1.
+pub fn banner(flags: u32) -> Banner {
     // SAFETY: both sides use a u32 parameter and six u32 fields by value.
     unsafe { ogws_banner(flags) }
 }

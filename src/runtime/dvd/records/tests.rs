@@ -196,3 +196,128 @@ fn queue_rereads_an_aliased_tail_and_clears_links_after_restore() {
     let head = DVD_QUEUE_HEADS as u32;
     assert_eq!(rt.restored.last(), Some(&(head, head)));
 }
+
+// E1 NAND callbacks reload the destination after each store. Use a second
+// RAM mirror so these aliases would be missed by integer pointer comparison.
+#[test]
+fn nand_open_reloads_file_after_descriptor() {
+    let _session = session();
+    let mut rt = Runtime {
+        mem: Mem::new(Box::new(NullMmio)),
+        msr: 0,
+        restored: Vec::new(),
+    };
+    platform::with_guest_runtime(&mut rt, || unsafe {
+        platform::write_u32(BASE + 4, 0x801a_9b20);
+        platform::write_u32(BASE + 8, ((BASE + 9) | MIRROR) as u32);
+        super::super::nand_open_callback(0x0090_0000, BASE);
+        let redirected = platform::read_u32(BASE + 8) as usize;
+        assert_eq!(redirected, 0xd000_9000);
+        assert_eq!(platform::read_u8(redirected + 0x89), 2);
+        assert_eq!(platform::read_u8(redirected + 0x8a), 1);
+        assert_eq!(platform::read_u8(BASE + 9 + 0x89), 0);
+    });
+}
+
+#[test]
+fn nand_open_dispatches_the_callback_after_publication() {
+    let _session = session();
+    let mut rt = Runtime {
+        mem: Mem::new(Box::new(NullMmio)),
+        msr: 0x8000,
+        restored: Vec::new(),
+    };
+    platform::with_guest_runtime(&mut rt, || unsafe {
+        platform::write_u32(BASE + 4, 0x801a_9b30);
+        platform::write_u32(BASE + 8, ((BASE + 5) | MIRROR) as u32);
+        super::super::nand_open_callback(0x1a9b_2090, BASE);
+    });
+    assert_eq!(rt.msr, 0x8000);
+}
+
+#[test]
+fn nand_close_reloads_file_after_stage() {
+    let _session = session();
+    let mut rt = Runtime {
+        mem: Mem::new(Box::new(NullMmio)),
+        msr: 0,
+        restored: Vec::new(),
+    };
+    platform::with_guest_runtime(&mut rt, || unsafe {
+        let old = (BASE + 11 - 0x89) | MIRROR;
+        platform::write_u32(BASE + 4, 0x801a_9b20);
+        platform::write_u32(BASE + 8, old as u32);
+        super::super::nand_close_callback(0, BASE);
+        let next = (old & !255) | 7;
+        assert_eq!(platform::read_u32(BASE + 8) as usize, next);
+        assert_eq!(platform::read_u8(next + 0x8a), 2);
+        assert_eq!(platform::read_u8(old + 0x8a), 0);
+    });
+}
+
+#[test]
+fn nand_status_reloads_permissions_after_attribute_store() {
+    let _session = session();
+    let mut rt = Runtime {
+        mem: Mem::new(Box::new(NullMmio)),
+        msr: 0,
+        restored: Vec::new(),
+    };
+    platform::with_guest_runtime(&mut rt, || unsafe {
+        platform::write_u32(BASE + 4, 0x801a_9b20);
+        platform::write_u32(BASE + 0x14, ((BASE + 0x27 - 6) | MIRROR) as u32);
+        platform::write_u32(BASE + 0x20, 3);
+        platform::write_u32(BASE + 0x24, 0);
+        platform::write_u32(BASE + 0x28, 2);
+        platform::write_u32(BASE + 0x2c, 1);
+        super::super::nand_get_status_callback(0, BASE);
+        assert_eq!(platform::read_u8(BASE + 0x27), 3);
+        assert_eq!(platform::read_u8(BASE + 0x28), 0x39);
+    });
+}
+
+#[test]
+fn nand_file_and_request_views_preserve_field_width_and_short_reads() {
+    let _session = session();
+    let mut mem = Mem::new(Box::new(NullMmio));
+    platform::with_guest_memory(&mut mem, || unsafe {
+        let file = NandFile::at(BASE);
+        let command = NandRequest::at(BASE | MIRROR);
+        command.set_kind(0x1234_5678);
+        assert_eq!(
+            (file.access(), file.stage(), file.mark()),
+            (0x12, 0x34, 0x56)
+        );
+        file.opened(0x1001);
+        assert_eq!(command.kind(), 0x1234_0178);
+        file.closed();
+        assert_eq!(command.kind(), 0x1234_0278);
+        assert_eq!(file.fd(), 0x1001);
+        let last = NandFile::at(0x8180_0000 - 4);
+        last.set_fd(17);
+        assert_eq!(last.fd(), 17);
+        assert_eq!(file.paths(), (BASE + 8, BASE + 0x48));
+    });
+}
+
+#[test]
+fn nand_permissions_round_trip_all_modes_and_preserve_aliases() {
+    let _session = session();
+    let mut mem = Mem::new(Box::new(NullMmio));
+    platform::with_guest_memory(&mut mem, || unsafe {
+        for attr in 0..=255 {
+            super::super::nand_split_perm(attr, BASE, BASE + 4, BASE + 8);
+            let fields = [0, 4, 8].map(|i| platform::read_u32(BASE + i));
+            assert_eq!(fields, [attr >> 4 & 3, attr >> 2 & 3, attr & 3]);
+            super::super::nand_compose_perm(
+                BASE + 12,
+                fields[0] | 4,
+                fields[1] | 8,
+                fields[2] | 16,
+            );
+            assert_eq!(platform::read_u8(BASE + 12), (attr & 0x3f) as u8);
+            super::super::nand_split_perm(attr, BASE, BASE | MIRROR, BASE);
+            assert_eq!(platform::read_u32(BASE), fields[0] | fields[1] | fields[2]);
+        }
+    });
+}

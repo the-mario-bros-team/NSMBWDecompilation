@@ -1,4 +1,4 @@
-//! E1 drive requests, file records, waiting-list links and FST destinations.
+//! E1 disc and NAND requests, file records, waiting-list links and FST destinations.
 //! Keep each callback and interrupt transition between its original operands.
 use crate::platform;
 #[cfg(feature = "guest-memory")]
@@ -8,7 +8,7 @@ use hle_os::direct_sdk;
 mod tests;
 
 macro_rules! record {
-    ($name:ident, $host:ident; $( $field:ident $(, $set:ident)? = $offset:literal; )+) => {
+    ($name:ident, $host:ident; $($fields:tt)+) => {
         #[derive(Clone, Copy)]
         pub(in crate::runtime) struct $name(u32);
 
@@ -17,35 +17,87 @@ macro_rules! record {
                 Self(base as u32)
             }
 
+            record!(@fields $host, u32, read_u32, write_u32; $($fields)+);
+        }
+    };
+    (@fields $host:ident, $ty:ty, $read:ident, $write:ident; $( $field:ident $(, $set:ident)? = $offset:literal; )+) => {
             $(
-                pub(super) unsafe fn $field(self) -> u32 {
+                pub(super) unsafe fn $field(self) -> $ty {
                     let a = self.0.wrapping_add($offset) as usize;
                     #[cfg(feature = "guest-memory")]
                     {
                         platform::access_guest_memory(a, false, |m, addr| {
                             match direct_sdk::$host::observe(m, self.0) {
                                 Some(record) => Ok(record.$field),
-                                None => m.read_u32(addr),
+                                None => m.$read(addr),
                             }
                         })
                     }
                     #[cfg(not(feature = "guest-memory"))]
-                    platform::read_u32(a)
+                    platform::$read(a)
                 }
 
-                $(pub(super) unsafe fn $set(self, value: u32) {
+                $(pub(super) unsafe fn $set(self, value: $ty) {
                     let a = self.0.wrapping_add($offset) as usize;
                     #[cfg(feature = "guest-memory")]
                     platform::access_guest_memory(a, true, |m, addr| {
-                        m.write_u32(addr, value)?;
+                        m.$write(addr, value)?;
                         direct_sdk::$host::observe(m, self.0);
                         Ok(())
                     });
                     #[cfg(not(feature = "guest-memory"))]
-                    platform::write_u32(a, value);
+                    platform::$write(a, value);
                 })?
             )+
-        }
+    }
+}
+
+record!(NandRequest, NandRequest;
+    callback, set_callback = 4;
+    file, set_file = 8;
+    status, set_status = 0x14;
+    attribute = 0x20;
+    owner = 0x24;
+    group = 0x28;
+    other = 0x2c;
+    kind, set_kind = 0x88;
+);
+
+record!(NandFile, NandFile;
+    fd, set_fd = 0;
+    original_fd, set_original_fd = 4;
+);
+
+impl NandFile {
+    record!(@fields NandFile, u8, read_u8, write_u8;
+        access, set_access = 0x88;
+        stage, set_stage = 0x89;
+        mark, set_mark = 0x8a;
+    );
+
+    pub(super) fn paths(self) -> (usize, usize) {
+        #[cfg(feature = "guest-memory")]
+        let (original, temp) = direct_sdk::nand_paths(self.0);
+        #[cfg(not(feature = "guest-memory"))]
+        let (original, temp) = (self.0.wrapping_add(8), self.0.wrapping_add(0x48));
+        (original as usize, temp as usize)
+    }
+
+    pub(super) unsafe fn opened(self, result: u32) {
+        #[cfg(feature = "guest-memory")]
+        let (result, mark) = direct_sdk::nand_status(result, true);
+        #[cfg(not(feature = "guest-memory"))]
+        let mark = 1;
+        self.set_fd(result);
+        self.set_mark(mark);
+    }
+
+    pub(super) unsafe fn closed(self) {
+        #[cfg(feature = "guest-memory")]
+        let (_, mark) = direct_sdk::nand_status(0, false);
+        #[cfg(not(feature = "guest-memory"))]
+        let mark = 2;
+        self.set_mark(mark);
     }
 }
 

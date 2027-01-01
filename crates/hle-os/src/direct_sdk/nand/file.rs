@@ -10,7 +10,7 @@ pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn read(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[3] = word(m, c.gpr[29])?;
+    c.gpr[3] = records::File::descriptor(m, c.gpr[29])?;
     c.gpr[4] = c.gpr[30];
     c.gpr[5] = c.gpr[31];
     call(c, 0x8022_78a0, c.pc + 16)
@@ -28,7 +28,7 @@ pub(super) fn read_async(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[6] = 0x801d_ab50;
     c.gpr[4] = c.gpr[28];
     c.gpr[5] = c.gpr[29];
-    c.gpr[3] = word(m, file).unwrap();
+    c.gpr[3] = records::File::descriptor(m, file).unwrap();
     c.gpr[7] = c.gpr[31];
     call(c, 0x8022_78c0, c.pc + 32)
 }
@@ -41,7 +41,7 @@ pub(super) fn length(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn stats(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[3] = word(m, c.gpr[30])?;
+    c.gpr[3] = records::File::descriptor(m, c.gpr[30])?;
     c.gpr[4] = c.gpr[1].wrapping_add(32);
     call(c, 0x8022_7730, c.pc + 12)
 }
@@ -115,7 +115,7 @@ pub(super) fn open<const PRIVILEGED: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u
 }
 
 pub(super) fn close_mode<const MODE: u32, const EQ: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let mode = byte(m, c.gpr[29].wrapping_add(0x8a))?;
+    let mode = records::File::mark(m, c.gpr[29])?;
     c.gpr[0] = mode;
     branch(c, mode.cmp(&MODE), (mode == MODE) == EQ, c.pc + 20, 12)
 }
@@ -130,7 +130,7 @@ pub(super) fn close(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     .publish(m, c.gpr[31])?;
     c.gpr[4] = 0x801d_9f00;
     c.gpr[5] = c.gpr[31];
-    c.gpr[3] = word(m, file).unwrap();
+    c.gpr[3] = records::File::descriptor(m, file).unwrap();
     call(c, 0x8022_7a50, c.pc + 28)
 }
 
@@ -194,7 +194,7 @@ pub(super) fn opened(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[6] = 2;
     c.gpr[0] = 1;
     c.gpr[3] = 0;
-    c.gpr[12] = word(m, callback).unwrap();
+    c.gpr[12] = records::Request::callback(m, request).unwrap();
     c.ctr = c.gpr[12];
     call(c, c.ctr & !3, c.pc + 48)
 }
@@ -216,7 +216,7 @@ pub(super) fn closed(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn callback(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[12] = word(m, c.gpr[31].wrapping_add(4))?;
+    c.gpr[12] = records::Request::callback(m, c.gpr[31])?;
     c.gpr[4] = c.gpr[31];
     c.ctr = c.gpr[12];
     call(c, c.ctr & !3, c.pc + 16)
