@@ -7,22 +7,22 @@ use super::{
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
-pub(super) struct Link {
-    state: u32,
-    first: u32,
-    handle: u16,
-    flush: u16,
-    quota: u16,
-    remaining: u16,
-    outstanding: u16,
-    limit: u16,
-    low: u16,
-    high: u16,
-    active: u8,
-    role: u8,
-    id: u8,
-    congested: u8,
-    received: u32,
+pub struct Link {
+    pub state: u32,
+    pub first: u32,
+    pub handle: u16,
+    pub flush: u16,
+    pub quota: u16,
+    pub remaining: u16,
+    pub outstanding: u16,
+    pub limit: u16,
+    pub low: u16,
+    pub high: u16,
+    pub active: u8,
+    pub role: u8,
+    pub id: u8,
+    pub congested: u8,
+    pub received: u32,
 }
 
 #[repr(C)]
@@ -45,7 +45,12 @@ unsafe extern "C" {
 
 fn link<R>(m: &Mem, p: u32, mut f: impl FnMut(&mut Link) -> R) -> R {
     index(m, p, LINKS, 92, 4)
-        .and_then(|i| with_native_state(|host: &mut Host| f(&mut host.links[i])))
+        .and_then(|i| {
+            with_native_state(|host: &mut Host| {
+                host.views.links[i] = None;
+                f(&mut host.links[i])
+            })
+        })
         .unwrap_or_else(|| f(&mut Link::default()))
 }
 

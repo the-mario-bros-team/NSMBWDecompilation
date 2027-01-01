@@ -5,6 +5,7 @@ use super::{byte, half, put, store, word, Mem, TRACE};
 use guest_cpu::direct::with_native_state;
 
 mod links;
+pub mod runtime;
 pub(in crate::direct_sdk) use links::*;
 
 #[cfg(test)]
@@ -16,28 +17,28 @@ const LINKS: u32 = TRACE + 8;
 
 #[repr(C)]
 #[derive(Default, Clone, Copy)]
-struct Service {
-    active: u8,
-    psm: u16,
-    api: [u32; 10],
+pub struct Service {
+    pub active: u8,
+    pub psm: u16,
+    pub api: [u32; 10],
 }
 
 #[repr(C)]
 #[derive(Default, Clone, Copy)]
-struct Channel {
-    state: u32,
-    next: u32,
-    owner: u32,
-    service: u32,
-    local_cid: u16,
-    remote_cid: u16,
-    mtu: u16,
-    peer_mtu: u16,
-    flush: u16,
-    configured: u8,
-    local_id: u8,
-    remote_id: u8,
-    active: u8,
+pub struct Channel {
+    pub state: u32,
+    pub next: u32,
+    pub owner: u32,
+    pub service: u32,
+    pub local_cid: u16,
+    pub remote_cid: u16,
+    pub mtu: u16,
+    pub peer_mtu: u16,
+    pub flush: u16,
+    pub configured: u8,
+    pub local_id: u8,
+    pub remote_id: u8,
+    pub active: u8,
 }
 
 #[derive(Default)]
@@ -47,6 +48,7 @@ struct Host {
     links: [Link; 4],
     window: Window,
     receiving: u32,
+    views: runtime::Views,
 }
 
 unsafe extern "C" {
@@ -67,13 +69,23 @@ fn index(m: &Mem, p: u32, pool: u32, stride: usize, count: usize) -> Option<usiz
 
 fn service<R>(m: &Mem, p: u32, mut f: impl FnMut(&mut Service) -> R) -> R {
     index(m, p, SERVICES, 44, 8)
-        .and_then(|i| with_native_state(|host: &mut Host| f(&mut host.services[i])))
+        .and_then(|i| {
+            with_native_state(|host: &mut Host| {
+                host.views.services[i] = None;
+                f(&mut host.services[i])
+            })
+        })
         .unwrap_or_else(|| f(&mut Service::default()))
 }
 
 fn channel<R>(m: &Mem, p: u32, mut f: impl FnMut(&mut Channel) -> R) -> R {
     index(m, p, CHANNELS, 124, 10)
-        .and_then(|i| with_native_state(|host: &mut Host| f(&mut host.channels[i])))
+        .and_then(|i| {
+            with_native_state(|host: &mut Host| {
+                host.views.channels[i] = None;
+                f(&mut host.channels[i])
+            })
+        })
         .unwrap_or_else(|| f(&mut Channel::default()))
 }
 

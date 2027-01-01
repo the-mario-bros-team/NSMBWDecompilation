@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 L2CAP runtime records and signaling in `src/runtime/bt.rs`, `src/runtime/bt/records*`, `crates/hle-os/src/direct_sdk.rs`, `direct_sdk/bt_commands/packet/l2cap*` and `direct_sdk/bt_l2cap/native*` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -221,6 +220,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   preamble and its queue reader decodes the opcode. RAM still carries
   each field to callbacks and overlapping buffers. A new loan,
   direct SDK access or recycled buffer refreshes the native data.
+  The runtime also shares the four L2CAP links, ten channels and
+  eight registered services with the Broadcom handlers. Option words,
+  the GAP callback table and the byte views of pointers use the same
+  memory epochs. Each successful store updates the native slot from
+  RAM. Registration loads two callbacks before writing either one.
   The SDP callback at `0x801FE174` keeps its status and handle at
   r1+8 and r1+9. Its adapter saves r29 through r31 to the original
   frame, which a nested device handler can read through the message.
@@ -717,6 +721,38 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 L2CAP records and signaling.**
+  - Replaced 275 layout accesses in the Bluetooth runtime. The C
+    records retain their original layout. E1 keeps extra queue and
+    option data alongside them. Incomplete records and caller-owned
+    tables outside the pools still use individual RAM accesses.
+    The runtime now calls Broadcom's PSM check, service allocator
+    and signaling header writer. The platform still publishes the
+    two halfwords and twelve wire bytes in E1 order.
+  - At `0x80212674`, the registration copy loads two words before
+    each pair of stores. A source just four bytes before the
+    destination exposed the former one-word loop. The new regression
+    failed with the old routine and passed after the change.
+    At 512 seeds the same routine went from seven mismatches to
+    2,047 passing comparisons and one invalid input in each mode.
+  - All 83 entry points passed at 40 seeds with 6,866 comparisons.
+    At 160 seeds both modes matched 26,489 comparisons with zero
+    failures. The two inconclusive rows are unchanged. Seed 74 at
+    `0x80213240` exceeded the call limit on both sides and seed 634
+    at `0x80215CEC` faulted in E1.
+  - Linux passed 9,836 guest-memory tests, both 893-test SDK
+    profiles, 1,673 core tests, 107 IOS tests, 37 CPU integration
+    tests, 21 checker tests, 186 frontend checks including the GPU
+    tests, and 32 replay tool tests. The separate ignored CPU speed
+    benchmark enters the uninitialized FP exception vector at 0x800.
+    A standalone four-instruction check reproduced this with the
+    default MSR and ran with MSR_FP set. CPU sources are unchanged.
+    The 26 missing `call_registers` errors without guest memory
+    and 12,833 source documentation findings are unchanged.
+  - Both strict 1-1 replays used zero interpreter fallback. Together
+    with 12 maps, all 413 RAM and GX checkpoint pairs, 3,440 player
+    samples and save files matched. Of 6,934 remaining SDK single
+    steps at 60 addresses in the maps, 6,927 were branches or returns.
 - **2027-01-01, Codex, E1 HCI packets and overlapping sources.**
   - Replaced 682 generated packet view sites in 117 routines. The
     runtime uses 71 typed fields and the existing Broadcom C routines

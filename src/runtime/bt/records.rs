@@ -71,8 +71,10 @@ macro_rules! projected_fields {
 }
 
 mod hid;
+mod l2cap;
 mod packet;
 pub(in crate::runtime) use hid::{BTAHHDeviceCB, BteBtmAclConn, BteHhDevCb, HID};
+pub(super) use l2cap::{BteL2cCcb, BteL2cLcb, BteL2cRcb, BteL2capApplInfo};
 pub(super) use packet::{BteBtHdr, BteHciCmd};
 
 impl BteBtmDevRec {

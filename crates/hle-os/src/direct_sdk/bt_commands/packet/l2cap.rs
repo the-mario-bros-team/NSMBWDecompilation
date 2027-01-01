@@ -36,6 +36,21 @@ pub(in crate::direct_sdk) fn overlaps(m: &Mem, a: u32, n: usize, b: u32, k: usiz
     x < y + k && y < x + n
 }
 
+/// Build a signaling header with Broadcom's wire writer. The caller
+/// publishes these bytes through its normal E1 scalar stores.
+///
+/// # Original
+/// E1 l2cu_build_header writes the offset, total and twelve wire bytes.
+/// # Confidence
+/// Compared with the direct packet path at length and handle boundaries.
+pub fn signal_header(handle: u16, len: u16, code: u8, id: u8) -> (u16, u16, [u8; 12]) {
+    let mut header = Header::default();
+    let mut wire = [0; 12];
+    // SAFETY: the header and fixed-size output are separate host values.
+    unsafe { ogws_l2cu_build_header(&mut header, &mut wire, handle, len, code, id) };
+    (header.offset, header.len, wire)
+}
+
 pub(in crate::direct_sdk) fn signal(
     m: &mut Mem,
     base: u32,
@@ -48,9 +63,10 @@ pub(in crate::direct_sdk) fn signal(
     let h = header(m, base)?;
     slot(m.view().offset(base, 8), |s| {
         s.packet.header = h;
-        let wire = (&mut s.packet.stream[..12]).try_into().unwrap();
-        // SAFETY: the fixed command prefix and header are disjoint host fields.
-        unsafe { ogws_l2cu_build_header(&mut s.packet.header, wire, handle, len, code, id) };
+        let (offset, total, wire) = signal_header(handle, len, code, id);
+        s.packet.header.offset = offset;
+        s.packet.header.len = total;
+        s.packet.stream[..12].copy_from_slice(&wire);
         s.used = 12;
         m.write_u16(base + 4, s.packet.header.offset).unwrap();
         m.write_u16(base + 2, s.packet.header.len).unwrap();

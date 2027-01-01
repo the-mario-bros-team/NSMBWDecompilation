@@ -660,12 +660,15 @@
 //! transfer helpers still call the address, as they did before.
 
 pub(super) mod records;
+#[cfg(feature = "guest-memory")]
+use hle_os::direct_sdk::l2cap;
 use records::{
-    BTAHHDeviceCB, BteBtHdr, BteBtmAclConn, BteBtmDevRec, BteBtmSecServRec, BteHciCmd, BteHhDevCb, HID,
+    BTAHHDeviceCB, BteBtHdr, BteBtmAclConn, BteBtmDevRec, BteBtmSecServRec, BteHciCmd, BteHhDevCb,
+    BteL2cCcb, BteL2cLcb, BteL2cRcb, BteL2capApplInfo, HID,
 };
 
 use crate::game::vslot;
-use crate::game::layouts::{BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteFlowSpec, BteGapConn, BteGapDisc, BteGki, BteL2cCcb, BteL2cCfgInfo, BteL2cConnInfo, BteL2cLcb, BteL2cRcb, BteL2capApplInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkIosIpcCompletion, SdkIosIpcReq, SdkIsfsReply, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
+use crate::game::layouts::{BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteFlowSpec, BteGapConn, BteGapDisc, BteGki, BteL2cCfgInfo, BteL2cConnInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkIosIpcCompletion, SdkIosIpcReq, SdkIsfsReply, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
 use crate::platform;
 use crate::game::bases::{interface_call_desc, Descriptor};
 
@@ -3421,7 +3424,7 @@ pub unsafe fn l2c_link_hci_disc_comp(handle: u32, reason: u8) -> u32 {
 /// `// inferred:` at the call sites.
 pub unsafe fn l2cu_release_lcb(channel: usize) {
     let bte_l2c_lcb = BteL2cLcb::at(channel);
-    crate::game::layouts::BteL2cLcb::at(channel as usize).set_unk_0_u8( 0);
+    BteL2cLcb::at(channel as usize).set_unk_0_u8( 0);
     platform::call1(TIMER_CANCEL, (channel + L2CAP_CONN_TIMER) as u32);
 
     // observed: `if (*(int *)(param_1 + 0x50) != 0) { FUN_801f7240(); ... }`
@@ -3507,7 +3510,7 @@ pub unsafe fn l2cu_find_lcb_by_handle(handle: u32) -> usize {
     let mut channel = L2CAP_CHANNEL_TABLE;
 
     loop {
-        if crate::game::layouts::BteL2cLcb::at(channel as usize).unk_0_u8() != 0
+        if BteL2cLcb::at(channel as usize).unk_0_u8() != 0
             && BteL2cLcb::at(channel).handle() as u32 == handle
         {
             return channel;
@@ -3580,7 +3583,7 @@ pub unsafe fn l2cu_release_ccb(channel: usize) {
     }
 
     // observed: `param_1[0x10..0x13] = 0` - clear the owner pointer.
-    crate::game::layouts::BteL2cCcb::at(channel as usize).set_unk_10( 0);
+    BteL2cCcb::at(channel as usize).set_unk_10( 0);
     bte_l2c_ccb.set_unk_11(0);
     bte_l2c_ccb.set_unk_12(0);
     bte_l2c_ccb.set_unk_13(0);
@@ -3609,17 +3612,17 @@ pub unsafe fn l2cu_release_ccb(channel: usize) {
         platform::write_u32(L2CAP_FREE_HEAD, channel as u32);
         platform::write_u32(L2CAP_FREE_TAIL, channel as u32);
         // observed: zero all eight bytes at +8..+0xF.
-        crate::game::layouts::BteL2cCcb::at(channel as usize).set_unk_8( 0);
+        BteL2cCcb::at(channel as usize).set_unk_8( 0);
         bte_l2c_ccb.set_unk_9(0);
         bte_l2c_ccb.set_unk_a(0);
         bte_l2c_ccb.set_unk_b(0);
-        crate::game::layouts::BteL2cCcb::at(channel as usize).set_unk_c_u8( 0);
+        BteL2cCcb::at(channel as usize).set_unk_c_u8( 0);
         bte_l2c_ccb.set_unk_d(0);
         bte_l2c_ccb.set_unk_e(0);
         bte_l2c_ccb.set_unk_f(0);
     } else {
         // observed: zero +8..+0xB, link +0xC to the old tail, append.
-        crate::game::layouts::BteL2cCcb::at(channel as usize).set_unk_8( 0);
+        BteL2cCcb::at(channel as usize).set_unk_8( 0);
         bte_l2c_ccb.set_unk_9(0);
         bte_l2c_ccb.set_unk_a(0);
         bte_l2c_ccb.set_unk_b(0);
@@ -3630,7 +3633,7 @@ pub unsafe fn l2cu_release_ccb(channel: usize) {
     }
 
     // observed: re-arm the owner when it is active, state 4, no children.
-    if crate::game::layouts::BteL2cLcb::at(owner as usize).unk_0_u8() != 0
+    if BteL2cLcb::at(owner as usize).unk_0_u8() != 0
         && BteL2cLcb::at(owner).state() == 4
         && BteL2cLcb::at(owner).head() == 0
     {
@@ -3643,12 +3646,12 @@ pub unsafe fn l2cu_release_ccb(channel: usize) {
             ) & 0xFF;
             if status == 1 {
                 timeout = 0x1E;
-                crate::game::layouts::BteL2cLcb::at(owner as usize).set_unk_4( 0);
+                BteL2cLcb::at(owner as usize).set_unk_4( 0);
                 BteL2cLcb::at(owner).set_unk_5(0);
                 BteL2cLcb::at(owner).set_unk_6(0);
                 BteL2cLcb::at(owner).set_unk_7(5);
             } else if status == 0 {
-                crate::game::layouts::BteL2cLcb::at(owner as usize).set_unk_4( 0);
+                BteL2cLcb::at(owner as usize).set_unk_4( 0);
                 BteL2cLcb::at(owner).set_unk_5(0);
                 BteL2cLcb::at(owner).set_unk_6(0);
                 BteL2cLcb::at(owner).set_unk_7(5);
@@ -5458,22 +5461,22 @@ pub unsafe fn l2cu_build_header(handle: u32, len: u32, code: u8, ident: u8) -> u
     let buf = packet as usize;
     let length = len as u16;
 
-    // observed: `+4 = 0; +2 = len + 0xc; +8/+9 = handle | 0x2000`.
-    BteBtHdr::at(buf as usize).set_unk_4_u16( 0);
-    BteBtHdr::at(buf).set_unk_2(length.wrapping_add(0x0C));
-    BteBtHdr::at(buf as usize).set_unk_8_u8( handle as u8);
-    BteBtHdr::at(buf).set_unk_9(((handle >> 8) as u8) | 0x20);
-    BteBtHdr::at(buf).set_unk_a(length.wrapping_add(8) as u8);
-    BteBtHdr::at(buf).set_unk_b((length.wrapping_add(8) >> 8) as u8);
-    BteBtHdr::at(buf).set_unk_c(length.wrapping_add(4) as u8);
-    BteBtHdr::at(buf).set_unk_d((length.wrapping_add(4) >> 8) as u8);
-    BteBtHdr::at(buf).set_unk_e(1);
-    BteBtHdr::at(buf).set_unk_f(0);
-    BteBtHdr::at(buf).set_unk_10(code);
-    BteBtHdr::at(buf).set_unk_11(ident);
-    BteBtHdr::at(buf).set_unk_12(length as u8);
-    BteBtHdr::at(buf).set_unk_13((length >> 8) as u8);
-
+    #[cfg(feature = "guest-memory")]
+    let (offset, total, wire) = l2cap::signal_header(handle as u16, length, code, ident);
+    #[cfg(not(feature = "guest-memory"))]
+    let (offset, total, wire) = {
+        let [h0, h1] = (handle as u16 | 0x2000).to_le_bytes();
+        let [a0, a1] = length.wrapping_add(8).to_le_bytes();
+        let [b0, b1] = length.wrapping_add(4).to_le_bytes();
+        let [n0, n1] = length.to_le_bytes();
+        (0, length.wrapping_add(12), [h0, h1, a0, a1, b0, b1, 1, 0, code, ident, n0, n1])
+    };
+    let header = BteBtHdr::at(buf);
+    header.set_unk_4_u16(offset);
+    header.set_unk_2(total);
+    for (i, byte) in wire.into_iter().enumerate() {
+        header.set_unk_8_u8_u8_arr(i, byte);
+    }
     buf
 }
 
@@ -5947,7 +5950,7 @@ pub unsafe fn l2cu_process_peer_cfg_req(channel: usize, cfg: usize) -> u8 {
         if bte_l2c_cfg_info.unk_9() < 3 {
             // observed: six dword copies from cfg+8 into channel+0x40.
             for i in 0..6 {
-                crate::game::layouts::BteL2cCcb::at(channel as usize).set_config_a(i,
+                BteL2cCcb::at(channel as usize).set_config_a(i,
                     crate::game::layouts::BteL2cCfgInfo::at(cfg as usize).unk_8_u32(i),
                 );
             }
@@ -6053,7 +6056,7 @@ pub unsafe fn l2cu_process_our_cfg_req(channel: usize, cfg: usize) {
 
     if bte_l2c_cfg_info.unk_6() != 0 {
         for i in 0..6 {
-            crate::game::layouts::BteL2cCcb::at(channel as usize).set_config_b(i,
+            BteL2cCcb::at(channel as usize).set_config_b(i,
                 crate::game::layouts::BteL2cCfgInfo::at(cfg as usize).unk_8_u32(i),
             );
         }
@@ -6142,7 +6145,7 @@ pub unsafe fn l2cu_find_lcb_by_state(state: u32) -> usize {
     let mut index: u32 = 0;
     let mut channel = L2CAP_CHANNEL_TABLE;
     loop {
-        if crate::game::layouts::BteL2cLcb::at(channel as usize).unk_0_u8() != 0
+        if BteL2cLcb::at(channel as usize).unk_0_u8() != 0
             && BteL2cLcb::at(channel).state() == state
         {
             return channel;
@@ -22708,7 +22711,7 @@ pub unsafe fn l2_ca_set_idle_timeout(cid: u32, timeout: u16, all: u32) -> u32 {
 
         let owner = BteL2cCcb::at(ccb).ccb_owner() as usize;
         if owner == 0
-            || crate::game::layouts::BteL2cLcb::at(owner as usize).unk_0_u8() == 0
+            || BteL2cLcb::at(owner as usize).unk_0_u8() == 0
             || BteL2cLcb::at(owner).state() != 4
         {
             return 0;
@@ -23116,7 +23119,7 @@ unsafe fn close_channels_in_state_two() {
     let mut channel = L2CAP_CHANNEL_TABLE;
     let mut index = 0u32;
     while index < L2CAP_CHANNEL_COUNT {
-        if crate::game::layouts::BteL2cLcb::at(channel as usize).unk_0_u8() != 0
+        if BteL2cLcb::at(channel as usize).unk_0_u8() != 0
             && BteL2cLcb::at(channel).state() == 2
         {
             platform::call1(L2CAP_CLOSE_CHANNEL, channel as u32);
@@ -23337,9 +23340,9 @@ pub unsafe fn l2cu_allocate_lcb(bd_addr: usize) -> usize {
     let mut remaining = L2CAP_CHANNEL_COUNT;
 
     while remaining != 0 {
-        if crate::game::layouts::BteL2cLcb::at(block as usize).unk_0_u8() == 0 {
+        if BteL2cLcb::at(block as usize).unk_0_u8() == 0 {
             platform::call3(MEMSET_WRAPPER, block as u32, 0, L2CAP_CHANNEL_STRIDE as u32);
-            crate::game::layouts::BteL2cLcb::at(block as usize).set_unk_0_u8( 1);
+            BteL2cLcb::at(block as usize).set_unk_0_u8( 1);
             platform::call3(MEMCPY, (block + L2CAP_CH_BDADDR) as u32, bd_addr as u32, 6);
 
             BteL2cLcb::at(block).set_state(0);
@@ -23512,7 +23515,11 @@ pub unsafe fn l2cu_allocate_rcb(psm: u16) -> usize {
 
     while remaining != 0 {
         if BteL2cRcb::at(slot).unk_0() == 0 {
-            BteL2cRcb::at(slot).set_unk_0(1);
+            #[cfg(feature = "guest-memory")]
+            let (active, psm) = l2cap::allocate(psm);
+            #[cfg(not(feature = "guest-memory"))]
+            let active = 1;
+            BteL2cRcb::at(slot).set_unk_0(active);
             BteL2cRcb::at(slot).set_unk_2(psm);
             return slot;
         }
@@ -23552,7 +23559,7 @@ pub unsafe fn l2cu_device_reset() {
     let mut index = 0u32;
 
     while index < L2CAP_CHANNEL_COUNT {
-        if crate::game::layouts::BteL2cLcb::at(block as usize).unk_0_u8() != 0
+        if BteL2cLcb::at(block as usize).unk_0_u8() != 0
             && BteL2cLcb::at(block).handle() != 0xFFFF
         {
             crate::platform::call2(0x8021_4B5C, BteL2cLcb::at(block).handle() as u32, 0xFF);
@@ -29836,8 +29843,8 @@ const S_RFC_MX_CONF_IND: u32 = 0x8034_C034;
 
 /// Registers a ten-word callback table on one L2CAP PSM.
 ///
-/// The PSM must have the low bit set and only the `0x100` flag may accompany it
-/// (`psm & 0x101 == 1`). Four callback words of the table must be non-zero
+/// The PSM must be odd with bit eight clear (`psm & 0x101 == 1`).
+/// Four callback words of the table must be non-zero
 /// (`+0x10`, `+0x0C`, `+0x20`, `+0x14`). The PSM slot is looked up and, when
 /// absent, allocated; the ten table words are then copied into the slot.
 ///
@@ -29878,7 +29885,11 @@ pub unsafe fn l2_ca_register(psm: u32, table: usize) -> u32 {
         return 0;
     }
 
-    if psm & 0x101 != 1 {
+    #[cfg(feature = "guest-memory")]
+    let valid = l2cap::valid_psm(psm);
+    #[cfg(not(feature = "guest-memory"))]
+    let valid = psm & 0x101 == 1;
+    if !valid {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) != 0 {
             platform::call3(LOG_2, 0x0008_0000, S_HID_L2CAP_BAD_PSM, psm);
         }
@@ -29896,13 +29907,14 @@ pub unsafe fn l2_ca_register(psm: u32, table: usize) -> u32 {
         }
     }
 
-    // observed: ten word copies from `table` to slot + 4.
-    let mut index = 0usize;
-    while index < 10 {
-        crate::game::layouts::RecL2CaRegisterSlot::at(slot as usize).set_cb_connect_ind(index,
-            crate::game::layouts::BteL2capApplInfo::at(table as usize).unk_0_u32(index),
-        );
-        index += 1;
+    // E1 loads two pointers before either store. A forward overlap can
+    // replace the next pair, including through the uncached RAM alias.
+    let dest = BteL2capApplInfo::at(slot.wrapping_add(4));
+    for index in (0..10).step_by(2) {
+        let first = bte_l2cap_appl_info.unk_0_u32(index);
+        let second = bte_l2cap_appl_info.unk_0_u32(index + 1);
+        dest.set_unk_0_u32(index, first);
+        dest.set_unk_0_u32(index + 1, second);
     }
     1
 }
@@ -42347,7 +42359,7 @@ pub unsafe fn l2_ca_set_idle_timeout_by_bd_addr(bd_addr: usize, value: u16) -> u
         let mut block = L2CAP_CHANNEL_TABLE;
         let mut index = 0u32;
         while index < L2CAP_CHANNEL_COUNT {
-            if crate::game::layouts::BteL2cLcb::at(block as usize).unk_0_u8() != 0
+            if BteL2cLcb::at(block as usize).unk_0_u8() != 0
                 && BteL2cLcb::at(block).state() == 4
             {
                 BteL2cLcb::at(block).set_conn_timeout(value);
@@ -42360,7 +42372,7 @@ pub unsafe fn l2_ca_set_idle_timeout_by_bd_addr(bd_addr: usize, value: u16) -> u
 
     let block = platform::in_frame(0x8021_6AAC, || l2cu_find_lcb_by_bd_addr(bd_addr));
     if block == 0
-        || crate::game::layouts::BteL2cLcb::at(block as usize).unk_0_u8() == 0
+        || BteL2cLcb::at(block as usize).unk_0_u8() == 0
         || BteL2cLcb::at(block).state() != 4
     {
         return 0;
@@ -42558,7 +42570,7 @@ pub unsafe fn l2c_link_adjust_allocation() {
     let mut index = 0u32;
     let mut block = L2CAP_CHANNEL_TABLE;
     while index < L2CAP_CHANNEL_COUNT {
-        if crate::game::layouts::BteL2cLcb::at(block as usize).unk_0_u8() != 0
+        if BteL2cLcb::at(block as usize).unk_0_u8() != 0
             && BteL2cLcb::at(block).priority() == 1
         {
             high_priority += 1;
@@ -42576,7 +42588,7 @@ pub unsafe fn l2c_link_adjust_allocation() {
     let mut index = 0u32;
     let mut block = L2CAP_CHANNEL_TABLE;
     while index < L2CAP_CHANNEL_COUNT {
-        if crate::game::layouts::BteL2cLcb::at(block as usize).unk_0_u8() != 0 {
+        if BteL2cLcb::at(block as usize).unk_0_u8() != 0 {
             if high_priority == 0 || BteL2cLcb::at(block).priority() == 1 {
                 BteL2cLcb::at(block).set_window_ceiling(window);
                 BteL2cLcb::at(block).set_window(window);
@@ -43228,7 +43240,7 @@ pub unsafe fn l2cu_send_peer_config_rej(ccb: usize, data: usize, len: u32, reaso
 /// two `r13` strings passed to the log are unknown in content.
 pub unsafe fn l2cu_create_conn(conn: usize) -> u32 {
     let bte_l2c_lcb = BteL2cLcb::at(conn);
-    crate::game::layouts::BteL2cLcb::at(conn as usize).set_unk_4(0);
+    BteL2cLcb::at(conn as usize).set_unk_4(0);
     bte_l2c_lcb.set_unk_5(0);
     bte_l2c_lcb.set_unk_6(0);
     bte_l2c_lcb.set_unk_7(3);
@@ -43237,7 +43249,7 @@ pub unsafe fn l2cu_create_conn(conn: usize) -> u32 {
     let mut index = 0u32;
     loop {
         if block != conn
-            && crate::game::layouts::BteL2cLcb::at(block as usize).unk_0_u8() != 0
+            && BteL2cLcb::at(block as usize).unk_0_u8() != 0
             && BteL2cLcb::at(block).conn_mode() == 1
         {
             let sco = crate::platform::call1(0x8020_7674, (block + L2CAP_CH_BDADDR) as u32);
@@ -43246,7 +43258,7 @@ pub unsafe fn l2cu_create_conn(conn: usize) -> u32 {
                 platform::call3(LOG_2, 0x0008_0002, S_L2CU_CREATE_CONN_SCO, text);
             }
             if sco != 1 && platform::read_u8(G_BT_FEATURES) & 0x20 != 0 {
-                crate::game::layouts::BteL2cLcb::at(conn as usize).set_unk_4(0);
+                BteL2cLcb::at(conn as usize).set_unk_4(0);
                 bte_l2c_lcb.set_unk_5(0);
                 bte_l2c_lcb.set_unk_6(0);
                 bte_l2c_lcb.set_unk_7(2);
