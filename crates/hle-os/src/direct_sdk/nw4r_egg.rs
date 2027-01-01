@@ -56,6 +56,7 @@ fn callback<const SRC: usize, const SLOT: u32>(c: &mut Cpu, m: &mut Mem) -> Opti
 
 mod archive;
 mod channels;
+mod cleanup;
 mod command;
 mod controller;
 mod display;
@@ -75,7 +76,12 @@ mod texture;
 mod voice;
 
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
-    let (expected, run): (u64, Native) = match (pc, words.len()) {
+    let (expected, run) = lookup(pc, words.len()).or_else(|| cleanup::lookup(pc, words.len()))?;
+    (fingerprint(words) == expected).then_some(run)
+}
+
+fn lookup(pc: u32, len: usize) -> Option<(u64, Native)> {
+    Some(match (pc, len) {
         (0x8026_3768..=0x8026_9ee0, n) => channels::table::lookup(pc, n)?,
         (0x8026_e2b0..=0x8026_f4c0 | 0x8027_1ce0 | 0x8027_1ce8 | 0x8027_33a8..=0x8027_3410, n) => {
             command::table::lookup(pc, n)?
@@ -97,6 +103,5 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x802c_b930..=0x802c_d960, n) => lighting::table::lookup(pc, n)?,
         (0x802d_7860..=0x802d_7a80, n) => message::lookup(pc, n)?,
         _ => return None,
-    };
-    (fingerprint(words) == expected).then_some(run)
+    })
 }

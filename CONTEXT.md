@@ -36,9 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 NW4R channel and voice
-  state, sound thread removal and player/track cleanup in
-  `crates/hle-os/src/direct_sdk/nw4r_egg` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -161,10 +158,15 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   After matrix copy, camera lookup, emitter transforms, message
   lookup, ARC, NAND permissions, synchronous file requests, safe
   saves, moves, home paths, banner strings, WPAD radio quality,
-  AX voice list removal and EGG text lookup, 101 remain in those
-  profiles, accounting for 602 interpreted instructions.
-  The counts exclude single steps, unseen paths and code outside
-  the SDK address range.
+  AX voice list removal, EGG text lookup and NW4R sound cleanup,
+  all observed multi-instruction blocks in the SDK range have
+  native matches in those twelve profiles. This excludes single
+  steps, unseen paths and code outside the SDK address range.
+  With the reduced 1-1 table, the twelve runs retired 3,558,559,227
+  native SDK instructions, 145,806,682 compiled and 23,510,852
+  interpreted. Of the interpreted instructions, 6,940 were single
+  steps at 62 addresses inside the SDK range and 23,503,912 were
+  outside. The direct selector deliberately skips single steps.
   The hle-os crate builds pinned C from doldecomp/ogws with the existing
   cc package. It passes permissions, file status, safe file addresses,
   banner fields, ISFS layout fields and radio samples by value.
@@ -626,6 +628,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 sound channel and track cleanup.**
+  - Used the existing lock, dispatch, list, saved-float and mixing
+    routines. A mid-call entry keeps the already computed mix offset.
+    Checked the [thread callbacks](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/nw4r/snd/snd_SoundThread.cpp#L83),
+    [channel cleanup](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/nw4r/snd/snd_Channel.cpp#L283)
+    and [track release](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/nw4r/snd/snd_SeqPlayer.cpp#L234)
+    against ogws. The E1 mutex and callback list offsets agree. The
+    player track array starts at 0x100 in E1 and 0xB8 in ogws. The
+    E1 envelope has an extra hold phase. Keep those layouts separate.
+  - `recorded_sound_cleanup` covered 101 distinct blocks in 12,928
+    CPU comparisons. To reproduce, use the pre-change residual profiles
+    from 5-2 (2), 6-4 (3), 7-3 (90) and 8-24 (9). The three envelope
+    blocks occur on both 6-4 and 7-3.
+  - Compared the stereo sample streams against the SDK-off baseline
+    for those four courses. Each matched 854,784 frames at 32 kHz
+    and the SHA-256 of the sample bytes. The check streamed the data
+    through a pipe. The final seek to rewrite the header fails on
+    pipes, so the check counted the frames directly and excluded the
+    header. All four runs also matched RAM, GX, player and save data.
+  - The full 14-route check matched 413 RAM/GX pairs, 3,440 player
+    samples and all save directories. The two strict 1-1 runs used
+    no interpreter. The other twelve matched without strict mode.
 - **2027-01-01, Codex, E1 WPAD radio quality, AX and EGG.**
   - Compiled the [ogws sensitivity calculation](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L185)
     in C. The average matched all 16,777,216 input pairs. The clamp

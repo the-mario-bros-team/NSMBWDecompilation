@@ -1217,9 +1217,16 @@ pub(super) fn calc_mix_param_18(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn calc_mix_param_19(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    mix_at(c, m, c.gpr[29].wrapping_mul(24), c.pc + 56)
+}
+
+pub(super) fn resume_mix(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    mix_at(c, m, c.gpr[0], c.pc + 52)
+}
+
+fn mix_at(c: &mut Cpu, m: &mut Mem, value: u32, resume: u32) -> Option<u32> {
     let mut fields = Edits::<2>::new();
     available(c)?;
-    let value = c.gpr[29].wrapping_mul(24);
     let sample = single(word(m, c.gpr[28].wrapping_add(172))?);
     let sample2 = fadds(sample, c.fpr[16][0]);
     let value2 = c.gpr[28].wrapping_add(value);
@@ -1251,7 +1258,7 @@ pub(super) fn calc_mix_param_19(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[3] = value3;
     c.fpr[0] = [sample7; 2];
     c.fpr[1] = [sample8; 2];
-    call(c, 0x8028_37c0, c.pc + 56)
+    call(c, 0x8028_37c0, resume)
 }
 
 pub(super) fn calc_mix_param_20(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
