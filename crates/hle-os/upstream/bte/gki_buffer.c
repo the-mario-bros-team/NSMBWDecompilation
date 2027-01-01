@@ -114,3 +114,65 @@ uint32_t ogws_gki_read_mbox(MAILBOX *box, MESSAGE *p_hdr)
 
     return p_hdr->block + BUFFER_HDR_SIZE;
 }
+
+// GKI_getbuf / GKI_getpoolbuf and GKI_freebuf. Split the counter
+// and high-water stores at E1 branch boundaries. The caller has
+// checked the guard and supplies the next header as a 32-bit handle.
+typedef struct {
+    uint32_t p_first;
+    uint32_t p_last;
+    uint16_t size;
+    uint16_t total;
+    uint16_t cur_cnt;
+    uint16_t max_cnt;
+} FREE_QUEUE_T;
+
+uint32_t ogws_gki_unlink(FREE_QUEUE_T *Q, uint32_t next)
+{
+    uint32_t p_hdr = Q->p_first;
+    Q->p_first = next;
+    return p_hdr;
+}
+
+uint8_t ogws_gki_increment(FREE_QUEUE_T *Q)
+{
+    return ++Q->cur_cnt > Q->max_cnt;
+}
+
+void ogws_gki_high_water(FREE_QUEUE_T *Q)
+{
+    Q->max_cnt = Q->cur_cnt;
+}
+
+#define BUF_STATUS_FREE 0
+#define GKI_INVALID_TASK 0xF0
+
+// The pool number is unchanged. Only these four fields are writable.
+typedef struct {
+    uint32_t p_next;
+    uint8_t task_id;
+    uint8_t status;
+    uint8_t Type;
+} POOL_HEADER;
+
+void ogws_gki_allocated(POOL_HEADER *p_hdr, uint8_t task_id)
+{
+    p_hdr->task_id = task_id;
+    p_hdr->status  = BUF_STATUS_UNLINKED;
+    p_hdr->p_next  = 0;
+    p_hdr->Type    = 0;
+}
+
+void ogws_gki_release(FREE_QUEUE_T *Q, uint32_t block, POOL_HEADER *p_hdr)
+{
+    Q->p_last      = block;
+    p_hdr->p_next  = 0;
+    p_hdr->status  = BUF_STATUS_FREE;
+    p_hdr->task_id = GKI_INVALID_TASK;
+}
+
+void ogws_gki_decrement(FREE_QUEUE_T *Q)
+{
+    if (Q->cur_cnt > 0)
+        Q->cur_cnt--;
+}

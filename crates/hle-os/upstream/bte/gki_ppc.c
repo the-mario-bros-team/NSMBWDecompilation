@@ -44,3 +44,10 @@ void ogws_gki_disable(tGKI_OS *os, uint32_t mask)
     os->int_state[os->int_index] = mask;
     os->int_index++;
 }
+
+// GKI_send_event. The task check and the calls to enable and disable
+// interrupts are separate E1 blocks or shared with the mask stack.
+void ogws_gki_send_event(uint16_t *wait_event, uint16_t event)
+{
+    *wait_event |= event;
+}

@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: native GKI interrupt stack, packet queues, task mailboxes, buffer pools and event masks in `crates/hle-os/src/direct_sdk/{gki.rs,gki_records.rs,gki_records/queue*,mailbox*,messages.rs,buffers*}` plus `crates/hle-os/{build.rs,upstream/bte}` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -146,6 +145,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   needs the RAM mirrors for other callers and checkpoint loads.
   GKI task mailboxes use 32 native queues. Their endpoints contain
   header handles. The tail is left untouched when the last item leaves.
+  The same nine GKI pool records serve size-based allocation, indexed
+  allocation and release. Event delivery uses eight native task masks
+  and the shared interrupt stack. Timer lists and the packet payloads
+  still use guest memory.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -635,6 +638,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 GKI buffer pools and event delivery.**
+  - Reused the [Broadcom pool operations](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/gki/common/gki_buffer.c#L390)
+    and [event update](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/rvl/gki_ppc.c#L255).
+    The allocation count and high-water mark become visible in
+    separate blocks. Freeing uses the count already in the register
+    even if the guest rewrote it. Delivery restores the outer mask.
+  - Tested all nine pools through RAM mirrors and all eight task
+    slots. A C harness checked all 65,536 count values and masks
+    under ASan and UBSan. All 44 focused tests and 841 SDK tests per
+    profile passed. The 14 comparisons matched 413 RAM/GX pairs,
+    3,440 player samples and all saves. The two strict 1-1 runs used
+    no interpreter. The SDK-off 7-3 log also shows the caught matrix
+    copy fault at 0x801C0500 and its callers 0x802540B0 and 0x8000F570.
 - **2027-01-01, Codex, E1 GKI task mailboxes.**
   - Adapted the [Broadcom send and receive routines](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/gki/common/gki_buffer.c#L658)
     for the eight tasks and four mailboxes per task. Verified the

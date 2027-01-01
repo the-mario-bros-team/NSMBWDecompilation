@@ -90,7 +90,7 @@ fn push(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     Some(lr & !3)
 }
 
-fn pop(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+pub(super) fn restore_mask(mem: &mut Mem) -> Option<(u32, u32, u8)> {
     let old = depth(mem)?;
     let index = old.wrapping_sub(1);
     let offset = 4 * u32::from(index);
@@ -109,6 +109,11 @@ fn pop(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     .flatten()
     .unwrap_or((observed, index));
     mem.write_u8(DEPTH, depth).unwrap();
+    Some((offset, mask, old))
+}
+
+fn pop(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
+    let (offset, mask, old) = restore_mask(mem)?;
     cpu.gpr[0] = offset;
     cpu.gpr[3] = mask;
     cpu.gpr[4] = u32::from(old);

@@ -6,6 +6,8 @@ use super::{compare, store, word, Native};
 use guest_cpu::Cpu;
 use guest_mem::Mem;
 
+mod native;
+
 const DEPTH: u32 = 0x803a_52c8;
 const MASK_END: u32 = 0x803a_531c;
 const FREE_BASE: u32 = DEPTH + 0x3_0000;
@@ -58,8 +60,8 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     (super::fingerprint(words) == expected).then_some(run)
 }
 
-// Field addresses only. The two routines index the same 16-byte records
-// relative to different bases. Never cache values across stores or calls.
+// GKI_getbuf and GKI_freebuf index the same 16-byte records from
+// different bases. The native records recheck the mirror at entry.
 struct Pool {
     head: u32,
     tail: u32,
@@ -87,6 +89,10 @@ impl Pool {
 
     fn for_free(base: u32) -> Self {
         Self::at(base.wrapping_sub(0x7620))
+    }
+
+    fn size(&self, mem: &Mem) -> Option<u32> {
+        native::access(mem, self, |q| u32::from(q.size)).or_else(|| half(mem, self.size))
     }
 }
 
@@ -180,7 +186,7 @@ fn ordered_pool(cpu: &Cpu, mem: &Mem) -> Option<u32> {
 fn check_size(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let offset = ordered_pool(cpu, mem)? * 16 + 0x3_0000;
     let pool = Pool::for_get(cpu.gpr[30].wrapping_add(offset));
-    let size = half(mem, pool.size)?;
+    let size = pool.size(mem)?;
     let order = cpu.gpr[3].cmp(&size);
     cpu.gpr[0] = size;
     cpu.gpr[4] = offset;
@@ -278,23 +284,21 @@ fn enter_indexed<const EVENT: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32>
 fn send_event(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     // The mask stack, the depth byte and the event slots are disjoint.
     // A byte index can wrap on push and pop, including at depth 255.
-    let depth = mem.ram(DEPTH, 1)?[0];
-    let offset = u32::from(depth) * 4;
-    let saved = DEPTH + 4 + offset;
-    let index = (cpu.gpr[30] & 255) * 2;
+    let task = cpu.gpr[30] as u8;
+    let index = u32::from(task) * 2;
     let slot = EVENTS + index;
-    mem.ram(saved, 4)?;
-    let mask = half(mem, slot)? | cpu.gpr[31];
-    mem.write_u32(saved, cpu.gpr[3]).unwrap();
-    mem.write_u8(DEPTH, depth.wrapping_add(1)).unwrap();
-    mem.write_u16(slot, mask as u16).unwrap();
-    mem.write_u8(DEPTH, depth).unwrap();
+    let pending = half(mem, slot)? as u16;
+    super::gki::save_mask(mem, cpu.gpr[3])?;
+    let mask = native::event(task, pending, cpu.gpr[31] as u16);
+    mem.write_u16(slot, mask).unwrap();
+    // save_mask checked all reachable slots, including the wrapped one.
+    let (offset, restored, _) = super::gki::restore_mask(mem).unwrap();
     cpu.gpr[0] = offset;
+    cpu.gpr[3] = restored;
     cpu.gpr[4] = FREE_BASE + index;
     cpu.gpr[5] = DEPTH + offset;
     cpu.gpr[6] = DEPTH;
     cpu.gpr[7] = DEPTH & 0xffff_0000;
-    // r3 is still the interrupt mask just pushed and popped.
     cpu.lr = 0x801f_86f8;
     cpu.calls += 1;
     Some(0x801b_1180)
@@ -325,8 +329,8 @@ fn check_capacity(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 
 fn capacity(cpu: &mut Cpu, mem: &Mem, base: u32) -> Option<bool> {
     let pool = Pool::for_get(base);
-    let used = half(mem, pool.used)?;
-    let capacity = half(mem, pool.capacity)?;
+    let (used, capacity) = native::access(mem, &pool, |q| (u32::from(q.used), u32::from(q.total)))
+        .or_else(|| Some((half(mem, pool.used)?, half(mem, pool.capacity)?)))?;
     cpu.gpr[0] = capacity;
     cpu.gpr[3] = used;
     cpu.gpr[4] = base;
@@ -348,6 +352,7 @@ fn unlink(cpu: &mut Cpu, mem: &mut Mem, register: usize) -> Option<bool> {
     let pool = Pool::for_get(cpu.gpr[4]);
     let block = word(mem, pool.head)?;
     let next = word(mem, block)?;
+    let block = native::access(mem, &pool, |q| q.unlink(next)).unwrap_or(block);
     mem.write_u32(pool.head, next).unwrap();
     cpu.gpr[0] = next;
     cpu.gpr[register] = block;
@@ -374,13 +379,17 @@ fn increment_indexed(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 fn increment(cpu: &mut Cpu, mem: &mut Mem) -> Option<bool> {
     let pool = Pool::for_get(cpu.gpr[4]);
     mem.ram(pool.used, 4)?;
-    let used = mem.read_u16(pool.used).unwrap().wrapping_add(1);
+    let (used, high, raised) = native::access(mem, &pool, native::FreeQueue::increment)
+        .unwrap_or_else(|| {
+            let used = mem.read_u16(pool.used).unwrap().wrapping_add(1);
+            let high = mem.read_u16(pool.high).unwrap();
+            (used, high, used > high)
+        });
     mem.write_u16(pool.used, used).unwrap();
-    let high = mem.read_u16(pool.high).unwrap();
     cpu.gpr[0] = u32::from(high);
     cpu.gpr[3] = u32::from(used);
     compare(cpu, used.cmp(&high));
-    Some(used > high)
+    Some(raised)
 }
 
 fn call_enable(cpu: &mut Cpu, resume: u32) -> Option<u32> {
@@ -400,7 +409,8 @@ fn raise_indexed(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 fn raise(cpu: &mut Cpu, mem: &mut Mem, resume: u32) -> Option<u32> {
     let pool = Pool::for_get(cpu.gpr[4]);
     mem.ram(pool.used, 4)?;
-    let used = mem.read_u16(pool.used).unwrap();
+    let used = native::access(mem, &pool, native::FreeQueue::raise)
+        .unwrap_or_else(|| mem.read_u16(pool.used).unwrap());
     mem.write_u16(pool.high, used).unwrap();
     cpu.gpr[0] = u32::from(used);
     call_enable(cpu, resume)
@@ -416,13 +426,14 @@ fn mark_indexed(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 
 fn mark(cpu: &mut Cpu, mem: &mut Mem, header: Header, next: u32) -> Option<u32> {
     mem.ram(header.next, 8)?;
-    mem.write_u8(header.owner, cpu.gpr[3] as u8).unwrap();
-    mem.write_u8(header.state, 1).unwrap();
-    mem.write_u32(header.next, 0).unwrap();
-    mem.write_u8(header.next + 7, 0).unwrap();
-    cpu.gpr[0] = 0;
+    let allocated = native::allocated(cpu.gpr[3] as u8);
+    mem.write_u8(header.owner, allocated.task).unwrap();
+    mem.write_u8(header.state, allocated.status).unwrap();
+    mem.write_u32(header.next, allocated.next).unwrap();
+    mem.write_u8(header.next + 7, allocated.kind).unwrap();
+    cpu.gpr[0] = allocated.kind.into();
     cpu.gpr[3] = header.next + 8;
-    cpu.gpr[4] = 1;
+    cpu.gpr[4] = allocated.status.into();
     Some(next)
 }
 
@@ -454,7 +465,7 @@ fn check_pool<const FOR_SIZE: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32>
 fn pool_size(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let base = FREE_BASE + (cpu.gpr[0] & 0xff) * 16;
     let pool = Pool::for_free(base);
-    cpu.gpr[0] = half(mem, pool.size)?;
+    cpu.gpr[0] = pool.size(mem)?;
     cpu.gpr[4] = base;
     Some(0x801f_72a0)
 }
@@ -498,7 +509,8 @@ fn load_tail(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let header = Header::at(cpu.gpr[31]);
     let offset = u32::from(mem.ram(header.pool, 1)?[0]) * 16;
     let base = FREE_BASE + offset;
-    let tail = word(mem, Pool::for_free(base).tail)?;
+    let pool = Pool::for_free(base);
+    let tail = native::access(mem, &pool, |q| q.last).or_else(|| word(mem, pool.tail))?;
     cpu.gpr[0] = offset;
     cpu.gpr[3] = tail;
     cpu.gpr[4] = base;
@@ -516,13 +528,19 @@ fn mark_free(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let header = Header::at(cpu.gpr[31]);
     mem.ram(header.next, 7)?;
     mem.ram(pool.used, 2)?;
-    store(mem, pool.tail, header.next)?;
-    mem.write_u32(header.next, 0).unwrap();
-    mem.write_u8(header.state, 0).unwrap();
-    mem.write_u8(header.owner, 0xf0).unwrap();
+    mem.ram(pool.tail, 4)?;
+    let (tail, link, state, owner) = native::access(mem, &pool, |q| {
+        let cleared = q.release(header.next);
+        (q.last, cleared.next, cleared.status, cleared.task)
+    })
+    .unwrap_or((header.next, 0, 0, 0xf0));
+    mem.write_u32(pool.tail, tail).unwrap();
+    mem.write_u32(header.next, link).unwrap();
+    mem.write_u8(header.state, state).unwrap();
+    mem.write_u8(header.owner, owner).unwrap();
     // The header may overlap the used count, including via a RAM mirror.
     let used = u32::from(mem.read_u16(pool.used).unwrap());
-    cpu.gpr[0] = 0xf0;
+    cpu.gpr[0] = owner.into();
     cpu.gpr[3] = used;
     compare(cpu, used.cmp(&0));
     Some(if used == 0 { 0x801f_7398 } else { 0x801f_7390 })
@@ -530,8 +548,9 @@ fn mark_free(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 
 fn decrement_used(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let pool = Pool::for_free(cpu.gpr[4]);
-    let used = cpu.gpr[3].wrapping_sub(1);
     mem.ram(pool.used, 2)?;
+    let used = native::access(mem, &pool, |q| q.decrement(cpu.gpr[3]))
+        .unwrap_or_else(|| cpu.gpr[3].wrapping_sub(1));
     mem.write_u16(pool.used, used as u16).unwrap();
     cpu.gpr[0] = used;
     call_enable(cpu, 0x801f_739c)
@@ -601,6 +620,18 @@ mod tests {
         assert_eq!(cpu.calls, expected.calls);
         assert_eq!(cpu.exceptions, expected.exceptions);
         assert_eq!(cpu.tb_reads, expected.tb_reads);
+    }
+
+    #[test]
+    fn native_records_match_allocation_and_event_steps_in_a_session() {
+        let _session =
+            guest_cpu::direct::Session::start_with_native(&[], false, false, select).unwrap();
+        recorded_e1_blocks_match_steps_and_reject_patches();
+        recorded_indexed_pool_and_event_blocks_match_steps();
+        allocation_and_release_reread_fields_across_interrupt_calls();
+        mirrored_queue_fields_keep_scalar_store_order_and_notifications();
+        devices_and_partial_records_decline_without_effects();
+        event_mask_wraps_depth_and_preserves_both_watched_writes();
     }
 
     #[test]
