@@ -849,6 +849,7 @@ pub unsafe fn deactivate_passed_records_8073fdd0(board: usize) {
 pub unsafe fn advance_trail_buffers_80740370(this: usize) {
     // unknown: two 64-halfword ring buffers at +0x74C/+0x76C plus a u8 write
     // cursor at +0x7EC (masked with 0x3F); the element type is not visible.
+    let count = DaTarzanTsuta::at(this).unk_7ed() as usize; // read once, at 0x8074039C
     let mut angle = crate::platform::GuestLocal::new( DaTarzanTsuta::at(this).unk_43e());
     let mut scratch = this;
     let mut budget_base = platform::read_f32(crate::platform::rel(0x807C_DFC0)); // 0.0
@@ -856,7 +857,7 @@ pub unsafe fn advance_trail_buffers_80740370(this: usize) {
     let mut slot = 0usize;
 
     let mut entry = 0usize;
-    while entry < DaTarzanTsuta::at(this).unk_7ed() as usize {
+    while entry < count {
         let pointer = crate::game::layouts::DaTarzanTsuta::at(this).arr_680(entry) as usize;
         let entry_angle = DaTarzanTsutaPointer::at(pointer).unk_2();
         let budget = DaTarzanTsutaPointer::at(pointer).unk_14();
@@ -952,6 +953,8 @@ pub unsafe fn advance_trail_buffers_80740370(this: usize) {
 /// halfwords directly. `0x807CDFC0` is `0.0` and the magic at `0x807CDFC8` is
 /// `0x43300000` (`2^52`).
 pub unsafe fn step_tsuta_swing_records_8073ff60(this: usize) {
+    // observed: `0x8073FF9C` loads the pad table once, before the loop.
+    let pads = platform::read_u32(0x8042_9F50) as usize;
     let mut record = this + 0x480;
     while record < this + 0x680 {
         if DaTarzanTsutaTile::at(record as usize).unk_1c() != 0 {
@@ -962,7 +965,6 @@ pub unsafe fn step_tsuta_swing_records_8073ff60(this: usize) {
             // observed: `lbz` + `extsb` then an unsigned compare against 4.
             let kind = DaTarzanTsutaTile::at(record as usize).unk_1d();
             if kind >= 0 && kind < 4 {
-                let pads = platform::read_u32(0x8042_9F50) as usize;
                 let pad = platform::read_u32(pads + kind as usize * 4 + 4) as usize;
                 let flags = DaTarzanTsutaPad::at(pad).unk_14();
                 if (flags & 0x8) != 0 {

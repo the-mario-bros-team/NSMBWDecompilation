@@ -372,7 +372,9 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
         let animation = actor + 0x314 + index * 0x2C;
         let material = actor + 0x26C + index * 0x38;
         let name = platform::read_u32(crate::platform::rel(TBL_808149BC) + index * 4);
-        let mut pane = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, archive.as_mut_ptr() as u32, name));
+        // observed: each call gets its own stack copy of a handle; the handle stays in a saved register.
+        let model = abi_call2!(RES_FILE_GET_RES_MDL, archive.as_mut_ptr() as u32, name);
+        let mut pane = crate::platform::GuestLocal::new( model);
         abi_call6!(
             MDL_CREATE,
             surface,
@@ -384,8 +386,9 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
         );
         abi_call1!(0x800F_2A30, surface);
         if platform::read_u32(crate::platform::rel(TBL_808149C8) + index * 4) != 0 {
-            let mut clip = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_TEX_SRT, archive.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(TBL_808149C8) + index * 4)));
-            let mut pair = crate::platform::GuestLocal::new( [*pane, *clip]);
+            let handle = abi_call2!(RES_FILE_GET_RES_ANM_TEX_SRT, archive.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(TBL_808149C8) + index * 4));
+            let mut clip = crate::platform::GuestLocal::new( handle);
+            let mut pair = crate::platform::GuestLocal::new( [model, handle]);
             abi_call6!(
                 ANM_TEX_SRT_CREATE,
                 animation,
@@ -395,11 +398,12 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
                 0,
                 1
             );
+            let mut bound = crate::platform::GuestLocal::new( handle);
             abi_call5!(
                 ANM_TEX_SRT_SET_ANM,
                 animation,
                 surface,
-                (clip.as_mut_ptr() as *mut u32) as u32,
+                (bound.as_mut_ptr() as *mut u32) as u32,
                 0,
                 0
             );
@@ -412,8 +416,9 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
             vmethod1(surface, 0x18, animation as u32);
         }
         if platform::read_u32(crate::platform::rel(TBL_808149D4) + index * 4) != 0 {
-            let mut second = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_CHR, archive.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(TBL_808149D4) + index * 4)));
-            let mut pair = crate::platform::GuestLocal::new( [*pane, *second]);
+            let handle = abi_call2!(RES_FILE_GET_RES_ANM_CHR, archive.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(TBL_808149D4) + index * 4));
+            let mut second = crate::platform::GuestLocal::new( handle);
+            let mut pair = crate::platform::GuestLocal::new( [model, handle]);
             abi_call5!(
                 ANM_CHR_CREATE,
                 material,
@@ -422,11 +427,12 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
                 bubble.heap_allocator_addr(),
                 0
             );
+            let mut bound = crate::platform::GuestLocal::new( handle);
             abi_call4!(
                 ANM_CHR_SET_ANM,
                 material,
                 surface,
-                (second.as_mut_ptr() as *mut u32) as u32,
+                (bound.as_mut_ptr() as *mut u32) as u32,
                 0
             );
             call_f32_u32x2(
@@ -441,7 +447,8 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
     for index in 0..10usize {
         let surface = actor + 0x3C8 + index * 0x7C;
         let animation = actor + 0x408 + index * 0x7C;
-        let mut pane = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, archive.as_mut_ptr() as u32, tail_name));
+        let model = abi_call2!(RES_FILE_GET_RES_MDL, archive.as_mut_ptr() as u32, tail_name);
+        let mut pane = crate::platform::GuestLocal::new( model);
         abi_call6!(
             MDL_CREATE,
             surface,
@@ -452,8 +459,9 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
             0
         );
         abi_call1!(0x800F_2A30, surface);
-        let mut clip = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_TEX_SRT, archive.as_mut_ptr() as u32, tail_name));
-        let mut pair = crate::platform::GuestLocal::new( [*pane, *clip]);
+        let handle = abi_call2!(RES_FILE_GET_RES_ANM_TEX_SRT, archive.as_mut_ptr() as u32, tail_name);
+        let mut clip = crate::platform::GuestLocal::new( handle);
+        let mut pair = crate::platform::GuestLocal::new( [model, handle]);
         abi_call6!(
             ANM_TEX_SRT_CREATE,
             animation,
@@ -463,11 +471,12 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
             0,
             1
         );
+        let mut bound = crate::platform::GuestLocal::new( handle);
         abi_call5!(
             ANM_TEX_SRT_SET_ANM,
             animation,
             surface,
-            (clip.as_mut_ptr() as *mut u32) as u32,
+            (bound.as_mut_ptr() as *mut u32) as u32,
             0,
             0
         );

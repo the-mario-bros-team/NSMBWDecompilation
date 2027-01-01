@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaSinkDokanUp};
 use crate::game::layouts::{FBase};
+use crate::rel_fill::fctiwz;
 
 
 /// Paints a vertical run of 16x16 tiles for the `0x8080DF54` draw slot.
@@ -30,7 +31,7 @@ use crate::game::layouts::{FBase};
 /// Nothing.
 ///
 /// # Side effects
-/// Blits through `0x80077860` at 16.4 fixed-point coordinates and probes the map
+/// Blits through `0x80077860` at integer coordinates and probes the map
 /// once with `0x80070BF0`.
 ///
 /// # Safety
@@ -44,22 +45,17 @@ use crate::game::layouts::{FBase};
 pub unsafe fn paint_sink_dokan_tiles_807373b0(this: usize) {
     let x = DBaseActor::at(this).pos().x() - 8.0;
     let mut y = DBaseActor::at(this).pos().y() - 8.0;
-    let idx = (DaSinkDokanUp::at(this).unk_63c() as usize) * 4;
 
     // observed: the blit takes `(manager, x, -y, 0, tile_id & 0xFFFF)`; `x` and
-    // `y` reach the callee as 16.4 fixed point (`fctiwz`, then `& 0xFFFF`).
-    let manager = platform::read_u32(0x8042_9DD0);
-    let top = |table: usize, x: f32, y: f32| {
+    // `y` are truncated to integers (`fctiwz`, then `& 0xFFFF`). The `+0x63C`
+    // column and the manager are loaded again before every blit.
+    let blit = |table: usize, x: u32, y: u32| {
+        let idx = ((DaSinkDokanUp::at(this).unk_63c() as u32) << 2) as usize;
         let tile = platform::read_u32(table + idx) & 0xFFFF;
-        abi_call5!(
-            0x8007_7860,
-            manager,
-            (x as i32 as u32) & 0xFFFF,
-            ((-y) as i32 as u32) & 0xFFFF,
-            0u32,
-            tile
-        );
+        let manager = platform::read_u32(0x8042_9DD0);
+        abi_call5!(0x8007_7860, manager, x & 0xFFFF, y & 0xFFFF, 0u32, tile);
     };
+    let top = |table: usize, x: f32, y: f32| blit(table, fctiwz(x), fctiwz(-y));
 
     if DaSinkDokanUp::at(this).unk_648() == 0.0 {
         top(crate::platform::rel(0x807C_DB18), x, y);
@@ -79,28 +75,12 @@ pub unsafe fn paint_sink_dokan_tiles_807373b0(this: usize) {
     }
 
     // observed: 0x80737608 pre-computes the two integer x coordinates once.
-    let xi0 = x as i32;
-    let xi1 = (16.0 + x) as i32;
+    let xi0 = fctiwz(x);
+    let xi1 = fctiwz(16.0 + x);
     while y > 16.0 + (DaSinkDokanUp::at(this).unk_550() - DaSinkDokanUp::at(this).unk_644()) {
         y -= 16.0;
-        let tile0 = platform::read_u32(crate::platform::rel(0x807C_DB48) + idx) & 0xFFFF;
-        abi_call5!(
-            0x8007_7860,
-            manager,
-            (xi0 as u32) & 0xFFFF,
-            ((-y) as i32 as u32) & 0xFFFF,
-            0u32,
-            tile0
-        );
-        let tile1 = platform::read_u32(crate::platform::rel(0x807C_DB54) + idx) & 0xFFFF;
-        abi_call5!(
-            0x8007_7860,
-            manager,
-            (xi1 as u32) & 0xFFFF,
-            ((-y) as i32 as u32) & 0xFFFF,
-            0u32,
-            tile1
-        );
+        blit(crate::platform::rel(0x807C_DB48), xi0, fctiwz(-y));
+        blit(crate::platform::rel(0x807C_DB54), xi1, fctiwz(-y));
     }
 }
 

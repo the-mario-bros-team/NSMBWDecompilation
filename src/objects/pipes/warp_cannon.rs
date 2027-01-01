@@ -936,8 +936,9 @@ pub unsafe fn test_warp_cannon_capture_8074f410(actor: usize, target: usize) -> 
                     let actor_x = DBaseActor::at(actor).pos().x();
                     let target_x = DBaseActor::at(target).pos().x();
                     let reach = platform::read_f32(crate::platform::rel(0x807C_E70C));
-                    if (reach + actor_x < range + target_x)
-                        || (target_x - range < actor_x - reach)
+                    // observed: both `cror` tests must hold, so a NaN leaves with `0`.
+                    if !(range + target_x <= reach + actor_x)
+                        || !(target_x - range >= actor_x - reach)
                     {
                         return 0;
                     }
