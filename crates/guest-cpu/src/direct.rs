@@ -6,6 +6,7 @@
 
 use crate::{Cpu, Stop};
 use guest_mem::Mem;
+use std::any::{Any, TypeId};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::io::{self, Write};
@@ -47,6 +48,7 @@ struct State {
     id: u64,
     code: HashMap<u32, Vec<(&'static [u32], Target)>>,
     select: Option<Select>,
+    records: HashMap<TypeId, Box<dyn Any>>,
     native_instructions: u64,
     counts: Option<HashMap<u32, Vec<(Box<[u32]>, u64)>>>,
     strict: bool,
@@ -223,6 +225,26 @@ impl Drop for Session {
 #[inline]
 pub fn enabled() -> bool {
     ACTIVE.get()
+}
+
+/// Use host-owned records scoped to this native session, including its
+/// nested calls. The closure must not reenter dispatch or access devices.
+/// Native helpers must reconcile guest-visible data before using it.
+///
+/// # Original
+/// Host storage only. A snapshot can replace guest RAM at any time.
+/// # Confidence
+/// Queue tests exercise guest writes and session exit.
+pub fn with_native_state<T: Default + 'static, R>(f: impl FnOnce(&mut T) -> R) -> Option<R> {
+    STATE.with_borrow_mut(|s| {
+        let state = s.as_mut()?;
+        state.select?;
+        let records = state
+            .records
+            .entry(TypeId::of::<T>())
+            .or_insert_with(|| Box::<T>::default());
+        Some(f(records.downcast_mut::<T>()?))
+    })
 }
 
 // Only an unbound slot or single step needs a table lookup. A table
@@ -410,6 +432,27 @@ mod tests {
             cpu.gpr[3] += 1;
             Some(cpu.lr & !3)
         })
+    }
+
+    #[test]
+    fn native_records_are_private_to_the_session_and_type() {
+        let count = || {
+            with_native_state(|n: &mut u32| {
+                *n += 1;
+                *n
+            })
+        };
+        assert_eq!(count(), None);
+        let plain = Session::start(&[], false, false).unwrap();
+        assert_eq!(count(), None);
+        drop(plain);
+        for _ in 0..2 {
+            let _native = Session::start_with_native(&[], false, true, select_add).unwrap();
+            assert_eq!(count(), Some(1));
+            assert_eq!(with_native_state(|n: &mut u64| *n), Some(0));
+            assert_eq!(count(), Some(2));
+        }
+        assert_eq!(count(), None);
     }
 
     #[test]

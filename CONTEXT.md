@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 OS message rings (`0x801B2390..0x801B2590`),
-  `hle-os` message queue state and its RAM adapters on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: E1 low-memory exception vectors and real-mode
   memory setup (`0x500..0xC1C`, `0x1B2740..0x1B2894`) on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: host SDK calls returning directly into the
@@ -139,6 +137,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   controller, display and drawing helpers.
   AX voice service now resolves the clear pointer after the seven
   pending parameter writes, including partial overlaps through RAM mirrors.
+  OS message FIFOs persist in Rust across calls in a native session.
+  Other code can still edit the RAM representation, so transfers
+  reconcile the descriptor and next readable word before use.
   Native helpers handled 1,753,258,258 standard and 2,522,250,034
   four-player instructions. The remaining 99,877,666 and 140,871,944 ran in
   generated blocks. Both strict replays also passed with only 4,812
@@ -597,6 +598,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 OS message queues.**
+  - Session-local Rust FIFOs share the cooperative message queue's
+    push and pop operations. Wakeups still occur in the next block.
+    Aliases and register changes retain the ordered scalar path.
+  - A private instrumented release counted 60,240 pushes and 107,772
+    pops on standard 1-1 and 67,535 pushes and 122,242 pops on four-player.
+    These cover every recorded transfer. There were 47,540 and 54,715
+    imports respectively, including creation and guest changes.
+  - All 209 RAM/GX pairs, 2,495 player samples and per-field draws and
+    vertices matched in strict mode with all 16,630 entries present.
+    Another build with zero direct entries matched the same routes,
+    recording exactly 4,728 and 4,754 remaining variants with identical
+    words and visit counts. 468 synthetic transfers matched CPU steps.
 - **2027-01-01, Codex, native E1 SDK dispatch without generated entries.**
   - The decoder can bind live multi-instruction blocks directly. A
     same-length compiled variant still requires an exact word match.

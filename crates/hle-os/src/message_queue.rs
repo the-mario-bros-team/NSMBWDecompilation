@@ -41,6 +41,24 @@ impl MessageQueue {
         })
     }
 
+    // Direct SDK calls reach the wakeup instruction in a separate block.
+    // Share the FIFO here without waking the same thread twice.
+    pub(crate) fn try_push(&mut self, word: u32) -> bool {
+        if self.words.len() >= self.capacity as usize {
+            return false;
+        }
+        self.words.push_back(word);
+        true
+    }
+
+    pub(crate) fn try_pop(&mut self) -> Option<u32> {
+        self.words.pop_front()
+    }
+
+    pub(crate) fn words(&self) -> &VecDeque<u32> {
+        &self.words
+    }
+
     /// Appends a word and wakes waiting receivers when space is available.
     /// Returns `None` if parking is requested but there is no running task
     /// or the clock sample is rejected. The caller handles the result before
@@ -52,8 +70,7 @@ impl MessageQueue {
         word: u32,
         block: bool,
     ) -> Option<MessageResult<(), Id>> {
-        if self.words.len() < self.capacity as usize {
-            self.words.push_back(word);
+        if self.try_push(word) {
             threads.wake_all(self.receivers);
             Some(MessageResult::Complete(()))
         } else if block {
@@ -73,7 +90,7 @@ impl MessageQueue {
         cpu: &mut Cpu,
         block: bool,
     ) -> Option<MessageResult<u32, Id>> {
-        if let Some(word) = self.words.pop_front() {
+        if let Some(word) = self.try_pop() {
             threads.wake_all(self.senders);
             Some(MessageResult::Complete(word))
         } else if block {

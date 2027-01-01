@@ -3,6 +3,10 @@
 
 use super::*;
 
+mod ring;
+#[cfg(test)]
+mod ring_tests;
+
 pub(super) fn init_enter(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     push::<32, 29>(c, m)?;
     c.gpr[31] = c.gpr[5];
@@ -19,6 +23,7 @@ pub(super) fn init_finish(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.write_u32(q.wrapping_add(0x14), c.gpr[31]).unwrap();
     m.write_u32(q.wrapping_add(0x18), 0).unwrap();
     m.write_u32(q.wrapping_add(0x1c), 0).unwrap();
+    ring::reset(m, q);
     pop::<32, 29>(c, m)
 }
 
@@ -61,16 +66,21 @@ pub(super) fn send_check_space(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn send_enqueue(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let q = c.gpr[28];
-    let first = word(m, q.wrapping_add(0x18))?;
-    let arr = word(m, q.wrapping_add(0x10))?;
-    let sum = first.wrapping_add(c.gpr[4]);
-    let cap = c.gpr[6];
-    let rem = sum.wrapping_sub(divw(sum, cap).wrapping_mul(cap));
-    let slot = arr.wrapping_add(rem << 2);
-    m.ram(slot, 4)?;
-    m.ram(q.wrapping_add(0x1c), 4)?;
-    m.write_u32(slot, c.gpr[29]).unwrap();
-    let used = word(m, q.wrapping_add(0x1c)).unwrap();
+    let (arr, used) = if let Some(push) = ring::send(m, q, c.gpr[4], c.gpr[6], c.gpr[29]) {
+        m.write_u32(push.slot, c.gpr[29]).unwrap();
+        (push.buffer, push.used)
+    } else {
+        // A slot can alias the count, even through a different RAM mirror.
+        let first = word(m, q.wrapping_add(0x18))?;
+        let arr = word(m, q.wrapping_add(0x10))?;
+        let sum = first.wrapping_add(c.gpr[4]);
+        let cap = c.gpr[6];
+        let rem = sum.wrapping_sub(divw(sum, cap).wrapping_mul(cap));
+        let slot = arr.wrapping_add(rem << 2);
+        m.ram(q.wrapping_add(0x1c), 4)?;
+        store(m, slot, c.gpr[29])?;
+        (arr, word(m, q.wrapping_add(0x1c)).unwrap())
+    };
     let next_used = used.wrapping_add(1);
     m.write_u32(q.wrapping_add(0x1c), next_used).unwrap();
     c.gpr[3] = q.wrapping_add(8);
@@ -90,18 +100,25 @@ pub(super) fn recv_enter(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn recv_dequeue(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let q = c.gpr[31];
-    let first0 = word(m, q.wrapping_add(0x18))?;
-    let arr = word(m, q.wrapping_add(0x10))?;
-    let msg = word(m, arr.wrapping_add(first0 << 2))?;
-    m.ram(c.gpr[28], 4)?;
-    m.ram(q.wrapping_add(0x14), 4)?;
-    m.ram(q.wrapping_add(0x18), 4)?;
-    m.ram(q.wrapping_add(0x1c), 4)?;
-    m.write_u32(c.gpr[28], msg).unwrap();
-    let first1 = word(m, q.wrapping_add(0x18)).unwrap();
-    let r6 = word(m, q.wrapping_add(0x14)).unwrap();
+    let (first1, r6, r4) = if let Some(pop) = ring::receive(m, q, c.gpr[28]) {
+        m.write_u32(c.gpr[28], pop.value).unwrap();
+        (pop.first, pop.capacity, pop.used)
+    } else {
+        // The destination can replace any descriptor field before it is read.
+        let first0 = word(m, q.wrapping_add(0x18))?;
+        let arr = word(m, q.wrapping_add(0x10))?;
+        let msg = word(m, arr.wrapping_add(first0 << 2))?;
+        m.ram(q.wrapping_add(0x14), 4)?;
+        m.ram(q.wrapping_add(0x18), 4)?;
+        m.ram(q.wrapping_add(0x1c), 4)?;
+        store(m, c.gpr[28], msg)?;
+        (
+            word(m, q.wrapping_add(0x18)).unwrap(),
+            word(m, q.wrapping_add(0x14)).unwrap(),
+            word(m, q.wrapping_add(0x1c)).unwrap(),
+        )
+    };
     let r7 = first1.wrapping_add(1);
-    let r4 = word(m, q.wrapping_add(0x1c)).unwrap();
     let r5 = divw(r7, r6);
     m.write_u32(q.wrapping_add(0x1c), r4.wrapping_sub(1))
         .unwrap();

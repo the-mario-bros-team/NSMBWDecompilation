@@ -2030,6 +2030,17 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   A failed RAM check uses the exact compiled implementation if present.
   With no such entry, strict mode stops and normal mode interprets.
   The CPU still polls at the same boundaries.
+  E1 OS message transfers share the Rust `MessageQueue` FIFO across
+  blocks in a native session. The key is the physical address of the
+  queue, so cached and uncached pointers refer to the same FIFO.
+  Compare the descriptor and next readable word before transferring.
+  Reimport after an external edit or a state load, including raw writes
+  that bypass page watches. Reinitializing a queue discards its record.
+  The scheduler still handles wakeups in the next block. Publish the
+  original slot and cursor writes for other readers and save states.
+  Overlapping ranges, changed send registers and queues beyond the
+  host limits (256 queues, 4,096 words each) use the scalar RAM path.
+  A failed memory check must leave both RAM and the FIFO untouched.
   The NW4R and EGG handlers in `0x80263768..0x802D0000` cover the union
   of both profiles, including 15 blocks unique to standard and 59 unique
   to four-player. Keep dispatch records, mix levels, saved floats and
