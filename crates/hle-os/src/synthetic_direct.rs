@@ -152,6 +152,29 @@ fn nested_compiled_call_keeps_stack_effects_and_rejects_replaced_code() {
     assert_eq!(guard.totals().interpreted, 0);
 }
 
+#[test]
+fn host_call_stops_before_fetching_the_argument_record_after_a_native_return() {
+    let fixture = DiscFixture::new();
+    let mut system = direct(&fixture, "host-native-return", |rt, g, _| {
+        rt.memory().read_u32(g[3] + 12).unwrap()
+    });
+    let caller = (system.cpu.pc, system.cpu.lr, system.cpu.gpr, system.cpu.msr);
+    let mut record = [0u8; 16];
+    record[12..].copy_from_slice(&42u32.to_be_bytes());
+    let session = guest_cpu::direct::Session::start(&[], true, true).unwrap();
+    assert_eq!(system.call_guest(BODY, &[CALL_SCRATCH], &record), Ok(42));
+    assert_eq!(
+        caller,
+        (system.cpu.pc, system.cpu.lr, system.cpu.gpr, system.cpu.msr)
+    );
+    assert_eq!(system.mem.ram(CALL_SCRATCH, 16), Some(&record[..]));
+    assert_eq!(session.totals(), guest_cpu::direct::Totals::default());
+    assert_eq!(
+        system.native_direct_report(),
+        Some(([1, 0, 0, 0], Vec::new()))
+    );
+}
+
 /// What `OSDisableInterrupts` as a Rust body needs: its `mtmsr` must last.
 #[test]
 fn guest_calls_keep_machine_state_and_the_live_stack() {

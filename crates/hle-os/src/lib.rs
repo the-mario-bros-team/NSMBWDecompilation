@@ -5948,7 +5948,20 @@ impl System {
     /// one (`pc` is the instruction just executed); it returns false to stop
     /// early. Then advances the hardware and delivers a pending interrupt.
     /// Returns false if the callback stops the slice or the guest shuts down.
-    pub fn run_slice(&mut self, n: u64, mut after: impl FnMut(&mut Cpu, &mut Mem, u32) -> bool) -> Result<bool, Stop> {
+    pub fn run_slice(
+        &mut self,
+        n: u64,
+        after: impl FnMut(&mut Cpu, &mut Mem, u32) -> bool,
+    ) -> Result<bool, Stop> {
+        self.run_slice_inner(n, None, after)
+    }
+
+    fn run_slice_inner(
+        &mut self,
+        n: u64,
+        return_to: Option<u32>,
+        mut after: impl FnMut(&mut Cpu, &mut Mem, u32) -> bool,
+    ) -> Result<bool, Stop> {
         if self.shutdown_requested() {
             return Ok(false);
         }
@@ -5964,6 +5977,12 @@ impl System {
                 break;
             }
             if self.cpu.pc != pc {
+                // A native body or OS hook can already have returned.
+                // The host call's return address holds argument data.
+                if return_to == Some(self.cpu.pc) {
+                    keep_going = false;
+                    break;
+                }
                 self.trace_gx_pc(self.cpu.pc);
                 if watch_stream_lifetime {
                     self.observe_e1_ring_lifetime(self.cpu.pc);
@@ -5971,7 +5990,7 @@ impl System {
             }
             self.cpu.step(&mut self.mem)?;
             self.steps += 1;
-            if !after(&mut self.cpu, &mut self.mem, pc) {
+            if return_to == Some(self.cpu.pc) || !after(&mut self.cpu, &mut self.mem, pc) {
                 keep_going = false;
                 break;
             }
@@ -6411,7 +6430,7 @@ impl System {
         self.cpu.msr = (self.cpu.msr & !MSR_EE) | guest_cpu::MSR_FP;
         let mut result = Err(format!("call to {addr:#010x} did not return"));
         for _ in 0..1000 {
-            match self.run_slice(10_000, |cpu, _, _| cpu.pc != RETURN) {
+            match self.run_slice_inner(10_000, Some(RETURN), |_, _, _| true) {
                 Ok(false) if self.shutdown_requested() => {
                     result = Err(format!("call to {addr:#010x} stopped: Wii shut down"));
                     break;

@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: host SDK calls returning directly into the
-  scratch buffer in `hle-os` (`invoke_guest_call` and `run_slice`) on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: E1 IPC request ring shared by SDK submission
   and IOS interrupts (`0x803D9E80`, `hle-os/direct_sdk`) on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
@@ -144,6 +142,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   ran in generated blocks. Both strict replays passed with only 4,787
   generated variants after removing all 11,843 native matches from the
   union of their local tables.
+  Direct host calls now stop at the return address even when a hook
+  returns before a CPU step. From a field 6000 map checkpoint, 1-2
+  and 3-1 reached field 7600 and matched SDK-off replays. Together
+  they exposed 68 more multi-instruction SDK candidates.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
@@ -597,6 +599,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, direct host call returns.**
+  - The host course switch at `0x800BB780` returned directly into
+    `0x80001800`. The slice then tried to execute the argument record.
+    The host-call loop now stops at that address after either a hook
+    or a step. The public slice still calls its observer after each step.
+  - The new regression reproduced the stop before the fix. All 89
+    synthetic direct tests passed afterwards. In 1-2 and 3-1, SDK-on
+    and SDK-off runs matched 34 RAM/GX checkpoint pairs, 218 player
+    samples, retired instructions, native calls, draws and vertices.
+    These checks allowed interpreter fallback, 363 and 21,114
+    instructions respectively with the 4,787-entry 1-1 table.
 - **2027-01-01, Codex, E1 physical OS handlers.**
   - Converted 25 physical blocks covering external interrupts, FP
     unavailable, decrementer, system calls and real-mode BAT setup.
