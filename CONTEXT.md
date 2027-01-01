@@ -392,6 +392,48 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2027-01-01, Claude (mothy), `mothy/staging` batches 20 to 34 (23 commits on `9b232d68`): READ AGAINST THE LISTING, BUILT AND TESTED.**
+  - What was read: 928 bodies that `diff-test` passes but with a branch outcome it never saw, none of them in the 42 `src/`
+    files that differ on `local/v38-verification`. 232 corrected, the rest match. Every correction names its listing address
+    in a comment or in the commit.
+  - 344 of them are "chain walk" twins, byte-identical code in two shapes (56 instructions, for example `0x80023A60`; 55,
+    for example `0x8001D770`): five probes of `*(node+0x30)` through vtable slot `+0xC`; after each of the first four zero
+    probes the node is loaded again from `+0x30`; after the fifth the fifth child goes to the tail call. 141 corrected: 34
+    passed the sixth link ("one link too far", changes behaviour), the others kept the child in a local where the listing
+    loads it again.
+  - Other corrections that change behaviour: `0x80A9F360` and `0x80A9F210` (r5 left in the register is the callee's third
+    argument), `0x80A188A0` (the same through slot `+0x130`), `0x8078CE70` (unsigned `a <= b` idiom), `0x80231AC0` and
+    `0x802319B0` (signed length clamp, so the formatter's -1 is passed on), `0x8067E160` (only when all four bytes
+    `+0x3ED..+0x3F0` are `0xFF`: the channel is the r7 that `0x80161460` leaves).
+  - The rest are loads before or after a call in the listing's order, a count loaded in every loop round, `fctiwz` of NaN
+    (`rel_fill::fctiwz`), NaN-exact compares, and `addic.` guards on a member address.
+  - `cargo build --profile quick -p frontend -p diff-test` passes (13 min 41 s at one job).
+  - `diff-test`, USA rev 1, all 39,291 addresses: 39,064 pass, 174 untested, 49 FAIL, 2 alias, 1 suspect, 1 crash. Not one
+    status differs from the run at `ee4b6fec`. That is "nothing got worse", not proof of the corrections: these bodies
+    passed before too, because `diff-test` does not reach the branches in question.
+  - 1-1 gate, rev 1, budget 8, 39,229 switched, our own save: all 98 RAM hashes and the instruction count equal the
+    interpreter-only run; validated 28,633, failed 0, inconclusive 15,150.
+  - For the owner of `crates/native-hooks` (NOT changed here; body and adapter would have to change together):
+    - Return a value in r3 (mostly a destructor returning `this`) while the Rust returns nothing and the adapter is
+      `Kind::Void`: `0x80AD7880`, `0x80AD7980`, `0x806690B0`, `0x806859C0`, `0x80ABA450`, `0x80AEBCA0`, `0x80AED280`,
+      `0x80685D00`, `0x806A63A0`, `0x80768860`, `0x80A81360`, `0x80AB9560`, `0x80AD8B60`, `0x80AF4630`, `0x80B08F70`,
+      `0x80C00490`, `0x80C05FD0`, `0x80C0A3B0`, `0x80A76560`, `0x80ABA4E0`, `0x80A16950`, `0x80A2FBD0`, `0x8077DA60`,
+      `0x80785CE0`, `0x807B4FC0`, `0x8072AF50`, `0x8072B000`, `0x8072B0B0`, `0x8072B280`, `0x8072B330`, `0x8072B3E0`,
+      `0x8072B490`, `0x80735D30`, `0x80736700`, `0x807370E0`, `0x80737AC0`, `0x80740890`, `0x8074EE70`, `0x80751D10`,
+      `0x8076D430`, `0x80771050`, `0x80776100`, `0x807767D0`, `0x8077B160`, `0x806DB1F0`, `0x806E4140`, `0x806F8C80`,
+      `0x8071FFB0`, `0x807207C0`, `0x8072AEA0`, `0x80685AE0`, `0x80685C80`, `0x806879B0`, `0x80687C80`, `0x80687E90`,
+      `0x80688070`, `0x80646C30`, `0x8064ADB0`, `0x80650280`, `0x806570E0`.
+    - Generated bodies whose listing ends with `mr r3,r30` (returns arg3): `0x80500930`, `0x80623000`, `0x806256B0`,
+      `0x80626A10`, `0x80627E80`, `0x80636B20`, `0x8063A320`. `0x80067D60` returns the state number. The walkers
+      `0x8009A9C0`, `0x8009E750`, `0x8014A410` return the `+8` word. `0x80231AC0` and `0x802319B0` leave a float in f1.
+    - Forwarders that drop r4/r5 which the callee reads: `0x80A18950` (callee `0x80097E50` reads `0x4(r5)`), `0x80A18980`
+      (`0x80097EA0`), `0x80A98880` (tail jump through slot `+0x130`). Until `0x80A18950` passes them on, the
+      `0x80A188A0` correction does not reach `0x80097E50`.
+  - Seen, not changed (callee-dependent only): the node count is read once where the listing loads it in every round in
+    `src/bosses/iggy_wan_kusari.rs` (`0x800B9170`, `0x800B91D0`, `0x800B94C0`, `0x800B9300`, `0x800BA2E0`, `0x800BA3B0`,
+    `0x800BA480`); the same for `+0xB44` in `0x80607680`, `0x80607A50`, `0x80607E50` and `+0x6C4` in `0x80633E90`.
+  - Not checked: any level but 1-1, rev 2, the 174 untested rows, which method sits in a virtual slot. 80 bodies of the
+    same list (unvalidated, some branch outcome unseen) are still unread or being read.
 - **2026-12-29, Claude (mothy), `mothy/staging` at `ee4b6fec` (19 batches on `0e067484`): BUILT AND TESTED, no source change.**
   The "NOT BUILT" in the batch entries below no longer holds for this tip.
   - `cargo build --profile quick -p frontend -p diff-test` passes (12 min 18 s at one job, one rustc peaks at 8.0 GB).
