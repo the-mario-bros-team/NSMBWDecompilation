@@ -169,6 +169,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   quality, completed copies, calibration holds and filter counters.
   Each handler reloads the fields it consumes. The report bytes and
   application sampling callbacks remain guest-visible.
+  WPAD stages typed 48-byte commands, including both padding fields.
+  Each channel keeps a pending read window, report ID, status
+  destination, callback handle and deadline. Calibration, KPAD
+  and acknowledgement handlers consult the same native records.
+  Queue backing storage, HID packets and clock calls still use E1.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -658,6 +663,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 WPAD command transfer and completion.**
+  - Reused [ogws __SendData](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L2184)
+    and the [WPADCommand layout](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/include/revolution/WPAD/WPADInternal.h).
+    Preserve interleaved stores if the response aliases the command.
+    A callback can replace the active read before its next fragment.
+  - Matched 22 blocks across 704 CPU comparisons and verified 65,536
+    requests under ASan and UBSan. Passed 214 focused checks, 862 SDK
+    tests per profile, 1,749 library tests, 37 CPU integration tests
+    and 186 frontend tests. All 14 replays matched 413 RAM/GX pairs,
+    3,440 player samples and save trees. Zero interpreter use on both
+    strict routes. Map single steps and the 7-3 issue remain.
 - **2027-01-01, Codex, E1 WPAD input and radio.**
   - Adapted [WPAD.c from ogws](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L185)
     for four controller records. The receive buffer can change between

@@ -1,5 +1,6 @@
 //! WPAD status packets. The packet and the control record may overlap.
 use super::{byte, call, compare, half, word, Cpu, Mem, TABLE};
+use crate::direct_sdk::wpad::output;
 use guest_cpu::XER_CA;
 
 const COPY: u32 = 0x8000_4364;
@@ -122,7 +123,7 @@ pub(super) fn previous(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn destination(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let dst = word(m, c.gpr[29].wrapping_add(0x850))?;
+    let dst = output::info(m, c.gpr[29])?;
     c.gpr[3] = dst;
     compare(c, (dst as i32).cmp(&0));
     Some(if dst == 0 { 0x801e_6f98 } else { c.pc + 12 })
@@ -137,7 +138,7 @@ pub(super) fn copy(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 pub(super) fn snapshot<const RELEASE: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let slot = c.gpr[31].wrapping_add(c.gpr[30]);
     let control = word(m, slot)?;
-    let selector = control.wrapping_add(0x8c8);
+    let selector = control.wrapping_add(crate::direct_sdk::wpad::input::SELECTOR);
     m.ram(selector, 1)?;
     if RELEASE {
         let addr = c.gpr[29].wrapping_add(0x850);
@@ -147,13 +148,9 @@ pub(super) fn snapshot<const RELEASE: bool>(c: &mut Cpu, m: &mut Mem) -> Option<
         if range.start < table.end && table.start < range.end {
             return None;
         }
-        m.write_u32(addr, 0).unwrap();
+        output::clear_info(m, c.gpr[29]);
     }
-    let offset = if byte(m, selector).unwrap() == 0 {
-        96
-    } else {
-        0
-    };
+    let offset = crate::direct_sdk::wpad::input::index(m, control, false).unwrap() * 96;
     c.gpr[0] = offset;
     c.gpr[3] = c.gpr[26];
     c.gpr[4] = control.wrapping_add(0xa0 + offset);
@@ -183,14 +180,14 @@ pub(super) fn buttons(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn callback(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let target = word(m, c.gpr[29].wrapping_add(0x89c))?;
+    let target = output::callback(m, c.gpr[29])?;
     c.gpr[12] = target;
     compare(c, (target as i32).cmp(&0));
     Some(if target == 0 { 0x801e_7028 } else { c.pc + 12 })
 }
 
 pub(super) fn pending(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let pending = byte(m, c.gpr[29].wrapping_add(0x8c0))?;
+    let pending = output::busy(m, c.gpr[29])?;
     c.gpr[0] = pending;
     compare(c, pending.cmp(&0));
     Some(if pending == 0 { 0x801e_7028 } else { c.pc + 12 })
@@ -207,9 +204,9 @@ pub(super) fn unlock<const CLEAR: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32>
     let pending = c.gpr[29].wrapping_add(0x8c0);
     m.ram(pending, 1)?;
     if CLEAR {
-        super::super::store(m, c.gpr[29].wrapping_add(0x89c), 0)?;
+        output::clear_callback(m, c.gpr[29])?;
     }
-    m.write_u8(pending, 0).unwrap();
+    output::clear_busy(m, c.gpr[29]);
     c.gpr[0] = 0;
     c.gpr[3] = c.gpr[28];
     call(c, 0x801b_1180, 0x801e_7038)

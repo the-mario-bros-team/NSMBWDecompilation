@@ -9,6 +9,7 @@ use guest_mem::Mem;
 
 pub(super) mod input;
 pub(super) mod native;
+pub(super) mod output;
 use native::advance_counters;
 mod report;
 mod sample;

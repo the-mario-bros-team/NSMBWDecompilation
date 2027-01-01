@@ -141,3 +141,68 @@ void ogws_wpad_decay(WPADInput* p, u8 dpd, u16 period) {
                                   : p->filterSameAcc + 1;
     }
 }
+
+// Adapted from __SendData, WPAD.c:2184-2293 and WPADInternal.h.
+// Opaque guest handles replace pointers. Command padding is explicit
+// because E1 copies all 48 bytes. Rust dispatches the clock and copies.
+typedef struct {
+    u32 reportID;
+    u8 dataBuf[21];
+    u8 dataPad;
+    u16 dataLength;
+    u32 dstBuf;
+    u16 readLength;
+    u16 readPad;
+    u32 readAddress;
+    u32 statusReportOut;
+    u32 cmdCB;
+} WPADCommand;
+
+typedef struct {
+    uint64_t lastReportSendTime;
+    u32 wmReadDataPtr;
+    u32 wmReadAddress;
+    u32 wmReadHadError;
+    u32 cmdBlkCB;
+    u32 wpInfoOut;
+    u16 wmReadLength;
+    u8 statusReqBusy;
+    u8 lastReportID;
+    u8 UNK_0x910;
+} WPADPending;
+
+void ogws_wpad_read_request(WPADPending* p, const WPADCommand* command) {
+    p->wmReadHadError = 0;
+    p->wmReadAddress = command->readAddress;
+    p->wmReadLength = command->readLength;
+    p->wmReadDataPtr = command->dstBuf;
+}
+
+// The E1 status store precedes the load of statusReportOut.
+void ogws_wpad_status_request(WPADPending* p, const WPADCommand* command) {
+    p->wpInfoOut = command->statusReportOut;
+    p->statusReqBusy = 1;
+}
+
+void ogws_wpad_schedule(WPADPending* p, const WPADCommand* command, u8 reportID) {
+    p->cmdBlkCB = command->cmdCB;
+    p->lastReportID = reportID;
+}
+
+void ogws_wpad_deadline(WPADPending* p, uint64_t now, u32 ticks) {
+    p->lastReportSendTime = now + ticks;
+    p->UNK_0x910 = 0;
+}
+
+#define RPT_OUT_FLAGS 1
+#define RPT_OUT_FLAG_RUMBLE 0
+
+u8 ogws_wpad_rumble(u8 flags, u8 rumble) {
+    u8 pRptData[2] = {0, flags};
+    if (rumble) {
+        pRptData[RPT_OUT_FLAGS] |= (1 << RPT_OUT_FLAG_RUMBLE);
+    } else {
+        pRptData[RPT_OUT_FLAGS] &= ~(1 << RPT_OUT_FLAG_RUMBLE);
+    }
+    return pRptData[RPT_OUT_FLAGS];
+}

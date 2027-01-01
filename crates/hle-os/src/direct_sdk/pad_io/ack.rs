@@ -1,5 +1,6 @@
 //! Acknowledgement records and pending command callbacks.
 use super::*;
+use crate::direct_sdk::wpad::output;
 
 pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let off = (c.gpr[3] & 255) << 2;
@@ -65,13 +66,13 @@ pub(super) fn result(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     Some(c.pc + 40)
 }
 pub(super) fn pending(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let v = byte(m, c.gpr[30].wrapping_add(0x987))?;
+    let v = output::report_id(m, c.gpr[30])?;
     let cmd = c.gpr[24];
     c.gpr[0] = v;
     branch(c, v.cmp(&cmd), v != cmd, 0x801e_7494, 12)
 }
 pub(super) fn callback(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let cb = word(m, c.gpr[30].wrapping_add(0x89c))? as i32;
+    let cb = output::callback(m, c.gpr[30])? as i32;
     c.gpr[12] = cb as u32;
     branch(c, cb.cmp(&0), cb == 0, 0x801e_7488, 12)
 }
@@ -85,7 +86,7 @@ pub(super) fn clear<const CALLBACK: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u3
     let status = c.gpr[30].wrapping_add(0x8bc);
     m.ram(status, 4)?;
     if CALLBACK {
-        store(m, c.gpr[30].wrapping_add(0x89c), 0)?;
+        output::clear_callback(m, c.gpr[30])?;
     }
     m.write_u32(status, 0).unwrap();
     c.gpr[0] = 0;

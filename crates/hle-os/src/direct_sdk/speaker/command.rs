@@ -10,12 +10,11 @@ pub(in super::super) struct Command {
 
 impl Command {
     pub(in super::super) fn read(m: &Mem, address: u32) -> Option<Self> {
-        let bytes = m.ram(address, 48)?;
-        let at = |i: usize| u32::from_be_bytes(bytes[4 * i..4 * i + 4].try_into().unwrap());
+        let words = crate::direct_sdk::wpad::output::Command::read(m, address)?.words();
         Some(Self {
-            id: at(0),
-            body: std::array::from_fn(|i| at(i + 1)),
-            callback: at(11),
+            id: words[0],
+            body: words[1..11].try_into().unwrap(),
+            callback: words[11],
         })
     }
 

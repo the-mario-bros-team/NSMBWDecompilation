@@ -1,6 +1,7 @@
 //! Controller register reply. Reload the active address after calls because
 //! the callback may start a new read on the same channel.
 use super::{byte, call, compare, half, word, Cpu, Mem, TABLE};
+use crate::direct_sdk::wpad::output;
 use guest_cpu::XER_CA;
 
 const COPY: u32 = 0x8000_4364;
@@ -37,9 +38,9 @@ pub(super) fn error(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 pub(super) fn failed(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let control = c.gpr[27];
     m.ram(control, 0x980)?;
-    m.write_u32(control + 0x97c, u32::MAX).unwrap();
+    output::fail(m, control);
     c.gpr[0] = u32::MAX;
-    let target = word(m, control + 0x89c).unwrap();
+    let target = output::callback(m, control).unwrap();
     c.gpr[12] = target;
     compare(c, (target as i32).cmp(&0));
     Some(c.pc + if target == 0 { 64 } else { 20 })
@@ -68,7 +69,7 @@ struct Reply {
 impl Reply {
     fn read(m: &Mem, control: u32, packet: u32) -> Option<Self> {
         Some(Self {
-            base: word(m, control.wrapping_add(0x978))?,
+            base: output::address(m, control)?,
             size: (byte(m, packet.wrapping_add(3))? >> 4) + 1,
             address: u32::from(half(m, packet.wrapping_add(4))?),
         })
@@ -82,7 +83,7 @@ pub(super) fn header<const FAILED: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32
     m.ram(control.wrapping_add(0x978), 4)?;
     if FAILED {
         m.ram(control, 0x8c0)?;
-        m.write_u32(control + 0x89c, 0).unwrap();
+        output::clear_callback(m, control).unwrap();
         m.write_u32(control + 0x8bc, 0).unwrap();
     }
     let reply = Reply::read(m, control, packet).unwrap();
@@ -104,7 +105,7 @@ pub(super) fn header<const FAILED: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32
 }
 
 pub(super) fn limit(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let window = half(m, c.gpr[27].wrapping_add(0x980))?;
+    let window = output::length(m, c.gpr[27])?;
     let end = c.gpr[24].wrapping_add(u32::from(window));
     let current = c.gpr[25] & 0xffff;
     c.gpr[0] = end;
@@ -119,7 +120,7 @@ pub(super) fn limit(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn copy(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let dest = word(m, c.gpr[27].wrapping_add(0x974))?;
+    let dest = output::destination(m, c.gpr[27])?;
     c.gpr[0] = dest;
     c.gpr[3] = dest.wrapping_add(c.gpr[6]);
     c.gpr[4] = c.gpr[21].wrapping_add(6);
@@ -128,7 +129,7 @@ pub(super) fn copy(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn complete(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let window = half(m, c.gpr[27].wrapping_add(0x980))?;
+    let window = output::length(m, c.gpr[27])?;
     let end = c.gpr[24].wrapping_add(u32::from(window));
     let copied = (c.gpr[25] & 0xffff).wrapping_add(c.gpr[23]);
     c.gpr[0] = copied;
@@ -138,17 +139,17 @@ pub(super) fn complete(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn log_base(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[4] = word(m, c.gpr[27].wrapping_add(0x978))?;
+    c.gpr[4] = output::address(m, c.gpr[27])?;
     log(c, 0x47c, 12)
 }
 
 pub(super) fn log_size(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[4] = u32::from(half(m, c.gpr[27].wrapping_add(0x980))?);
+    c.gpr[4] = u32::from(output::length(m, c.gpr[27])?);
     log(c, 0x490, 12)
 }
 
 pub(super) fn result(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let status = word(m, c.gpr[27].wrapping_add(0x97c))?;
+    let status = output::error(m, c.gpr[27])?;
     let mask = ((status as i32) >> 31) as u32;
     c.gpr[0] = (-3i32) as u32;
     c.gpr[4] = c.gpr[31];
@@ -175,7 +176,7 @@ pub(super) fn bank(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn base(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let addr = word(m, c.gpr[27].wrapping_add(0x978))?;
+    let addr = output::address(m, c.gpr[27])?;
     c.gpr[3] = addr;
     compare(c, (addr as i32).cmp(&0));
     Some(c.pc + if addr == 0 { 12 } else { 24 })
@@ -201,7 +202,7 @@ pub(super) fn calibrate(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn register<const OFFSET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let addr = word(m, c.gpr[27].wrapping_add(0x978))?;
+    let addr = output::address(m, c.gpr[27])?;
     let delta = addr.wrapping_sub(0x04a4_0000);
     c.gpr[3] = addr;
     c.gpr[0] = delta;
@@ -210,7 +211,7 @@ pub(super) fn register<const OFFSET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u3
 }
 
 pub(super) fn address<const ID: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let addr = word(m, c.gpr[27].wrapping_add(0x978))?;
+    let addr = output::address(m, c.gpr[27])?;
     c.gpr[0] = addr;
     compare(c, addr.cmp(&ID));
     Some(c.pc + if addr == ID { 12 } else { 28 })
@@ -224,7 +225,7 @@ pub(super) fn read<const INDEX: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn callback(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let target = word(m, c.gpr[27].wrapping_add(0x89c))?;
+    let target = output::callback(m, c.gpr[27])?;
     c.gpr[12] = target;
     compare(c, (target as i32).cmp(&0));
     Some(c.pc + if target == 0 { 36 } else { 12 })
@@ -234,7 +235,7 @@ pub(super) fn clear<const CALLBACK: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u3
     let control = c.gpr[27];
     m.ram(control, 0x8c0)?;
     if CALLBACK {
-        m.write_u32(control + 0x89c, 0).unwrap();
+        output::clear_callback(m, control).unwrap();
     }
     m.write_u32(control + 0x8bc, 0).unwrap();
     c.gpr[0] = 0;
@@ -243,8 +244,7 @@ pub(super) fn clear<const CALLBACK: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u3
 
 pub(super) fn snapshot(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let control = word(m, c.gpr[30].wrapping_add(c.gpr[28]))?;
-    let selector = byte(m, control.wrapping_add(0x8c8))?;
-    let offset = if selector == 0 { 96 } else { 0 };
+    let offset = crate::direct_sdk::wpad::input::index(m, control, false)? * 96;
     c.gpr[0] = offset;
     c.gpr[3] = c.gpr[22];
     c.gpr[4] = control.wrapping_add(0xa0 + offset);

@@ -11,7 +11,7 @@ pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[9] = 0;
     c.gpr[30] = c.gpr[5];
     c.gpr[31] = control;
-    c.gpr[4] = word(m, control.wrapping_add(0x974)).unwrap();
+    c.gpr[4] = crate::direct_sdk::wpad::output::destination(m, control).unwrap();
     branch(c, status.cmp(&0), status != 0, 0x801e_6bac, 56)
 }
 fn sum(bytes: &[u8]) -> u32 {

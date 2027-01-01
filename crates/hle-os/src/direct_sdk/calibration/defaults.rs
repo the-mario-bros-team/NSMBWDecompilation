@@ -22,7 +22,7 @@ pub(super) fn first(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.write_u32(sp + 16, x).unwrap();
     let y = word(m, constants + 8).unwrap();
     m.write_u32(sp + 8, y).unwrap();
-    let data = word(m, control + 0x974).unwrap();
+    let data = crate::direct_sdk::wpad::output::destination(m, control).unwrap();
     let x0 = signed(m, sp + 16).unwrap();
     m.write_u16(control + 0x854, x0 as u16).unwrap();
     let y0 = signed(m, sp + 8).unwrap();

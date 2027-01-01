@@ -379,10 +379,7 @@ struct Message([u32; 12]);
 
 impl Message {
     fn read(m: &Mem, addr: u32) -> Option<Self> {
-        let bytes = m.ram(addr, SIZE as usize)?;
-        Some(Self(std::array::from_fn(|i| {
-            u32::from_be_bytes(bytes[4 * i..4 * i + 4].try_into().unwrap())
-        })))
+        Some(Self(super::wpad::output::Command::read(m, addr)?.words()))
     }
     fn write_from(&self, m: &mut Mem, dest: u32, start: usize) {
         for (index, &v) in self.0.iter().enumerate().skip(start) {
@@ -511,8 +508,7 @@ fn unavailable(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn elapsed(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let stamp = m.ram(c.gpr[27].wrapping_add(0x908), 8)?;
-    let last = u64::from_be_bytes(stamp.try_into().unwrap());
+    let last = super::wpad::output::deadline(m, c.gpr[27])?;
     let bus = word(m, c.gpr[28].wrapping_add(0xf8))?;
     let now = (u64::from(c.gpr[3]) << 32) | u64::from(c.gpr[4]);
     let delta = now.wrapping_sub(last);
