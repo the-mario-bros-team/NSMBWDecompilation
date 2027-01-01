@@ -324,6 +324,19 @@ pub(in super::super) fn lookup(pc: u32, len: usize) -> Option<(u64, Native)> {
         (0x8028_7110, 7) => (0xedb9_05a6_9974_103e, pop::<32, 29>),
         // calc_global_mtx
         (0x8028_9070, 10) => (0x9d4f_d1a3_a8b7_6f22, mix::calc_global_mtx),
+        (0x8028_9098, 3) => (0xb67c_f1c8_1fe2_6ba2, mix::emitter_parent),
+        (0x8028_90a4, 4) => (0x6756_bd8b_5c6a_9f63, mix::emitter_root),
+        (0x8028_90e8, 4) => (
+            0x6f31_0353_460d_54fc,
+            mix::emitter_transform::<144, 0x8023_8200>,
+        ),
+        (0x8028_90f8, 5) => (0x0978_61ee_9863_40a1, mix::emitter_rotation),
+        (0x8028_910c, 4) => (0x7168_a9d1_8429_f9fc, mix::emitter_concat),
+        (0x8028_911c, 4) => (
+            0x6ab5_1f13_e224_e62c,
+            mix::emitter_transform::<156, 0x8029_6530>,
+        ),
+        (0x8028_912c, 4) => (0xda40_4862_0992_3ee4, mix::emitter_clean),
         (0x8028_9134, 2) => (
             0x1750_9732_2434_7613,
             shared::test_branch::<31, 0x8028_91a4>,

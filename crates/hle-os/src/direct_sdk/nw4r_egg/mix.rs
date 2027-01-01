@@ -811,6 +811,65 @@ pub(super) fn calc_global_mtx(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     Some(if c.cr_bit(2) { 0x8028_9134 } else { c.pc + 40 })
 }
 
+pub(super) fn emitter_parent(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let parent = word(m, c.gpr[3].wrapping_add(244))?;
+    c.gpr[0] = parent;
+    compare(c, (parent as i32).cmp(&0));
+    Some(if parent == 0 {
+        0x8028_90a4
+    } else {
+        0x8028_90b8
+    })
+}
+
+pub(super) fn emitter_root(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let manager = word(m, c.gpr[3].wrapping_add(188))?;
+    c.gpr[3] = manager.wrapping_add(84);
+    c.gpr[4] = c.gpr[30].wrapping_add(292);
+    call(c, 0x801c_0500, c.pc + 16)
+}
+
+pub(super) fn emitter_transform<const OFFSET: u32, const TARGET: u32>(
+    c: &mut Cpu,
+    _: &mut Mem,
+) -> Option<u32> {
+    let object = c.gpr[30];
+    let matrix = object.wrapping_add(292);
+    c.gpr[3] = matrix;
+    c.gpr[4] = matrix;
+    c.gpr[5] = object.wrapping_add(OFFSET);
+    call(c, TARGET, c.pc + 16)
+}
+
+pub(super) fn emitter_rotation(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    available(c)?;
+    let rotation = Vertex::read(m, c.gpr[30].wrapping_add(168))?;
+    c.gpr[3] = c.gpr[1].wrapping_add(56);
+    c.fpr[1] = [rotation.x; 2];
+    c.fpr[2] = [rotation.y; 2];
+    c.fpr[3] = [rotation.z; 2];
+    call(c, 0x8029_63b0, c.pc + 20)
+}
+
+pub(super) fn emitter_concat(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+    let matrix = c.gpr[30].wrapping_add(292);
+    c.gpr[3] = matrix;
+    c.gpr[4] = c.gpr[1].wrapping_add(56);
+    c.gpr[5] = matrix;
+    call(c, 0x801c_0540, c.pc + 16)
+}
+
+pub(super) fn emitter_clean(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    super::super::put(m, c.gpr[30].wrapping_add(288), 0)?;
+    c.gpr[0] = 0;
+    compare(c, (c.gpr[31] as i32).cmp(&0));
+    Some(if c.cr_bit(2) {
+        0x8028_91a4
+    } else {
+        0x8028_913c
+    })
+}
+
 pub(super) fn calc_global_mtx_2(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let mut fields = Edits::<12>::new();
     let field = word(m, c.gpr[30].wrapping_add(0x124))?;

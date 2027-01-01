@@ -522,3 +522,124 @@ fn recorded_depth_of_field_passes() {
         },
     );
 }
+
+#[test]
+fn recorded_emitter_and_message_tables() {
+    let Some(path) = std::env::var_os("NSMBW_TEST_DIRECT_PROFILE") else {
+        return;
+    };
+    let profile = std::fs::read_to_string(path).unwrap();
+    for (first, end, count) in [
+        (0x8028_9098, 0x8028_9134, 7),
+        (0x802d_79a0, 0x802d_7a94, 11),
+    ] {
+        let prefix = format!("{first:08x}\t");
+        if !profile.lines().any(|line| line.starts_with(&prefix)) {
+            continue;
+        }
+        recorded(
+            first..end,
+            count,
+            memory,
+            select,
+            |pc, len, run, m, oracle| {
+                m.clear_dirty();
+                oracle.clear_dirty();
+                for i in 0..64u32 {
+                    let setup = |mem: &mut Mem| {
+                        let mut c = fixture(pc, i, mem);
+                        let object = 0x8002_0100 + (i & 3);
+                        let ids = 0xc003_0000 + (i & 3);
+                        let info = ids + 256;
+                        let seed = c.lr;
+                        c.gpr[3] = object;
+                        c.gpr[4] = seed;
+                        c.gpr[30] = object;
+                        c.gpr[31] = if i & 1 == 0 { 0 } else { seed };
+                        if pc < 0x802d_0000 {
+                            mem.write_u32(object + 244, if i & 1 == 0 { seed } else { 0 })
+                                .unwrap();
+                            mem.write_u32(object + 188, seed).unwrap();
+                            mem.write_u8(object + 288, 1).unwrap();
+                            for (j, bits) in
+                                [seed, 0x8000_0000, 0x7f80_0001].into_iter().enumerate()
+                            {
+                                mem.write_u32(object + 168 + 4 * j as u32, bits).unwrap();
+                            }
+                        } else {
+                            mem.write_u32(object + 16, ids).unwrap();
+                            mem.write_u32(object + 4, info).unwrap();
+                            mem.write_u16(ids + 8, i as u16).unwrap();
+                            mem.write_u16(info + 10, seed as u16).unwrap();
+                            mem.write_u32(ids + 16 + (seed & 0xffff) * 4, seed).unwrap();
+                            mem.write_u8(ids + 11, i as u8).unwrap();
+                            mem.write_u32(0x802f_d2e8 + 4 * i, i).unwrap();
+                            mem.write_u32(0x802f_d300 + 8 * i, !seed).unwrap();
+                            mem.write_u32(0x802f_d304 + 8 * i, seed).unwrap();
+                            c.gpr[25] = if i & 1 == 0 { object & seed } else { seed };
+                            c.gpr[26] = if i & 2 == 0 { u32::MAX } else { seed };
+                            c.gpr[27] = i;
+                            c.gpr[28] = !seed;
+                            c.gpr[29] = seed;
+                        }
+                        c
+                    };
+                    let mut c = setup(m);
+                    let mut expected = setup(oracle);
+                    for _ in 0..len {
+                        expected.step(oracle).unwrap();
+                    }
+                    assert_eq!(run(&mut c, m), Some(expected.pc), "PC {pc:x}, case {i}");
+                    expected.finish_native_leaf(0);
+                    expected.pc = pc;
+                    expected.cycles -= len as u64;
+                    assert_eq!(c.gpr, expected.gpr, "registers {pc:x}, case {i}");
+                    check(&c, &expected, m, oracle);
+                    reset(m);
+                    reset(oracle);
+                }
+            },
+        );
+    }
+}
+
+#[test]
+fn message_ids_follow_guest_table_changes_and_decline_devices() {
+    let mut m = memory();
+    let mut c = Cpu::new();
+    let resource = 0x8001_0000;
+    c.pc = 0x802d_7a80;
+    c.lr = 0x8000_0103;
+    c.gpr[4] = 0xffff_0002;
+    let (_, lookup) = message::lookup(c.pc, 5).unwrap();
+    for (table, id) in [(0x8002_0000, 5), (0xc003_0000, 7)] {
+        m.write_u32(resource + 16, table).unwrap();
+        m.write_u32(table + 24, id).unwrap();
+        c.gpr[3] = resource;
+        assert_eq!(lookup(&mut c, &mut m), Some(0x8000_0100));
+        assert_eq!(c.gpr[3], id);
+    }
+    c.gpr[3] = resource;
+    m.write_u32(resource + 16, 0xcc00_0000).unwrap();
+    decline(lookup, &mut c, &mut m);
+    c.pc = 0x802d_7a40;
+    c.gpr[30] = resource;
+    c.gpr[26] = u32::MAX;
+    decline(message::lookup(c.pc, 6).unwrap().1, &mut c, &mut m);
+}
+
+#[test]
+fn emitter_checks_all_rotation_components_before_changing_registers() {
+    let mut m = memory();
+    let mut c = Cpu::new();
+    c.pc = 0x8028_90f8;
+    c.msr = MSR_FP;
+    c.gpr[30] = 0x8180_0000 - 176;
+    decline(mix::emitter_rotation, &mut c, &mut m);
+    c.gpr[30] = 0x8002_0000;
+    c.msr = 0;
+    decline(mix::emitter_rotation, &mut c, &mut m);
+    c.pc = 0x8028_912c;
+    c.gpr[30] = 0xcc00_0000;
+    decline(mix::emitter_clean, &mut c, &mut m);
+}

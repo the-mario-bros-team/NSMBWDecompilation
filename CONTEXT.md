@@ -36,9 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 NW4R emitter transforms
-  and EGG message tables (`0x80289098..0x80289130`, `0x802D79A0..0x802D7A94`)
-  on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -158,8 +155,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   The 2-3 depth-of-field dispatch now runs in Rust. Twelve course
   checks from the same map seed matched the SDK-off results. The
   additional eight exposed 393 more multi-instruction candidates.
-  With matrix copy and camera lookup in Rust, 387 remain in those
-  profiles, accounting for 130,529 interpreted instructions.
+  After matrix copy, camera lookup, emitter transforms and message
+  table lookup, 369 remain in those profiles. Together they account
+  for 15,353 interpreted instructions. This excludes single steps,
+  unseen paths and code outside the SDK address range.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
@@ -613,6 +612,23 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 emitter transforms and message lookup.**
+  - Checked [NW4R emitter updates](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/nw4r/ef/ef_emitter.cpp#L1000)
+    and [EGG message lookup](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/egg/util/eggMsgRes.cpp#L190)
+    against E1. Read all three angles before updating registers.
+    Own the decoded ID format in Rust and recheck the table pointer
+    each iteration so changes across calls stay visible.
+  - Run `recorded_emitter_and_message_tables` alone with the 8-24
+    SDK-off profile. All 1,152 CPU comparisons passed. Twelve course
+    runs matched 204 RAM/GX pairs and 945 player samples. The 18 blocks
+    handled another 115,176 instructions across five courses. On 8-24
+    interpreter use fell from 67,514 to 7,241 with the reduced table.
+    Standard and four-player 1-1 matched all 209 strict pairs and
+    2,495 player samples without fallback.
+  - Of 369 remaining multi-instruction candidates in the eight extra
+    profiles, 20 start at a C identifier in the E1 symbol list. Of
+    those, 17 have matching source file leads in the Wii Sports
+    NAND, IPC and FS libraries. Verify offsets and behavior on E1.
 - **2027-01-01, Codex, E1 matrix copy and camera lookup.**
   - Checked the behavior of [PSMTXCopy](https://github.com/koopthekoopa/wii-ipl/blob/43469364f615e064c955a94bb6f642f844060017/libs/RVL_SDK/src/mtx/mtx.c#L65)
     and [GetCameraMtx](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/nw4r/g3d/g3d_camera.cpp#L313)
