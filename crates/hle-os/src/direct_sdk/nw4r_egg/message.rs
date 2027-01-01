@@ -1,5 +1,6 @@
 //! EGG message lookup. Keep the split masks for the current search,
 //! but reload the guest ID table on each iteration and after each call.
+use super::super::push;
 use super::*;
 
 const WIDTHS: u32 = 0x802f_d2e8;
@@ -26,6 +27,23 @@ impl IdFormat {
             index: word(m, MASKS + offset + 4)?,
         })
     }
+}
+
+fn get_message(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    push::<16, 31>(c, m)?;
+    c.gpr[31] = c.gpr[3];
+    call(c, 0x802d_79a0, c.pc + 24)
+}
+
+fn text(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    // MsgRes::getMsg reads the data block after getMsgEntry returns. Its
+    // offset is in bytes relative to the end of the block header.
+    let data = word(m, c.gpr[31].wrapping_add(8))?;
+    let offset = word(m, c.gpr[3])?;
+    let target = pop::<16, 31>(c, m)?;
+    c.gpr[4] = data;
+    c.gpr[3] = data.wrapping_add(8).wrapping_add(offset);
+    Some(target)
 }
 
 fn search(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
@@ -116,6 +134,8 @@ fn message_id(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn lookup(pc: u32, len: usize) -> Option<(u64, Native)> {
     Some(match (pc, len) {
+        (0x802d_7860, 6) => (0xd6e8_738d_78d9_2b8e, get_message),
+        (0x802d_7878, 9) => (0x623c_bc9d_fc29_02f1, text),
         (0x802d_79a0, 5) => (0x494f_0307_2c40_d474, enter::<48, 0x802d_cd6c>),
         (0x802d_79b4, 18) => (0x6988_3f86_31c9_66f1, search),
         (0x802d_79fc, 3) => (0x47db_b0a7_6b6c_ecee, fetch),

@@ -95,7 +95,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x802c_0240..=0x802c_17a0, n) => texture::table::lookup(pc, n)?,
         (0x802c_2700..=0x802c_7de0, n) => draw::table::lookup(pc, n)?,
         (0x802c_b930..=0x802c_d960, n) => lighting::table::lookup(pc, n)?,
-        (0x802d_79a0..=0x802d_7a80, n) => message::lookup(pc, n)?,
+        (0x802d_7860..=0x802d_7a80, n) => message::lookup(pc, n)?,
         _ => return None,
     };
     (fingerprint(words) == expected).then_some(run)

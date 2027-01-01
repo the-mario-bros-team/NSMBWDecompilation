@@ -11,6 +11,7 @@ mod channel;
 mod info;
 mod parser;
 mod queue;
+mod radio;
 mod read;
 mod sample;
 #[cfg(test)]
@@ -30,6 +31,19 @@ const DEVICE: u32 = 0x8c1;
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (expected, run): (u64, Native) = match (pc, words.len()) {
         (0x801d_df00, 7) => (0xe29b_2788_96fd_0107, channel::quality),
+        (0x801d_df1c, 19) => (0x64e6_29b6_f70e_9c57, radio::sensitivity),
+        (0x801d_df68, 8) => (0xa1fe_ed5c_b073_fb2d, radio::publish::<false>),
+        (0x801d_df6c, 7) => (0x7389_d0d2_410b_055e, radio::publish::<true>),
+        (0x801d_df88, 2) => (0x4ff9_de1a_2ccf_2448, radio::improved),
+        (0x801d_df90, 3) => (0xeb2e_5c18_7f89_7ed2, radio::quality::<true>),
+        (0x801d_df9c, 2) => (0x0799_7d35_a408_a52b, radio::recover),
+        (0x801d_dfa4, 6) => (0x6238_da54_3477_378a, radio::count::<20>),
+        (0x801d_dfbc, 3) => (0xeb2e_5c18_7f89_7ed2, radio::quality::<true>),
+        (0x801d_dfc8, 2) => (0xd521_f414_e105_93c1, radio::stable),
+        (0x801d_dfd0, 4) => (0x27e7_5752_cca0_dd79, radio::quality::<false>),
+        (0x801d_dfe0, 2) => (0xfeef_c235_9f20_39c0, radio::weaker),
+        (0x801d_dfe8, 6) => (0x9aaa_6b7a_ccd3_3645, radio::count::<1>),
+        (0x801d_e000, 4) => (0x27e7_5752_cca0_dd79, radio::quality::<false>),
         (0x801d_f550, 8) => (0xb58f_4c0b_7c07_06d3, channel::fiber),
         (0x801d_fbd0, 10) => (0xfa7f_2f12_e001_f25e, channel::accept),
         (0x801d_fbf8, 2) => (0x5d84_d62d_6fff_2acb, signed::<3, 3, false, 0x801d_fc1c>),

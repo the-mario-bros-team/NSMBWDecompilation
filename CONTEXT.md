@@ -36,9 +36,9 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 WPAD radio sensitivity,
-  AX priority list removal and EGG message pointers in `hle-os/direct_sdk`
-  and the matching ogws C routines on `local/v38-verification`.
+- Codex (WitherBlitz), since 2027-01-01: E1 NW4R channel and voice
+  state, sound thread removal and player/track cleanup in
+  `crates/hle-os/src/direct_sdk/nw4r_egg` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -160,14 +160,16 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   additional eight exposed 393 more multi-instruction candidates.
   After matrix copy, camera lookup, emitter transforms, message
   lookup, ARC, NAND permissions, synchronous file requests, safe
-  saves, moves, home paths and banner strings, 108 remain in those
-  profiles, accounting for 757 interpreted instructions.
+  saves, moves, home paths, banner strings, WPAD radio quality,
+  AX voice list removal and EGG text lookup, 101 remain in those
+  profiles, accounting for 602 interpreted instructions.
   The counts exclude single steps, unseen paths and code outside
   the SDK address range.
   The hle-os crate builds pinned C from doldecomp/ogws with the existing
   cc package. It passes permissions, file status, safe file addresses,
-  banner fields and ISFS layout fields by value. The E1 adapters keep
-  memory accesses, allocator calls and IOS dispatch in Rust.
+  banner fields, ISFS layout fields and radio samples by value.
+  The E1 adapters keep memory accesses, allocator calls and IOS
+  dispatch in Rust.
   IOS stores the owner, group, three access modes and flags in native
   fields, including in pending creates. The ten-byte encoding stays
   confined to IPC and the existing NA01 and NA02 index formats.
@@ -624,6 +626,18 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 WPAD radio quality, AX and EGG.**
+  - Compiled the [ogws sensitivity calculation](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L185)
+    in C. The average matched all 16,777,216 input pairs. The clamp
+    and the two dwell times stay separate at E1 branch boundaries.
+    Checked [AX priority removal](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/AX/AXAlloc.c#L76)
+    and [EGG message lookup](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/egg/util/eggMsgRes.cpp#L123)
+    with mirrored and overlapping pointers.
+  - `recorded_radio_and_lists` covered seven blocks on the earlier 7-3
+    profile and 17 with ten additional E1 cases, for 4,352 comparisons.
+    All 14 replays matched the reference, including 413 RAM/GX pairs,
+    3,440 player samples and all 14 save directories. This covered
+    another 155 instructions across the twelve course profiles.
 - **2027-01-01, Codex, safe NAND saves, move, home and banner.**
   - Reused the ogws [NANDFileInfo and NANDBanner layouts](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/include/revolution/NAND/nand.h#L90).
     The Wii strings remain 16-bit on all hosts. Followed the

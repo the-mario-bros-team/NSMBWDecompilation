@@ -150,6 +150,18 @@ pub(super) fn inspect(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     })
 }
 
+// __AXRemoveFromStack clears the tail before the head in the singleton
+// case. The two slots can overlap, including through RAM mirrors.
+pub(super) fn remove_only(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let tail = c.gpr[4].wrapping_add(c.gpr[6]);
+    let head = c.gpr[5].wrapping_add(c.gpr[6]);
+    m.ram(head, 4)?;
+    store(m, tail, 0)?;
+    m.write_u32(head, 0).unwrap();
+    c.gpr[0] = 0;
+    Some(c.lr & !3)
+}
+
 pub(super) fn at_head(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     let order = c.gpr[3].cmp(&c.gpr[0]);
     compare(c, order);
@@ -158,6 +170,18 @@ pub(super) fn at_head(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     } else {
         0x801a_02c4
     })
+}
+
+pub(super) fn pop_head(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let next = word(m, c.gpr[3])?;
+    let previous = next.wrapping_add(4);
+    let slot = c.gpr[5].wrapping_add(c.gpr[6]);
+    m.ram(previous, 4)?;
+    store(m, slot, next)?;
+    m.write_u32(previous, 0).unwrap();
+    c.gpr[0] = 0;
+    c.gpr[3] = next;
+    Some(c.lr & !3)
 }
 
 pub(super) fn at_tail(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
