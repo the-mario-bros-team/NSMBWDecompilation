@@ -16838,8 +16838,7 @@ unsafe fn n_8009a9c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::walk_child_chain_8009a9c0(gprs[3] as u32);
-        0
+        nsmbw::subsystems::r80080_800c0::walk_child_chain_8009a9c0(gprs[3] as u32) as u32
     })
 }
 
@@ -16851,8 +16850,7 @@ unsafe fn n_8009e750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80080_800c0::walk_child_chain_8009e750(gprs[3] as u32);
-        0
+        nsmbw::subsystems::r80080_800c0::walk_child_chain_8009e750(gprs[3] as u32) as u32
     })
 }
 
@@ -29628,8 +29626,7 @@ unsafe fn n_8014a410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::get_ancestor_number_8014a410(gprs[3] as u32);
-        0
+        nsmbw::subsystems::r80140_80180::get_ancestor_number_8014a410(gprs[3] as u32) as u32
     })
 }
 
@@ -196960,8 +196957,8 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x800A_0B30, n_800a0b30, Kind::Void),
     (0x8008_8DD0, n_80088dd0, Kind::Void),
     (0x8008_C1A0, n_8008c1a0, Kind::Word),
-    (0x8009_A9C0, n_8009a9c0, Kind::Void),
-    (0x8009_E750, n_8009e750, Kind::Void),
+    (0x8009_A9C0, n_8009a9c0, Kind::Word),
+    (0x8009_E750, n_8009e750, Kind::Word),
     (0x8009_EDB0, n_8009edb0, Kind::Void),
     (0x800A_2BF0, n_800a2bf0, Kind::Void),
     (0x800B_0840, n_800b0840, Kind::Word),
@@ -197989,7 +197986,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8017_0A90, n_80170a90, Kind::Void),
     (0x8017_0B40, n_80170b40, Kind::Void),
     (0x8017_0938, n_80170938, Kind::Void),
-    (0x8014_A410, n_8014a410, Kind::Void),
+    (0x8014_A410, n_8014a410, Kind::Word),
     (0x8016_3300, n_80163300, Kind::Void),
     (0x8016_3420, n_80163420, Kind::Void),
     (0x8016_39A0, n_801639a0, Kind::Void),

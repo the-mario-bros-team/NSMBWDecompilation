@@ -156471,8 +156471,7 @@ unsafe fn n_80067d60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::actors::base::actor_state::s_f_state_virtual_id_d_actor_state_number(gprs[3] as usize);
-        0
+        nsmbw::actors::base::actor_state::s_f_state_virtual_id_d_actor_state_number(gprs[3] as usize) as u32
     })
 }
 
@@ -260279,7 +260278,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8006_7A80, n_80067a80, Kind::Word),
     (0x8006_7B40, n_80067b40, Kind::Word),
     (0x8006_7C80, n_80067c80, Kind::Word),
-    (0x8006_7D60, n_80067d60, Kind::Void),
+    (0x8006_7D60, n_80067d60, Kind::Word),
     (0x8006_7E40, n_80067e40, Kind::Word),
     (0x8006_7F20, n_80067f20, Kind::Word),
     (0x8006_8070, n_80068070, Kind::Word),

@@ -4946,7 +4946,7 @@ pub unsafe fn noop_80170938() {}
 /// medium - the five unrolled tests, the `+0x30` descent, the `+0x0C` virtual
 /// call, the `0x8014A4F0` fallback and the final `0x8015F930` are literal; the
 /// interfaces behind `+0x0C` and `0x8014A4F0` are unnamed.
-pub unsafe fn get_ancestor_number_8014a410(this: u32) {
+pub unsafe fn get_ancestor_number_8014a410(this: u32) -> u32 {
     let mut node = this;
     let mut matched = false;
     for probe in 0..5 {
@@ -4967,7 +4967,8 @@ pub unsafe fn get_ancestor_number_8014a410(this: u32) {
         let child = Obj8014a410::at(node as usize).unk_30();
         node = platform::call1(0x8014_A4F0, child);
     }
-    platform::call1(0x8015_F930, node);
+    // observed: the result of `0x8015F930` stays in r3 through the epilogue.
+    platform::call1(0x8015_F930, node)
 }
 
 // ---------------------------------------------------------------------------

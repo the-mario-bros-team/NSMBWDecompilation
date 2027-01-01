@@ -6645,12 +6645,12 @@ pub unsafe fn destroy_object_8008c1a0(this: u32, deleting: i32) -> u32 {
 /// * `this` - head of the five-link `+0x30` chain.
 ///
 /// # Returns
-/// Nothing.
+/// The word that `0x8015F930` returns for the last node (its `+8` word).
 ///
 /// # Confidence
 /// medium - the link offset, vtable slot and five iterations are literal; the
 /// roles of `0x8009AAA0` and `0x8015F930` are inferred from their call shape.
-pub unsafe fn walk_child_chain_8009a9c0(this: u32) {
+pub unsafe fn walk_child_chain_8009a9c0(this: u32) -> u32 {
     let mut node = this;
     let mut completed = true;
     for probe in 0..5 {
@@ -6671,7 +6671,8 @@ pub unsafe fn walk_child_chain_8009a9c0(this: u32) {
         let object = Obj8009a9c0::at(node as usize).unk_30();
         node = platform::call1(0x8009_AAA0, object);
     }
-    platform::call1(0x8015_F930, node);
+    // observed: the result of `0x8015F930` stays in r3 through the epilogue.
+    platform::call1(0x8015_F930, node)
 }
 
 /// Twin of `walk_child_chain_8009a9c0` that hands the sixth child to `0x8009E830`.
@@ -6691,12 +6692,12 @@ pub unsafe fn walk_child_chain_8009a9c0(this: u32) {
 /// * `this` - head of the five-link `+0x30` chain.
 ///
 /// # Returns
-/// Nothing.
+/// The word that `0x8015F930` returns for the last node (its `+8` word).
 ///
 /// # Confidence
 /// medium - identical to `walk_child_chain_8009a9c0` except for the sixth-child target, which
 /// is literal.
-pub unsafe fn walk_child_chain_8009e750(this: u32) {
+pub unsafe fn walk_child_chain_8009e750(this: u32) -> u32 {
     let mut node = this;
     let mut completed = true;
     for probe in 0..5 {
@@ -6717,7 +6718,8 @@ pub unsafe fn walk_child_chain_8009e750(this: u32) {
         let object = Obj8009e750::at(node as usize).unk_30();
         node = platform::call1(0x8009_E830, object);
     }
-    platform::call1(0x8015_F930, node);
+    // observed: the result of `0x8015F930` stays in r3 through the epilogue.
+    platform::call1(0x8015_F930, node)
 }
 
 /// Clears the transient state of a player-like object and resets three flag

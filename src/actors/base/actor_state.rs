@@ -289,7 +289,7 @@ pub unsafe fn s_f_state_virtual_id_d_actor_state_dtor(this: usize, delete_flag: 
 /// - `object`: first parent; `+0x30` is the sub-object link.
 ///
 /// # Returns
-/// Nothing.
+/// The word that `0x8015F930` returns for the node found (its `+8` word).
 ///
 /// # Side effects
 /// The virtual `+0xC` predicate on every stage's child and the final
@@ -301,7 +301,7 @@ pub unsafe fn s_f_state_virtual_id_d_actor_state_dtor(this: usize, delete_flag: 
 /// `0x80067E38` (real body 216 bytes; 220 in `functions.tsv` with the pad).
 ///
 /// Symbol: `sFStateVirtualID_c<dActorState_c>::number() const`
-pub unsafe fn s_f_state_virtual_id_d_actor_state_number(object: usize) {
+pub unsafe fn s_f_state_virtual_id_d_actor_state_number(object: usize) -> u32 {
     let mut parent = object;
     let mut stage = 0u32;
     while stage < 5 {
@@ -310,15 +310,15 @@ pub unsafe fn s_f_state_virtual_id_d_actor_state_number(object: usize) {
         let method = ActUnkSFStateVirtualIdDActorStateNumberVtableView::at(vtable).unk_c() as usize;
         if platform::call1(method, child as u32) != 0 {
             // 0x80067E20: this arm reads the number of its parent too.
-            platform::call1(FN_8015F930_D, parent as u32);
-            return;
+            return platform::call1(FN_8015F930_D, parent as u32);
         }
         // 0x80067D90: `+0x30` is loaded again after the probe.
         parent = ActUnkSFStateVirtualIdDActorStateNumberParent::at(parent as usize).unk_30() as usize;
         stage += 1;
     }
     let released = s_f_state_virtual_id_d_actor_state_super_id(parent);
-    platform::call1(FN_8015F930_D, released as u32);
+    // 0x80067E24..0x80067E38: the result stays in r3 through the epilogue.
+    platform::call1(FN_8015F930_D, released as u32)
 }
 
 // ---------------------------------------------------------------------------
