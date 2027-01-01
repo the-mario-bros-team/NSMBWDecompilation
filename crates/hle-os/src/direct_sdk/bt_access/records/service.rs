@@ -6,13 +6,13 @@ pub(in crate::direct_sdk) const STRIDE: u32 = 60;
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
-pub(super) struct Service {
-    protocol: u32,
-    outgoing: u32,
-    incoming: u32,
-    port: u16,
-    flags: u8,
-    id: u8,
+pub struct Service {
+    pub protocol: u32,
+    pub outgoing: u32,
+    pub incoming: u32,
+    pub port: u16,
+    pub flags: u8,
+    pub id: u8,
 }
 
 unsafe extern "C" {
@@ -23,7 +23,12 @@ unsafe extern "C" {
 
 fn service<T>(m: &Mem, p: u32, mut f: impl FnMut(&mut Service) -> T) -> T {
     index(m, p, TABLE, STRIDE, 24)
-        .and_then(|i| with_native_state(|db: &mut Database| f(&mut db.services[i])))
+        .and_then(|i| {
+            with_native_state(|db: &mut Database| {
+                db.runtime.services[i] = None;
+                f(&mut db.services[i])
+            })
+        })
         .unwrap_or_else(|| f(&mut Service::default()))
 }
 

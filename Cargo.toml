@@ -7,11 +7,12 @@ edition = "2021"
 path = "src/lib.rs"
 
 [features]
-guest-memory = ["dep:guest-cpu", "dep:guest-mem"]
+guest-memory = ["dep:guest-cpu", "dep:guest-mem", "dep:hle-os"]
 
 [dependencies]
 guest-cpu = { path = "crates/guest-cpu", optional = true }
 guest-mem = { path = "crates/guest-mem", optional = true }
+hle-os = { path = "crates/hle-os", optional = true }
 
 # The port (docs/PORT_PLAN.md) lives under crates/. `default-members` keeps a
 # plain `cargo check` (and scripts/check.ps1) on the reconstruction only; build

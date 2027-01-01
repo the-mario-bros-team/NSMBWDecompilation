@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: Bluetooth runtime peer/service records in `src/runtime/bt.rs`, `src/runtime/bt/records.rs`, `src/platform.rs`, `crates/hle-os/src/direct_sdk{.rs,/bt_access/records*}` and guest-memory SDK linkage in `Cargo.toml` and `Cargo.lock` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -209,7 +208,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   flags, clock offsets, requests and callbacks. The ACL scan uses peer
   feature bytes. Service creation, L2CAP and multiplexed requests share
   24 service records. Names, addresses and opaque payloads still use
-  E1 copies. The runtime's device lookups still read the RAM mirrors.
+  E1 copies. The Bluetooth runtime now shares BTM peer and service
+  fields with the native SDK under `guest-memory`. Records can be
+  reused within a memory loan. Stores update the E1 mirror. A new
+  loan, callback or overlapping write forces the next read to import
+  current fields. With the SDK off, access stays scalar.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -699,6 +702,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, Bluetooth runtime records.**
+  - The runtime and the Broadcom adapters now use the same 16 peer
+    and 24 service slots in the native SDK. This covers 220 device and
+    36 service view sites. All 24 scalar fields were compared against
+    the generated layouts in both directions. Short, unaligned and
+    non-SDK records still use scalar access. Tests cover loan changes,
+    callback stores, aliases and nested scopes.
+  - All 38 registered callers passed 4,627 comparisons per mode at
+    40 seeds, including a run with native records and the reference
+    CPU left independent. Linux passed 9,821 guest-memory tests,
+    313 focused checks, 884 SDK tests per input profile, 1,771 library
+    tests, 37 CPU integration tests, 21 differential tool tests, 32
+    script tests and 186 frontend checks including the GPU tests.
+    Both revisions without guest-memory reported the same 26 missing
+    `call_registers` errors. Source documentation findings held at 12,833.
+  - Both strict 1-1 runs used zero interpreted instructions. Eleven
+    other maps matched immediately. On 7-3 the first reference avoided
+    the old matrix copy fault and differed at 13 RAM hashes from field
+    6400. Its GX, player samples and saves matched. Four fresh runs of
+    7-3 across both builds and both SDK settings agreed and logged
+    the fault at different addresses. Including the repeat, 413 RAM/GX
+    pairs, 3,440 player samples and saves matched. The maps still used
+    6,940 SDK single steps at 62 addresses. The launcher is unchanged.
 - **2027-01-01, Codex, E1 Bluetooth peers and services.**
   - Reused Broadcom's Apache-2.0 [device manager](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/btm/btm_dev.c)
     and [service and access code](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/btm/btm_sec.c)

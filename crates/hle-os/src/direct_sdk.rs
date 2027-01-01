@@ -109,6 +109,8 @@ mod wpad;
 mod wud;
 mod wud_events;
 
+pub use bt_access::records::runtime as btm;
+
 /// Select by E1 PC, instruction count and fingerprint, including branches.
 ///
 /// # Original

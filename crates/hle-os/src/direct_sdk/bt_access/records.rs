@@ -4,6 +4,7 @@
 use super::{byte, half, put, store, word, Mem, BTM};
 use guest_cpu::direct::with_native_state;
 
+pub mod runtime;
 pub(in crate::direct_sdk) mod service;
 #[cfg(test)]
 mod tests;
@@ -16,28 +17,29 @@ const NAMES: u32 = BTM + 0x192c;
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
-struct Peer {
-    service: u32,
-    callback: u32,
-    context: u32,
-    timestamp: u32,
-    trusted: [u32; 2],
-    handle: u16,
-    clock: u16,
-    flags: u8,
-    features: [u8; 8],
-    state: u8,
-    origin: u8,
-    required: u8,
-    key_pending: u8,
-    unk_84: u8,
-    unk_85: u8,
+pub struct Peer {
+    pub service: u32,
+    pub callback: u32,
+    pub context: u32,
+    pub timestamp: u32,
+    pub trusted: [u32; 2],
+    pub handle: u16,
+    pub clock: u16,
+    pub flags: u8,
+    pub features: [u8; 8],
+    pub state: u8,
+    pub origin: u8,
+    pub required: u8,
+    pub key_pending: u8,
+    pub unk_84: u8,
+    pub unk_85: u8,
 }
 
 #[derive(Default)]
 struct Database {
     peers: [Peer; 16],
     services: [service::Service; 24],
+    runtime: runtime::Views,
     next_id: u32,
     callbacks: [u32; 6],
     name_listeners: [u32; 2],
@@ -74,7 +76,12 @@ fn index(m: &Mem, p: u32, table: u32, stride: u32, count: usize) -> Option<usize
 
 fn peer<T>(m: &Mem, p: u32, mut f: impl FnMut(&mut Peer) -> T) -> T {
     index(m, p, TABLE, STRIDE, 16)
-        .and_then(|i| with_native_state(|db: &mut Database| f(&mut db.peers[i])))
+        .and_then(|i| {
+            with_native_state(|db: &mut Database| {
+                db.runtime.peers[i] = None;
+                f(&mut db.peers[i])
+            })
+        })
         .unwrap_or_else(|| f(&mut Peer::default()))
 }
 

@@ -659,8 +659,15 @@
 //! blocks as unreachable, which is why waves 108 and 113 skipped it. The four
 //! transfer helpers still call the address, as they did before.
 
+#[cfg(feature = "guest-memory")]
+mod records;
+#[cfg(feature = "guest-memory")]
+use records::{BteBtmDevRec, BteBtmSecServRec};
+#[cfg(not(feature = "guest-memory"))]
+use crate::game::layouts::{BteBtmDevRec, BteBtmSecServRec};
+
 use crate::game::vslot;
-use crate::game::layouts::{BteBtHdr, BteBtmAclConn, BteBtmDevRec, BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteBtmSecServRec, BteFlowSpec, BteGapConn, BteGapDisc, BteGki, BteHciCmd, BteHhDevCb, BteL2cCcb, BteL2cCfgInfo, BteL2cConnInfo, BteL2cLcb, BteL2cRcb, BteL2capApplInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkIosIpcCompletion, SdkIosIpcReq, SdkIsfsReply, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
+use crate::game::layouts::{BteBtHdr, BteBtmAclConn, BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteFlowSpec, BteGapConn, BteGapDisc, BteGki, BteHciCmd, BteHhDevCb, BteL2cCcb, BteL2cCfgInfo, BteL2cConnInfo, BteL2cLcb, BteL2cRcb, BteL2capApplInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkIosIpcCompletion, SdkIosIpcReq, SdkIsfsReply, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
 use crate::platform;
 use crate::game::bases::{interface_call_desc, Descriptor};
 
@@ -34647,7 +34654,7 @@ pub unsafe fn btm_sec_pin_code_request(bd_addr: usize) {
             free_index = BTM_DEV_COUNT;
             let mut index = 0u32;
             while index < BTM_DEV_COUNT {
-                let flags = crate::game::layouts::GlbBtmDevTableAt803d3aa8::at(BTM_DEV_TABLE as usize).dev_flags(index as usize);
+                let flags = BteBtmDevRec::at(BTM_DEV_TABLE + index as usize * BTM_DEV_STRIDE).dev_flags();
                 if flags & 0x80 == 0 {
                     free_index = index;
                     break;
@@ -47974,7 +47981,7 @@ pub unsafe fn btm_sec_execute_procedure(record: usize) -> u32 {
             let service = bte_btm_dev_rec.unk_0() as usize;
             let role = BteBtmSecServRec::at(service).sec_svc_role();
             if role < 0x2E {
-                let word = crate::game::layouts::BteBtmDevRec::at(record as usize).dev_link_ctx_a(((role as usize >> 3) & 0x1C));
+                let word = BteBtmDevRec::at(record as usize).dev_link_ctx_a(((role as usize >> 3) & 0x1C));
                 if (1u32 << (role & 0x1F)) & word == 0 {
                     if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
                         platform::call2(LOG_1, 0x000D_0003, S_BTM_SEC_AUTHORIZE);

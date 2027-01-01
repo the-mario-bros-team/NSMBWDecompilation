@@ -325,6 +325,9 @@ fn check_access_limit() {
 /// high - scopes the port's existing guest memory.
 #[cfg(feature = "guest-memory")]
 pub fn with_guest_memory<T>(mem: &mut Mem, f: impl FnOnce() -> T) -> T {
+    // A memory-only scope has a loan from the start. It skips first_access,
+    // which normally invalidates the previous runtime's native records.
+    bump_guest_epoch();
     with_guest_context(
         GuestContext {
             memory: Some(NonNull::from(mem)),
@@ -371,6 +374,11 @@ fn with_guest_context<T>(context: GuestContext, f: impl FnOnce() -> T) -> T {
 
     impl Drop for Restore<'_> {
         fn drop(&mut self) {
+            // An outer scope may still have a reusable loan. Its next
+            // access must not reuse a record from the inner memory.
+            if self.previous.memory.is_some() {
+                bump_guest_epoch();
+            }
             self.slot
                 .replace(core::mem::replace(&mut self.previous, GuestContext::EMPTY));
         }
@@ -388,7 +396,7 @@ fn with_guest_context<T>(context: GuestContext, f: impl FnOnce() -> T) -> T {
 // Keep the thread-local key visible to the optimizer at each scalar access.
 #[cfg(feature = "guest-memory")]
 #[inline(always)]
-fn access_guest_memory<T>(
+pub(crate) fn access_guest_memory<T>(
     addr: usize,
     write: bool,
     access: impl FnOnce(&mut Mem, u32) -> Result<T, Fault>,
@@ -1488,7 +1496,7 @@ fn bump_guest_epoch() {
 }
 
 #[cfg(feature = "guest-memory")]
-fn guest_epoch() -> u64 {
+pub(crate) fn guest_epoch() -> u64 {
     GUEST_EPOCH.with(|e| e.get())
 }
 
