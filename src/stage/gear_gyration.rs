@@ -48,10 +48,11 @@ pub unsafe fn da_gear_gyration_execute_state_search_id(actor: usize) {
 
     let mut offset = crate::platform::rel(0x807C_9BF6usize);
     let count = crate::game::layouts::RecDaGearGyrationExecuteStateSearchIdActor::at(actor as usize).unk_c68();
-    let yaw = gear_gyration.unk_c7e();
     for index in 1..count {
         let delta = platform::read_u16(offset) as i16;
         offset += 2;
+        // `0x8068EBD8`: loaded in every round; the ninth entry written is `+0xC7E` itself.
+        let yaw = gear_gyration.unk_c7e();
         platform::write_u16(
             actor + DaGearGyration::OFFSET_UNK_C6E + (index as usize - 1) * 2,
             yaw.wrapping_add(delta as u16),

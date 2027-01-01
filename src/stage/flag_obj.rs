@@ -740,11 +740,11 @@ pub unsafe fn da_flag_obj_execute_state_if_swich_move(this: usize) {
 /// medium - the control flow, all offsets and all call targets are literal and
 /// the `0x802DD1EC(0, 1, byte)` call is the `__ashldi3`-style 64-bit shift the
 /// main.dol export at `0x802DD1EC` computes, so the mask is `1 << (+0x3EC & 63)`
-/// split into its high/low words. Two details are inferred: `0x800B2EE0(4)`
-/// returns the pad kind used to pick one of the four `+0x3ED..+0x3F0` bytes, and
-/// the source accumulator starts from an uninitialised `r7` (there is no `li`
-/// for it in the raw words); `0xFF` - the sentinel every branch in this body
-/// tests against - is used as the stand-in for the all-`0xFF` case.
+/// split into its high/low words. `0x800B2EE0(4)` is a random number below 4
+/// that picks one of the four `+0x3ED..+0x3F0` bytes. The source accumulator
+/// `r7` is never set here (there is no `li` for it in the raw words): when all
+/// four bytes are `0xFF` it still holds what `0x80161460` left in it, the high
+/// word of the old random state times the multiplier.
 /// `0x802DCD70`/`0x802DCDBC` are the `_savegpr`/`_restgpr` helpers and are not
 /// emitted; `this` is the incoming `r3` that Ghidra lost behind them.
 pub unsafe fn da_flag_obj_execute_state_rand_swich_move(this: usize) {
@@ -770,6 +770,9 @@ pub unsafe fn da_flag_obj_execute_state_rand_swich_move(this: usize) {
         flag_obj.set_unk_3dc(new_high);
         flag_obj.set_unk_3d8(new_low);
 
+        // `0x8016146C`: the `r7` that the random call leaves behind.
+        let random_state = platform::read_u32(0x8042_9F44);
+        let multiplier = platform::read_u32(0x8042_9448);
         let kind = abi_call1!(0x800B_2EE0, 4);
         let ext = [
             flag_obj.unk_3ed() as u32,
@@ -777,7 +780,7 @@ pub unsafe fn da_flag_obj_execute_state_rand_swich_move(this: usize) {
             flag_obj.unk_3ef() as u32,
             flag_obj.unk_3f0() as u32,
         ];
-        let mut channel = 0xFFu32;
+        let mut channel = ((u64::from(random_state) * u64::from(multiplier)) >> 32) as u32;
         for candidate in ext {
             if candidate != 0xFF {
                 channel = candidate;
@@ -793,10 +796,11 @@ pub unsafe fn da_flag_obj_execute_state_rand_swich_move(this: usize) {
             channel = by_kind;
         }
 
+        // `0x8067E284`/`0x8067E2AC`: the table pointer is loaded again after the random call.
         if flag_obj.unk_3e0() & 1 == 0 {
-            platform::call7(0x800E_41C0, table as u32, channel & 0xFF, 0, 1, 0, 0, 0);
+            platform::call7(0x800E_41C0, platform::read_u32(0x8042_A078), channel & 0xFF, 0, 1, 0, 0, 0);
         } else {
-            platform::call7(0x800E_41C0, table as u32, channel & 0xFF, 0, 0, 0, 0, 0);
+            platform::call7(0x800E_41C0, platform::read_u32(0x8042_A078), channel & 0xFF, 0, 0, 0, 0, 0);
         }
 
         if half_select == 0 {
