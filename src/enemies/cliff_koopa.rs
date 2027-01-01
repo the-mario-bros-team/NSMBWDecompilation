@@ -542,7 +542,8 @@ pub unsafe fn da_en_gake_noko_execute_state_move(this: usize) {
         (pair_ptr as usize + 4) as u32,
     );
     if hit == 0 {
-        let flipped = (side as u8) ^ 1;
+        // observed: the side byte is loaded again after the probe call.
+        let flipped = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
         let mode = crate::game::layouts::AgTblTable80b2d230::at(crate::platform::rel(TABLE_80B2D230)).item_0(flipped as usize);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());

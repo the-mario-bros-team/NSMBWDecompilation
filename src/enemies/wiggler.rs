@@ -1144,15 +1144,15 @@ pub unsafe fn da_en_hanachan_normal_vs_yoshi_hit_check(actor: usize, info: usize
     }
 
     if landed {
-        let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-        call1(platform::read_u32(vtable + vslot::D_EN_ARM_BOYO_SCALE) as usize, actor as u32);
+        // observed: the vtable is loaded again before each of the four calls.
+        call1(vmethod(actor, DActor::OFFSET_VPTR, vslot::D_EN_ARM_BOYO_SCALE), actor as u32);
         call2(
-            platform::read_u32(vtable + vslot::D_EN_FORWARD_SHARED_STUB_24C) as usize,
+            vmethod(actor, DActor::OFFSET_VPTR, vslot::D_EN_FORWARD_SHARED_STUB_24C),
             actor as u32,
             other as u32,
         );
         call2(
-            platform::read_u32(vtable + vslot::DA_EN_HANACHAN_FORWARD_TO_STATE_MGR) as usize,
+            vmethod(actor, DActor::OFFSET_VPTR, vslot::DA_EN_HANACHAN_FORWARD_TO_STATE_MGR),
             actor as u32,
             other as u32,
         );
@@ -1169,7 +1169,7 @@ pub unsafe fn da_en_hanachan_normal_vs_yoshi_hit_check(actor: usize, info: usize
         );
         if marked != 0 {
             call2(
-                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
+                vmethod(actor, DActor::OFFSET_VPTR, vslot::D_ACTOR_HAND_OFF_TO_MEMBER),
                 actor as u32,
                 rel(STATE_ANGRY_2) as u32,
             );
