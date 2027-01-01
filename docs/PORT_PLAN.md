@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 7,134 and 7,261
+  tables. The standard and four-player 1-1 profiles match 7,760 and 7,887
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ headers and tokens, matrix and vector math, ESP requests,
   heap registration, lookup, splitting and recycling,
@@ -1740,7 +1740,9 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   submission, vectors, IOS file/ioctl/ioctlv requests, IOS heap
   management, IPC profiling, ISFS, sound manager/playback/scene helpers,
   AI/AX/PPC/OS initialization, OS cache/context/alarm/font, OS interrupt
-  dispatch/masking and REL relocation, system clocks,
+  dispatch/masking, REL relocation, OS module linking, message queues,
+  memory protection, mutexes, reset/SRAM, OS ROM/RTC/STM, thread
+  scheduling, play-record/CRC32, EXI, SI and DBPrintf, system clocks,
   DVD files, queues, drive state and low-level commands, GX initialization,
   vertex descriptors, formats, command buffers, texture coordinates,
   pixel engine, dirty state, display copy, lighting, texture dimensions,

@@ -76,8 +76,12 @@ mod registers;
 mod request_tests;
 mod samples;
 mod sdk_ai_os;
+mod sdk_exi;
 mod sdk_os_core;
 mod sdk_os_irq;
+mod sdk_os_link;
+mod sdk_os_rtc;
+mod sdk_si;
 mod sdk_snd;
 mod service;
 mod speaker;
@@ -109,7 +113,8 @@ mod wud_events;
 /// service class lists, IPC replies, interrupts and IOS file operations,
 /// IOS ioctl/ioctlv requests, IOS heap allocation/freeing, IPC profiling and ISFS,
 /// sound manager/playback/scene helpers, AI/AX/PPC/OS init, OS cache/context/alarm/font,
-/// OS interrupt dispatch/masking and REL relocation,
+/// OS interrupt dispatch/masking and REL relocation, OS linking/queues/mutexes/reset/SRAM,
+/// OS ROM/RTC/STM/thread scheduling, EXI transfers/play-record and SI/DBPrintf,
 /// local features, discovery, controller settings and events,
 /// remote names, power modes, service records, connection callbacks, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
@@ -211,6 +216,10 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| sdk_ai_os::select(pc, words))
         .or_else(|| sdk_os_core::select(pc, words))
         .or_else(|| sdk_os_irq::select(pc, words))
+        .or_else(|| sdk_os_link::select(pc, words))
+        .or_else(|| sdk_os_rtc::select(pc, words))
+        .or_else(|| sdk_exi::select(pc, words))
+        .or_else(|| sdk_si::select(pc, words))
 }
 
 // CR0 contains LT, GT, EQ and a copy of XER's summary overflow bit.
