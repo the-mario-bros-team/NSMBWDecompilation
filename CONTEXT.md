@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: native OS mutex and owning thread records in `crates/hle-os/src/direct_sdk/{mutex.rs,mutex/native*}` and `crates/hle-os/{build.rs,upstream/ogws/os_mutex.c}` on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: OS alarm queues and deadlines in `crates/hle-os/src/direct_sdk/{alarms.rs,alarms/native*}` and `crates/hle-os/{build.rs,upstream/ogws/os_alarm.c}` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -155,6 +154,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   change the RAM mirror. HCI command and event handlers share native
   packet records and a command window. Guest copies, callbacks and
   other Bluetooth channels still depend on RAM.
+  Direct OS locks keep owners, recursive counts and links in native
+  records. Threads share the wait handle and held-lock queue across
+  acquisition, contention, retry and unlock. The scheduler and
+  priority changes still use the guest-visible fields.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -644,6 +647,18 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 mutexes.**
+  - Reused the [ogws OS mutex routines](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/OS/OSMutex.c#L9).
+    A thread can resume from sleep with a different owner or queue
+    tail. Reload the affected records and use the live linkage from
+    the registers. Keep notification order on partial overlaps.
+  - Tested 30 recorded blocks, nested and recursive locks, contention,
+    wake and retry, checkpoint changes and partial descriptors.
+    Checked 65,536 sequences under ASan and UBSan. All 95 focused
+    tests, 849 direct SDK checks per profile, 1,736 library and
+    186 frontend tests passed. All 14 replay comparisons matched
+    413 RAM/GX pairs, 3,440 player samples and every save tree.
+    Both strict 1-1 runs finished without using the interpreter.
 - **2027-01-01, Codex, E1 HCI packets and command credits.**
   - Reused Broadcom's [command builders](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/hcic/hcicmds.c#L1110),
     [event and credit handling](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/btu/btu_hcif.c#L217)

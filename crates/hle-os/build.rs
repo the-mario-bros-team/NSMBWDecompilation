@@ -2,6 +2,7 @@ fn main() {
     let sources = [
         "upstream/ogws/nand_fs.c",
         "upstream/ogws/wpad.c",
+        "upstream/ogws/os_mutex.c",
         "upstream/bte/gki_ppc.c",
         "upstream/bte/gki_buffer.c",
         "upstream/bte/gki_time.c",

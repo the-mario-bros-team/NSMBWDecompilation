@@ -3,9 +3,11 @@
 //! Each branch ends a block, including the calls into interrupt and thread
 //! code. The dispatcher owns retirement and the poll between blocks.
 
+mod native;
 use super::{compare, store, word, Native};
 use guest_cpu::{Cpu, XER_CA};
 use guest_mem::Mem;
+use native::Action;
 
 const OWNER: u32 = 0x08;
 const COUNT: u32 = 0x0c;
@@ -110,7 +112,9 @@ fn leave<const FIRST: usize>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 }
 
 fn check_owner<const INITIAL: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let owner = word(mem, cpu.gpr[28].wrapping_add(OWNER))?;
+    let owner = native::inspect(mem, cpu.gpr[28])
+        .map(|m| m.owner)
+        .or_else(|| word(mem, cpu.gpr[28].wrapping_add(OWNER)))?;
     if INITIAL {
         cpu.gpr[30] = cpu.gpr[3];
         cpu.gpr[31] = 0;
@@ -123,13 +127,23 @@ fn check_owner<const INITIAL: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32>
 fn acquire(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let mutex = cpu.gpr[28];
     let thread = cpu.gpr[30];
-    let count = word(mem, mutex.wrapping_add(COUNT))?.wrapping_add(1);
     let tail = thread.wrapping_add(MUTEX_TAIL);
     mem.ram(tail, 4)?;
-    store(mem, mutex.wrapping_add(OWNER), thread)?;
+    let (owner, count) =
+        if let Some((_, lock)) = native::change(mem, mutex, Action::Acquire(thread)) {
+            (lock.owner, lock.count)
+        } else {
+            (
+                thread,
+                word(mem, mutex.wrapping_add(COUNT))?.wrapping_add(1),
+            )
+        };
+    store(mem, mutex.wrapping_add(OWNER), owner)?;
     mem.write_u32(mutex.wrapping_add(COUNT), count).unwrap();
     // Either store can overlap the live tail through a RAM mirror.
-    let previous = mem.read_u32(tail).unwrap();
+    let previous = native::owned(mem, thread, |_| {})
+        .map(|t| t.tail)
+        .unwrap_or_else(|| mem.read_u32(tail).unwrap());
     cpu.gpr[0] = count;
     cpu.gpr[3] = previous;
     compare(cpu, (previous as i32).cmp(&0));
@@ -141,7 +155,9 @@ fn acquire(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 }
 
 fn first_mutex(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    store(mem, cpu.gpr[30].wrapping_add(MUTEX_HEAD), cpu.gpr[28])?;
+    let head =
+        native::owned(mem, cpu.gpr[30], |t| t.head = cpu.gpr[28]).map_or(cpu.gpr[28], |t| t.head);
+    store(mem, cpu.gpr[30].wrapping_add(MUTEX_HEAD), head)?;
     Some(0x801b_2ec8)
 }
 
@@ -151,12 +167,15 @@ fn append<const LINKED: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let tail = cpu.gpr[30].wrapping_add(MUTEX_TAIL);
     mem.ram(mutex.wrapping_add(NEXT), 8)?;
     mem.ram(tail, 4)?;
+    let (prev, next, last, link) = native::append::<LINKED>(mem, mutex, cpu.gpr[30], previous)
+        .map(|(lock, t, link)| (lock.prev, lock.next, t.tail, link))
+        .unwrap_or((previous, 0, mutex, mutex));
     if LINKED {
-        store(mem, previous.wrapping_add(NEXT), mutex)?;
+        store(mem, previous.wrapping_add(NEXT), link)?;
     }
-    mem.write_u32(mutex.wrapping_add(PREV), previous).unwrap();
-    mem.write_u32(mutex.wrapping_add(NEXT), 0).unwrap();
-    mem.write_u32(tail, mutex).unwrap();
+    mem.write_u32(mutex.wrapping_add(PREV), prev).unwrap();
+    mem.write_u32(mutex.wrapping_add(NEXT), next).unwrap();
+    mem.write_u32(tail, last).unwrap();
     cpu.gpr[0] = 0;
     Some(0x801b_2f14)
 }
@@ -173,8 +192,9 @@ fn check_recursive(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 
 fn recursive(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let addr = cpu.gpr[28].wrapping_add(COUNT);
-    let count = word(mem, addr)?;
-    let next = count.wrapping_add(1);
+    let (count, next) = native::change(mem, cpu.gpr[28], Action::Recurse)
+        .map(|(old, lock)| (old, lock.count))
+        .or_else(|| word(mem, addr).map(|n| (n, n.wrapping_add(1))))?;
     mem.write_u32(addr, next).unwrap();
     cpu.gpr[0] = next;
     cpu.gpr[3] = count;
@@ -188,7 +208,8 @@ fn contend(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let priority = thread.wrapping_add(PRIORITY);
     mem.ram(owner, 4)?;
     mem.ram(priority, 4)?;
-    store(mem, thread.wrapping_add(WAIT_MUTEX), mutex)?;
+    let waiting = native::owned(mem, thread, |t| t.waiting = mutex).map_or(mutex, |t| t.waiting);
+    store(mem, thread.wrapping_add(WAIT_MUTEX), waiting)?;
     cpu.gpr[3] = mem.read_u32(owner).unwrap();
     cpu.gpr[4] = mem.read_u32(priority).unwrap();
     call(cpu, 0x801b_4e50, 0x801b_2f04)
@@ -200,12 +221,17 @@ fn sleep(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn retry(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    store(mem, cpu.gpr[30].wrapping_add(WAIT_MUTEX), cpu.gpr[31])?;
+    let value = cpu.gpr[31];
+    let waiting =
+        native::owned(mem, cpu.gpr[30], |t| t.waiting = value).map_or(value, |t| t.waiting);
+    store(mem, cpu.gpr[30].wrapping_add(WAIT_MUTEX), waiting)?;
     Some(0x801b_2e94)
 }
 
 fn check_unlock(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let owner = word(mem, cpu.gpr[29].wrapping_add(OWNER))?;
+    let owner = native::inspect(mem, cpu.gpr[29])
+        .map(|m| m.owner)
+        .or_else(|| word(mem, cpu.gpr[29].wrapping_add(OWNER)))?;
     let thread = cpu.gpr[3];
     cpu.gpr[0] = owner;
     cpu.gpr[30] = thread;
@@ -219,7 +245,9 @@ fn check_unlock(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 
 fn decrement(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let addr = cpu.gpr[29].wrapping_add(COUNT);
-    let (count, carry) = word(mem, addr)?.overflowing_add(u32::MAX);
+    let (count, carry) = native::change(mem, cpu.gpr[29], Action::Unlock)
+        .map(|(old, lock)| (lock.count, old != 0))
+        .or_else(|| word(mem, addr).map(|n| n.overflowing_add(u32::MAX)))?;
     mem.write_u32(addr, count).unwrap();
     cpu.gpr[0] = count;
     cpu.xer = (cpu.xer & !XER_CA) | if carry { XER_CA } else { 0 };
@@ -227,32 +255,25 @@ fn decrement(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     Some(if count == 0 { 0x801b_2f88 } else { 0x801b_2fe4 })
 }
 
-struct MutexLinks {
-    next: u32,
-    prev: u32,
-}
-
 fn load_links(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let addr = cpu.gpr[29].wrapping_add(NEXT);
-    let [next, prev] = mem.ram(addr, 8)?.as_chunks::<4>().0 else {
-        return None;
-    };
-    let links = MutexLinks {
-        next: u32::from_be_bytes(*next),
-        prev: u32::from_be_bytes(*prev),
-    };
-    cpu.gpr[4] = links.next;
-    cpu.gpr[5] = links.prev;
-    compare(cpu, (links.next as i32).cmp(&0));
-    Some(if links.next == 0 {
-        0x801b_2f98
+    let mutex = cpu.gpr[29];
+    let (next, prev) = if let Some(lock) = native::inspect(mem, mutex) {
+        (lock.next, lock.prev)
     } else {
-        0x801b_2fa0
-    })
+        let addr = mutex.wrapping_add(NEXT);
+        mem.ram(addr, 8)?;
+        (word(mem, addr)?, word(mem, addr + 4)?)
+    };
+    cpu.gpr[4] = next;
+    cpu.gpr[5] = prev;
+    compare(cpu, (next as i32).cmp(&0));
+    Some(if next == 0 { 0x801b_2f98 } else { 0x801b_2fa0 })
 }
 
 fn unlink_tail(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    store(mem, cpu.gpr[3].wrapping_add(MUTEX_TAIL), cpu.gpr[5])?;
+    let tail =
+        native::owned(mem, cpu.gpr[3], |t| t.tail = cpu.gpr[5]).map_or(cpu.gpr[5], |t| t.tail);
+    store(mem, cpu.gpr[3].wrapping_add(MUTEX_TAIL), tail)?;
     Some(0x801b_2fa4)
 }
 
@@ -263,7 +284,9 @@ fn check_previous(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn unlink_head(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    store(mem, cpu.gpr[3].wrapping_add(MUTEX_HEAD), cpu.gpr[4])?;
+    let head =
+        native::owned(mem, cpu.gpr[3], |t| t.head = cpu.gpr[4]).map_or(cpu.gpr[4], |t| t.head);
+    store(mem, cpu.gpr[3].wrapping_add(MUTEX_HEAD), head)?;
     Some(0x801b_2fb8)
 }
 
@@ -277,10 +300,12 @@ fn release<const LINKED: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let priority = cpu.gpr[3].wrapping_add(PRIORITY);
     mem.ram(priority, 8)?;
     mem.ram(owner, 4)?;
+    let (cleared, link) = native::release::<LINKED>(mem, cpu.gpr[29], cpu.gpr[5], cpu.gpr[4])
+        .unwrap_or((0, cpu.gpr[4]));
     if LINKED {
-        store(mem, cpu.gpr[5].wrapping_add(NEXT), cpu.gpr[4])?;
+        store(mem, cpu.gpr[5].wrapping_add(NEXT), link)?;
     }
-    mem.write_u32(owner, 0).unwrap();
+    mem.write_u32(owner, cleared).unwrap();
     // Read both signed priorities only after unlinking and clearing owner.
     let priorities = ThreadPriorities {
         current: mem.read_u32(priority).unwrap() as i32,
