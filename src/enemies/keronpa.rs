@@ -1675,7 +1675,7 @@ pub unsafe fn return_data_80357bb4_80aa5fb0() -> u32 {
 /// The last link whose child predicate failed, or the recursion's result.
 ///
 /// # Side effects
-/// Up to six virtual predicate calls per level.
+/// Up to five virtual predicate calls per level.
 ///
 /// # Safety
 /// Every `+0x30` link must be a live object with a valid vtable.
@@ -1692,7 +1692,7 @@ pub unsafe fn keronpa_find_chain_node_with_passing_child_80aa60a0(node: usize) -
         if call1(predicate, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = ChainNode::at(current).child() as usize;
     }
     platform::in_frame(rel(0x80AA_60A0u32), || keronpa_find_chain_node_with_passing_child_80aa60a0(current))
 }

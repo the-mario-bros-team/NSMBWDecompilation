@@ -293,7 +293,7 @@ pub unsafe fn find_chain_node_8067c490(this: usize) -> usize {
         if vmethod0(child, 0xC) != 0 {
             return node;
         }
-        node = child;
+        node = DaFireBallBrosNode::at(node as usize).unk_30() as usize;
     }
 }
 

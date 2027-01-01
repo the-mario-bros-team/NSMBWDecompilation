@@ -267,7 +267,7 @@ pub unsafe fn model_set_8010fb50(object: usize) {
     platform::call1(0x8006_90E0, (object + 0x524) as u32);
 }
 
-/// Walks at most six `+0x30` child links and returns the first owner whose
+/// Walks at most five `+0x30` child links and returns the first owner whose
 /// child reports ready through vtable slot `0x0C`.
 ///
 /// # Original
@@ -280,17 +280,17 @@ pub unsafe fn model_set_8010fb50(object: usize) {
 ///
 /// # Returns
 /// The owner whose child's slot `0x0C` returned non-zero; recursion continues
-/// on the seventh child when all six checks miss.
+/// on the fifth child when all five checks miss.
 ///
 /// # Side effects
-/// Up to six indirect calls per level.
+/// Up to five indirect calls per level.
 ///
 /// # Safety
 /// Every `+0x30` link must be readable and every child must expose a vtable at
 /// `+0` with a callable slot `0x0C`.
 ///
 /// # Confidence
-/// low - the six-link walk and the recursion are literal, but the export prints
+/// low - the five-link walk and the recursion are literal, but the export prints
 /// the virtual calls with no argument list, so passing the child in `r3` is
 /// inferred from every other vtable call in this module.
 pub unsafe fn state_virtual_id_super_id_8010ff70(object: usize) -> usize {
@@ -302,7 +302,7 @@ pub unsafe fn state_virtual_id_super_id_8010ff70(object: usize) -> usize {
         if vcall0(child, 0xC) != 0 {
             return current;
         }
-        current = child;
+        current = DaEnEatCoinCurrent::at(current as usize).unk_30() as usize;
     }
     crate::platform::in_frame(0x8010_FF70, || state_virtual_id_super_id_8010ff70(current))
 }

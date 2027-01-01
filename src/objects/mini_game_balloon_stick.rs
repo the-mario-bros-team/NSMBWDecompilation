@@ -948,7 +948,7 @@ pub unsafe fn find_chain_node_806f8870(this: usize) -> usize {
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }
-        current = child;
+        current = DaMiniGameBalloonStickCurrent::at(current as usize).unk_30() as usize;
     }
     crate::platform::in_frame(crate::platform::rel(0x806F_8870u32), || find_chain_node_806f8870(current))
 }

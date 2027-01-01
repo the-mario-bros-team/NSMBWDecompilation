@@ -690,7 +690,7 @@ pub unsafe fn mechakoopa_find_node_before_matching_link_80ac45d0(node: usize) ->
         if call1(probe, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = ChainNode::at(current).child() as usize;
     }
 }
 

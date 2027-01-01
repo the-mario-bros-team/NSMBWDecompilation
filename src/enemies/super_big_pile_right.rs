@@ -459,7 +459,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_right_super_id(mut objec
         if call1(predicate, child as u32) != 0 {
             return object;
         }
-        object = child;
+        object = AgOwnerChainNode::at(object).owner() as usize;
     }
     platform::in_frame(crate::platform::rel(0x80B0_A210u32), || s_f_state_virtual_id_da_en_super_big_pile_right_super_id(object))
 }

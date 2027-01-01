@@ -789,7 +789,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_roulet_block_super_id(this: usize) -> u
         if call1(test, node as u32) != 0 {
             return current;
         }
-        current = node;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
     platform::in_frame(rel(0x80AF_8800u32), || s_f_state_virtual_id_da_en_roulet_block_super_id(current))
 }

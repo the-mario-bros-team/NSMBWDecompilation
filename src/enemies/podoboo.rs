@@ -202,7 +202,7 @@ pub unsafe fn da_en_bubble_initialize_state_die_fall(actor: usize) {
 ///
 /// # Returns
 /// The node whose immediate child returned non-zero, or the result of the
-/// sixth-descent recursion.
+/// recursion on the fifth child.
 ///
 /// # Side effects
 /// Five vtable slot `+0xC` dispatches per call level; the receiver is always the

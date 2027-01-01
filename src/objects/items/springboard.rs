@@ -1670,7 +1670,7 @@ pub unsafe fn find_parent_chain_stop_80a98050(node: usize) -> usize {
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = DaEnJumpdaiCurrent::at(current as usize).unk_30() as usize;
     }
     crate::platform::in_frame(crate::platform::rel(0x80A9_8050u32), || find_parent_chain_stop_80a98050(current))
 }

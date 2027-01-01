@@ -1139,7 +1139,7 @@ pub unsafe fn monty_mole_manhole_find_node_before_child_with_true_vfunc_0c_80ac0
         if call1(probe, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = ChainNode::at(current).child() as usize;
     }
 }
 

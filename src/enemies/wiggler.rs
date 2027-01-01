@@ -1504,7 +1504,7 @@ pub unsafe fn return_data_80357bf4_80a72f70() -> u32 {
 ///
 /// # Returns
 /// The highest probed object whose child passed the `+0xC` test, or the
-/// recursion's result after six zero answers.
+/// recursion's result after five zero answers.
 ///
 /// # Side effects
 /// One virtual call per probed level.
@@ -1524,7 +1524,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_hanachan_super_id(actor: usize) -> usiz
         if call1(platform::read_u32(vtable + 0x0C) as usize, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
         level += 1;
     }
     platform::in_frame(rel(0x80A7_3060u32), || s_f_state_virtual_id_da_en_hanachan_super_id(current))

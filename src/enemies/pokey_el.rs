@@ -1434,7 +1434,7 @@ pub unsafe fn get_w119_const_80afece0() -> u32 {
 }
 
 /// Walks down a chain of child links, testing each link's slot, and returns the first node whose
-/// test passes; the test is repeated on a deeper link when the first five do not pass.
+/// test passes; the walk repeats from the fifth link when the first five do not pass.
 ///
 /// # Original
 /// - Ghidra: `FUN_80afedd0` at `0x80AFEDD0` (224 bytes)

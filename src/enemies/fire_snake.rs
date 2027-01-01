@@ -1769,7 +1769,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_fire_snake_destruct(state: usize, mode:
 ///
 /// Each step reads the child at `+0x30`, calls vtable slot `+0x0C` on it, and
 /// stops when that predicate is non-zero. If five consecutive children fail,
-/// the search recurses on the next child.
+/// the search recurses on the fifth child.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a5afe0` at `0x80A5AFE0` (224 bytes)
@@ -1783,7 +1783,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_fire_snake_destruct(state: usize, mode:
 /// The last node whose child failed the predicate, or the recursive result.
 ///
 /// # Side effects
-/// Up to six virtual predicate calls per level.
+/// Up to five virtual predicate calls per level.
 ///
 /// # Safety
 /// Every reachable child and its vtable must be valid.
@@ -1798,7 +1798,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_fire_snake_super_id(node: usize) -> usi
         if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
 
     let child = AgOwnerChainNode::at(current as usize).owner() as usize;

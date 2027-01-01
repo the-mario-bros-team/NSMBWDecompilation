@@ -244,7 +244,7 @@ pub unsafe fn jimen_pakkun_find_chain_node_with_passing_child_80a91440(node: usi
         {
             return current;
         }
-        current = parent;
+        current = ChainNode::at(current).child() as usize;
     }
     platform::in_frame(rel(0x80A9_1440u32), || jimen_pakkun_find_chain_node_with_passing_child_80a91440(current))
 }

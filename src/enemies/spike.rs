@@ -1485,7 +1485,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_gabon_destruct(state: usize, mode: i32)
 /// The last node whose child failed the predicate, or the recursive result.
 ///
 /// # Side effects
-/// Up to six virtual predicate calls per level.
+/// Up to five virtual predicate calls per level.
 ///
 /// # Safety
 /// Every reachable child and its vtable must be valid.
@@ -1500,7 +1500,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_gabon_super_id(node: usize) -> usize {
         if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
 
     let child = AgOwnerChainNode::at(current as usize).owner() as usize;

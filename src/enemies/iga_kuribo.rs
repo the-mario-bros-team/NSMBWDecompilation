@@ -889,7 +889,7 @@ pub unsafe fn return_data_80357bb4_80a81aa0() -> u32 {
 /// call once the five inline levels are exhausted.
 ///
 /// # Side effects
-/// Calls the `+0x0C` slot of up to six objects.
+/// Calls the `+0x0C` slot of up to five objects per level.
 ///
 /// # Safety
 /// Every object on the chain must be live and expose a vtable at `+0x00`.
@@ -904,7 +904,7 @@ pub unsafe fn iga_kuribo_find_chain_node_before_vslot_0c_hit_80a81b90(this: usiz
         if invoke_slot(child, 0x0C) != 0 {
             return owner;
         }
-        owner = child;
+        owner = platform::read_u32(owner + 0x30) as usize;
         level += 1;
     }
     platform::in_frame(rel(0x80A8_1B90u32), || iga_kuribo_find_chain_node_before_vslot_0c_hit_80a81b90(owner))

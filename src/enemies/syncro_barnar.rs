@@ -200,11 +200,11 @@ pub unsafe fn s_f_state_virtual_id_da_en_syncro_barnar_super_id(mut object: usiz
         if call1(predicate, child as u32) != 0 {
             return object;
         }
-        object = child;
+        object = AgOwnerChainNode::at(object).owner() as usize;
     }
     // observed 0x80B0B6C4/0x80B0B6C8: after the five unrolled tests the tail
-    // recurses on the sixth `+0x30` link (`lwz r3,0x30(r31); bl self`).
-    platform::in_frame(crate::platform::rel(0x80B0_B610u32), || s_f_state_virtual_id_da_en_syncro_barnar_super_id(AgOwnerChainNode::at(object).owner() as usize))
+    // recurses on the fifth `+0x30` link (`lwz r3,0x30(r31); bl self`).
+    platform::in_frame(crate::platform::rel(0x80B0_B610u32), || s_f_state_virtual_id_da_en_syncro_barnar_super_id(object))
 }
 
 /// `:`-suffix name predicate of the `0x528` family.

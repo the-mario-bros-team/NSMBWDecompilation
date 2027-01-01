@@ -361,7 +361,7 @@ pub unsafe fn s_f_state_id_da_fire_ball_player_finalize_state(a: u32, b: u32) {
 ///
 /// # Returns
 /// The current node on the first non-zero vtable `+0xC` result, otherwise the
-/// recursion into the sixth child.
+/// recursion into the fifth child.
 ///
 /// # Side effects
 /// Up to five indirect vtable calls and one recursive call.
@@ -379,7 +379,7 @@ pub unsafe fn s_f_state_virtual_id_da_fire_ball_player_super_id(object: usize) -
         if vcall0(child, 0xC) != 0 {
             return current;
         }
-        current = child;
+        current = ActUnk8011b1b0Current::at(current as usize).unk_30() as usize;
     }
     s_f_state_virtual_id_da_fire_ball_player_super_id(current)
 }

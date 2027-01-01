@@ -1580,7 +1580,7 @@ pub unsafe fn koopa_troopa_find_chain_link_before_match_80ad2820(object: usize) 
         if call1(predicate, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = ChainNode::at(current).child() as usize;
     }
     platform::in_frame(rel(0x80AD_2820u32), || koopa_troopa_find_chain_link_before_match_80ad2820(current))
 }

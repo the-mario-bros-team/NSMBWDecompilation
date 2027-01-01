@@ -3845,11 +3845,11 @@ pub unsafe fn get_dat_80a8a680() -> usize {
 }
 
 /// Walks up to five `+0x30` owner links until one reports ready, then recurses
-/// once on the next link.
+/// once on the fifth link.
 ///
 /// Each step reads `owner = *(this + 0x30)`, calls virtual slot `+0x0C` on that
 /// owner, and returns the *previous* object when the call is non-zero. After
-/// five successful links the function recurses on the sixth owner instead of
+/// five zero answers the function recurses on the fifth owner instead of
 /// looping; the original nests five identical blocks. This is the same body as
 /// [`find_ready_owner`] in the coin block.
 ///
@@ -3880,7 +3880,7 @@ pub unsafe fn find_parent_chain_stop_80a8a770(actor: usize) -> usize {
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = DaEnItemCurrent::at(current as usize).unk_30() as usize;
     }
     crate::platform::in_frame(crate::platform::rel(0x80A8_A770u32), || find_parent_chain_stop_80a8a770(current))
 }

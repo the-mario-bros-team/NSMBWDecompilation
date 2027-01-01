@@ -940,7 +940,7 @@ pub unsafe fn get_state_80a4c8b0() -> u32 {
 ///
 /// Same algorithm as [`s_f_state_virtual_id_da_en_crasher_super_id`]: five unrolled steps, each invoking the
 /// `+0xC` slot of the owner found at `object + 0x30`, then a recursive call on
-/// the sixth owner.
+/// the fifth owner.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a4c9a0` at `0x80A4C9A0` (224 bytes)
@@ -974,7 +974,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_crow_super_id(object: usize) -> usize {
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
         step += 1;
     }
     platform::in_frame(crate::platform::rel(0x80A4_C9A0u32), || s_f_state_virtual_id_da_en_crow_super_id(current))

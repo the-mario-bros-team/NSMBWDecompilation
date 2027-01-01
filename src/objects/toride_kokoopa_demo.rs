@@ -175,7 +175,7 @@ pub unsafe fn return_data_803526b0_80744820() -> u32 {
 ///
 /// Each step asks the child's vtable slot `+0x0C` whether it is still in use;
 /// while the answer is 0 the walk continues to the next parent. After five
-/// steps the walk recurses on the next parent instead of continuing in-line.
+/// steps the walk recurses on the fifth parent instead of continuing in-line.
 ///
 /// # Original
 /// - Ghidra: `FUN_80744910` at `0x80744910` (224 bytes)
@@ -206,7 +206,7 @@ pub unsafe fn find_parent_chain_stop_80744910(mut object: usize) -> usize {
         if abi_call1!(method, probe) != 0 {
             return object;
         }
-        object = probe;
+        object = DaTorideKokoopaDemoObject::at(object).unk_30() as usize;
     }
     // observed 0x807449C4: the recursed pointer is the final `object` itself.
     crate::platform::in_frame(crate::platform::rel(0x8074_4910u32), || find_parent_chain_stop_80744910(object))

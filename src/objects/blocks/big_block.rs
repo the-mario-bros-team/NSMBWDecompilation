@@ -710,7 +710,7 @@ pub unsafe fn find_chain_node_80a16f50(node: usize) -> usize {
         if call1(probe, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = DaEnBigBlockCurrent::at(current as usize).unk_30() as usize;
     }
 }
 

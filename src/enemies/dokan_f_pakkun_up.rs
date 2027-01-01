@@ -219,7 +219,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_dokan_f_pakkun_up_super_id(object: usiz
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
         step += 1;
     }
     platform::in_frame(crate::platform::rel(0x80A4_FA30u32), || s_f_state_virtual_id_da_en_dokan_f_pakkun_up_super_id(current))

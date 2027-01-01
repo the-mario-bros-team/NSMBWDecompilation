@@ -903,7 +903,7 @@ pub unsafe fn find_parent_chain_stop_80b27090(object: usize) -> usize {
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = DaEnWhiteBlockCurrent::at(current as usize).unk_30() as usize;
         step += 1;
     }
     crate::platform::in_frame(crate::platform::rel(0x80B2_7090u32), || find_parent_chain_stop_80b27090(current))

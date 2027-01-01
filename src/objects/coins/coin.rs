@@ -1450,7 +1450,7 @@ pub unsafe fn state_init_or_teardown(state: usize, mode: i32) -> usize {
 }
 
 /// Walks up to five `+0x30` owner links until one reports ready, then recurses
-/// once on the next link.
+/// once on the fifth link.
 ///
 /// Each step reads `owner = *(this + 0x30)`, calls virtual slot `+0x0C` on that
 /// owner, and returns the *previous* object when the call is non-zero. After
@@ -1484,7 +1484,7 @@ pub unsafe fn find_ready_owner(actor: usize) -> usize {
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = DaEnCoinCurrent::at(current as usize).unk_30() as usize;
     }
     crate::platform::in_frame(crate::platform::rel(0x80A4_1F80u32), || find_ready_owner(current))
 }

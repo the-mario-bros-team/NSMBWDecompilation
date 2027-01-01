@@ -337,7 +337,7 @@ pub unsafe fn get_static_80b6e954_80ab7640() -> usize {
 }
 
 /// Walks the chain of parent links up to five steps, returning the last node whose child fails the
-/// predicate test; if the walk runs past the fifth link it recurses from the next link.
+/// predicate test; if the walk runs past the fifth link it recurses from that fifth link.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab7730` at `0x80AB7730` (224 bytes)
@@ -369,7 +369,7 @@ pub unsafe fn large_barnar_find_node_before_matching_link_80ab7730(this: usize) 
         if call1(test, child as u32) != 0 {
             return node;
         }
-        node = child;
+        node = ChainNode::at(node).child() as usize;
     }
     // observed 0x80AB77E4/0x80AB77E8: the recursive call is entered with
     // `lwz r3,0x30(r31)` with r31 = the fourth link: the fifth link.

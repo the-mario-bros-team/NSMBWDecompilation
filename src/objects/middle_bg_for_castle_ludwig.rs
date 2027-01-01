@@ -107,7 +107,7 @@ pub unsafe fn find_chain_node_806f6040(this: usize) -> usize {
         if vmethod0(next, 0x0C) != 0 {
             return current;
         }
-        current = next;
+        current = DaMiddleBGForCastleLudwigCurrent::at(current as usize).unk_30() as usize;
         step += 1;
     }
     crate::platform::in_frame(crate::platform::rel(0x806F_6040u32), || find_chain_node_806f6040(current))

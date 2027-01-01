@@ -107,7 +107,7 @@ pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_destruct(state: usize, fre
 ///
 /// Each level tests `child = *(node + 0x30)` through the child's vtable slot
 /// `+0xC`; the non-zero result stops the walk and returns the *parent* node. If
-/// all five links test zero, the function recurses on the sixth link.
+/// all five links test zero, the function recurses on the fifth link.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074b390` at `0x8074B390` (224 bytes)
@@ -119,7 +119,7 @@ pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_destruct(state: usize, fre
 ///
 /// # Returns
 /// The last node whose child failed the vtable test, or the recursive result
-/// of the sixth link.
+/// of the fifth link.
 ///
 /// # Side effects
 /// Up to five virtual calls and one tail-recursive call.
@@ -140,10 +140,10 @@ pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_super_id(object: usize) ->
         if vmethod0(child, 0xC) != 0 {
             return node;
         }
-        node = child;
+        node = ptr_at(node + 0x30);
     }
 
-    platform::in_frame(crate::platform::rel(0x8074_B390u32), || s_f_state_virtual_id_da_waki_koopa_fire_super_id(ptr_at(node + 0x30)))
+    platform::in_frame(crate::platform::rel(0x8074_B390u32), || s_f_state_virtual_id_da_waki_koopa_fire_super_id(node))
 }
 
 /// Compares a class name after the last colon of both strings.

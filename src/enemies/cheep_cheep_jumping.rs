@@ -1063,7 +1063,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_jump_puku_super_id(node: usize) -> usiz
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
     platform::in_frame(crate::platform::rel(0x80A9_A600u32), || s_f_state_virtual_id_da_en_jump_puku_super_id(current))
 }

@@ -564,7 +564,7 @@ pub unsafe fn find_chain_node_806e9c10(this: usize) -> usize {
         if vmethod0(next, 0x0C) != 0 {
             return current;
         }
-        current = next;
+        current = DaLightBlockCurrent::at(current as usize).unk_30() as usize;
         step += 1;
     }
     crate::platform::in_frame(crate::platform::rel(0x806E_9C10u32), || find_chain_node_806e9c10(current))

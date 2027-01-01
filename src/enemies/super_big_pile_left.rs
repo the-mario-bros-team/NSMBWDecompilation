@@ -395,7 +395,7 @@ pub unsafe fn return_data_80353be4_80b092c0() -> usize {
 ///
 /// Same shape as [`s_f_state_virtual_id_da_en_barnar_super_id`]: each candidate calls its vtable slot `+0x0C`
 /// with itself; a non-zero answer returns the *previous* object, and after five
-/// zero answers the walk recurses on the last link's `+0x30`.
+/// zero answers the walk recurses on the fifth link.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b093b0` at `0x80B093B0` (224 bytes)
@@ -426,7 +426,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_left_super_id(mut object
         if call1(predicate, child as u32) != 0 {
             return object;
         }
-        object = child;
+        object = AgOwnerChainNode::at(object).owner() as usize;
     }
     platform::in_frame(crate::platform::rel(0x80B0_93B0u32), || s_f_state_virtual_id_da_en_super_big_pile_left_super_id(object))
 }

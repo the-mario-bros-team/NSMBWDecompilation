@@ -1225,7 +1225,7 @@ pub unsafe fn icicle_big_find_chain_node_before_vslot_0c_hit_80a13750(node: usiz
         if call1(probe, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = ChainNode::at(current).child() as usize;
     }
 }
 

@@ -123,7 +123,7 @@ pub unsafe fn get_state_80a51a90() -> u32 {
 /// Walks the `+0x30` owner chain of the third descriptor skeleton.
 ///
 /// Five unrolled steps, each invoking the `+0xC` slot of the owner found at
-/// `object + 0x30`, then a recursive call on the sixth owner. Same algorithm as
+/// `object + 0x30`, then a recursive call on the fifth owner. Same algorithm as
 /// [`s_f_state_virtual_id_da_en_dokan_pakkun_down_super_id`].
 ///
 /// # Original
@@ -157,7 +157,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_dokan_pakkun_right_super_id(object: usi
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
         step += 1;
     }
     platform::in_frame(crate::platform::rel(0x80A5_1B80u32), || s_f_state_virtual_id_da_en_dokan_pakkun_right_super_id(current))

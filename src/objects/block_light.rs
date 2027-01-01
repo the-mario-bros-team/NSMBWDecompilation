@@ -97,7 +97,7 @@ pub unsafe fn find_chain_node_806535e0(object: usize) -> usize {
         if vmethod0(child, 0xC) != 0 {
             return current;
         }
-        current = child;
+        current = ptr_at(current + 0x30);
     }
     crate::platform::in_frame(crate::platform::rel(0x8065_35E0u32), || find_chain_node_806535e0(current))
 }

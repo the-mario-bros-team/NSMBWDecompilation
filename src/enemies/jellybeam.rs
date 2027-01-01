@@ -1302,7 +1302,7 @@ pub unsafe fn return_data_80357bf4_80a8e8e0() -> u32 {
 ///
 /// Each test asks the *parent* (`node + 0x30`) through its vtable slot `+0xC`
 /// and returns the current node when the answer is non-zero. After five
-/// failed tests the function recurses on the next parent.
+/// failed tests the function recurses on the fifth parent.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8e9d0` at `0x80A8E9D0` (224 bytes)
@@ -1334,7 +1334,7 @@ pub unsafe fn jellybeam_find_chain_node_with_passing_child_80a8e9d0(node: usize)
         {
             return current;
         }
-        current = parent;
+        current = ChainNode::at(current).child() as usize;
     }
     platform::in_frame(rel(0x80A8_E9D0u32), || jellybeam_find_chain_node_with_passing_child_80a8e9d0(current))
 }

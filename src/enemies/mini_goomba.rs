@@ -701,7 +701,7 @@ pub unsafe fn mini_goomba_find_before_matching_link_80a0f020(mut object: usize) 
         if call1(predicate, child as u32) != 0 {
             return object;
         }
-        object = child;
+        object = platform::read_u32(object + 0x30) as usize;
     }
     platform::in_frame(rel(0x80A0_F020u32), || mini_goomba_find_before_matching_link_80a0f020(object))
 }

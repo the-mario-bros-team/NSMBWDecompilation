@@ -946,7 +946,7 @@ pub unsafe fn lakitu_body_find_node_before_matching_link_80a95b60(node: usize) -
         if call1(vmethod(owner, 0, 0xC), owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = ChainNode::at(current).child() as usize;
     }
     platform::in_frame(rel(0x80A9_5B60u32), || lakitu_body_find_node_before_matching_link_80a95b60(current))
 }

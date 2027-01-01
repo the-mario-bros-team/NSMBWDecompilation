@@ -1225,9 +1225,9 @@ pub unsafe fn s_f_state_virtual_id_da_en_himan_bros_super_id(object: usize) -> u
         }
         if level == 4 {
             // observed: the recursive call receives the fifth child itself.
-            return platform::in_frame(rel(0x80A7_6250u32), || s_f_state_virtual_id_da_en_himan_bros_super_id(child));
+            return platform::in_frame(rel(0x80A7_6250u32), || s_f_state_virtual_id_da_en_himan_bros_super_id(AgOwnerChainNode::at(current as usize).owner() as usize));
         }
-        current = child;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
         level += 1;
     }
     current

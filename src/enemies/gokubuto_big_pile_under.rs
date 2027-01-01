@@ -631,7 +631,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_gokubuto_big_pile_under_super_id(actor:
         if call1(filter, child as u32) != 0 {
             return node;
         }
-        node = child;
+        node = AgOwnerChainNode::at(node as usize).owner() as usize;
     }
 }
 

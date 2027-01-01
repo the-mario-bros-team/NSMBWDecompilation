@@ -477,10 +477,10 @@ pub unsafe fn find_chain_node_bounded_80691250(actor: usize) -> usize {
         if vmethod0(child, 0xC) != 0 {
             return current;
         }
-        current = child;
+        current = DaHandLightCurrent::at(current as usize).unk_30() as usize;
     }
-    // observed 0x80691304: `lwz r3,0x30(r31)` where `r31` is the node probed
-    // last, i.e. the loop's final `current` (not its child).
+    // observed 0x80691304: `lwz r3,0x30(r31)` where `r31` is the parent
+    // of the child probed last: the fifth child, the loop's final `current`.
     crate::platform::in_frame(crate::platform::rel(0x8069_1250u32), || find_chain_node_bounded_80691250(current))
 }
 

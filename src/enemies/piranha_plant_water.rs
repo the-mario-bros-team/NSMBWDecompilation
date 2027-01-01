@@ -543,7 +543,7 @@ pub unsafe fn piranha_plant_water_find_chain_node_80b24960(object: usize) -> usi
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = ChainNode::at(current).child() as usize;
         step += 1;
     }
     platform::in_frame(rel(0x80B2_4960u32), || piranha_plant_water_find_chain_node_80b24960(current))

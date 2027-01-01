@@ -1005,7 +1005,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_basa_super_id(mut object: usize) -> usi
         if call1(predicate, child as u32) != 0 {
             return object;
         }
-        object = child;
+        object = SwoopObject::at(object).unk_30() as usize;
     }
     platform::in_frame(rel(0x80A0_D150u32), || s_f_state_virtual_id_da_en_basa_super_id(object))
 }

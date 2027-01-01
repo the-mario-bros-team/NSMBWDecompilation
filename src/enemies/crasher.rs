@@ -1253,7 +1253,7 @@ pub unsafe fn get_state_80a4a440() -> u32 {
 ///
 /// Each step reads the owner at `object + 0x30` and invokes the owner's `+0xC`
 /// vtable slot. A non-zero answer returns the *current* object; five zero
-/// answers fall through to a recursive call on the sixth owner, so the walk is
+/// answers fall through to a recursive call on the fifth owner, so the walk is
 /// unbounded with a five-link inlining step.
 ///
 /// # Original
@@ -1288,7 +1288,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_crasher_super_id(object: usize) -> usiz
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
         step += 1;
     }
     platform::in_frame(crate::platform::rel(0x80A4_A530u32), || s_f_state_virtual_id_da_en_crasher_super_id(current))

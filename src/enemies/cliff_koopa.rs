@@ -803,7 +803,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_gake_noko_destruct(state: usize, mode: 
 ///
 /// Every step reads the child at `+0x30`, calls vtable slot `+0x0C` on it,
 /// and stops when that predicate becomes non-zero. If five consecutive
-/// children fail, the search recurses on the next child. This is the same
+/// children fail, the search recurses on the fifth child. This is the same
 /// walker as [`s_f_state_virtual_id_da_en_fire_snake_super_id`], duplicated here for the `gesso` class.
 ///
 /// # Original
@@ -818,7 +818,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_gake_noko_destruct(state: usize, mode: 
 /// The last node whose child failed the predicate, or the recursive result.
 ///
 /// # Side effects
-/// Up to six virtual predicate calls per level.
+/// Up to five virtual predicate calls per level.
 ///
 /// # Safety
 /// Every reachable child and its vtable must be valid.
@@ -834,7 +834,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_gake_noko_super_id(node: usize) -> usiz
         if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
 
     let child = AgOwnerChainNode::at(current as usize).owner() as usize;

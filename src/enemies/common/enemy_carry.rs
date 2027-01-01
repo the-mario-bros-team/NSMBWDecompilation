@@ -190,8 +190,9 @@ pub unsafe fn s_f_state_virtual_id_d_enemy_carry_destruct(this: usize, size: i32
 /// - Ghidra: `FUN_8009f3f0` at `0x8009F3F0` (224 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8009f3f0_FUN_8009f3f0.c`
 /// - observed: five copies of
-///   `iVar1 = (**(code **)(**(int **)(param_1 + 0x30) + 0xc))();` each followed
-///   by `param_1 = *(int *)(param_1 + 0x30);` when the result is zero, then
+///   `iVar1 = (**(code **)(**(int **)(param_1 + 0x30) + 0xc))();`, the first
+///   four followed by `param_1 = *(int *)(param_1 + 0x30);` when the result is
+///   zero; after the fifth, the fifth link itself is passed on:
 ///   `param_1 = FUN_8009f3f0(*(undefined4 *)(param_1 + 0x30));`
 ///
 /// # Arguments
@@ -218,9 +219,9 @@ pub unsafe fn s_f_state_virtual_id_d_enemy_carry_super_id(this: usize) -> usize 
         if platform::call1(read_u32(vtable + 0x0C) as usize, parent as u32) != 0 {
             return node;
         }
-        node = parent;
+        node = read_u32(node + 0x30) as usize;
     }
-    platform::in_frame(0x8009_F3F0u32, || s_f_state_virtual_id_d_enemy_carry_super_id(read_u32(node + 0x30) as usize))
+    platform::in_frame(0x8009_F3F0u32, || s_f_state_virtual_id_d_enemy_carry_super_id(node))
 }
 
 // ---------------------------------------------------------------------------

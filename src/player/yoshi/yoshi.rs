@@ -3882,7 +3882,7 @@ pub unsafe fn da_yoshi_set_tongue_hit_effect(this: usize, param_2: u32) {
 ///
 /// The original is five unrolled levels. Every exit returns the object that was
 /// current *before* the matching child was tested; after five failed levels it
-/// tail-calls itself with the sixth child.
+/// tail-calls itself with the fifth child.
 ///
 /// # Original
 /// - Ghidra: `FUN_80154550` at `0x80154550` (224 bytes)
@@ -3918,13 +3918,13 @@ pub unsafe fn s_f_state_virtual_id_da_yoshi_super_id(this: usize) -> usize {
         if call1(entry, child as u32) != 0 {
             return current;
         }
-        current = child;
+        current = SFStateVirtualID::at(current as usize).unk_30() as usize;
         level += 1;
     }
 
-    // observed: after the fifth failure the recursion starts at the sixth
-    // child (`*(current + 0x30)`).
-    s_f_state_virtual_id_da_yoshi_super_id(SFStateVirtualID::at(current as usize).unk_30() as usize)
+    // observed: after the fifth failure the recursion starts at the fifth
+    // child, which the loop left in `current`.
+    s_f_state_virtual_id_da_yoshi_super_id(current)
 }
 
 /// Compares the last `':'`-separated component of an object's name with a

@@ -732,9 +732,9 @@ pub unsafe fn s_f_state_virtual_id_da_en_gokubuto_big_pile_upper_super_id(object
         }
         step += 1;
         if step == 5 {
-            return platform::in_frame(crate::platform::rel(0x80A6_B860u32), || s_f_state_virtual_id_da_en_gokubuto_big_pile_upper_super_id(owner));
+            return platform::in_frame(crate::platform::rel(0x80A6_B860u32), || s_f_state_virtual_id_da_en_gokubuto_big_pile_upper_super_id(AgOwnerChainNode::at(current as usize).owner() as usize));
         }
-        current = owner;
+        current = AgOwnerChainNode::at(current as usize).owner() as usize;
     }
     current
 }

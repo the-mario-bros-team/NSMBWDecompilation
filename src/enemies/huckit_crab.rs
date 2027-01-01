@@ -553,7 +553,7 @@ pub unsafe fn huckit_crab_find_chain_node_before_vslot_0c_hit_80a9d790(node: usi
         if invoke_slot(owner, 0xC) != 0 {
             return current;
         }
-        current = owner;
+        current = ChainNode::at(current).child() as usize;
     }
     platform::in_frame(rel(0x80A9_D790u32), || huckit_crab_find_chain_node_before_vslot_0c_hit_80a9d790(current))
 }

@@ -1162,7 +1162,7 @@ pub unsafe fn get_w128_dat_80a83af0() -> u32 {
 }
 
 /// Walks the owner chain of a state object through the owner link five times, asking each owner's
-/// predicate slot, and recurses on the sixth owner when no predicate stops the walk.
+/// predicate slot, and recurses on the fifth owner when no predicate stops the walk.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83be0` at `0x80A83BE0` (224 bytes)
@@ -1193,7 +1193,7 @@ pub unsafe fn iga_puku_find_chain_node_before_vslot_0c_hit_80a83be0(object: usiz
         if call1(vmethod(owner, 0, 0xC), owner as u32) != 0 {
             return current;
         }
-        current = owner;
+        current = ChainNode::at(current).child() as usize;
         step += 1;
     }
     platform::in_frame(rel(0x80A8_3BE0u32), || iga_puku_find_chain_node_before_vslot_0c_hit_80a83be0(current))
