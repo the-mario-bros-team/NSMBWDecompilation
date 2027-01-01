@@ -1,6 +1,6 @@
 //! NAND initialization, title directory, type queries and completion.
 use super::*;
-const HOME: u32 = 0x8039_5de0;
+pub(super) const HOME: u32 = 0x8039_5de0;
 
 pub(super) fn initialized(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let status = word(m, c.gpr[13].wrapping_sub(STATUS))?;

@@ -207,3 +207,54 @@ FsLayout ogws_fs_layout(void) {
     };
     return layout;
 }
+
+// Project each field separately. A resumed request may only have access to
+// the current field, and guest addresses must never become C pointers.
+typedef struct {
+    u32 fd, originalFd, original, temporary, access, stage, mark;
+} SafeFile;
+
+SafeFile ogws_safe_file(u32 base) {
+    const SafeFile file = {
+        base + offsetof(NANDFileInfo, fd), base + offsetof(NANDFileInfo, tempFd),
+        base + offsetof(NANDFileInfo, openPath), base + offsetof(NANDFileInfo, tempPath),
+        base + offsetof(NANDFileInfo, access), base + offsetof(NANDFileInfo, stage),
+        base + offsetof(NANDFileInfo, mark)
+    };
+    return file;
+}
+
+// include/revolution/NAND/nand.h, lines 10-11, 137-138 and 147-157.
+// Wii wchar_t is always 16 bits, including on hosts with 32-bit wchar_t.
+#define NAND_BANNER_TITLE_MAX 32
+#define NAND_BANNER_ICON_MAX_FRAME 8
+#define NAND_BANNER_TEXTURE_SIZE 0x6000
+#define NAND_BANNER_ICON_SIZE 0x1200
+
+typedef struct NANDBanner {
+    u32 magic;                                  // at 0x0
+    u32 flags;                                  // at 0x4
+    u16 iconSpeed;                              // at 0x8
+    u8 reserved[0x20 - 0xA];                    // at 0xA
+    u16     title[NAND_BANNER_TITLE_MAX];       // at 0x20
+    u16     subtitle[NAND_BANNER_TITLE_MAX];    // at 0x60
+    u8 bannerTexture[NAND_BANNER_TEXTURE_SIZE]; // at 0xA0
+    u8 iconTexture[NAND_BANNER_ICON_SIZE]
+                  [NAND_BANNER_ICON_MAX_FRAME]; // at 0x60A0
+} NANDBanner;
+
+// NANDCore.c, NANDInitBanner. Use the big-endian value of 'WIBN' on all
+// hosts. Send the clearing and title copies through the existing RAM API.
+#define NAND_BANNER_MAGIC 0x5749424eu
+typedef struct {
+    u32 size, magic, flags, title, subtitle, count;
+} Banner;
+
+Banner ogws_banner(u32 flags) {
+    const Banner result = {
+        sizeof(NANDBanner), NAND_BANNER_MAGIC, flags,
+        offsetof(NANDBanner, title), offsetof(NANDBanner, subtitle),
+        NAND_BANNER_TITLE_MAX
+    };
+    return result;
+}

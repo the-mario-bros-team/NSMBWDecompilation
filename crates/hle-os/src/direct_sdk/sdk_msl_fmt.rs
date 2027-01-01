@@ -1,6 +1,7 @@
 //! Checked E1 MSL formatting, string and console I/O blocks
 //! (`__pformatter`, `__FileWrite`, `__StringWrite`, `vprintf`, `snprintf`,
-//! `sprintf`, `strcpy`, `strncpy`, `strcmp`, `strncmp`, `strchr`, `fwide`,
+//! `sprintf`, `strcpy`, `strncpy`, `strcat`, `strcmp`, `strncmp`, `strchr`,
+//! `wcsncpy`, `wcscmp`, `fwide`,
 //! `__write_console`).
 
 use super::wpad::call;
@@ -138,6 +139,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x802e_19b0, 8) => (0x226f_9fae_83a1_ca69, string::strcpy_word_loop::<true>),
         (0x802e_19b4, 7) => (0x0572_25ad_5c21_12df, string::strcpy_word_loop::<false>),
         (0x802e_19d0, 5) => (0x9b24_3a82_bcd5_4e72, string::strcpy_tail_first),
+        (0x802e_19d4, 4) => (0x33d4_43b1_0dd3_fcff, string::strcpy_tail),
         (0x802e_19e4, 4) => (
             0xeba2_2196_896f_cf2d,
             string::copy_byte_loop::<7, 0x802e_19e4>,
@@ -151,6 +153,13 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x802e_1a20, 3) => (0xdc83_1211_8805_b950, string::strncpy_zero_step),
         (0x802e_1a24, 2) => (0xffb1_fddd_b883_1291, string::dec_loop::<5, 0x802e_1a20>),
         (0x802e_1a30, 2) => (0xffb1_d9dd_b882_d565, string::dec_loop::<5, 0x802e_1a08>),
+        (0x802e_1a3c, 5) => (0x2fc5_8efd_a87e_43e5, string::strcat_scan::<true>),
+        (0x802e_1a44, 3) => (0xe3a2_4b2d_e420_9774, string::strcat_scan::<false>),
+        (0x802e_1a50, 5) => (0xbbf0_35b7_a4fc_65b2, string::strcat_append),
+        (0x802e_1a54, 4) => (
+            0x007f_6021_edf2_5273,
+            string::copy_byte_loop::<5, 0x802e_1a54>,
+        ),
         (0x802e_1ab4, 4) => (0x7eb5_6117_9c83_7c7c, string::strcmp_byte_at),
         (0x802e_1ac4, 2) => (0x8259_8c53_41aa_9915, string::ret_r0),
         (0x802e_1acc, 4) => (0x76ac_5aed_024d_635d, string::strcmp_align),
@@ -182,6 +191,18 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x802e_1c24, 3) => (0x1a87_65b7_ed8a_ab16, string::strchr_step),
         (0x802e_1c30, 2) => (0xe0b5_2f1e_6a21_050a, string::strchr_nul_ret),
         (0x802e_1c38, 2) => (0x70c5_385f_517c_34d3, li_r3_zero_blr),
+        // wcsncpy and wcscmp use Wii 16-bit code units.
+        (0x802e_4454, 4) => (0x9ae5_8ca5_8ffc_6230, string::wide_setup),
+        (0x802e_4464, 4) => (0xd9b8_22ac_eb47_420d, string::wide_copy),
+        (0x802e_4474, 2) => (0xb271_6591_9182_ed8d, string::wide_zero),
+        (0x802e_447c, 3) => (0x330f_da4a_dfa8_5169, string::wide_pad),
+        (0x802e_4480, 2) => (0xffb1_fddd_b883_1291, string::dec_loop::<5, 0x802e_447c>),
+        (0x802e_448c, 2) => (0xffb1_d9dd_b882_d565, string::dec_loop::<5, 0x802e_4464>),
+        (0x802e_4498, 3) => (0x3d4e_1d6e_df41_0240, string::wide_compare),
+        (0x802e_44a4, 2) => (0xb0a3_34a9_23b2_6ae2, result::<false, 0x802e_44b4>),
+        (0x802e_44ac, 2) => (0x70c5_385f_517c_34d3, li_r3_zero_blr),
+        (0x802e_44b4, 4) => (0xa1f8_acb8_6df5_bbbf, string::wide_pair),
+        (0x802e_44c4, 2) => (0x6898_495e_7967_fa4f, string::wide_diff),
         // fwide and __write_console (0x802e_44f8..0x802e_463c)
         (0x802e_44f8, 2) => (0xd773_08b6_4e46_f9c3, result::<true, 0x802e_450c>),
         (0x802e_4500, 3) => (0x9246_43ae_862e_05f0, console::fwide_kind),

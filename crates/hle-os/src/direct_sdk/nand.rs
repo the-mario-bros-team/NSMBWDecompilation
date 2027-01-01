@@ -7,12 +7,14 @@ use super::{branch, byte, compare, pop, push, put, result, store, word, Cpu, Mem
 mod errors;
 mod file;
 mod path;
+mod paths;
 mod permissions;
 mod safe;
 mod service;
 mod sync;
 #[cfg(test)]
 mod tests;
+mod transaction;
 
 const INITIALIZED: u32 = 0x801d_a550;
 const ERROR: u32 = 0x801d_a570;
@@ -210,6 +212,16 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x801d_ae70, 6) => (0xc99c_03e5_458d_5607, service::get_type),
         (0x801d_ae90, 4) => (0x31d5_a877_030f_65cc, service::submit),
         (0x801d_aea4, 4) => (0xa871_f178_9ae4_82fa, finish::<16>),
+        (0x801d_9a48..=0x801d_9ce0 | 0x801d_9e0c..=0x801d_9ec4, _) => {
+            return transaction::select(pc, words)
+        }
+        (
+            0x801d_8e20..=0x801d_901c
+            | 0x801d_a2d0..=0x801d_a350
+            | 0x801d_aaf0..=0x801d_ab34
+            | 0x801d_afa0..=0x801d_b05c,
+            _,
+        ) => return paths::select(pc, words),
         _ => return sync::select(pc, words),
     };
     (super::fingerprint(words) == expected).then_some(run)

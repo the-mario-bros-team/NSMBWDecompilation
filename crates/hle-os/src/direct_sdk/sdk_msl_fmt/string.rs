@@ -1,6 +1,6 @@
-//! Checked E1 MSL `strcpy`, `strncpy`, `strcmp`, `strncmp` and `strchr`
-//! blocks (`0x802e_1938..0x802e_1c3c`).
+//! Checked E1 MSL byte strings and 16-bit `wcscmp` and `wcsncpy` steps.
 
+use super::super::transport::half;
 use super::{branch, byte, put, word, Cpu, Mem};
 use guest_cpu::XER_CA;
 
@@ -60,12 +60,19 @@ pub(super) fn strcpy_word_loop<const PRE_SUB: bool>(c: &mut Cpu, m: &mut Mem) ->
 
 pub(super) fn strcpy_tail_first(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let dst = c.gpr[7].wrapping_add(4);
+    strcpy_byte(c, m, dst, 20)
+}
+
+pub(super) fn strcpy_tail(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    strcpy_byte(c, m, c.gpr[7], 16)
+}
+
+fn strcpy_byte(c: &mut Cpu, m: &mut Mem, dst: u32, next: u32) -> Option<u32> {
     let b = byte(m, c.gpr[4])?;
-    m.ram(dst, 1)?;
-    m.write_u8(dst, b as u8).unwrap();
+    put(m, dst, b)?;
     c.gpr[7] = dst;
     c.gpr[0] = b;
-    branch(c, (b as i32).cmp(&0), b == 0, c.lr & !3, 20)
+    branch(c, (b as i32).cmp(&0), b == 0, c.lr & !3, next)
 }
 
 pub(super) fn copy_byte_loop<const DST_REG: usize, const TARGET: u32>(
@@ -74,13 +81,47 @@ pub(super) fn copy_byte_loop<const DST_REG: usize, const TARGET: u32>(
 ) -> Option<u32> {
     let src = c.gpr[4].wrapping_add(1);
     let dst = c.gpr[DST_REG].wrapping_add(1);
+    copy_byte::<DST_REG, TARGET>(c, m, src, dst, 16)
+}
+
+fn copy_byte<const DST_REG: usize, const TARGET: u32>(
+    c: &mut Cpu,
+    m: &mut Mem,
+    src: u32,
+    dst: u32,
+    next: u32,
+) -> Option<u32> {
     let b = byte(m, src)?;
-    m.ram(dst, 1)?;
-    m.write_u8(dst, b as u8).unwrap();
+    put(m, dst, b)?;
     c.gpr[4] = src;
     c.gpr[DST_REG] = dst;
     c.gpr[0] = b;
-    branch(c, (b as i32).cmp(&0), b != 0, TARGET, 16)
+    branch(c, (b as i32).cmp(&0), b != 0, TARGET, next)
+}
+
+pub(super) fn strcat_scan<const FIRST: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let dst = if FIRST {
+        c.gpr[3]
+    } else {
+        c.gpr[5].wrapping_add(1)
+    };
+    let b = byte(m, dst)?;
+    if FIRST {
+        c.gpr[4] = c.gpr[4].wrapping_sub(1);
+    }
+    c.gpr[0] = b;
+    c.gpr[5] = dst;
+    branch(
+        c,
+        b.cmp(&0),
+        b != 0,
+        0x802e_1a44,
+        if FIRST { 20 } else { 12 },
+    )
+}
+
+pub(super) fn strcat_append(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    copy_byte::<5, 0x802e_1a54>(c, m, c.gpr[4].wrapping_add(1), c.gpr[5], 20)
 }
 
 pub(super) fn strncpy_setup(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
@@ -253,4 +294,63 @@ pub(super) fn strchr_step(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 pub(super) fn strchr_nul_ret(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     let v = c.gpr[0] as i32;
     branch(c, v.cmp(&0), v == 0, c.lr & !3, 8)
+}
+
+pub(super) fn wide_setup(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+    c.gpr[4] = c.gpr[4].wrapping_sub(2);
+    c.gpr[6] = c.gpr[3].wrapping_sub(2);
+    c.gpr[5] = c.gpr[5].wrapping_add(1);
+    Some(0x802e_448c)
+}
+
+// Only one code unit is committed before the loop can be interrupted.
+fn wide_store(c: &mut Cpu, m: &mut Mem, unit: u16) -> Option<()> {
+    let dst = c.gpr[6].wrapping_add(2);
+    m.ram(dst, 2)?;
+    m.write_u16(dst, unit).ok()?;
+    c.gpr[6] = dst;
+    Some(())
+}
+
+pub(super) fn wide_copy(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let src = c.gpr[4].wrapping_add(2);
+    let unit = half(m, src)?;
+    wide_store(c, m, unit)?;
+    c.gpr[0] = unit.into();
+    c.gpr[4] = src;
+    branch(c, unit.cmp(&0), unit != 0, 0x802e_448c, 16)
+}
+
+pub(super) fn wide_zero(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+    c.gpr[0] = 0;
+    Some(0x802e_4480)
+}
+
+pub(super) fn wide_pad(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    wide_store(c, m, c.gpr[0] as u16)?;
+    let n = addic_dot_neg1::<5>(c);
+    branch(c, (n as i32).cmp(&0), n != 0, 0x802e_447c, 12)
+}
+
+pub(super) fn wide_compare(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+    c.gpr[5] = c.gpr[3].wrapping_sub(2);
+    c.gpr[4] = c.gpr[4].wrapping_sub(2);
+    Some(0x802e_44b4)
+}
+
+pub(super) fn wide_pair(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let lhs = c.gpr[5].wrapping_add(2);
+    let rhs = c.gpr[4].wrapping_add(2);
+    let a = half(m, lhs)?;
+    let b = half(m, rhs)?;
+    c.gpr[5] = lhs;
+    c.gpr[4] = rhs;
+    c.gpr[3] = a.into();
+    c.gpr[0] = b.into();
+    branch(c, a.cmp(&b), a == b, 0x802e_44a4, 16)
+}
+
+pub(super) fn wide_diff(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+    c.gpr[3] = c.gpr[3].wrapping_sub(c.gpr[0]);
+    Some(c.lr & !3)
 }

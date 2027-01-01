@@ -65,7 +65,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     (super::super::fingerprint(words) == expected).then_some(run)
 }
 
-fn error<const RESULT: i32, const TARGET: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+pub(super) fn error<const RESULT: i32, const TARGET: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     c.gpr[3] = RESULT as u32;
     Some(TARGET)
 }
