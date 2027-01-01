@@ -1,5 +1,6 @@
 //! Completion resumes with the current command and observes stores
 //! through RAM mirrors before checking cancellation or invoking a client.
+use super::records::Command;
 use super::*;
 
 pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
@@ -33,7 +34,7 @@ pub(super) fn bits<const MASK: u32, const TARGET: u32>(c: &mut Cpu, _: &mut Mem)
 
 pub(super) fn size(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let cmd = word(m, sda(c, ACTIVE))?;
-    let bytes = field(m, cmd, 28)?;
+    let bytes = Command::field(m, cmd, 28)?;
     c.gpr[3] = cmd;
     c.gpr[4] = bytes;
     Some(0x801c_e54c)
@@ -43,7 +44,7 @@ pub(super) fn advance(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let cmd = word(m, sda(c, ACTIVE))?;
     let addr = cmd.wrapping_add(32);
     let pending = sda(c, 0x4d40);
-    let done = word(m, addr)?;
+    let done = Command::field(m, cmd, 32)?;
     m.ram(pending, 4)?;
     m.write_u32(addr, done.wrapping_add(c.gpr[4])).unwrap();
     let flag = word(m, pending).unwrap() as i32;
@@ -68,8 +69,8 @@ pub(super) fn normal(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 
 pub(super) fn progress(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let cmd = word(m, sda(c, ACTIVE))?;
-    let done = field(m, cmd, 32)?;
-    let total = field(m, cmd, 20)?;
+    let done = Command::field(m, cmd, 32)?;
+    let total = Command::field(m, cmd, 20)?;
     c.gpr[3] = cmd;
     c.gpr[4] = done;
     c.gpr[0] = total;
@@ -90,7 +91,7 @@ pub(super) fn finish(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn invoke(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let bytes = field(m, c.gpr[3], 32)?;
+    let bytes = Command::field(m, c.gpr[3], 32)?;
     c.gpr[4] = c.gpr[3];
     c.gpr[3] = bytes;
     c.ctr = c.gpr[12];

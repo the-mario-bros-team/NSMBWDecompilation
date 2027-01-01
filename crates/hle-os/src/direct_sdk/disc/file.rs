@@ -1,4 +1,5 @@
 //! Synchronous and asynchronous file reads share bounds and offset rules.
+use super::records::{Command, File};
 use super::*;
 
 pub(super) fn close(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
@@ -20,7 +21,7 @@ pub(super) fn begin<const ASYNC: bool>(c: &mut Cpu, _: &mut Mem) -> Option<u32> 
 }
 
 pub(super) fn offset(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let len = field(m, c.gpr[3], 52)?;
+    let len = File::field(m, c.gpr[3], 52)?;
     c.gpr[0] = len;
     branch(c, c.gpr[6].cmp(&len), c.gpr[6] <= len, c.pc + 36, 12)
 }
@@ -32,7 +33,7 @@ pub(super) fn end<const OFFSET: usize, const SIZE: usize>(c: &mut Cpu, _: &mut M
 }
 
 pub(super) fn limit<const FILE: usize>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let len = field(m, c.gpr[FILE], 52)?;
+    let len = File::field(m, c.gpr[FILE], 52)?;
     let bound = len.wrapping_add(32);
     c.gpr[3] = len;
     c.gpr[0] = bound;
@@ -56,7 +57,7 @@ pub(super) fn submit<const ASYNC: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32>
         offset: c.gpr[if ASYNC { 29 } else { 31 }],
         priority: c.gpr[if ASYNC { 31 } else { 30 }],
     };
-    let base = field(m, read.file, 48)?;
+    let base = File::field(m, read.file, 48)?;
     if ASYNC {
         store(m, read.file.wrapping_add(56), c.gpr[30])?;
     }
@@ -81,7 +82,7 @@ pub(super) fn accepted(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn callback(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let addr = field(m, c.gpr[4], 56)?;
+    let addr = File::field(m, c.gpr[4], 56)?;
     c.gpr[12] = addr;
     branch(c, (addr as i32).cmp(&0), addr == 0, c.lr & !3, 12)
 }
@@ -92,7 +93,7 @@ pub(super) fn invoke(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn wait<const SAVE: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let state = field(m, c.gpr[27], 12)?;
+    let state = Command::field(m, c.gpr[27], 12)?;
     if SAVE {
         c.gpr[31] = c.gpr[3];
     }
@@ -102,7 +103,7 @@ pub(super) fn wait<const SAVE: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn transferred(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[30] = field(m, c.gpr[27], 32)?;
+    c.gpr[30] = Command::field(m, c.gpr[27], 32)?;
     Some(0x801c_ac24)
 }
 

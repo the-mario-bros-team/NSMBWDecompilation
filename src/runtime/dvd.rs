@@ -523,7 +523,9 @@
 
 use crate::game::layouts::{GXProjectionParams, GXStageState, GXViewportParams, MVec3, Mtx34, Mtx44, Quaternion};
 use crate::game::layouts::SettingsRecord801dc280;
-use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDCommandBlock, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDFileInfo, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, DVDQueueHead801cfa70, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, NANDBannerHeader801dafa0, NANDFile801d9320, NANDRequestBlock801d86e0, NANDStatusBlock801d91c0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WpadPositionRecord801de010};
+use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, NANDBannerHeader801dafa0, NANDFile801d9320, NANDRequestBlock801d86e0, NANDStatusBlock801d91c0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WpadPositionRecord801de010};
+pub(super) mod records;
+use records::{Command as DiscCommand, File as DiscFile, FstBuffer, Links as DiscLinks};
 use super::input::queue::{copied_id, Ring};
 use super::input::records::{buttons_changed, WPADControlBlock};
 use crate::platform::{self, call4, call5, call6, call7};
@@ -1002,17 +1004,18 @@ pub unsafe fn dvd_fs_init_801ca650() {
 /// rest of the DVD code.
 pub unsafe fn dvd_fast_open_801ca990(entrynum: i32, file_info: usize) -> i32 {
     if entrynum >= 0 && (entrynum as u32) < platform::read_u32(SDA_DVD_FST_COUNT) {
-        let fst = platform::read_u32(SDA_DVD_FST) as usize;
-        let e = fst + entrynum as usize * 12;
+        let offset = (entrynum as u32).wrapping_mul(12);
+        let entry = || platform::read_u32(SDA_DVD_FST).wrapping_add(offset) as usize;
+        let e = entry();
         if platform::read_u32(e) & 0xFF00_0000 == 0 {
-            let shift = platform::read_u32(SDA_DVD_SECTOR_SHIFT);
-            platform::write_u32(
-                file_info + DVDFileInfo::OFFSET_UNK_30,
-                (FstEntry801ca650::at(e as usize).unk_4()).wrapping_shr(shift),
-            );
-            platform::write_u32(file_info + DVDFileInfo::OFFSET_UNK_34, FstEntry801ca650::at(e as usize).unk_8());
-            DVDFileInfo::at(file_info).set_unk_38(0);
-            DVDFileInfo::at(file_info).set_unk_c(0);
+            let shift = platform::read_u32(SDA_DVD_SECTOR_SHIFT) & 63;
+            let file = DiscFile::at(file_info);
+            let position = FstEntry801ca650::at(e).unk_4();
+            file.set_offset(position.checked_shr(shift).unwrap_or(0));
+            // 0x801CA9DC reloads the table after writing the file offset.
+            file.set_size(FstEntry801ca650::at(entry()).unk_8());
+            file.set_callback(0);
+            DiscCommand::at(file_info).set_state(0);
             return 1;
         }
     }
@@ -1089,7 +1092,7 @@ pub unsafe fn dvd_read_async_prio_801caa30(
 ) -> u32 {
     // observed: `FUN_802dcd70()` is the prologue that preserves r26-r31; r3/r4
     // are the untouched first two arguments (`file_info`, `dst`).
-    let file_len = DVDFileInfo::at(file_info).unk_34();
+    let file_len = DiscFile::at(file_info).size();
 
     if (offset as i32) < 0 || offset > file_len {
         dvd_report3(SDA_BASE - 0x6070, 0x337, MSG_DVD_READ_ASYNC_RANGE);
@@ -1099,9 +1102,9 @@ pub unsafe fn dvd_read_async_prio_801caa30(
         dvd_report3(SDA_BASE - 0x6070, 0x33D, MSG_DVD_READ_ASYNC_RANGE);
     }
 
-    DVDFileInfo::at(file_info).set_unk_38(prio);
+    DiscFile::at(file_info).set_callback(prio);
 
-    let start = DVDFileInfo::at(file_info).unk_30().wrapping_add((offset as i32 >> 2) as u32);
+    let start = DiscFile::at(file_info).offset().wrapping_add((offset as i32 >> 2) as u32);
     call6(
         DVD_QUEUE_TRANSFER,
         file_info as u32,
@@ -1152,7 +1155,7 @@ pub unsafe fn dvd_read_prio_801cab20(
     offset: u32,
     prio: u32,
 ) -> i32 {
-    let file_len = DVDFileInfo::at(file_info).unk_34();
+    let file_len = DiscFile::at(file_info).size();
 
     if (offset as i32) < 0 || offset > file_len {
         dvd_report3(SDA_BASE - 0x6070, 0x37D, MSG_DVD_READ_RANGE);
@@ -1163,7 +1166,7 @@ pub unsafe fn dvd_read_prio_801cab20(
         dvd_report3(SDA_BASE - 0x6070, 899, MSG_DVD_READ_RANGE);
     }
 
-    let start = DVDFileInfo::at(file_info).unk_30().wrapping_add((offset as i32 >> 2) as u32);
+    let start = DiscFile::at(file_info).offset().wrapping_add((offset as i32 >> 2) as u32);
     let queued = call6(
         DVD_QUEUE_TRANSFER,
         file_info as u32,
@@ -1180,9 +1183,9 @@ pub unsafe fn dvd_read_prio_801cab20(
     } else {
         let token = disable_interrupts();
         loop {
-            let state = DVDFileInfo::at(file_info).unk_c();
+            let state = DiscCommand::at(file_info).state() as i32;
             if state == 0 {
-                result = DVDFileInfo::at(file_info).unk_20();
+                result = DiscCommand::at(file_info).transferred() as i32;
                 break;
             }
             if state == -1 {
@@ -1285,7 +1288,7 @@ pub unsafe fn dvd_change_disk_801cae90() {
     platform::write_u32(SDA_DVD_CALLBACK, 0x801C_AE90);
 
     let command = platform::read_u32(SDA_DVD_COMMAND) as usize;
-    if DVDCommandBlock::at(command).unk_3c() < platform::read_u32(G_DISC_FST_SIZE_ADDR) {
+    if FstBuffer::at(command).capacity() < platform::read_u32(G_DISC_FST_SIZE_ADDR) {
         dvd_report3(SDA_BASE - 0x605C, 0x442, MSG_DVD_CHANGE_DISK_FST);
     }
 
@@ -1323,7 +1326,7 @@ pub unsafe fn dvd_change_disk_801cae90() {
     // `r7` still holds the command block; the callee never uses it.
     call5(
         DVD_LOW_READ_FST,
-        DVDCommandBlock::at(command).unk_38(),
+        FstBuffer::at(command).address(),
         (size_for_read.wrapping_add(0x1F)) & !0x1F,
         offset_for_read,
         DVD_FST_READ_CALLBACK,
@@ -1415,8 +1418,8 @@ pub unsafe fn dvd_read_completion_801cb010(status: u32) {
 
         let old_state = platform::read_u32(SDA_DVD_STATE) as usize;
         platform::write_u32(SDA_DVD_STATE, 0x8039_5720);
-        DVDCommandBlock::at(old_state).set_unk_c(0);
-        let callback = DVDCommandBlock::at(old_state).unk_28();
+        DiscCommand::at(old_state).set_state(0);
+        let callback = DiscCommand::at(old_state).callback();
         if callback != 0 {
             // observed 0x801CB0B8 `lwz r4,...(r13)` through 0x801CB0E0 `bcctr`:
             // r4 is still the old state object when the callback runs.
@@ -1891,7 +1894,7 @@ pub unsafe fn dvd_init_801cad30() {
 pub unsafe fn cb_for_state_error(status: u32) {
     if call0_ret(DVD_RESET_ACTIVE) == 0 {
         let state = platform::read_u32(SDA_DVD_STATE) as usize;
-        DVDCommandBlock::at(state).set_unk_c(0xFFFF_FFFF);
+        DiscCommand::at(state).set_state(0xFFFF_FFFF);
 
         if status == 0x10 {
             platform::call2(
@@ -1909,7 +1912,7 @@ pub unsafe fn cb_for_state_error(status: u32) {
             let state = platform::read_u32(SDA_DVD_STATE) as usize;
             platform::write_u32(SDA_DVD_4D54, 1);
             platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-            let callback = DVDCommandBlock::at(state).unk_28();
+            let callback = DiscCommand::at(state).callback();
             if callback != 0 {
                 platform::call2(callback as usize, 0xFFFF_FFFF, state as u32);
             }
@@ -1978,7 +1981,7 @@ pub unsafe fn dvd_classify_error_801cb320(raw: u32) -> u32 {
 
     if code == 0x0005_2000 {
         let state = platform::read_u32(SDA_DVD_STATE) as usize;
-        if DVDCommandBlock::at(state).unk_8() == 0x25
+        if DiscCommand::at(state).command() == 0x25
             || platform::read_u32(SDA_DVD_CALLBACK) == DVD_KNOWN_CALLBACK
         {
             return 0;
@@ -1998,7 +2001,7 @@ pub unsafe fn dvd_classify_error_801cb320(raw: u32) -> u32 {
 
     platform::write_u32(SDA_DVD_LAST_ERROR, code);
     let state = platform::read_u32(SDA_DVD_STATE) as usize;
-    if code != 0x0003_1100 && DVDCommandBlock::at(state).unk_8() != 5 {
+    if code != 0x0003_1100 && DiscCommand::at(state).command() != 5 {
         return 3;
     }
     2
@@ -2120,8 +2123,8 @@ pub unsafe fn cb_for_state_getting_error(status: u32) {
                 platform::write_u32(SDA_DVD_4D4C, reason);
                 platform::write_u32(SDA_DVD_4D50, 0);
                 platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-                DVDCommandBlock::at(state).set_unk_c(10);
-                let callback = DVDCommandBlock::at(state).unk_28();
+                DiscCommand::at(state).set_state(10);
+                let callback = DiscCommand::at(state).callback();
                 if callback != 0 {
                     platform::call2(callback as usize, 0xFFFF_FFFD, state as u32);
                 }
@@ -2143,14 +2146,14 @@ pub unsafe fn cb_for_state_getting_error(status: u32) {
                 } else if class == 3 {
                     if (raw & 0x00FF_FFFF) == 0x0003_1100 {
                         let state = platform::read_u32(SDA_DVD_STATE) as usize;
-                        let buffer = DVDCommandBlock::at(state).unk_10();
+                        let buffer = DiscCommand::at(state).offset();
                         let token = disable_interrupts();
                         dvd_push_event_locked(2, buffer, 0);
                         restore_interrupts(token);
                         let state = platform::read_u32(SDA_DVD_STATE) as usize;
                         platform::call2(
                             DVD_LOW_READ_DATA,
-                            DVDCommandBlock::at(state).unk_10(),
+                            DiscCommand::at(state).offset(),
                             DVD_CLASS3_CONTINUATION,
                         );
                     } else {
@@ -2162,7 +2165,7 @@ pub unsafe fn cb_for_state_getting_error(status: u32) {
                     }
                 } else if family == 0x0100_0000 {
                     let state = platform::read_u32(SDA_DVD_STATE) as usize;
-                    DVDCommandBlock::at(state).set_unk_c(5);
+                    DiscCommand::at(state).set_state(5);
                     platform::write_u32(SDA_DVD_4CF0, 1);
                     if platform::read_u32(SDA_DVD_4D3C) == 0
                         && platform::read_u32(SDA_DVD_4D38) == 0
@@ -2185,11 +2188,11 @@ pub unsafe fn cb_for_state_getting_error(status: u32) {
                     }
                 } else if family == 0x0200_0000 {
                     let state = platform::read_u32(SDA_DVD_STATE) as usize;
-                    DVDCommandBlock::at(state).set_unk_c(3);
+                    DiscCommand::at(state).set_state(3);
                     platform::call0(DVD_RETRY_STATE);
                 } else if family == 0x0300_0000 {
                     let state = platform::read_u32(SDA_DVD_STATE) as usize;
-                    DVDCommandBlock::at(state).set_unk_c(4);
+                    DiscCommand::at(state).set_state(4);
                     platform::write_u32(SDA_DVD_4CF0, 1);
                     if platform::read_u32(SDA_DVD_4D3C) == 0
                         && platform::read_u32(SDA_DVD_4D38) == 0
@@ -2279,23 +2282,18 @@ pub unsafe fn dvd_queue_transfer_801cecc0(
     callback: u32,
     prio: u32,
 ) -> u32 {
-    DVDFileInfo::at(file_info).set_unk_8(1);
-    DVDFileInfo::at(file_info).set_unk_18(dst);
-    DVDFileInfo::at(file_info).set_unk_14(len);
-    DVDFileInfo::at(file_info).set_unk_10(start);
-    DVDFileInfo::at(file_info).set_unk_20(0);
-    DVDFileInfo::at(file_info).set_unk_28(callback);
+    DiscCommand::at(file_info).prepare(dst, Some((len, start)), callback);
 
     if platform::read_u32(SDA_DVD_READ_HOOK) != 0 {
         platform::call2(
             DVD_CACHE_INVALIDATE,
-            DVDFileInfo::at(file_info).unk_18(),
-            DVDFileInfo::at(file_info).unk_14(),
+            DiscCommand::at(file_info).address(),
+            DiscCommand::at(file_info).length(),
         );
     }
 
     let token = disable_interrupts();
-    DVDFileInfo::at(file_info).set_unk_c(2);
+    DiscCommand::at(file_info).set_state(2);
     let queued = platform::call2(DVD_QUEUE_INSERT, prio, file_info as u32);
     if platform::read_u32(SDA_DVD_STATE) == 0
         && platform::read_u32(SDA_DVD_4D5C) == 0
@@ -2400,12 +2398,12 @@ pub unsafe fn dvd_cancel(file_info: usize) -> u32 {
 
     let token = disable_interrupts();
     loop {
-        let state = DVDFileInfo::at(file_info).unk_c();
+        let state = DiscCommand::at(file_info).state() as i32;
         if state == 0 || state == -1 || state == 10 {
             break;
         }
         if state == 3 {
-            let kind = DVDFileInfo::at(file_info).unk_8();
+            let kind = DiscCommand::at(file_info).command();
             if matches!(
                 kind,
                 4 | 5 | 0x0D | 0x0F | 0x21 | 0x22 | 0x25 | 0x29 | 0x2A
@@ -2947,8 +2945,8 @@ pub unsafe fn cb_for_state_open_partition2(status: u32) {
             platform::write_u32(SDA_DVD_4D4C, 0);
             platform::write_u32(SDA_DVD_4D50, 0);
             platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-            DVDCommandBlock::at(state).set_unk_c(10);
-            let callback = DVDCommandBlock::at(state).unk_28();
+            DiscCommand::at(state).set_state(10);
+            let callback = DiscCommand::at(state).callback();
             if callback != 0 {
                 platform::call2(callback as usize, 0xFFFF_FFFD, state as u32);
             }
@@ -2961,7 +2959,7 @@ pub unsafe fn cb_for_state_open_partition2(status: u32) {
         }
         if !handled {
             let state = platform::read_u32(SDA_DVD_STATE) as usize;
-            DVDCommandBlock::at(state).set_unk_c(1);
+            DiscCommand::at(state).set_state(1);
             platform::call1(DVD_STATE_ADVANCE, state as u32);
         }
     }
@@ -3010,7 +3008,7 @@ pub unsafe fn state_cover_closed() {
             platform::call0(DVD_QUEUE_LIST_INIT);
             let state = platform::read_u32(SDA_DVD_STATE) as usize;
             platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-            let callback = DVDCommandBlock::at(state).unk_28();
+            let callback = DiscCommand::at(state).callback();
             if callback != 0 {
                 // observed 0x801CCF0C/28/30: r4 = the live state descriptor at the
                 // `bcctr`, so the callback is (result, state).
@@ -3022,12 +3020,12 @@ pub unsafe fn state_cover_closed() {
             platform::write_u32(SDA_DVD_4CF0, 0);
             // observed: fallthrough into the 0x23/0x24/0x26 arm.
             let state = platform::read_u32(SDA_DVD_STATE) as usize;
-            DVDCommandBlock::at(state).set_unk_c(1);
+            DiscCommand::at(state).set_state(1);
             platform::call1(DVD_STATE_ADVANCE, state as u32);
         }
         0x23 | 0x24 | 0x26 => {
             let state = platform::read_u32(SDA_DVD_STATE) as usize;
-            DVDCommandBlock::at(state).set_unk_c(1);
+            DiscCommand::at(state).set_state(1);
             platform::call1(DVD_STATE_ADVANCE, state as u32);
         }
         _ => {
@@ -3079,9 +3077,9 @@ pub unsafe fn dvd_state_dispatch_801cda10() {
     platform::write_u32(SDA_DVD_STATE, state as u32);
 
     if platform::read_u32(SDA_DVD_4D54) != 0 {
-        DVDCommandBlock::at(state).set_unk_c(0xFFFF_FFFF);
+        DiscCommand::at(state).set_state(0xFFFF_FFFF);
         platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-        let callback = DVDCommandBlock::at(state).unk_28();
+        let callback = DiscCommand::at(state).callback();
         if callback != 0 {
             // observed 0x801CDA78/94/98: r4 = the popped state descriptor at the `bcctr`.
             platform::call2(callback as usize, 0xFFFF_FFFF, state as u32);
@@ -3090,7 +3088,7 @@ pub unsafe fn dvd_state_dispatch_801cda10() {
         return;
     }
 
-    let kind = DVDCommandBlock::at(state).unk_8() as u32;
+    let kind = DiscCommand::at(state).command();
     platform::write_u32(SDA_DVD_4CDC, kind);
     if kind == 0x20 || kind == 0x0E || kind == 0x23 {
         platform::write_u32(SDA_DVD_4D4C, 0);
@@ -3100,10 +3098,10 @@ pub unsafe fn dvd_state_dispatch_801cda10() {
         let pending = platform::read_u32(SDA_DVD_4CF0);
         if pending == 2 {
             if platform::read_u32(SDA_DVD_4D34) != 0 {
-                DVDCommandBlock::at(state).set_unk_c(0x0C);
+                DiscCommand::at(state).set_state(0x0C);
                 return;
             }
-            DVDCommandBlock::at(state).set_unk_c(3);
+            DiscCommand::at(state).set_state(3);
             state_cover_closed();
             return;
         }
@@ -3111,7 +3109,7 @@ pub unsafe fn dvd_state_dispatch_801cda10() {
             state_cover_closed();
             return;
         }
-        DVDCommandBlock::at(state).set_unk_c(1);
+        DiscCommand::at(state).set_state(1);
         platform::call1(DVD_STATE_ADVANCE, state as u32);
         return;
     }
@@ -3120,17 +3118,17 @@ pub unsafe fn dvd_state_dispatch_801cda10() {
     if reason != 6 && reason != 7 {
         match reason {
             2 => {
-                DVDCommandBlock::at(state).set_unk_c(0x0B);
+                DiscCommand::at(state).set_state(0x0B);
                 platform::write_u32(SDA_DVD_4CF0, 1);
                 dvd_arm_retry_alarm();
             }
             3 => {
-                DVDCommandBlock::at(state).set_unk_c(4);
+                DiscCommand::at(state).set_state(4);
                 platform::write_u32(SDA_DVD_4CF0, 1);
                 dvd_arm_retry_alarm();
             }
             4 => {
-                DVDCommandBlock::at(state).set_unk_c(5);
+                DiscCommand::at(state).set_state(5);
                 platform::write_u32(SDA_DVD_4CF0, 1);
                 dvd_arm_retry_alarm();
             }
@@ -3142,7 +3140,7 @@ pub unsafe fn dvd_state_dispatch_801cda10() {
                 );
             }
             1 => {
-                DVDCommandBlock::at(state).set_unk_c(3);
+                DiscCommand::at(state).set_state(3);
                 state_cover_closed();
             }
             _ => {}
@@ -3151,7 +3149,7 @@ pub unsafe fn dvd_state_dispatch_801cda10() {
         return;
     }
 
-    DVDCommandBlock::at(state).set_unk_c(3);
+    DiscCommand::at(state).set_state(3);
     state_cover_closed();
     platform::write_u32(SDA_DVD_4D4C, 0);
 }
@@ -3188,7 +3186,7 @@ pub unsafe fn dvd_state_dispatch_801cda10() {
 /// medium - every branch is exact; the state/kind meanings are inferred.
 pub unsafe fn dvd_wait_command_801cf060(file_info: usize, callback: u32) -> u32 {
     let token = disable_interrupts();
-    match DVDFileInfo::at(file_info).unk_c() as u32 {
+    match DiscCommand::at(file_info).state() {
         1 => {
             if platform::read_u32(SDA_DVD_4D50) != 0 {
                 restore_interrupts(token);
@@ -3196,15 +3194,15 @@ pub unsafe fn dvd_wait_command_801cf060(file_info: usize, callback: u32) -> u32 
             }
             platform::write_u32(SDA_DVD_4D50, 1);
             platform::write_u32(SDA_DVD_4CE0, callback);
-            let kind = DVDFileInfo::at(file_info).unk_8();
+            let kind = DiscCommand::at(file_info).command();
             if matches!(kind, 4 | 0x21 | 0x22 | 0x29 | 0x2A | 1) {
                 platform::write_u32(SDA_DVD_4D40, 1);
             }
         }
         2 => {
             platform::call1(DVD_CANCEL_DESCRIPTOR, file_info as u32);
-            DVDFileInfo::at(file_info).set_unk_c(10);
-            let completion = DVDFileInfo::at(file_info).unk_28();
+            DiscCommand::at(file_info).set_state(10);
+            let completion = DiscCommand::at(file_info).callback();
             if completion != 0 {
                 platform::call2(completion as usize, 0xFFFF_FFFD, file_info as u32);
             }
@@ -3213,11 +3211,11 @@ pub unsafe fn dvd_wait_command_801cf060(file_info: usize, callback: u32) -> u32 
             }
         }
         3 => {
-            let kind = DVDFileInfo::at(file_info).unk_8();
+            let kind = DiscCommand::at(file_info).command();
             if (kind == 1 || kind == 2) && platform::read_u32(SDA_DVD_DRIVE_FLAG) != 0 {
                 platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-                DVDFileInfo::at(file_info).set_unk_c(10);
-                let completion = DVDFileInfo::at(file_info).unk_28();
+                DiscCommand::at(file_info).set_state(10);
+                let completion = DiscCommand::at(file_info).callback();
                 if completion != 0 {
                     platform::call2(completion as usize, 0xFFFF_FFFD, file_info as u32);
                 }
@@ -3252,7 +3250,7 @@ pub unsafe fn dvd_wait_command_801cf060(file_info: usize, callback: u32) -> u32 
                 platform::call1(DVD_ALARM_CANCEL, DVD_RETRY_ALARM_B as u32);
                 platform::write_u32(SDA_DVD_4D3C, 0);
             }
-            match DVDFileInfo::at(file_info).unk_c() as u32 {
+            match DiscCommand::at(file_info).state() {
                 4 => platform::write_u32(SDA_DVD_4D4C, 3),
                 5 => platform::write_u32(SDA_DVD_4D4C, 4),
                 6 => platform::write_u32(SDA_DVD_4D4C, 1),
@@ -3261,8 +3259,8 @@ pub unsafe fn dvd_wait_command_801cf060(file_info: usize, callback: u32) -> u32 
                 _ => {}
             }
             platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-            DVDFileInfo::at(file_info).set_unk_c(10);
-            let completion = DVDFileInfo::at(file_info).unk_28();
+            DiscCommand::at(file_info).set_state(10);
+            let completion = DiscCommand::at(file_info).callback();
             if completion != 0 {
                 platform::call2(completion as usize, 0xFFFF_FFFD, file_info as u32);
             }
@@ -3273,8 +3271,8 @@ pub unsafe fn dvd_wait_command_801cf060(file_info: usize, callback: u32) -> u32 
         }
         0x0C => {
             platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-            DVDFileInfo::at(file_info).set_unk_c(10);
-            let completion = DVDFileInfo::at(file_info).unk_28();
+            DiscCommand::at(file_info).set_state(10);
+            let completion = DiscCommand::at(file_info).callback();
             if completion != 0 {
                 platform::call2(completion as usize, 0xFFFF_FFFD, file_info as u32);
             }
@@ -4001,8 +3999,8 @@ unsafe fn dvd_complete_waiting_descriptor(reason: u32) -> bool {
     platform::write_u32(SDA_DVD_4D4C, reason);
     platform::write_u32(SDA_DVD_4D50, 0);
     platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-    DVDCommandBlock::at(state).set_unk_c(10);
-    let callback = DVDCommandBlock::at(state).unk_28();
+    DiscCommand::at(state).set_state(10);
+    let callback = DiscCommand::at(state).callback();
     if callback != 0 {
         platform::call2(callback as usize, 0xFFFF_FFFD, state as u32);
     }
@@ -4034,7 +4032,7 @@ unsafe fn dvd_complete_waiting_descriptor(reason: u32) -> bool {
 /// high - the store/call pair is identical in all three bodies.
 unsafe fn dvd_advance_state(next: u32) {
     let state = platform::read_u32(SDA_DVD_STATE) as usize;
-    DVDCommandBlock::at(state).set_unk_c(next);
+    DiscCommand::at(state).set_state(next);
     platform::call1(DVD_STATE_ADVANCE, state as u32);
 }
 
@@ -4255,7 +4253,7 @@ pub unsafe fn cb_for_state_go_to_retry(status: u32) {
         }
         if !dvd_complete_waiting_descriptor(2) {
             let state = platform::read_u32(SDA_DVD_STATE) as usize;
-            DVDCommandBlock::at(state).set_unk_c(0x0B);
+            DiscCommand::at(state).set_state(0x0B);
             platform::write_u32(SDA_DVD_4CF0, 1);
             dvd_arm_retry_alarm();
         }
@@ -4304,7 +4302,7 @@ pub unsafe fn dvd_check_partition_header_801cbf00() {
         let state = platform::read_u32(SDA_DVD_STATE) as usize;
         // observed: the second argument is the pointer stored at `state+0x24`,
         // not the address of that field.
-        let expected = DVDCommandBlock::at(state).unk_24();
+        let expected = DiscCommand::at(state).id();
         let equal = platform::call2(DVD_COMPARE_HEADER, DVD_PARTITION_BUFFER as u32, expected);
         if equal == 0 {
             let token = call0_ret(0x801B_1140);
@@ -4359,7 +4357,7 @@ unsafe fn dvd_submit_partition_read(copy_header: bool) {
             0x20,
         );
         let state = platform::read_u32(SDA_DVD_STATE) as usize;
-        DVDCommandBlock::at(state).set_unk_c(1);
+        DiscCommand::at(state).set_state(1);
         platform::call2(DVD_CACHE_INVALIDATE, DVD_FST_BUFFER as u32, 0x20);
     }
     platform::write_u32(SDA_DVD_ERROR_COUNT, 0);
@@ -4558,7 +4556,7 @@ pub unsafe fn cb_for_state_check_id1(status: u32) {
         platform::write_u32(SDA_DVD_ERROR_COUNT, 0);
         if !dvd_complete_waiting_descriptor(1) {
             let state = platform::read_u32(SDA_DVD_STATE) as usize;
-            DVDCommandBlock::at(state).set_unk_c(6);
+            DiscCommand::at(state).set_state(6);
             platform::write_u32(SDA_DVD_4CF0, 1);
             dvd_arm_retry_alarm();
         }
@@ -4626,7 +4624,7 @@ pub unsafe fn dvd_fst_read_completion_801ccd30(status: u32) {
     platform::write_u32(SDA_DVD_CALLBACK, 0x801C_AE90);
 
     let command = platform::read_u32(SDA_DVD_COMMAND) as usize;
-    if DVDCommandBlock::at(command).unk_3c() < platform::read_u32(G_DISC_FST_SIZE_ADDR) {
+    if FstBuffer::at(command).capacity() < platform::read_u32(G_DISC_FST_SIZE_ADDR) {
         dvd_report3(SDA_BASE - 0x605C, 0x442, MSG_DVD_CHANGE_DISK_FST);
     }
     platform::call1(DVD_LOW_CLEAR_COVER, 0);
@@ -4656,7 +4654,7 @@ pub unsafe fn dvd_fst_read_completion_801ccd30(status: u32) {
 
     call4(
         DVD_LOW_READ_FST,
-        DVDCommandBlock::at(command).unk_38(),
+        FstBuffer::at(command).address(),
         rounded,
         offset_units,
         DVD_FST_READ_CALLBACK,
@@ -5031,9 +5029,9 @@ pub unsafe fn dvd_cover_alarm_801cd850() {
             if platform::read_u32(SDA_DVD_4CF0) == 2 {
                 // observed 0x801CD8B8/0x801CD8BC: `cmpi r3,0` + `bc 12,2` returns when the
                 // state is null; the 5-store arm below has no such guard.
-                DVDCommandBlock::at(state).set_unk_c(0x0C);
+                DiscCommand::at(state).set_state(0x0C);
             } else {
-                DVDCommandBlock::at(state).set_unk_c(5);
+                DiscCommand::at(state).set_state(5);
             }
         } else if call0_ret(DVD_COVER_STATUS_READ) & 4 != 0 {
             platform::call1(DVD_ALARM_CANCEL, DVD_RETRY_ALARM_B as u32);
@@ -5081,7 +5079,7 @@ unsafe fn dvd_cover_abort_or_retry() {
     if platform::read_u32(SDA_DVD_4CF0) == 2 {
         let state = platform::read_u32(SDA_DVD_STATE);
         if state != 0 {
-            DVDCommandBlock::at(state as usize).set_unk_c(0x0C);
+            DiscCommand::at(state as usize).set_state(0x0C);
         }
         return;
     }
@@ -5091,7 +5089,7 @@ unsafe fn dvd_cover_abort_or_retry() {
         platform::write_u32(SDA_DVD_4D4C, 7);
     } else {
         let state = platform::read_u32(SDA_DVD_STATE) as usize;
-        DVDCommandBlock::at(state as usize).set_unk_c(3);
+        DiscCommand::at(state as usize).set_state(3);
         platform::call0(DVD_RETRY_STATE);
     }
 }
@@ -5122,19 +5120,20 @@ pub unsafe fn dvd_queue_pop_801cfb20() -> usize {
     let mut index = 0usize;
     while index < 4 {
         let head = DVD_QUEUE_HEADS + index * 8;
-        if platform::read_u32(head) != head as u32 {
+        if DiscLinks::at(head).next() != head as u32 {
             // observed: the original drops and re-acquires the interrupt lock
             // before reading the node, matching the two lock regions in the C.
             restore_interrupts(token);
             let token = disable_interrupts();
-            let node = platform::read_u32(head) as usize;
-            let next = platform::read_u32(node);
-            platform::write_u32(head, next);
-            DVDCommandBlock::at(next as usize).set_unk_4(head as u32);
+            let node = DiscLinks::at(head).next() as usize;
+            let links = DiscLinks::at(node);
+            DiscLinks::at(head).set_next(links.next());
+            // The store to head can change the successor through a RAM mirror.
+            DiscLinks::at(links.next() as usize).set_prev(head as u32);
             restore_interrupts(token);
 
-            platform::write_u32(node, 0);
-            DVDCommandBlock::at(node).set_unk_4(0);
+            links.set_next(0);
+            links.set_prev(0);
             return node;
         }
         index += 1;
@@ -5166,7 +5165,7 @@ pub unsafe fn dvd_queue_has_work_801cfbc0() -> u32 {
     let mut index = 0usize;
     while index < 4 {
         let head = DVD_QUEUE_HEADS + index * 8;
-        if platform::read_u32(head) != head as u32 {
+        if DiscLinks::at(head).next() != head as u32 {
             restore_interrupts(token);
             return 1;
         }
@@ -5196,14 +5195,14 @@ pub unsafe fn dvd_queue_has_work_801cfbc0() -> u32 {
 /// high - the link updates are a direct transcription.
 pub unsafe fn dvd_queue_unlink_801cfc90(node: usize) -> u32 {
     let token = disable_interrupts();
-    let next = DVDCommandBlock::at(node).unk_4();
-    let previous = platform::read_u32(node);
-    if next == 0 || previous == 0 {
+    let prev = DiscLinks::at(node).prev();
+    let next = DiscLinks::at(node).next();
+    if prev == 0 || next == 0 {
         restore_interrupts(token);
         return 0;
     }
-    platform::write_u32(next as usize, previous);
-    DVDCommandBlock::at(previous as usize).set_unk_4(next);
+    DiscLinks::at(prev as usize).set_next(next);
+    DiscLinks::at(next as usize).set_prev(prev);
     restore_interrupts(token);
     1
 }
@@ -7463,27 +7462,27 @@ const DVD_QUEUE_NODE_PREDICATE: usize = 0x801D_3870;
 /// hook target at `r13-0x6060` is unknown.
 pub unsafe fn dvd_state_step_801cdd30(state: usize) {
     platform::write_u32(SDA_DVD_CALLBACK, DVD_STATE_ADVANCE as u32);
-    let kind = DVDCommandBlock::at(state).unk_8() as u32;
+    let kind = DiscCommand::at(state).command();
 
     if matches!(
         kind,
         2 | 3 | 5 | 0x0D | 0x0E | 0x0F | 0x10 | 0x22 | 0x25 | 0x29 | 0x2A
     ) {
-        let position = DVDCommandBlock::at(state).unk_10();
-        let count = DVDCommandBlock::at(state).unk_14();
+        let position = DiscCommand::at(state).offset();
+        let count = DiscCommand::at(state).length();
         let token = call0_ret(0x801B_1140);
         dvd_push_event_locked(kind, position, count);
         platform::call1(0x801B_1180, token);
     }
 
-    match DVDCommandBlock::at(state).unk_8() as u32 {
+    match DiscCommand::at(state).command() {
         1 | 4 => dvd_state_step_read(state, DVD_COMPLETION_801CE2E0, false),
         0x21 => dvd_state_step_read(state, DVD_COMPLETION_801CE2E0, true),
         2 => {
             platform::call1(DVD_LOW_CLEAR_COVER, 0);
             platform::call2(
                 0x801D_30D0,
-                DVDCommandBlock::at(state).unk_10(),
+                DiscCommand::at(state).offset(),
                 DVD_COMPLETION_801CE2E0,
             );
         }
@@ -7492,10 +7491,10 @@ pub unsafe fn dvd_state_step_801cdd30(state: usize) {
         }
         5 => {
             platform::call1(DVD_LOW_CLEAR_COVER, 0);
-            DVDCommandBlock::at(state).set_unk_1c(0x20);
+            DiscCommand::at(state).set_transfer_size(0x20);
             platform::call2(
                 0x801D_14A0,
-                DVDCommandBlock::at(state).unk_18(),
+                DiscCommand::at(state).address(),
                 DVD_COMPLETION_801CE2E0,
             );
         }
@@ -7503,17 +7502,17 @@ pub unsafe fn dvd_state_step_801cdd30(state: usize) {
             platform::call1(DVD_LOW_CLEAR_COVER, 0);
             platform::call3(
                 0x801D_28E0,
-                DVDCommandBlock::at(state).unk_10(),
-                DVDCommandBlock::at(state).unk_14(),
+                DiscCommand::at(state).offset(),
+                DiscCommand::at(state).length(),
                 DVD_COMPLETION_801CE2E0,
             );
         }
         0x0E => {
             platform::call1(DVD_LOW_CLEAR_COVER, 0);
-            DVDCommandBlock::at(state).set_unk_1c(0x20);
+            DiscCommand::at(state).set_transfer_size(0x20);
             platform::call2(
                 0x801D_2470,
-                DVDCommandBlock::at(state).unk_18(),
+                DiscCommand::at(state).address(),
                 DVD_COMPLETION_801CE2E0,
             );
         }
@@ -7529,11 +7528,11 @@ pub unsafe fn dvd_state_step_801cdd30(state: usize) {
             platform::call1(DVD_LOW_CLEAR_COVER, 0);
             platform::call6(
                 0x801D_1630,
-                DVDCommandBlock::at(state).unk_10(),
+                DiscCommand::at(state).offset(),
                 0,
                 0,
                 0,
-                DVDCommandBlock::at(state).unk_18(),
+                DiscCommand::at(state).address(),
                 DVD_COMPLETION_801CE2E0,
             );
         }
@@ -7550,8 +7549,8 @@ pub unsafe fn dvd_state_step_801cdd30(state: usize) {
         }
         0x28 => {
             platform::call1(DVD_LOW_CLEAR_COVER, 0);
-            DVDCommandBlock::at(state).set_unk_18(DVD_PARTITION_BUFFER as u32);
-            DVDCommandBlock::at(state).set_unk_1c(0x20);
+            DiscCommand::at(state).set_address(DVD_PARTITION_BUFFER as u32);
+            DiscCommand::at(state).set_transfer_size(0x20);
             platform::call2(
                 0x801D_14A0,
                 DVD_PARTITION_BUFFER as u32,
@@ -7560,20 +7559,20 @@ pub unsafe fn dvd_state_step_801cdd30(state: usize) {
         }
         0x29 => {
             platform::call1(DVD_LOW_CLEAR_COVER, 0);
-            let work = DVDCommandBlock::at(state).unk_18() as usize;
+            let work = DiscCommand::at(state).address() as usize;
             if DVDDriverWork801cdd30::at(work).unk_3a0() == 0
                 && DVDDriverWork801cdd30::at(work).unk_4dc0() == 0
             {
                 platform::call4(
                     0x801D_1B10,
-                    DVDCommandBlock::at(state).unk_10(),
+                    DiscCommand::at(state).offset(),
                     (work + DVDDriverWork801cdd30::OFFSET_UNK_3A0) as u32,
                     (work + DVDDriverWork801cdd30::OFFSET_UNK_4DC0) as u32,
                     DVD_COMPLETION_801CE2E0,
                 );
             } else {
                 dvd_low_get_no_disc_open_partition_params_801d1d20(
-                    DVDCommandBlock::at(state).unk_10(),
+                    DiscCommand::at(state).offset(),
                     work as u32,
                     (work + DVDDriverWork801cdd30::OFFSET_UNK_3A0) as u32,
                     (work + 0x03C0) as u32,
@@ -7587,10 +7586,10 @@ pub unsafe fn dvd_state_step_801cdd30(state: usize) {
         }
         0x2A => {
             platform::call1(DVD_LOW_CLEAR_COVER, 0);
-            let work = DVDCommandBlock::at(state).unk_18() as usize;
+            let work = DiscCommand::at(state).address() as usize;
             platform::call7(
                 0x801D_18A0,
-                DVDCommandBlock::at(state).unk_10(),
+                DiscCommand::at(state).offset(),
                 (work + 0x02C0) as u32,
                 DVDDriverWork801cdd30::at(work).unk_3a0(),
                 (work + 0x03C0) as u32,
@@ -7631,12 +7630,12 @@ pub unsafe fn dvd_state_step_801cdd30(state: usize) {
 /// # Confidence
 /// high - the three copies differ only in the final call target.
 unsafe fn dvd_state_step_read(state: usize, callback: u32, unencrypted: bool) {
-    let total = DVDCommandBlock::at(state).unk_14();
+    let total = DiscCommand::at(state).length();
     if total == 0 {
         let old = platform::read_u32(SDA_DVD_STATE) as usize;
         platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-        DVDCommandBlock::at(old).set_unk_c(0);
-        let completion = DVDCommandBlock::at(old).unk_28();
+        DiscCommand::at(old).set_state(0);
+        let completion = DiscCommand::at(old).callback();
         if completion != 0 {
             platform::call2(completion as usize, 0, old as u32);
         }
@@ -7645,32 +7644,32 @@ unsafe fn dvd_state_step_read(state: usize, callback: u32, unencrypted: bool) {
     }
 
     platform::call1(DVD_LOW_CLEAR_COVER, 0);
-    let offset = DVDCommandBlock::at(state).unk_20();
+    let offset = DiscCommand::at(state).transferred();
     let mut size = total.wrapping_sub(offset);
     if size > 0x8_0000 {
         size = 0x8_0000;
     }
-    DVDCommandBlock::at(state).set_unk_1c(size);
+    DiscCommand::at(state).set_transfer_size(size);
 
-    let position = DVDCommandBlock::at(state)
-        .unk_10()
+    let position = DiscCommand::at(state)
+        .offset()
         .wrapping_add(offset >> 2);
-    let kind = DVDCommandBlock::at(state).unk_8() as u32;
+    let kind = DiscCommand::at(state).command();
     let token = call0_ret(0x801B_1140);
     dvd_push_event_locked(kind, position, size);
     platform::call1(0x801B_1180, token);
 
-    let block = DVDCommandBlock::at(state);
-    let offset = block.unk_20();
-    let dst = block.unk_18().wrapping_add(offset);
-    let position = block.unk_10().wrapping_add(offset >> 2);
+    let block = DiscCommand::at(state);
+    let offset = block.transferred();
+    let dst = block.address().wrapping_add(offset);
+    let position = block.offset().wrapping_add(offset >> 2);
     let read = if unencrypted {
         0x801D_2130
     } else {
         0x801D_2F20
     };
     // `r7` still holds the destination base; the callee never uses it.
-    platform::call5(read, dst, block.unk_1c(), position, callback, block.unk_18());
+    platform::call5(read, dst, block.transfer_size(), position, callback, block.address());
 }
 
 /// Handles one completion status for the DVD state machine.
@@ -7738,7 +7737,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
             }
             if !completed && platform::read_u32(SDA_DVD_4CF0) != 2 {
                 let state = platform::read_u32(SDA_DVD_STATE) as usize;
-                DVDCommandBlock::at(state).set_unk_c(7);
+                DiscCommand::at(state).set_state(7);
                 platform::write_u32(SDA_DVD_4CF0, 1);
                 dvd_arm_retry_alarm();
             }
@@ -7762,10 +7761,10 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
         let delta = if status & 9 == 0 {
             0
         } else {
-            DVDCommandBlock::at(state).unk_1c()
+            DiscCommand::at(state).transfer_size()
         };
-        let done = DVDCommandBlock::at(state).unk_20();
-        DVDCommandBlock::at(state).set_unk_20(done.wrapping_add(delta));
+        let done = DiscCommand::at(state).transferred();
+        DiscCommand::at(state).set_transferred(done.wrapping_add(delta));
     }
 
     if platform::read_u32(SDA_DVD_4D40) == 0 {
@@ -7781,8 +7780,8 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                 // `r13-0x6054` extra kind is not accepted here.
                 let main_kind = matches!(kind, 1 | 4 | 5 | 0x21 | 0x0E);
                 let finished = main_kind && {
-                    let state = DVDCommandBlock::at(platform::read_u32(SDA_DVD_STATE) as usize);
-                    state.unk_20() == state.unk_14()
+                    let state = DiscCommand::at(platform::read_u32(SDA_DVD_STATE) as usize);
+                    state.transferred() == state.length()
                 };
                 if finished {
                     let mut completed = false;
@@ -7792,12 +7791,12 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                     if !completed {
                         let state = platform::read_u32(SDA_DVD_STATE) as usize;
                         platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-                        DVDCommandBlock::at(state).set_unk_c(0);
-                        let completion = DVDCommandBlock::at(state).unk_28();
+                        DiscCommand::at(state).set_state(0);
+                        let completion = DiscCommand::at(state).callback();
                         if completion != 0 {
                             platform::call2(
                                 completion as usize,
-                                DVDCommandBlock::at(state).unk_20(),
+                                DiscCommand::at(state).transferred(),
                                 state as u32,
                             );
                         }
@@ -7812,15 +7811,15 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
             platform::write_u32(SDA_DVD_ERROR_COUNT, 0);
             if kind == 0x10 {
                 let state = platform::read_u32(SDA_DVD_STATE) as usize;
-                let flag = if DVDCommandBlock::at(state).unk_10() == 0 {
+                let flag = if DiscCommand::at(state).offset() == 0 {
                     1
                 } else {
                     2
                 };
                 platform::write_u32(SDA_DVD_4CF0, flag);
                 platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-                DVDCommandBlock::at(state).set_unk_c(0);
-                let completion = DVDCommandBlock::at(state).unk_28();
+                DiscCommand::at(state).set_state(0);
+                let completion = DiscCommand::at(state).callback();
                 if completion != 0 {
                     platform::call2(completion as usize, 0, state as u32);
                 }
@@ -7833,8 +7832,8 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                 platform::write_u32(SDA_DVD_4CEC, 0);
                 platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
                 platform::write_u32(SDA_DVD_4D4C, 0);
-                DVDCommandBlock::at(state).set_unk_c(0);
-                let completion = DVDCommandBlock::at(state).unk_28();
+                DiscCommand::at(state).set_state(0);
+                let completion = DiscCommand::at(state).callback();
                 if completion != 0 {
                     platform::call2(completion as usize, 0, state as u32);
                 }
@@ -7862,9 +7861,9 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                         };
                         let state = platform::read_u32(SDA_DVD_STATE) as usize;
                         platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-                        DVDCommandBlock::at(state).set_unk_c(0);
-                        DVDCommandBlock::at(state).set_unk_10(verdict);
-                        let completion = DVDCommandBlock::at(state).unk_28();
+                        DiscCommand::at(state).set_state(0);
+                        DiscCommand::at(state).set_offset(verdict);
+                        let completion = DiscCommand::at(state).callback();
                         if completion != 0 {
                             platform::call2(completion as usize, verdict, state as u32);
                         }
@@ -7882,16 +7881,16 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                         };
                         let state = platform::read_u32(SDA_DVD_STATE) as usize;
                         platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-                        DVDCommandBlock::at(state).set_unk_c(0);
-                        DVDCommandBlock::at(state).set_unk_10(verdict);
-                        let completion = DVDCommandBlock::at(state).unk_28();
+                        DiscCommand::at(state).set_state(0);
+                        DiscCommand::at(state).set_offset(verdict);
+                        let completion = DiscCommand::at(state).callback();
                         if completion != 0 {
                             platform::call2(completion as usize, verdict, state as u32);
                         }
                         platform::call0(0x801C_DA10);
                     } else if kind == 0x28 {
                         let state = platform::read_u32(SDA_DVD_STATE) as usize;
-                        let stored = DVDCommandBlock::at(state).unk_24();
+                        let stored = DiscCommand::at(state).id();
                         if platform::call2(DVD_COMPARE_HEADER, DVD_PARTITION_BUFFER as u32, stored)
                             == 0
                         {
@@ -7908,9 +7907,9 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                             );
                             let state = platform::read_u32(SDA_DVD_STATE) as usize;
                             platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-                            DVDCommandBlock::at(state).set_unk_c(0);
-                            DVDCommandBlock::at(state).set_unk_10(1);
-                            let completion = DVDCommandBlock::at(state).unk_28();
+                            DiscCommand::at(state).set_state(0);
+                            DiscCommand::at(state).set_offset(1);
+                            let completion = DiscCommand::at(state).callback();
                             if completion != 0 {
                                 platform::call2(completion as usize, 1, state as u32);
                             }
@@ -7919,13 +7918,13 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                         }
                     } else if kind == 0x29 {
                         let state = platform::read_u32(SDA_DVD_STATE) as usize;
-                        let work = DVDCommandBlock::at(state).unk_18() as usize;
+                        let work = DiscCommand::at(state).address() as usize;
                         if DVDDriverWork801cdd30::at(work).unk_5de0() == 0 {
                             platform::call1(0x801C_DD30, state as u32);
                         } else {
                             platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-                            DVDCommandBlock::at(state).set_unk_c(0);
-                            let completion = DVDCommandBlock::at(state).unk_28();
+                            DiscCommand::at(state).set_state(0);
+                            let completion = DiscCommand::at(state).callback();
                             if completion != 0 {
                                 platform::call2(completion as usize, 0, state as u32);
                             }
@@ -7939,11 +7938,11 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                         }
                         if extra {
                             let state = platform::read_u32(SDA_DVD_STATE) as usize;
-                            let done = DVDCommandBlock::at(state).unk_20();
-                            if done == DVDCommandBlock::at(state).unk_14() {
+                            let done = DiscCommand::at(state).transferred();
+                            if done == DiscCommand::at(state).length() {
                                 platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-                                DVDCommandBlock::at(state).set_unk_c(0);
-                                let completion = DVDCommandBlock::at(state).unk_28();
+                                DiscCommand::at(state).set_state(0);
+                                let completion = DiscCommand::at(state).callback();
                                 if completion != 0 {
                                     platform::call2(completion as usize, done, state as u32);
                                 }
@@ -7968,8 +7967,8 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                             };
                             let state = platform::read_u32(SDA_DVD_STATE) as usize;
                             platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-                            DVDCommandBlock::at(state).set_unk_c(0);
-                            let completion = DVDCommandBlock::at(state).unk_28();
+                            DiscCommand::at(state).set_state(0);
+                            let completion = DiscCommand::at(state).callback();
                             if completion != 0 {
                                 platform::call2(completion as usize, value, state as u32);
                             }
@@ -7984,8 +7983,8 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
         platform::write_u32(SDA_DVD_4D40, 0);
         platform::write_u32(SDA_DVD_4D50, 0);
         platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
-        DVDCommandBlock::at(state).set_unk_c(10);
-        let completion = DVDCommandBlock::at(state).unk_28();
+        DiscCommand::at(state).set_state(10);
+        let completion = DiscCommand::at(state).callback();
         if completion != 0 {
             platform::call2(completion as usize, 0xFFFF_FFFD, state as u32);
         }
@@ -8025,22 +8024,18 @@ pub unsafe fn dvd_queue_inquiry_801cedb0(
     buffer: u32,
     callback: u32,
 ) -> u32 {
-    DVDFileInfo::at(file_info).set_unk_8(0x0E);
-    DVDFileInfo::at(file_info).set_unk_18(buffer);
-    DVDFileInfo::at(file_info).set_unk_14(0x20);
-    DVDFileInfo::at(file_info).set_unk_20(0);
-    DVDFileInfo::at(file_info).set_unk_28(callback);
+    DiscCommand::at(file_info).prepare(buffer, None, callback);
 
     if platform::read_u32(SDA_DVD_READ_HOOK) != 0 {
         platform::call2(
             DVD_CACHE_INVALIDATE,
-            DVDFileInfo::at(file_info).unk_18(),
-            DVDFileInfo::at(file_info).unk_14(),
+            DiscCommand::at(file_info).address(),
+            DiscCommand::at(file_info).length(),
         );
     }
 
     let token = disable_interrupts();
-    DVDFileInfo::at(file_info).set_unk_c(2);
+    DiscCommand::at(file_info).set_state(2);
     let result = dvd_queue_insert_801cfab0(2, file_info);
     if platform::read_u32(SDA_DVD_STATE) == 0
         && platform::read_u32(SDA_DVD_4D5C) == 0
@@ -8073,7 +8068,7 @@ pub unsafe fn dvd_queue_inquiry_801cedb0(
 /// `0x80395850` object is inferred from the queue code.
 pub unsafe fn dvd_descriptor_state_801cee90(file_info: usize) -> u32 {
     let token = disable_interrupts();
-    let step = DVDFileInfo::at(file_info).unk_c() as u32;
+    let step = DiscCommand::at(file_info).state();
     let result = if step == 3 {
         1
     } else if step == 5 {
@@ -8219,7 +8214,7 @@ pub unsafe fn dvd_begin_transfer_801cf580(file_info: usize, callback: u32) -> u3
         } else if state == DVD_STATE_DEFAULT {
             0
         } else {
-            DVDCommandBlock::at(state as usize).unk_c()
+            DiscCommand::at(state as usize).state()
         }
     };
 
@@ -8227,10 +8222,10 @@ pub unsafe fn dvd_begin_transfer_801cf580(file_info: usize, callback: u32) -> u3
     match value {
         0 | 8 => {
             restore_interrupts(token);
-            DVDFileInfo::at(file_info).set_unk_8(0x24);
-            DVDFileInfo::at(file_info).set_unk_28(callback);
+            DiscCommand::at(file_info).set_command(0x24);
+            DiscCommand::at(file_info).set_callback(callback);
             let inner = disable_interrupts();
-            DVDFileInfo::at(file_info).set_unk_c(2);
+            DiscCommand::at(file_info).set_state(2);
             result = dvd_queue_insert_801cfab0(2, file_info);
             if platform::read_u32(SDA_DVD_STATE) == 0
                 && platform::read_u32(SDA_DVD_4D5C) == 0
@@ -8240,7 +8235,7 @@ pub unsafe fn dvd_begin_transfer_801cf580(file_info: usize, callback: u32) -> u3
             restore_interrupts(inner);
         }
         1 | 2 | 9 | 10 => {
-            DVDFileInfo::at(file_info).set_unk_c(0);
+            DiscCommand::at(file_info).set_state(0);
             if callback != 0 {
                 platform::call2(callback as usize, 1, file_info as u32);
             }
@@ -8250,7 +8245,7 @@ pub unsafe fn dvd_begin_transfer_801cf580(file_info: usize, callback: u32) -> u3
         // `bc 12,1` returns with `result = 1`; anything above step 0xC never
         // touches the descriptor, the callback or the interrupt lock.
         0xFFFF_FFFF | 3..=0x0C => {
-            DVDFileInfo::at(file_info).set_unk_c(0);
+            DiscCommand::at(file_info).set_state(0);
             if callback != 0 {
                 platform::call2(callback as usize, 0, file_info as u32);
             }
@@ -8288,7 +8283,7 @@ pub unsafe fn dvd_abort_transfers_801cf7c0(callback: u32) {
     if platform::read_u32(SDA_DVD_4D50) == 0 {
         let selected = platform::read_u32(SDA_DVD_STATE) as usize;
         if selected != 0 {
-            DVDCommandBlock::at(selected).set_unk_28(0);
+            DiscCommand::at(selected).set_callback(0);
         }
 
         let saved = disable_interrupts();
@@ -8362,7 +8357,7 @@ pub unsafe fn dvd_abort_transfers_sync_801cf8f0() {
     if platform::read_u32(SDA_DVD_4D50) == 0 {
         let selected = platform::read_u32(SDA_DVD_STATE) as usize;
         if selected != 0 {
-            DVDCommandBlock::at(selected).set_unk_28(0);
+            DiscCommand::at(selected).set_callback(0);
         }
 
         let saved = disable_interrupts();
@@ -8450,8 +8445,8 @@ pub unsafe fn dvd_queue_list_init_801cfa70() {
     let mut index = 0usize;
     while index < 4 {
         let head = DVD_QUEUE_HEADS + index * 8;
-        platform::write_u32(head, head as u32);
-        DVDQueueHead801cfa70::at(head as usize).set_unk_4(head as u32);
+        DiscLinks::at(head).set_next(head as u32);
+        DiscLinks::at(head).set_prev(head as u32);
         index += 1;
     }
 }
@@ -8480,11 +8475,11 @@ pub unsafe fn dvd_queue_list_init_801cfa70() {
 pub unsafe fn dvd_queue_insert_801cfab0(ring: u32, node: usize) -> u32 {
     let token = disable_interrupts();
     let head = DVD_QUEUE_HEADS + ring as usize * 8;
-    let tail = DVDQueueHead801cfa70::at(head as usize).unk_4() as usize;
-    platform::write_u32(tail, node as u32);
-    DVDCommandBlock::at(node).set_unk_4(tail as u32);
-    platform::write_u32(node, head as u32);
-    DVDQueueHead801cfa70::at(head as usize).set_unk_4(node as u32);
+    let queue = DiscLinks::at(head);
+    DiscLinks::at(queue.prev() as usize).set_next(node as u32);
+    DiscLinks::at(node).set_prev(queue.prev());
+    DiscLinks::at(node).set_next(head as u32);
+    queue.set_prev(node as u32);
     restore_interrupts(token);
     1
 }
@@ -8508,7 +8503,7 @@ pub unsafe fn dvd_queue_first_801cfc20() -> usize {
     let mut index = 0usize;
     while index < 4 {
         let head = DVD_QUEUE_HEADS + index * 8;
-        let node = platform::read_u32(head) as usize;
+        let node = DiscLinks::at(head).next() as usize;
         if node != head {
             restore_interrupts(token);
             return node;
@@ -33550,7 +33545,7 @@ pub unsafe fn get_entry_ptr_or_null_below_20_801c1ae0(index: u32) -> u32 {
 /// # Confidence
 /// high - transcribed from the listing.
 pub unsafe fn invoke_command_block_callback_801cab00(result: u32, block: usize) {
-    let callback = DVDCommandBlock::at(block).unk_38() as usize;
+    let callback = DiscFile::at(block).callback() as usize;
     if callback != 0 {
         crate::platform::call2(callback, result, block as u32);
     }

@@ -1,5 +1,6 @@
 //! Four circular waiting lists. Load links again after interrupt calls,
 //! and keep unlinking separate from clearing the detached node.
+use super::records::Links;
 use super::*;
 
 #[cfg(test)]
@@ -53,7 +54,9 @@ pub(super) fn insert(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
         m.write_u32(tail, node).unwrap();
         (tail, tail)
     } else {
-        let tail = word(m, head.tail)?;
+        let tail = Links::observe(m, head.addr)
+            .map(|links| links.prev)
+            .or_else(|| word(m, head.tail))?;
         store(m, tail, node)?;
         (tail, word(m, head.tail).unwrap())
     };
@@ -100,8 +103,12 @@ pub(super) fn unlink(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let (node, next, successor) = if let Some((node, next)) = waiting::remove(m, head.addr) {
         (node, next, next)
     } else {
-        let node = word(m, head.addr)?;
-        let next = word(m, node)?;
+        let node = Links::observe(m, head.addr)
+            .map(|links| links.next)
+            .or_else(|| word(m, head.addr))?;
+        let next = Links::observe(m, node)
+            .map(|links| links.next)
+            .or_else(|| word(m, node))?;
         (node, next, after_store(m, node, head.addr, next)?)
     };
     let back = successor.wrapping_add(4);

@@ -9,6 +9,7 @@ mod file;
 mod init;
 mod lookup;
 mod queue;
+pub(super) mod records;
 mod request;
 mod state;
 #[cfg(test)]

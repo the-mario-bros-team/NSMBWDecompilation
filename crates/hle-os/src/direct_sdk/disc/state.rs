@@ -1,5 +1,6 @@
 //! Ready and busy transitions. The history ring records command and read
 //! ranges separately. Timestamp and result writes follow their own calls.
+use super::records::Command;
 use super::*;
 
 pub(super) fn ready(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
@@ -25,7 +26,7 @@ pub(super) fn activate(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let code = field(m, c.gpr[3], 8)?;
+    let code = Command::field(m, c.gpr[3], 8)?;
     store(m, sda(c, COMMAND), code)?;
     c.gpr[0] = code;
     branch(c, code.cmp(&32), code == 32, 0x801c_dad0, 20)
@@ -86,8 +87,8 @@ pub(super) fn jump<const R: usize, const OUT: usize, const TABLE_ADDR: u32>(
 }
 
 pub(super) fn range(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let size = field(m, c.gpr[3], 20)?;
-    let position = field(m, c.gpr[3], 16)?;
+    let size = Command::field(m, c.gpr[3], 20)?;
+    let position = Command::field(m, c.gpr[3], 16)?;
     c.gpr[26] = size;
     c.gpr[27] = position;
     call(c, DISABLE, c.pc + 12)
@@ -149,13 +150,13 @@ pub(super) fn timestamp(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn check(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let code = field(m, c.gpr[29], 8)?;
+    let code = Command::field(m, c.gpr[29], 8)?;
     c.gpr[0] = code;
     branch(c, code.cmp(&42), code > 42, 0x801c_e2b0, 12)
 }
 
 pub(super) fn empty(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let size = field(m, c.gpr[29], 20)?;
+    let size = Command::field(m, c.gpr[29], 20)?;
     c.gpr[0] = size;
     branch(c, (size as i32).cmp(&0), size != 0, 0x801c_de88, 12)
 }
@@ -167,8 +168,8 @@ pub(super) fn clear(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 
 const MAX_CHUNK: u32 = 0x80000;
 pub(super) fn remaining(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let done = field(m, c.gpr[29], 32)?;
-    let total = field(m, c.gpr[29], 20)?;
+    let done = Command::field(m, c.gpr[29], 32)?;
+    let total = Command::field(m, c.gpr[29], 20)?;
     let pending = total.wrapping_sub(done);
     c.gpr[4] = done;
     c.gpr[0] = MAX_CHUNK;
@@ -185,9 +186,9 @@ pub(super) fn remaining(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn chunk<const FULL: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let addr = c.gpr[29];
-    let done = field(m, addr, 32)?;
-    let position = field(m, addr, 16)?;
-    let code = field(m, addr, 8)?;
+    let done = Command::field(m, addr, 32)?;
+    let position = Command::field(m, addr, 16)?;
+    let code = Command::field(m, addr, 8)?;
     let size = if FULL { MAX_CHUNK } else { c.gpr[30] };
     store(m, addr.wrapping_add(28), size)?;
     c.gpr[30] = size;
@@ -208,10 +209,10 @@ struct Transfer {
 pub(super) fn read(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let addr = c.gpr[29];
     let x = Transfer {
-        done: field(m, addr, 32)?,
-        buffer: field(m, addr, 24)?,
-        position: field(m, addr, 16)?,
-        size: field(m, addr, 28)?,
+        done: Command::field(m, addr, 32)?,
+        buffer: Command::field(m, addr, 24)?,
+        position: Command::field(m, addr, 16)?,
+        size: Command::field(m, addr, 28)?,
     };
     c.gpr[3] = x.buffer.wrapping_add(x.done);
     c.gpr[6] = CALLBACK;
@@ -223,7 +224,7 @@ pub(super) fn read(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn inquiry(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let buffer = field(m, c.gpr[29], 24)?;
+    let buffer = Command::field(m, c.gpr[29], 24)?;
     store(m, c.gpr[29].wrapping_add(28), 32)?;
     c.gpr[0] = 32;
     c.gpr[4] = CALLBACK;

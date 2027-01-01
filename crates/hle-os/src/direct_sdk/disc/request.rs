@@ -1,52 +1,44 @@
 //! Submission, drive status and cancellation of guest command blocks.
 use super::*;
 
-struct Request {
-    kind: u32,
-    buffer: u32,
-    bytes: u32,
-    position: Option<u32>,
-    callback: u32,
-}
+use super::records::Command;
 
-impl Request {
+impl Command {
     // The caller preflights the entire record before saving the frame.
-    fn write(&self, m: &mut Mem, base: u32) {
-        m.write_u32(base, self.kind).unwrap();
-        m.write_u32(base + 16, self.buffer).unwrap();
-        m.write_u32(base + 12, self.bytes).unwrap();
-        if let Some(position) = self.position {
-            m.write_u32(base + 8, position).unwrap();
+    fn write(&self, m: &mut Mem, base: u32, inquiry: bool) {
+        m.write_u32(base, self.command).unwrap();
+        m.write_u32(base + 16, self.address).unwrap();
+        m.write_u32(base + 12, self.length).unwrap();
+        if !inquiry {
+            m.write_u32(base + 8, self.offset).unwrap();
         }
-        m.write_u32(base + 24, 0).unwrap();
+        m.write_u32(base + 24, self.transferred).unwrap();
         m.write_u32(base + 32, self.callback).unwrap();
     }
 }
 
 pub(super) fn begin<const INQUIRY: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let req = Request {
-        kind: if INQUIRY { 14 } else { 1 },
-        buffer: c.gpr[4],
-        bytes: if INQUIRY { 32 } else { c.gpr[5] },
-        position: (!INQUIRY).then_some(c.gpr[6]),
-        callback: c.gpr[if INQUIRY { 5 } else { 7 }],
-    };
+    let req = Command::prepare(
+        c.gpr[4],
+        (!INQUIRY).then_some((c.gpr[5], c.gpr[6])),
+        c.gpr[if INQUIRY { 5 } else { 7 }],
+    );
     let block = c.gpr[3].wrapping_add(8);
     let invalidate = sda(c, 0x6064);
     m.ram(block, 36)?;
     m.ram(invalidate, 4)?;
     if INQUIRY {
         push::<16, 30>(c, m)?;
-        c.gpr[7] = req.kind;
-        c.gpr[6] = req.bytes;
+        c.gpr[7] = req.command;
+        c.gpr[6] = req.length;
         c.gpr[31] = c.gpr[3];
     } else {
         push::<32, 29>(c, m)?;
-        c.gpr[9] = req.kind;
+        c.gpr[9] = req.command;
         c.gpr[31] = c.gpr[8];
         c.gpr[29] = c.gpr[3];
     }
-    req.write(m, block);
+    req.write(m, block, INQUIRY);
     let flag = word(m, invalidate).unwrap() as i32;
     c.gpr[0] = flag as u32;
     let (target, size) = if INQUIRY {
@@ -58,8 +50,8 @@ pub(super) fn begin<const INQUIRY: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32
 }
 
 pub(super) fn invalidate<const R: usize>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let buffer = field(m, c.gpr[3], 24)?;
-    let size = field(m, c.gpr[R], 20)?;
+    let buffer = Command::field(m, c.gpr[3], 24)?;
+    let size = Command::field(m, c.gpr[R], 20)?;
     c.gpr[3] = buffer;
     c.gpr[4] = size;
     call(c, 0x801a_c440, c.pc + 12)
@@ -98,7 +90,7 @@ pub(super) fn lock<const CANCEL: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> 
 }
 
 pub(super) fn status<const FIRST: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let state = field(m, c.gpr[29], 12)? as i32;
+    let state = Command::field(m, c.gpr[29], 12)? as i32;
     if FIRST {
         c.gpr[30] = c.gpr[3];
     }
@@ -117,7 +109,7 @@ pub(super) fn dummy(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn report(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[31] = field(m, c.gpr[29], 12)?;
+    c.gpr[31] = Command::field(m, c.gpr[29], 12)?;
     c.gpr[3] = c.gpr[30];
     call(c, RESTORE, c.pc + 12)
 }
@@ -140,7 +132,7 @@ pub(super) fn idle(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn cancel_state(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let state = field(m, c.gpr[29], 12)?;
+    let state = Command::field(m, c.gpr[29], 12)?;
     let index = state.wrapping_add(1);
     c.gpr[4] = state;
     c.gpr[31] = c.gpr[3];
@@ -164,7 +156,7 @@ pub(super) fn cancel(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn poll(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let state = field(m, c.gpr[29], 12)? as i32;
+    let state = Command::field(m, c.gpr[29], 12)? as i32;
     c.gpr[30] = c.gpr[3];
     c.gpr[31] = 0x8034_0000;
     c.gpr[0] = state as u32;
