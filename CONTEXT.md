@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 SDP callback frame at `0x801FE174` in `src/runtime/input.rs`, its `crates/native-hooks/src/generated.rs` adapter and `crates/diff-test/tests/hid_callback.rs`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -216,6 +215,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   A memory loan can reuse these fields. Stores update the mirror. A new
   loan, callback or overlapping write forces the next read to import
   current fields. With the SDK off, access stays scalar.
+  The SDP callback at `0x801FE174` keeps its status and handle at
+  r1+8 and r1+9. Its adapter saves r29 through r31 to the original
+  frame, which a nested device handler can read through the message.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -709,6 +711,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, HID SDP callback frame.**
+  - At `0x801FE174`, E1 writes the initial status at r1+8. A successful
+    handle lookup can write r1+9. The adapter preserves r29 through r31
+    from r1+20 onward. The handler at `0x801FEEC0` reads the high half
+    of saved r30 at message+16. It previously saw zero in both failing
+    cases. A separate slot-only experiment left both failures in place.
+  - The adapter regression checks both outcomes with the SDK on and
+    off. In the two failing inputs, notification 0x5a1e now agrees
+    with E1. The 40-seed runs still passed 8,913 comparisons across
+    92 callers in each mode. At 160 seeds, both modes produced 32,902
+    passing comparisons and zero failures. The checker left 89 passes
+    and three inconclusive rows. Replaying the reported seeds, the
+    original faulted on `0x801FE174` seed 276 and `0x80215CEC` seed 634.
+    Both sides exceeded 600 calls on `0x80213240` seed 74.
+  - Linux passed 9,826 guest-memory tests, 114 native-hook tests, the
+    new integration test, 21 differential tool tests and 186 frontend
+    checks including three GPU tests. The 26 errors without guest-memory
+    and 12,833 source documentation findings are unchanged.
+  - Standard and four-player 1-1 required zero interpreter fallback.
+    Across those and the 12 map runs, all 413 RAM/GX pairs, 3,440
+    player samples and save files matched. The maps still used 6,934
+    single steps at 60 SDK addresses.
 - **2027-01-01, Codex, HID and ACL runtime records.**
   - The Bluetooth and input runtimes now share both HID tables, the
     application controls and all four ACL links with the existing

@@ -5446,9 +5446,12 @@ pub unsafe fn wu_di_hid_host_event_callback(event: u32, data: usize) {
 /// medium - every call and field is explicit; the SDP result bit `0x8000` is
 /// observed but not named by a string.
 pub unsafe fn bta_hh_sdp_cback(status: u32, result: u16, event: usize) {
-    let control = HID.pending() as usize;
-    let mut message = crate::platform::GuestLocal::new( [0u8; 12]);
+    // E1 writes the status at r1+8. Only the handle lookup writes r1+9.
+    // Resolve the address here, before entering the state machine's frame.
+    let mut message = platform::GuestLocal::at_frame_unwritten(8, [0u8; 2]);
     message[0] = 0x10;
+    let data = message.as_ptr() as usize;
+    let control = HID.pending() as usize;
 
     if status == 0 {
         let mut result = result;
@@ -5498,7 +5501,7 @@ pub unsafe fn bta_hh_sdp_cback(status: u32, result: u16, event: usize) {
     }
 
     platform::call1(BTA_HH_FREEBUF, BTA_HH_SDP_BUFFER as u32);
-    platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x1707, message.as_ptr() as usize));
+    platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x1707, data));
 }
 
 /// Starts SDP for a new HID device, or binds a known device without SDP.

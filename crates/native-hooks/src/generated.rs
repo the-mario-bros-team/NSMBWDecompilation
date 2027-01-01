@@ -234312,6 +234312,8 @@ unsafe fn n_801fe174(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // The action at 0x801FEEC0 reads message+16, the high half of saved r30.
+        crate::spill_saved_gprs(gprs, 0x20, 0x14, 29);
         nsmbw::runtime::input::bta_hh_sdp_cback(gprs[3] as u32, gprs[4] as u16, gprs[5] as usize);
         0
     })
