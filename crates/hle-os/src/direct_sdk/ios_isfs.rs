@@ -3,6 +3,7 @@ use super::transport::{enter, finish};
 use super::wpad::call;
 use super::{branch, pop, push, store, word, Cpu, Mem, Native};
 
+mod create;
 mod isfs;
 mod prof;
 #[cfg(test)]
@@ -77,6 +78,9 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         ),
         (0x8022_6718, 3) => (0xd113_b716_a140_7363, isfs::free_block::<31>),
         (0x8022_6724, 7) => (0x89be_991e_ef30_2753, isfs::epilogue::<30>),
+        (0x8022_6740..=0x8022_6824 | 0x8022_73a0..=0x8022_7484, _) => {
+            return create::select(pc, words)
+        }
         (0x8022_6940, 5) => (0x74f3_640b_210f_8b72, enter::<32, 0x802d_cd70>),
         (0x8022_6954, 6) => (0x3719_9ba4_72de_cfec, isfs::readdir_args),
         (0x8022_696c, 2) => (

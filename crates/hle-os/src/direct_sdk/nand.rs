@@ -7,6 +7,7 @@ use super::{branch, byte, compare, pop, push, put, result, store, word, Cpu, Mem
 mod errors;
 mod file;
 mod path;
+mod permissions;
 mod safe;
 mod service;
 #[cfg(test)]
@@ -42,6 +43,7 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x801d_9090, 2) => (0x1750_cf32_2434_d53b, test::<31, 0, true, 0x801d_90a8>),
         (0x801d_9098, 3) => (0xf141_d81e_d359_6d5b, file::write_length),
         (0x801d_90ac, 7) => (0xcfb9_b68b_9b5f_6c1f, unwind::<30>),
+        (0x801d_9130..=0x801d_91ac, _) => return permissions::select(pc, words),
         (0x801d_94a0, 5) => (0x41ae_551a_f4c2_ce6f, enter::<96, 0x802d_cd74>),
         (0x801d_94b4, 25) => (0x2820_6e88_36cc_1c58, file::prepare),
         (0x801d_9518, 2) => (0x61f8_5e89_1894_59b9, test::<30, 0, false, 0x801d_9538>),
