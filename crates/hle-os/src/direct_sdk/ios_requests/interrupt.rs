@@ -1,4 +1,5 @@
 //! IPC interrupt acknowledgements, request queue and client startup.
+use super::super::ipc::queue;
 use super::*;
 
 pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
@@ -52,8 +53,7 @@ pub(super) fn empty(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn counts(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let read = word(m, RING)?;
-    let written = word(m, RING + 4)?;
+    let (read, written) = queue::counts(m)?;
     c.gpr[4] = read;
     c.gpr[3] = RING;
     c.gpr[0] = written;
@@ -67,9 +67,8 @@ pub(super) fn same(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn front(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let off = word(m, RING + 8)? << 2;
+    let (off, request) = queue::front(m)?;
     let p = RING.wrapping_add(off);
-    let request = word(m, p.wrapping_add(16))?;
     c.gpr[3] = p;
     c.gpr[0] = off;
     c.gpr[4] = request;
@@ -88,29 +87,17 @@ pub(super) fn message(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     call(c, WRITE, c.pc + 12)
 }
 
-struct QueueHead {
-    credits: u32,
-    consumed: u32,
-    index: u32,
-}
-
 pub(super) fn advance(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let field = c.gpr[13].wrapping_sub(0x5d18);
-    let head = QueueHead {
-        credits: word(m, field)?,
-        consumed: word(m, RING)?,
-        index: word(m, RING + 8)?,
-    };
-    let index = head.index.wrapping_add(1) & 15;
-    let left = head.credits.wrapping_sub(1);
-    m.write_u32(RING, head.consumed.wrapping_add(1)).unwrap();
-    m.write_u32(RING + 8, index).unwrap();
+    // An interrupt may publish the remaining credit over a ring field.
+    let left = word(m, field)?.wrapping_sub(1);
+    let (previous, index) = queue::advance(m)?;
     m.write_u32(field, left).unwrap();
     c.gpr[7] = 0x803e_0000;
     c.gpr[3] = 1;
     c.gpr[6] = RING;
     c.gpr[4] = index;
-    c.gpr[5] = head.index;
+    c.gpr[5] = previous;
     c.gpr[0] = left;
     call(c, READ, c.pc + 56)
 }

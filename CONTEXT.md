@@ -39,8 +39,6 @@ claims are released. Still held:
 - Codex (WitherBlitz), since 2027-01-01: 68 additional E1 SDK blocks
   from 1-2 and 3-1 in `hle-os/direct_sdk` (NW4R, `0x8019BC30`,
   `0x801B4D0C`) on `local/v38-verification`.
-- Codex (WitherBlitz), since 2027-01-01: E1 IPC request ring shared by SDK submission
-  and IOS interrupts (`0x803D9E80`, `hle-os/direct_sdk`) on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -139,6 +137,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   OS message FIFOs persist in Rust across calls in a native session.
   Other code can still edit the RAM representation, so transfers
   reconcile the descriptor and next readable word before use.
+  IPC submission and IOS interrupt delivery also share a native
+  16-slot request queue. Its mirror preserves store order and makes
+  external changes visible, including after a checkpoint load.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -602,6 +603,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 IPC request ring.**
+  - Submission and interrupt delivery now share Rust counters, cursors
+    and request slots for the lifetime of the direct session. Reconcile
+    the header and head slot before use. Publish each store separately
+    so aliased requests and credit fields keep their original order.
+  - Tests cover wraparound, raw mirror writes and 512 comparisons with
+    CPU steps per profile. Both profiles passed 792 direct SDK tests.
+    The five affected library suites passed 1,572 tests including
+    opt-in fixtures. Frontend passed 183 with three opt-in tests ignored.
+    Both strict 1-1 routes matched all 209 RAM/GX checkpoint pairs
+    and 2,495 player samples with zero interpreted instructions.
 - **2027-01-01, Codex, direct host call returns.**
   - The host course switch at `0x800BB780` returned directly into
     `0x80001800`. The slice then tried to execute the argument record.

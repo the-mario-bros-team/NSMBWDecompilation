@@ -1,14 +1,12 @@
 //! E1 SDK IPC ring and synchronous wait boundaries, following
 //! src/runtime/bt.rs::ios_ipc2. No device register is accessed here.
 
+use super::queue::{self, BASE as QUEUE, SLOTS};
 use super::{begin_frame, call, compare, end_frame, word, Cpu, Mem, Native, FLUSH};
 
 const START: u32 = 0x8022_4910;
 const FINISH: u32 = 0x8022_4b2c;
 const RESTORE: u32 = 0x8022_4aec;
-const QUEUE: u32 = 0x803d_9e80;
-const RING: u32 = QUEUE + 16;
-const SLOTS: u32 = 16;
 const PENDING: u32 = 0x5d18;
 
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
@@ -78,31 +76,17 @@ fn flush(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
     call(cpu, FLUSH, 0x8022_4960)
 }
 
-struct QueueCounts {
-    enqueued: u32,
-    dequeued: u32,
-}
-
-impl QueueCounts {
-    fn read(mem: &Mem) -> Option<Self> {
-        Some(Self {
-            enqueued: word(mem, QUEUE + 4)?,
-            dequeued: word(mem, QUEUE)?,
-        })
-    }
-}
-
 fn inspect<const PUSH: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let q = QueueCounts::read(mem)?;
+    let (consumed, submitted) = queue::counts(mem)?;
     if PUSH {
         cpu.gpr[30] = cpu.gpr[3];
         cpu.gpr[31] = 0;
     }
-    cpu.gpr[0] = q.enqueued;
+    cpu.gpr[0] = submitted;
     cpu.gpr[3] = QUEUE;
-    cpu.gpr[4] = q.dequeued;
-    compare(cpu, q.enqueued.cmp(&q.dequeued));
-    Some(match (PUSH, q.enqueued < q.dequeued) {
+    cpu.gpr[4] = consumed;
+    compare(cpu, submitted.cmp(&consumed));
+    Some(match (PUSH, submitted < consumed) {
         (true, true) => 0x8022_4984,
         (true, false) => 0x8022_498c,
         (false, true) => 0x8022_4a44,
@@ -122,18 +106,8 @@ fn capacity(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 pub(super) fn enqueue(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let request = cpu.gpr[28];
     let descriptor = request.wrapping_add(8);
-    let push = word(mem, QUEUE + 12)?;
-    if push >= SLOTS {
-        return None;
-    }
-    let entry = RING + 4 * push;
-    mem.ram(entry, 4)?;
     mem.ram(descriptor, 4)?;
-    let next = (push + 1) & (SLOTS - 1);
-    let count = word(mem, QUEUE + 4)?.wrapping_add(1);
-    mem.write_u32(entry, request).unwrap();
-    mem.write_u32(QUEUE + 12, next).unwrap();
-    mem.write_u32(QUEUE + 4, count).unwrap();
+    let (next, count) = queue::submit(mem, request)?;
     // A request can alias one of the three published words.
     cpu.gpr[0] = count;
     cpu.gpr[3] = request;
@@ -156,8 +130,7 @@ fn empty(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 }
 
 fn front(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let offset = word(mem, QUEUE + 8)?.wrapping_mul(4);
-    let request = word(mem, RING.wrapping_add(offset))?;
+    let (offset, request) = queue::front(mem)?;
     cpu.gpr[0] = offset;
     cpu.gpr[3] = QUEUE.wrapping_add(offset);
     cpu.gpr[4] = request;
@@ -177,9 +150,6 @@ fn write_address(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 
 pub(super) fn dequeue(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let pending = cpu.gpr[13].wrapping_sub(PENDING);
-    let pop = word(mem, QUEUE + 8)?;
-    let count = word(mem, QUEUE)?.wrapping_add(1);
-    let next = pop.wrapping_add(1) & (SLOTS - 1);
     // Do not cache a count across an aliased queue update.
     let a = mem.ram(pending, 4)?.as_ptr().addr();
     let b = mem.ram(QUEUE, 12)?.as_ptr().addr();
@@ -187,8 +157,7 @@ pub(super) fn dequeue(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
         return None;
     }
     let remaining = word(mem, pending)?.wrapping_sub(1);
-    mem.write_u32(QUEUE, count).unwrap();
-    mem.write_u32(QUEUE + 8, next).unwrap();
+    let (pop, next) = queue::advance(mem)?;
     mem.write_u32(pending, remaining).unwrap();
     cpu.gpr[0] = remaining;
     cpu.gpr[3] = 1;

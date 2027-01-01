@@ -5,6 +5,7 @@ use super::{compare, store, word, Native};
 use guest_cpu::Cpu;
 use guest_mem::Mem;
 
+pub(super) mod queue;
 mod submit;
 #[cfg(test)]
 mod validation;

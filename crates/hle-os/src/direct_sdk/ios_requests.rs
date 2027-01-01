@@ -12,7 +12,7 @@ const READ: u32 = 0x8022_4340;
 const WRITE: u32 = 0x8022_4350;
 const IRQ: u32 = 0x4000_0000;
 const INVALIDATE: u32 = 0x801a_c440;
-const RING: u32 = 0x803d_9e80;
+const RING: u32 = super::ipc::queue::BASE;
 
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (expected, run): (u64, Native) = match (pc, words.len()) {

@@ -2003,8 +2003,11 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   control register again after its first write. Task fields are
   reloaded across polls. The interrupt handler checks the stack before
   acknowledging the device and returns to dispatch at each callback.
-  IPC submission keeps the interrupt, wait,
-  profiling and device calls separate. Vector preparation reloads
+  IPC submission and interrupt delivery share a Rust request ring.
+  Each access checks all four header words and the current head slot
+  for external changes. Slot and header stores still reach RAM in
+  order. Interrupt, wait, profiling and device calls remain separate.
+  Vector preparation reloads
   the table after cache service and reads the count after storing
   each pointer. Reply handling reloads the vector table after adjusting
   each entry, even when that write overlaps the pointer. The thread
