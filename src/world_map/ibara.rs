@@ -114,9 +114,10 @@ pub unsafe fn da_wm_ibara_ctor(this: usize) -> usize {
 /// `+0x214` and the marker string are named only by address.
 pub unsafe fn bind_effect_instances_807900b0(this: usize) {
     let ibara = DaWmIbara::at(this);
-    let record = crate::platform::rel(0x8081_AA40) + ibara.unk_214() as usize * 0x44;
     let mut slot = 0usize;
     while slot < 0x11 {
+        // 0x807900E4: the record index is loaded again for every entry.
+        let record = crate::platform::rel(0x8081_AA40) + ibara.unk_214() as usize * 0x44;
         let name = RecBindEffectInstances807900b0Record::at(record).unk_0(slot);
         // observed: 0x802E1AB4 returns 0 when `name` matches 0x8081AB94 and
         // the loop then stops before creating that entry's effect.

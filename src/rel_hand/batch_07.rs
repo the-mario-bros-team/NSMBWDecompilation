@@ -1400,9 +1400,9 @@ pub unsafe fn check_group_turn_8078ce70(this: usize) -> u32 {
     if read_u8(claimed) == 0 {
         write_u8(claimed, 1);
         let value = call1(vmethod(this, 0x60, 0xE0), this as u32) as i16 as i32;
-        let roll = call1(0x800B_2EE0, 100) as i32;
-        // Signed `roll <= value`.
-        turn = u32::from(roll <= value);
+        let roll = call1(0x800B_2EE0, 100);
+        // Unsigned `roll <= value` (0x8078CEC0..0x8078CED0): a negative value always passes.
+        turn = u32::from(roll <= value as u32);
     } else {
         let mut actor = call2(0x8006_C500, 658, 0);
         while actor != 0 {

@@ -1314,7 +1314,8 @@ pub unsafe fn ease_camera_to_actor_807bfc20(this: usize) {
     let target_obj = RetFManagerSearchBaseById::at(target);
     if (camera.unk_5f4() as u32) != 0 {
         let value = target_obj.unk_10c();
-        let (rate, step) = if platform::read_f32(crate::platform::rel(0x807D_0B10)) < value.abs() {
+        // 0x807BFC84: `cror` folds `<=`, so a NaN value takes this arm too.
+        let (rate, step) = if !(value.abs() <= platform::read_f32(crate::platform::rel(0x807D_0B10))) {
             (value, platform::read_f32(crate::platform::rel(0x807D_0AF0)) * value) // (value, 0.1 * value)
         } else {
             (
@@ -1485,7 +1486,8 @@ pub unsafe fn ease_camera_back_to_player_807bfe20(this: usize) {
             );
         } else {
             // observed: fctiwz turns the float at 0x8082156C into an int.
-            let frames = platform::read_f32(crate::platform::rel(0x8082_156C)) as i32;
+            let length = platform::read_f32(crate::platform::rel(0x8082_156C));
+            let frames = if length.is_nan() { i32::MIN } else { length as i32 };
             let value = camera.unk_620() + 1.0f32 / frames as f32;
             camera.set_unk_620(value);
             let eased = crate::platform::guest_fn!(crate::platform::rel(0x807B_E3D0usize), fn(f64, f64, u32) -> f64)(value as f64, platform::read_f32(crate::platform::rel(0x807D_0B20usize)) as f64, 0) as f32;
@@ -2471,8 +2473,8 @@ pub unsafe fn step_aim_frame_and_finish_ride_807c0eb0(this: usize) -> u32 {
         if camera.unk_700() != 0 {
             camera.set_unk_6ac(camera.unk_6b8());
             // observed: `fctiwz` rounds toward zero into the integer frame.
-            let frame = camera.unk_6b8() as i32;
-            camera.set_unk_6a8(interpolate_aim_float_from_frame_807c1190(this, frame as u32));
+            let frame = crate::rel_fill::fctiwz(camera.unk_6b8());
+            camera.set_unk_6a8(interpolate_aim_float_from_frame_807c1190(this, frame));
             camera.set_unk_6fc(platform::read_f32(crate::platform::rel(0x807D_0A6C))); // 0.0
             camera.set_unk_604((9) as i32);
             // observed: `li r0,15` stored into the display byte.

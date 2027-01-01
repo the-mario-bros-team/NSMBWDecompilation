@@ -234,6 +234,9 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
     }
     if flag != 0 {
         if event == 0x21 {
+            // 0x80786040/0x80786044: both words are loaded before the calls and kept.
+            let scene = platform::read_u32(0x8042_A18C);
+            let course = platform::read_u32(0x8042_9F7C) as usize;
             treasure_ship.set_unk_1ac(1);
             body.angle().set_y(0x4000);
             let target = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x296, 0) as usize;
@@ -244,7 +247,7 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
             abi_call3!(
                 0x8010_0200,
                 (point.as_mut_ptr() as *mut f32) as u32,
-                platform::read_u32(0x8042_A18C),
+                scene,
                 target_obj.unk_1b4()
             );
             treasure_ship.set_unk_1b8(point[0].to_bits());
@@ -254,7 +257,6 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
             body.pos().set_z(point[2]);
             body.pos()
                 .set_y(point[1] + platform::read_f32(crate::platform::rel(0x807C_F934)));
-            let course = platform::read_u32(0x8042_9F7C) as usize;
             Rec80786000Course::at(course).set_unk_37c(treasure_ship.unk_1c4());
             Rec80786000Course::at(course).set_unk_378(platform::read_u8(0x8042_A24E) as u32);
             treasure_ship.set_unk_1ad(0);
