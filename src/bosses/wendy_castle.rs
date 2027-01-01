@@ -456,6 +456,8 @@ pub unsafe fn probe_ground_impact_80c15e50(height: f64, actor: usize) {
         mode,
     );
 
+    let unk_fb4 = DaEnBossCastleWendy::at(actor).unk_fb4() as u32;
+    let audio = platform::read_u32(0x8042_9D60);
     let mut splash = crate::platform::GuestLocal::new( [0u32; 2]);
     platform::call2(
         0x8006_A4B0,
@@ -464,10 +466,10 @@ pub unsafe fn probe_ground_impact_80c15e50(height: f64, actor: usize) {
     );
     platform::call5(
         0x8019_8FC0,
-        platform::read_u32(0x8042_9D60),
+        audio,
         0x282,
         splash.as_mut_ptr() as u32,
-        DaEnBossCastleWendy::at(actor).unk_fb4() as u32,
+        unk_fb4,
         0,
     );
 }
