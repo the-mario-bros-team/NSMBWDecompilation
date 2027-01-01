@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 controller sample and report discrepancies at `0x801E74C0`, `0x801E9570`, `0x801EADD0`, `0x801EB160`, `0x801EBD20`, `0x801EDAF0` in `src/runtime/input.rs` and `input/records/tests.rs` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -731,6 +730,33 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 report and filter discrepancies.**
+  - The split report rereads its input after overlapping stores. DPD
+    uses signed bounds, omits calls for empty points and evaluates
+    sin, cos, cos and sin per valid point. The X and Y results are
+    published on opposite sides of the last two calls.
+  - Acceleration and pointing use ordered comparisons, two squares
+    for the gain and the existing Broadway floating-point helpers.
+    Pointing reads both coordinates and their deltas before storing
+    the magnitude. The coordinate is the first operand for addition
+    when both inputs are NaNs. Initialization divides in double
+    precision before rounding to single.
+  - The six routines went from 39 failures to zero at 2,048 seeds.
+    There were 15,355 valid matches, no suspects and 143 of 158
+    branch outcomes covered. All 85 routines passed at 40, 160 and
+    512 seeds. At 512 there were 56,046 valid matches, with 167
+    suspect cases still reported separately and 1,327 of 2,012
+    branch outcomes covered. Invalid inputs are excluded.
+  - Linux passed all 11 controller record tests and all 9,856
+    guest-memory tests, 21 checker tests, 37 replay-tool tests and
+    186 frontend tests including three GPU checks. SDK profiles,
+    core, CPU integration and IOS tests also passed. The default
+    build and documentation diagnostics below remain unchanged.
+  - Single-player and four-player 1-1 used no interpreter. Across
+    those runs and 12 more maps, all 413 RAM and GX checkpoint pairs,
+    3,440 player samples, draw counts and save files matched. The
+    other maps used zero interpreted instructions in the SDK range
+    and 23,061,809 outside it.
 - **2027-01-01, Codex, E1 WPAD and KPAD controller records.**
   - Routed 1,260 runtime view constructions through native records.
     Six tests check the 269 fields and array projections, mirrored and
