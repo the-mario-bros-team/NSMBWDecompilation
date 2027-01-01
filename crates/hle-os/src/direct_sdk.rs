@@ -68,6 +68,10 @@ mod matrix;
 mod messages;
 mod mutex;
 mod nand;
+mod nw4r_g3d;
+mod nw4r_snd_a;
+mod nw4r_snd_b;
+mod nw4r_ut;
 mod pad_io;
 mod parameters;
 mod ptmf;
@@ -121,6 +125,7 @@ mod wud_events;
 /// OS interrupt dispatch/masking and REL relocation, OS linking/queues/mutexes/reset/SRAM,
 /// OS ROM/RTC/STM/thread scheduling, EXI transfers/play-record and SI/DBPrintf,
 /// EGG screen/stateGX/archive/audio/effect helpers and MSL/C++ runtime, I/O, formatting and trig,
+/// NW4R utility/font/stream/G3D/sound manager/AX voice and mix helpers,
 /// local features, discovery, controller settings and events,
 /// remote names, power modes, service records, connection callbacks, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
@@ -231,6 +236,10 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| sdk_msl_str::select(pc, words))
         .or_else(|| sdk_msl_fmt::select(pc, words))
         .or_else(|| sdk_msl_math::select(pc, words))
+        .or_else(|| nw4r_ut::select(pc, words))
+        .or_else(|| nw4r_g3d::select(pc, words))
+        .or_else(|| nw4r_snd_a::select(pc, words))
+        .or_else(|| nw4r_snd_b::select(pc, words))
 }
 
 // CR0 contains LT, GT, EQ and a copy of XER's summary overflow bit.

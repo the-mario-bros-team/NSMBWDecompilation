@@ -78,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  8,417 and 8,544 native blocks respectively for parts
+  9,071 and 9,199 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -125,10 +125,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   OS interrupt dispatch/masking, REL relocation, OS module linking,
   message queues, memory protection, mutexes, reset/SRAM, OS ROM/RTC/STM,
   thread scheduling, play-record/CRC32, EXI, SI, DBPrintf, EGG
-  screen/StateGX/archive/audio/effect helpers and MSL/C++ runtime, I/O,
-  formatting and trig.
-  Native helpers handled 1,650,631,816 standard and 2,379,469,949
-  four-player instructions. The remaining 202,504,108 and 283,652,029 ran in
+  screen/StateGX/archive/audio/effect helpers, MSL/C++ runtime, I/O,
+  formatting and trig, and NW4R utility/font/stream/G3D/sound manager/AX
+  voice and mix helpers.
+  Native helpers handled 1,655,784,539 standard and 2,388,128,584
+  four-player instructions. The remaining 197,351,385 and 274,993,394 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -583,6 +584,37 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Antigravity, E1 NW4R Wave 4 (ut/font/stream, G3D, sound/AX voice & mix).**
+  - Added 655 checked blocks (`654` standard / `655` four-player, including
+    `[4P_ONLY]` `0x802627C0`) in 0x802275A0..0x80263768 across four new
+    modules (`nw4r_ut`: 163 blocks covering filesystem/NAND work buffers,
+    `nw4r::ut::List`/`LinkListImpl`, `IOStream`/`DvdFileStream`, `RomFont`/
+    `ResFont`, `DirectPrint` and `Console`; `nw4r_g3d`: 164 blocks covering
+    system lists, `FrSqrt`/`SinFIdx`/`CosFIdx`/`MTX34Zero`/`MTX44Identity`,
+    TMem fast copy/zero, `G3DState`, `Camera`, `ScnObj`/`ScnGroup`/`ScnRoot`;
+    `nw4r_snd_a`: 164 blocks covering player/channel sort, DSP GQR2..GQR7
+    setup, FX routing and `AxManager` init/update/master-volume clamp;
+    `nw4r_snd_b`: 164 blocks covering `AxManager` aux/mode updates and
+    `AxVoice` position/ADPCM/12-channel mix/delta ramp).
+  - Standard and four-player routes matched 41,856 / 41,920 CPU comparisons
+    and rejected 120,896 / 120,992 single-bit changes under
+    `NSMBW_TEST_DIRECT_PROFILE`. Standalone checks cover GQR3 quantization
+    modes, GQR0 paired-single guards, FP-unavailable atomicity, IEEE NaN
+    operand/FMA parity, `srawi` XER[CA] carry, mirror aliasing and
+    retryable late pointer-redirect faults. Passed 773 SDK tests per route
+    including 12 new tests, 25 CPU, 19 memory, 1,169 OS, 149 hardware and
+    179 GX tests. SDK formatting, documentation lint (437 files) and
+    whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 5,152,723 and 8,658,635 additional
+    instructions (reaching 1,655,784,539 / 2,388,128,584 native, 89.4% /
+    89.7% of executed instructions). Other routes are unverified. No
+    installation.
+  - Next: NW4R/EGG Waves 5–8 (`0x80263768..0x802D0000`, 2,619 union blocks
+    remaining across 4 waves; dumps pre-generated in scratch).
 - **2026-12-31, Antigravity, E1 Revolution SDK Wave 3 closure (EGG, MSL, C++ runtime).**
   - Added 657 checked blocks in 0x802D0AE0..0x802F0000 across five new
     modules (`sdk_egg_screen`: 151 blocks covering `EGG::Screen`,
