@@ -8,25 +8,40 @@ mod tests;
 
 #[repr(C)]
 #[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
-pub(in crate::direct_sdk) struct Command {
-    pub(in crate::direct_sdk) id: u32,
+pub struct Command {
+    pub id: u32,
     data: [u8; 21],
     data_pad: u8,
-    pub(in crate::direct_sdk) length: u16,
-    destination: u32,
-    read_length: u16,
+    pub length: u16,
+    pub destination: u32,
+    pub read_length: u16,
     read_pad: u16,
-    address: u32,
-    info: u32,
-    callback: u32,
+    pub address: u32,
+    pub info: u32,
+    pub callback: u32,
 }
 
 impl Command {
-    pub(in crate::direct_sdk) fn read(m: &Mem, src: u32) -> Option<Self> {
-        let bytes = m.ram(src, 48)?;
+    /// Sample an entire WPAD slot when all 48 bytes are in RAM.
+    ///
+    /// # Original
+    /// E1 0x801DDD20, WPAD command input.
+    /// # Confidence
+    /// A short record or device must be read one operand at a time.
+    pub fn read(m: &Mem, src: u32) -> Option<Self> {
+        Some(Self::decode(m.ram(src, 48)?.try_into().ok()?))
+    }
+
+    /// Import a copied command, including the two padding fields.
+    ///
+    /// # Original
+    /// E1 0x801DEB70 and 0x801E0820, manager and disconnect copies.
+    /// # Confidence
+    /// Tests round-trip all twelve words with nonzero padding.
+    pub fn decode(bytes: &[u8; 48]) -> Self {
         let half = |i: usize| u16::from_be_bytes(bytes[i..i + 2].try_into().unwrap());
         let field = |i: usize| u32::from_be_bytes(bytes[i..i + 4].try_into().unwrap());
-        Some(Self {
+        Self {
             id: field(0),
             data: bytes[4..25].try_into().unwrap(),
             data_pad: bytes[25],
@@ -37,7 +52,7 @@ impl Command {
             address: field(36),
             info: field(40),
             callback: field(44),
-        })
+        }
     }
 
     // The manager and speaker copies include both padding fields and keep
@@ -305,7 +320,13 @@ pub(in crate::direct_sdk) fn arm(m: &mut Mem, ctrl: u32, now: u64, ticks: u32) -
     Some(p.deadline)
 }
 
-pub(in crate::direct_sdk) fn rumble(flags: u8, bit: u8) -> u8 {
+/// Apply the motor flag to the outgoing payload byte.
+///
+/// # Original
+/// E1 0x801DDD20, ogws WPAD.c report flags.
+/// # Confidence
+/// All flag bytes are checked with the motor both on and off.
+pub fn rumble(flags: u8, bit: u8) -> u8 {
     // SAFETY: the native packet flags are passed and returned by value.
     unsafe { ogws_wpad_rumble(flags, bit) }
 }

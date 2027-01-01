@@ -523,7 +523,8 @@
 
 use crate::game::layouts::{GXProjectionParams, GXStageState, GXViewportParams, MVec3, Mtx34, Mtx44, Quaternion};
 use crate::game::layouts::SettingsRecord801dc280;
-use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDCommandBlock, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDFileInfo, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, DVDQueueHead801cfa70, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, NANDBannerHeader801dafa0, NANDFile801d9320, NANDRequestBlock801d86e0, NANDStatusBlock801d91c0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WPADControlBlock, WpadPositionRecord801de010, WpadRingHeader801e4a40};
+use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDCommandBlock, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDFileInfo, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, DVDQueueHead801cfa70, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, NANDBannerHeader801dafa0, NANDFile801d9320, NANDRequestBlock801d86e0, NANDStatusBlock801d91c0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WPADControlBlock, WpadPositionRecord801de010};
+use super::input::queue::{copied_id, Ring};
 use crate::platform::{self, call4, call5, call6, call7};
 use crate::runtime::os::{
     call0_ret, disable_interrupts, enable_interrupts, restore_interrupts, sda2, SDA_BASE,
@@ -33033,41 +33034,6 @@ const WPAD_CONNECT_CALLBACK: u32 = 0x801E_0820;
 /// `0x801E0CE0`: disconnect callback installed in Bluetooth state 2.
 const WPAD_DISCONNECT_CALLBACK: u32 = 0x801E_0CE0;
 
-/// Counts the pending slots in a WPAD ring header.
-///
-/// The header is `tail u8` at `+0`, `head u8` at `+1`, a 16-bit pad, the
-/// 0x30-byte entry base at `+4` and the capacity at `+8`.
-///
-/// # Original
-/// Inlined in `0x801DEB70` at `0x801DED80`-`0x801DEDA4` and again in each
-/// consume block; the same layout is used by the `runtime::input` queue.
-///
-/// # Safety
-/// `ring` must point at a live ring header.
-///
-/// # Confidence
-/// high - the four field offsets and the byte-wrapping subtraction are literal.
-unsafe fn dvd_wpad_ring_count(ring: usize) -> u32 {
-    let head = WpadRingHeader801e4a40::at(ring).unk_1();
-    let tail = platform::read_u8(ring);
-    let capacity = WpadRingHeader801e4a40::at(ring).unk_8();
-    let mut count = head.wrapping_sub(tail);
-    if (count as i8) < 0 {
-        count = count.wrapping_add(capacity as u8);
-    }
-    count as u32
-}
-
-/// Reads the big-endian first word of a 0x30-byte command block.
-fn dvd_wpad_block_u32(block: &[u8; 0x30], offset: usize) -> u32 {
-    u32::from_be_bytes([
-        block[offset],
-        block[offset + 1],
-        block[offset + 2],
-        block[offset + 3],
-    ])
-}
-
 /// Retries a stale Bluetooth link when the `-2` link word is observed.
 ///
 /// Computes `(now - stored) / (bus_clock / 4)` with the signed 64-bit divide
@@ -33165,7 +33131,7 @@ unsafe fn dvd_wpad_retry(channel: u32, control: usize, key_offset: u32) {
 /// interrupt pairing follows the `0x801B1140`/`0x801B1180` convention.
 unsafe fn dvd_wpad_drain(channel: u32, control: usize, ring: usize, require_kind_12: bool) -> bool {
     let token = call0_ret(0x801B_1140);
-    let pending = dvd_wpad_ring_count(ring);
+    let pending = Ring::at(ring).count();
     platform::call1(0x801B_1180, token);
     if pending == 0 {
         return false;
@@ -33174,15 +33140,11 @@ unsafe fn dvd_wpad_drain(channel: u32, control: usize, ring: usize, require_kind
     let offset = if require_kind_12 { 0x108 } else { 0x78 };
     let block = platform::GuestLocal::at_frame_unwritten(offset, [0u8; 0x30]);
     let token = call0_ret(0x801B_1140);
-    let source = WpadRingHeader801e4a40::at(ring)
-        .unk_4()
-        .wrapping_add_signed(platform::read_u8(ring) as i8 as i32 * 0x30);
+    let source = Ring::at(ring).source();
     platform::call3(MEMCPY, block.as_mut_ptr() as u32, source, 0x30);
     platform::call1(0x801B_1180, token);
 
-    if require_kind_12
-        && dvd_wpad_block_u32(&block, 0) != 0x12
-        && WPADControlBlock::at(control).unk_840() == 0
+    if require_kind_12 && copied_id(&block) != 0x12 && WPADControlBlock::at(control).unk_840() == 0
     {
         return false;
     }
@@ -33219,42 +33181,32 @@ unsafe fn dvd_wpad_drain(channel: u32, control: usize, ring: usize, require_kind
 
     let token = call0_ret(0x801B_1140);
     let inner = call0_ret(0x801B_1140);
-    let pending = dvd_wpad_ring_count(ring);
+    let pending = Ring::at(ring).count();
     platform::call1(0x801B_1180, inner);
     if pending != 0 {
-        let tail = platform::read_u8(ring) as i8 as i32;
-        let entry = WpadRingHeader801e4a40::at(ring)
-            .unk_4()
-            .wrapping_add_signed(tail * 0x30);
-        platform::call3(MEMSET, entry, 0, 0x30);
-        let tail = platform::read_u8(ring) as i8 as i32;
-        let capacity = WpadRingHeader801e4a40::at(ring).unk_8();
-        let next = if tail as u32 == capacity.wrapping_sub(1) {
-            0
-        } else {
-            (tail + 1) as u8
-        };
-        platform::write_u8(ring, next);
+        Ring::at(ring).pop();
     }
     platform::call1(0x801B_1180, token);
     true
 }
 
-/// Wraps a 16-bit period counter at `limit`, inclusive.
-fn dvd_wpad_wrap_u16(value: u16, limit: u16) -> u16 {
-    if value >= limit {
-        0
-    } else {
-        value.wrapping_add(1)
+/// Advance the three WPAD counters with the equality checks at 0x801DF4C4.
+fn dvd_wpad_tick(sense: u16, check: u8, afh: u16) -> (u16, u8, u16) {
+    #[cfg(feature = "guest-memory")]
+    {
+        hle_os::direct_sdk::wpad_tick(sense, check, afh)
     }
-}
-
-/// Wraps an 8-bit period counter at `limit`, inclusive.
-fn dvd_wpad_wrap_u8(value: u8, limit: u8) -> u8 {
-    if value >= limit {
-        0
-    } else {
-        value.wrapping_add(1)
+    #[cfg(not(feature = "guest-memory"))]
+    {
+        (
+            if sense == 10 {
+                0
+            } else {
+                sense.wrapping_add(1)
+            },
+            if check == 5 { 0 } else { check.wrapping_add(1) },
+            if afh == 60000 { 0 } else { afh.wrapping_add(1) },
+        )
     }
 }
 
@@ -33441,7 +33393,7 @@ pub unsafe fn wpad_manage_handler() {
                     } else {
                         let token = call0_ret(0x801B_1140);
                         let pending_b =
-                            dvd_wpad_ring_count(control + WPADControlBlock::OFFSET_UNK_160);
+                            Ring::at(control + WPADControlBlock::OFFSET_UNK_160).count();
                         platform::call1(0x801B_1180, token);
 
                         if pending_b as i8 > 0 {
@@ -33493,18 +33445,14 @@ pub unsafe fn wpad_manage_handler() {
                 channel += 1;
             }
 
-            platform::write_u16(
-                SDA_WPAD_PERIOD_10,
-                dvd_wpad_wrap_u16(platform::read_u16(SDA_WPAD_PERIOD_10), 10),
+            let (sense, check, afh) = dvd_wpad_tick(
+                platform::read_u16(SDA_WPAD_PERIOD_10),
+                platform::read_u8(SDA_WPAD_PERIOD_5),
+                platform::read_u16(SDA_WPAD_PERIOD_60000),
             );
-            platform::write_u8(
-                SDA_WPAD_PERIOD_5,
-                dvd_wpad_wrap_u8(platform::read_u8(SDA_WPAD_PERIOD_5), 5),
-            );
-            platform::write_u16(
-                SDA_WPAD_PERIOD_60000,
-                dvd_wpad_wrap_u16(platform::read_u16(SDA_WPAD_PERIOD_60000), 60000),
-            );
+            platform::write_u16(SDA_WPAD_PERIOD_10, sense);
+            platform::write_u8(SDA_WPAD_PERIOD_5, check);
+            platform::write_u16(SDA_WPAD_PERIOD_60000, afh);
             platform::call0(WPAD_TICK_NOTIFY);
         }
     } else if bt_state == 2 && platform::read_u32(SDA_WPAD_CALLBACK_LATCH) == 0 {

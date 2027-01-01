@@ -9,11 +9,11 @@ mod tests;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(in crate::direct_sdk) struct Queue {
-    front: i8,
-    back: i8,
-    pub(in crate::direct_sdk) base: u32,
-    pub(in crate::direct_sdk) capacity: u32,
+pub struct Queue {
+    pub front: i8,
+    pub back: i8,
+    pub base: u32,
+    pub capacity: u32,
 }
 
 #[repr(C)]
@@ -68,6 +68,66 @@ impl Queue {
             base: u32::from_be_bytes(bytes[4..8].try_into().unwrap()),
             capacity: u32::from_be_bytes(bytes[8..].try_into().unwrap()),
         })
+    }
+
+    /// Reconcile a complete runtime descriptor with the SDK's controller slot.
+    ///
+    /// # Original
+    /// E1 standard and extension queue descriptors at control +0x160 and +0x5ec.
+    /// # Confidence
+    /// RAM aliases share a slot. A split header still needs scalar accesses.
+    pub fn observe(m: &Mem, addr: u32) -> Option<Self> {
+        with_queue(m, addr, || None, |q| *q)
+    }
+
+    /// Return the low byte of the pending count from the sampled fields.
+    ///
+    /// # Original
+    /// ogws WPAD.c __GetCmdNumber, inlined in E1 0x801DED84.
+    /// # Confidence
+    /// The signed difference is narrowed before the conditional wrap.
+    pub fn pending(front: i8, back: i8, capacity: impl FnOnce() -> u32) -> u8 {
+        let mut q = Self {
+            front,
+            back,
+            ..Self::default()
+        };
+        // SAFETY: both operations read only fields of this native descriptor.
+        let delta = unsafe { ogws_wpad_difference(&q) };
+        if delta < 0 {
+            q.capacity = capacity();
+            unsafe { ogws_wpad_wrap(&q, delta as u32) as u8 }
+        } else {
+            delta as u8
+        }
+    }
+
+    /// Advance one signed cursor, retaining the full result for E1 r0.
+    ///
+    /// # Original
+    /// ogws WPAD.c WPADiPushCommand and WPADiPopCommand.
+    /// # Confidence
+    /// The C functions change one byte and never dereference the buffer handle.
+    pub fn advance(&mut self, back: bool) -> u32 {
+        // SAFETY: only the selected cursor of this exclusive record changes.
+        unsafe {
+            if back {
+                ogws_wpad_push(self)
+            } else {
+                ogws_wpad_pop(self)
+            }
+        }
+    }
+
+    /// Clear both cursors before the caller clears the slot buffer.
+    ///
+    /// # Original
+    /// ogws WPAD.c WPADiClearQueue, E1 0x801E540C.
+    /// # Confidence
+    /// The base and capacity survive the two byte stores.
+    pub fn clear(&mut self) {
+        // SAFETY: the C routine only updates this native descriptor.
+        unsafe { ogws_wpad_clear(self) };
     }
 
     fn cursor(&self, back: bool) -> i8 {
@@ -216,15 +276,7 @@ pub fn advance(c: &mut Cpu, m: &mut Mem, addr: u32, back: bool, token: usize) ->
         |q| {
             let cursor = q.cursor(back) as u32;
             let delta = cursor.wrapping_sub(q.capacity.wrapping_sub(1));
-            // SAFETY: C mutates one cursor of this exclusive record. It never
-            // dereferences the buffer handle or retains the record.
-            let next = unsafe {
-                if back {
-                    ogws_wpad_push(q)
-                } else {
-                    ogws_wpad_pop(q)
-                }
-            };
+            let next = q.advance(back);
             (cursor, delta, next, q.cursor(back) as u8)
         },
     )?;
@@ -251,9 +303,7 @@ pub(in crate::direct_sdk) fn clear(m: &mut Mem, addr: u32, fill: u8) -> Option<Q
         || None,
         |q| {
             if fill == 0 {
-                // SAFETY: C clears the cursors only. The actual buffer fill
-                // remains a separate interruptible call through the dispatcher.
-                unsafe { ogws_wpad_clear(q) };
+                q.clear();
             } else {
                 // A direct entry can carry a nonzero reset register.
                 q.front = fill as i8;
@@ -280,6 +330,27 @@ fn tick(timers: &mut Timers, observed: Timers) -> Timers {
     result
 }
 
+fn sampled_tick(observed: Timers) -> Timers {
+    with_native_state(|r: &mut Controllers| tick(&mut r.timers, observed))
+        .unwrap_or_else(|| tick(&mut Timers::default(), observed))
+}
+
+/// Advance the manager's three period counters at their guest storage widths.
+///
+/// # Original
+/// E1 0x801DF4C4, ogws WPAD.c manager counters.
+///
+/// # Confidence
+/// E1 compares each value for equality before incrementing, even above the limit.
+pub fn tick_counters(sense: u16, check: u8, afh: u16) -> (u16, u8, u16) {
+    let next = sampled_tick(Timers {
+        sense: u32::from(sense),
+        check: u32::from(check),
+        afh: u32::from(afh),
+    });
+    (next.sense as u16, next.check as u8, next.afh as u16)
+}
+
 pub(super) fn advance_counters(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let base = c.gpr[13].wrapping_sub(0x4c0e);
     let fields = m.ram(base, 6)?;
@@ -288,8 +359,7 @@ pub(super) fn advance_counters(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
         check: u32::from(fields[2]),
         afh: u32::from(u16::from_be_bytes([fields[4], fields[5]])),
     };
-    let next = with_native_state(|r: &mut Controllers| tick(&mut r.timers, observed))
-        .unwrap_or_else(|| tick(&mut Timers::default(), observed));
+    let next = sampled_tick(observed);
     // Narrow only at the three separate tracked stores. Preserve padding.
     m.write_u16(base, next.sense as u16).unwrap();
     m.write_u8(base + 2, next.check as u8).unwrap();

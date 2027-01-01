@@ -333,8 +333,10 @@
 //! registration sites cited in each doc.
 
 use crate::game::layouts::{BtaDmSecMsg, BtaHhSdpEvent, WudSearchEvent};
-use crate::game::layouts::{BtDeviceInfo801ff024, BtaConfigBlock801fe2a8, BtaDeviceEntry801fca3c, BtaDmAclReport801fc5e4, BtaDmConfig801fab34, BtaDmDiscoverReq801fb0c4, BtaDmDiscoveryEntry801fc958, BtaDmEvent801fadb8, BtaDmInqRecord801fb1d8, BtaDmLinkTable801fcc74, BtaDmNameReply801fc104, BtaDmSearchRecord801fc5e4, BtaDmSecEntry801fdd2c, BtaDmServiceRecord801fd4bc, BtaHhApiConfig801fde58, BtaHhEventMsg801f6480, BtaHidConfig801fd43c, BtaSysConfig801fa6cc, BtaSysHandler801fa8a0, BtmDeviceRecord801ff024, GkiBuffer801ddd20, GkiQueue801f6f90, HciPacket801f8bc0, HciRxControl801f8820, HidDeviceEventSlot801ff308, HidDeviceRecord801e0700, HidMethodTable801f9b50, HidStateBlock801f8ed0, HidTransportContext801f8da0, IosUsbContext801ef030, IosUsbCtrlContext801ef8b0, IosUsbRecord801eec10, KpadAccelCal801ee230, KpadReport801de910, KpadSample801ed3c0, KpadSensorPoint801ea9c0, KpadStatus801e6d10, TimerList801f8220, TimerNode801f8240, WpadCommandBlock801ddd20, WpadDpdCorner801e55c0, WpadExtRecord801e55c0, WpadReportStatus801f07b0, WpadRingHeader801e4a40, WudEventMsg801f59d0, WudLinkKeyEvent801f5cd0, WudSecurityEvent801f5260, WudSlotLink801f0180};
+use crate::game::layouts::{BtDeviceInfo801ff024, BtaConfigBlock801fe2a8, BtaDeviceEntry801fca3c, BtaDmAclReport801fc5e4, BtaDmConfig801fab34, BtaDmDiscoverReq801fb0c4, BtaDmDiscoveryEntry801fc958, BtaDmEvent801fadb8, BtaDmInqRecord801fb1d8, BtaDmLinkTable801fcc74, BtaDmNameReply801fc104, BtaDmSearchRecord801fc5e4, BtaDmSecEntry801fdd2c, BtaDmServiceRecord801fd4bc, BtaHhApiConfig801fde58, BtaHhEventMsg801f6480, BtaHidConfig801fd43c, BtaSysConfig801fa6cc, BtaSysHandler801fa8a0, BtmDeviceRecord801ff024, GkiBuffer801ddd20, GkiQueue801f6f90, HciPacket801f8bc0, HciRxControl801f8820, HidDeviceEventSlot801ff308, HidDeviceRecord801e0700, HidMethodTable801f9b50, HidStateBlock801f8ed0, HidTransportContext801f8da0, IosUsbContext801ef030, IosUsbCtrlContext801ef8b0, IosUsbRecord801eec10, KpadAccelCal801ee230, KpadReport801de910, KpadSample801ed3c0, KpadSensorPoint801ea9c0, KpadStatus801e6d10, TimerList801f8220, TimerNode801f8240, WpadDpdCorner801e55c0, WpadExtRecord801e55c0, WpadReportStatus801f07b0, WudEventMsg801f59d0, WudLinkKeyEvent801f5cd0, WudSecurityEvent801f5260, WudSlotLink801f0180};
 use super::bt::records::{BteHhDevCb, BTAHHDeviceCB, HID};
+pub(super) mod queue;
+use queue::Ring;
 use crate::game::layouts::{KPADChannel, WPADControlBlock};
 use crate::boot::entry::SDA2_BASE;
 use crate::platform::{self, call7};
@@ -605,31 +607,17 @@ pub unsafe fn wpad_control_init_801df570(channel: u32) {
 
     // observed: two ring buffers described by (base, capacity) pairs; each
     // slot is 0x30 bytes, so 0x18 slots and 0x0C slots respectively.
-    WPADControlBlock::at(ctl).set_unk_164((ctl + 0x16C) as u32);
-    WPADControlBlock::at(ctl).set_unk_168(0x18);
-    WPADControlBlock::at(ctl).set_unk_5f0((ctl + 0x5F8) as u32);
-    WPADControlBlock::at(ctl).set_unk_5f4(0x0C);
+    let standard = Ring::standard(ctl);
+    let extension = Ring::extension(ctl);
+    standard.configure((ctl + 0x16C) as u32, 0x18);
+    extension.configure((ctl + 0x5F8) as u32, 0x0C);
 
     let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
-    WPADControlBlock::at(ctl).set_unk_160(0);
-    WPADControlBlock::at(ctl).set_unk_161(0);
-    platform::call3(
-        MEMSET,
-        WPADControlBlock::at(ctl).unk_164(),
-        0,
-        WPADControlBlock::at(ctl).unk_168().wrapping_mul(0x30),
-    );
+    standard.clear();
     crate::platform::call1(0x801B_1180, token);
 
     let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
-    WPADControlBlock::at(ctl).set_unk_5ec(0);
-    WPADControlBlock::at(ctl).set_unk_5ed(0);
-    platform::call3(
-        MEMSET,
-        WPADControlBlock::at(ctl).unk_5f0(),
-        0,
-        WPADControlBlock::at(ctl).unk_5f4().wrapping_mul(0x30),
-    );
+    extension.clear();
     crate::platform::call1(0x801B_1180, token);
 
     platform::call1(WPAD_CHANNEL_HOOK, channel);
@@ -904,11 +892,7 @@ pub unsafe fn wpad_abort_connection_callback(channel: u32, reset: u32) {
     let ctl = kpad_control(channel);
     if reset != 0 {
         let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
-        WPADControlBlock::at(ctl).set_unk_160(0);
-        WPADControlBlock::at(ctl).set_unk_161(0);
-        let base = WPADControlBlock::at(ctl).unk_164();
-        let count = WPADControlBlock::at(ctl).unk_168();
-        platform::call3(MEMSET, base, 0, count.wrapping_mul(0x30));
+        Ring::standard(ctl).clear();
         crate::platform::call1(0x801B_1180, token);
 
         let ctl = kpad_control(channel);
@@ -1660,31 +1644,15 @@ unsafe fn kpad_report_block(control: usize) -> usize {
 /// high - the count arithmetic, clear, copy and wrap are identical in both
 /// callers.
 unsafe fn kpad_ring_push(control: usize, block: &[u8; 0x30]) -> bool {
-    // The game reads these through their addresses: guest copies.
+    // The short producers already mask interrupts for the whole insertion.
+    // Inlining the count under this lock preserves direct-mode call timing.
+    // Keep this temporary in the local arena. A second copy in the caller's
+    // frame overwrites live stack words during 1-1 controller setup.
     let block = crate::platform::GuestLocal::new(*block);
+    let source = block.as_ptr() as u32;
     let token = disable_interrupts();
-    let base = WPADControlBlock::at(control).unk_164() as usize;
-    let capacity = WPADControlBlock::at(control).unk_168();
-    let head = WPADControlBlock::at(control).unk_161();
-    let tail = WPADControlBlock::at(control).unk_160();
-
-    let mut count = head.wrapping_sub(tail);
-    if (count as i8) < 0 {
-        // observed: negative byte difference wraps by the ring capacity.
-        count = count.wrapping_add(capacity as u8);
-    }
-    let inserted = capacity.wrapping_sub(1) != count as u32;
-    if inserted {
-        let slot = base + head as usize * 0x30;
-        platform::call3(MEMSET, slot as u32, 0, 0x30);
-        platform::call3(MEMCPY, slot as u32, block.as_ptr() as u32, 0x30);
-        let next = if head as u32 == capacity.wrapping_sub(1) {
-            0
-        } else {
-            head.wrapping_add(1)
-        };
-        WPADControlBlock::at(control).set_unk_161(next);
-    }
+    let queue = Ring::standard(control);
+    let inserted = queue.insert(source, queue.count() as i8);
     restore_interrupts(token);
     inserted
 }
@@ -2399,38 +2367,6 @@ const FN_801DFE00: u32 = 0x801D_FE00;
 /// Address of `wpad_abort_init_extension`, queued as the extension-detach completion.
 const FN_801E5460: u32 = 0x801E_5460;
 
-/// Builds a zeroed 0x30-byte command block with its kind at byte `+3`.
-///
-/// The queue consumer `0x801DDD20` loads the first 32-bit word and tests
-/// `word & 0xFF`. On the big-endian target that low byte is block byte `+3`,
-/// which is where the original producers store the kind word (`0x12`, `0x15`,
-/// `0x16`, `0x17`, `0x18`, `0x1A`).
-///
-/// # Original
-/// - Inlined word stores in `FUN_801e4c50`, `FUN_801e4ec0`, `FUN_801e5240`
-///   and the `0x801E1E20`/`0x801E39C0` producers.
-/// - Evidence: `work/ghidra/main-gb/export/801ddd20_FUN_801ddd20.c` (consumer
-///   mask) and `work/ghidra/main-gb/export/801e4ec0_FUN_801e4ec0.c` (word
-///   store of `0x16` at block `+0`).
-///
-/// # Confidence
-/// high - producer word stores and consumer mask agree.
-fn kpad_cmd_block(kind: u8) -> [u8; 0x30] {
-    let mut block = [0u8; 0x30];
-    block[3] = kind;
-    block
-}
-
-/// Reads a big-endian word from a 0x30-byte command block.
-fn kpad_block_u32(block: &[u8; 0x30], offset: usize) -> u32 {
-    u32::from_be_bytes([
-        block[offset],
-        block[offset + 1],
-        block[offset + 2],
-        block[offset + 3],
-    ])
-}
-
 /// Writes a big-endian word into a 0x30-byte command block.
 fn kpad_block_set_u32(block: &mut [u8; 0x30], offset: usize, value: u32) {
     block[offset..offset + 4].copy_from_slice(&value.to_be_bytes());
@@ -2439,22 +2375,6 @@ fn kpad_block_set_u32(block: &mut [u8; 0x30], offset: usize, value: u32) {
 /// Writes a big-endian halfword into a 0x30-byte command block.
 fn kpad_block_set_u16(block: &mut [u8; 0x30], offset: usize, value: u16) {
     block[offset..offset + 2].copy_from_slice(&value.to_be_bytes());
-}
-
-/// Counts the pending slots in a ring whose first four fields are
-/// `tail u8`, `head u8`, `base u32`, `capacity u32`.
-///
-/// # Safety
-/// `ring` must point at a live 0x0C-byte ring header.
-unsafe fn kpad_ring_count(ring: usize) -> u32 {
-    let head = WpadRingHeader801e4a40::at(ring).unk_1();
-    let tail = platform::read_u8(ring);
-    let capacity = WpadRingHeader801e4a40::at(ring).unk_8();
-    let mut count = head.wrapping_sub(tail);
-    if (count as i8) < 0 {
-        count = count.wrapping_add(capacity as u8);
-    }
-    count as u32
 }
 
 /// Calls a PowerPC routine that takes and returns one double.
@@ -2617,7 +2537,8 @@ pub unsafe fn wpad_init_connection_callback(channel: u32, result: i32) {
 
     let mut mask = 1u32;
     if WPADControlBlock::at(control).unk_8c1() != 3 {
-        mask = 1u32 << channel;
+        // slw uses six count bits and clears the result for counts 32..63.
+        mask = 1u32.checked_shl(channel & 63).unwrap_or(0);
     }
 
     let _ = crate::platform::guest_fn!(0x801E_4C50usize, fn(usize, u32, u32, u32) -> bool)(
@@ -2781,45 +2702,29 @@ pub unsafe fn wpad_connection_callback(device: usize, connected: u32) {
 
         loop {
             let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
-            let count = kpad_ring_count(control + WPADControlBlock::OFFSET_UNK_160);
+            let count = Ring::standard(control).count();
             crate::platform::call1(0x801B_1180, token);
             if count == 0 {
                 break;
             }
 
             let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
-            let base = WPADControlBlock::at(control).unk_164() as usize;
-            let tail = WPADControlBlock::at(control).unk_160();
+            let source = Ring::standard(control).source();
             let block = crate::platform::GuestLocal::at_frame_unwritten(0x70, [0u8; 0x30]);
-            platform::call3(
-                MEMCPY,
-                block.as_mut_ptr() as u32,
-                (base as u32).wrapping_add((tail as i8 as i32 * 0x30) as u32),
-                0x30,
-            );
+            platform::call3(MEMCPY, block.as_mut_ptr() as u32, source, 0x30);
             crate::platform::call1(0x801B_1180, token);
 
-            let block_callback = kpad_block_u32(&block, 0x2C);
+            let block_callback = queue::copied_callback(&block);
             if block_callback != 0 {
                 platform::call2(block_callback as usize, channel, 0xFFFF_FFFF);
             }
 
             let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
             let inner = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
-            let count = kpad_ring_count(control + WPADControlBlock::OFFSET_UNK_160);
+            let count = Ring::standard(control).count();
             platform::call1(0x801B_1180, inner);
             if count != 0 {
-                let queue = WPADControlBlock::at(control);
-                let tail = queue.unk_160() as i8 as i32;
-                let slot = queue.unk_164().wrapping_add((tail * 0x30) as u32);
-                platform::call3(MEMSET, slot, 0, 0x30);
-                let tail = queue.unk_160() as i8 as i32;
-                let next = if tail as u32 == queue.unk_168().wrapping_sub(1) {
-                    0
-                } else {
-                    (tail + 1) as u8
-                };
-                queue.set_unk_160(next);
+                Ring::standard(control).pop();
             }
             crate::platform::call1(0x801B_1180, token);
         }
@@ -2996,7 +2901,7 @@ pub unsafe fn wpad_is_busy_stream(channel: u32) -> u32 {
     let bluetooth_state = call0_ret(BT_STATE_801F3570) & 0xFF;
 
     let token_inner = disable_interrupts();
-    let pending = kpad_ring_count(control + WPADControlBlock::OFFSET_UNK_160) as i8;
+    let pending = Ring::standard(control).count() as i8;
     restore_interrupts(token_inner);
 
     let token_inner = disable_interrupts();
@@ -3114,16 +3019,20 @@ pub unsafe fn wpad_send_stream_data(channel: u32, buffer: usize, len: u32) -> i3
         return -2;
     }
 
-    let mut block = kpad_cmd_block(0x18);
-    block[4] = (len.wrapping_shl(3) & 0xFF) as u8;
-    // observed 0x801E3718: the length half-word is stored before the copy.
-    block[0x1A] = 0;
-    block[0x1B] = 0x15;
-    for i in 0..len as usize {
-        if 5 + i < 0x30 {
-            block[5 + i] = crate::game::layouts::RecWpadSendStreamDataBuffer::at(buffer as usize).unk_0(i);
-        }
-    }
+    // E1 0x801E3708 writes the command fields before copying the payload.
+    // Preserve the other bytes from the frame, including the report padding.
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x30]);
+    let _ = block.as_mut_ptr();
+    kpad_block_set_u32(&mut block, 0, 0x18);
+    block[4] = len.wrapping_shl(3) as u8;
+    kpad_block_set_u16(&mut block, 0x1A, 0x15);
+    kpad_block_set_u32(&mut block, 0x2C, 0);
+    platform::call3(
+        MEMCPY,
+        (block.as_mut_ptr() as u32).wrapping_add(5),
+        buffer as u32,
+        len,
+    );
 
     if !kpad_ring_push(control, &block) {
         return -2;
@@ -3355,8 +3264,8 @@ pub unsafe fn wpad_control_blc(channel: u32, value: u32, callback: u32) -> i32 {
             let token = disable_interrupts();
             if value == 0xAA {
                 let ring = control + WPADControlBlock::OFFSET_UNK_160;
-                let capacity = WpadRingHeader801e4a40::at(ring as usize).unk_8();
-                let count = kpad_ring_count(ring);
+                let capacity = Ring::at(ring).capacity();
+                let count = Ring::at(ring).count();
                 if count + 4 <= capacity.wrapping_sub(1) {
                     // observed 0x801E4B40/58/70: only the first chunk is seven
                     // bytes; the other three send one byte.
@@ -6545,28 +6454,11 @@ unsafe fn kpad_ring_insert_block(ring: usize, offset: u32, block: &[u8; 0x30]) -
     // the same lock again; the inner token is restored before the insert.
     let token = disable();
     let count_token = disable();
-    let count = kpad_ring_count(ring) as i8 as i32 as u32;
+    let queue = Ring::at(ring);
+    let count = queue.count() as i8;
     platform::call1(0x801B_1180, count_token);
 
-    let capacity = WpadRingHeader801e4a40::at(ring).unk_8();
-    let inserted = capacity.wrapping_sub(1) != count;
-    if inserted {
-        let slot = || {
-            let head = WpadRingHeader801e4a40::at(ring).unk_1() as i8 as i32;
-            let base = WpadRingHeader801e4a40::at(ring).unk_4();
-            base.wrapping_add((head * 0x30) as u32)
-        };
-        platform::call3(MEMSET, slot(), 0, 0x30);
-        platform::call3(MEMCPY, slot(), source, 0x30);
-        let head = WpadRingHeader801e4a40::at(ring).unk_1();
-        let capacity = WpadRingHeader801e4a40::at(ring).unk_8();
-        let next = if head as i8 as i32 as u32 == capacity.wrapping_sub(1) {
-            0
-        } else {
-            head.wrapping_add(1)
-        };
-        WpadRingHeader801e4a40::at(ring).set_unk_1(next);
-    }
+    let inserted = queue.insert(source, count);
     platform::call1(0x801B_1180, token);
     inserted
 }
@@ -6994,14 +6886,7 @@ pub unsafe fn wpa_di_send_read_data(
 /// high - the index clears and the memset are exact.
 pub unsafe fn wpa_di_clear_queue(ring: usize) {
     let token = disable_interrupts();
-    platform::write_u8(ring, 0);
-    WpadRingHeader801e4a40::at(ring).set_unk_1(0);
-    platform::call3(
-        MEMSET,
-        WpadRingHeader801e4a40::at(ring).unk_4(),
-        0,
-        WpadRingHeader801e4a40::at(ring).unk_8().wrapping_mul(0x30),
-    );
+    Ring::at(ring).clear();
     restore_interrupts(token);
 }
 
@@ -7958,8 +7843,9 @@ pub unsafe fn gki_enable() {
 /// string.
 pub unsafe fn wpad_send_data_sub(channel: u32, block: usize) {
     let control = kpad_control(channel);
-    let first_word = platform::read_u32(block);
-    let length = WpadCommandBlock801ddd20::at(block).unk_1a();
+    let command = queue::Command(block as u32);
+    let first_word = command.id();
+    let length = command.length();
     let kind = (first_word & 0xFF) as u8; // observed: big-endian, so byte +3
     let payload = block + 4;
 
@@ -7989,22 +7875,19 @@ pub unsafe fn wpad_send_data_sub(channel: u32, block: usize) {
                     WPADControlBlock::at(control).set_unk_97c(0);
                     platform::write_u32(
                         control + WPADControlBlock::OFFSET_UNK_978,
-                        WpadCommandBlock801ddd20::at(block).unk_24(),
+                        command.address(),
                     );
                     platform::write_u16(
                         control + WPADControlBlock::OFFSET_UNK_980,
-                        WpadCommandBlock801ddd20::at(block).unk_20(),
+                        command.read_length(),
                     );
                     platform::write_u32(
                         control + WPADControlBlock::OFFSET_GAME_INFO,
-                        WpadCommandBlock801ddd20::at(block).unk_1c(),
+                        command.destination(),
                     );
                 } else if kind == 0x15 {
                     WPADControlBlock::at(control).set_unk_8bc((saved_state) as i32);
-                    platform::write_u32(
-                        control + WPADControlBlock::OFFSET_UNK_850,
-                        WpadCommandBlock801ddd20::at(block).unk_28(),
-                    );
+                    platform::write_u32(control + WPADControlBlock::OFFSET_UNK_850, command.info());
                     WPADControlBlock::at(control).set_unk_8c0(1);
                 } else {
                     // observed: mark the first payload byte with bit 1.
@@ -8015,7 +7898,7 @@ pub unsafe fn wpad_send_data_sub(channel: u32, block: usize) {
 
             platform::write_u32(
                 control + WPADControlBlock::OFFSET_UNK_89C,
-                WpadCommandBlock801ddd20::at(block).unk_2c(),
+                command.callback(),
             );
             WPADControlBlock::at(control).set_unk_987(kind);
             let deadline = platform::call_u64(0x801B_5FB0)
@@ -8046,11 +7929,8 @@ pub unsafe fn wpad_send_data_sub(channel: u32, block: usize) {
         );
 
         let copied = GkiBuffer801ddd20::at(buffer).unk_13();
-        if selector & selector_mask == 0 {
-            GkiBuffer801ddd20::at(buffer).set_unk_13(copied & 0xFE);
-        } else {
-            GkiBuffer801ddd20::at(buffer).set_unk_13(copied | 1);
-        }
+        GkiBuffer801ddd20::at(buffer)
+            .set_unk_13(queue::rumble(copied, selector & selector_mask != 0));
         platform::call2(HID_HOST_POST_DATA, handle as i32 as u32, buffer as u32);
     }
 }
@@ -29069,8 +28949,9 @@ const KPAD_WBC_STEP_801E3980: u32 = 0x801E_3980;
 /// `control` must point at a live control block with a valid 0x0C-byte ring
 /// header at `+0x160`.
 unsafe fn kpad_ring_has_room(control: usize, blocks: u32) -> bool {
-    let count = kpad_ring_count(control + WPADControlBlock::OFFSET_UNK_160);
-    count.wrapping_add(blocks) <= WPADControlBlock::at(control).unk_168().wrapping_sub(1)
+    // Both speaker sequences hold the interrupt lock across this check.
+    let count = Ring::standard(control).count() as i8 as i32 as u32;
+    count.wrapping_add(blocks) <= Ring::standard(control).capacity().wrapping_sub(1)
 }
 
 /// Builds one `0x16` extension register write.
@@ -29396,11 +29277,9 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
             } else {
                 let token = disable_interrupts();
                 let count_token = disable_interrupts();
-                let count =
-                    kpad_ring_count(control + WPADControlBlock::OFFSET_UNK_160) as i8 as i32 as u32;
+                let count = Ring::standard(control).count() as i8 as i32 as u32;
                 platform::call1(0x801B_1180, count_token);
-                if count.wrapping_add(3) <= WPADControlBlock::at(control).unk_168().wrapping_sub(1)
-                {
+                if count.wrapping_add(3) <= Ring::standard(control).capacity().wrapping_sub(1) {
                     // observed: the mode latch is cleared before the records go
                     // out, so the disable sequence cannot be replayed.
                     WPADControlBlock::at(control).set_unk_8cc(0);
@@ -29429,10 +29308,9 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
         } else if mode != current as u32 {
             let token = disable_interrupts();
             let count_token = disable_interrupts();
-            let count =
-                kpad_ring_count(control + WPADControlBlock::OFFSET_UNK_160) as i8 as i32 as u32;
+            let count = Ring::standard(control).count() as i8 as i32 as u32;
             platform::call1(0x801B_1180, count_token);
-            if count.wrapping_add(8) <= WPADControlBlock::at(control).unk_168().wrapping_sub(1) {
+            if count.wrapping_add(8) <= Ring::standard(control).capacity().wrapping_sub(1) {
                 WPADControlBlock::at(control).set_unk_8cc(mode as u8);
                 WPADControlBlock::at(control).set_unk_994(1);
 

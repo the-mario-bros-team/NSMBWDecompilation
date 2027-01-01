@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: WPAD command queues and slot records in `src/runtime/input.rs`, `input/queue*`, the WPAD handlers in `src/runtime/dvd.rs`, and `crates/hle-os/src/direct_sdk{.rs,/wpad*}` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -164,7 +163,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   Four WPAD controllers share eight native command queue records.
   The speaker, connection setup, report sender and manager reload
   the cursors after callbacks. WPAD also owns its three manager
-  timers. The command payloads and dispatcher copies still use RAM.
+  timers.
+  The Rust input and DVD handlers use the same ogws queue operations,
+  manager counters and motor flags as the direct SDK. Both paths
+  decode the same 48-byte commands. Backing buffers, frame copies
+  and callbacks remain visible through guest RAM.
   WPAD has four native input records for report selection, radio
   quality, completed copies, calibration holds and filter counters.
   Each handler reloads the fields it consumes. The report bytes and
@@ -723,6 +726,34 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 WPAD command queues.**
+  - Shared the native descriptors, slot decoder and ogws operations
+    with runtime producers, the manager, disconnect and report output.
+    Sample signed cursors anew after guest calls. Preserve padding,
+    frame copies and partial records at bank boundaries.
+  - Corrected the manager's equality checks, connection LED shift
+    and two signed queue checks. The short producers count under
+    their existing interrupt lock. Dispatching another pair of guest
+    calls there moved timestamps by one tick on 8-24.
+    The second temporary copy stays in the local arena for these
+    producers. Placing it in the caller's frame changed 36 bytes at
+    field 1100 on 1-1 and 16 bytes at field 6300 on 3-20.
+  - All 21 affected routines passed at 40, 160 and 512 seeds. At
+    512 the failure count fell from 21 to zero, with 8,252 valid
+    comparisons covering 430 of 580 branch outcomes. Five routines
+    at 2,048 seeds went from 36 failures to zero with 10,914 valid
+    comparisons. These runs exclude invalid inputs.
+  - Linux passed 9,845 guest-memory tests, both 898-test SDK profiles,
+    1,678 core tests, 107 IOS tests, 37 CPU integration tests,
+    21 checker tests and 186 frontend tests including three GPU checks.
+    The optional CPU benchmark still faults at 0x800. The default
+    build still has 26 missing call_registers diagnostics. SDK docs
+    passed and the wider source tree still reports 12,833 findings.
+  - Single-player and four-player 1-1 ran without interpreter fallback.
+    Across those runs and twelve other maps, all 413 RAM and GX
+    checkpoint pairs, 3,440 player samples, draw counts and save
+    files matched. The maps still used 23,061,809 interpreted
+    instructions outside the SDK and zero in its range.
 - **2027-01-01, Codex, E1 SDK single steps.**
   - The E1 frontend opts into a separate selector for unbound steps.
     Existing block-only callers still skip single instructions.

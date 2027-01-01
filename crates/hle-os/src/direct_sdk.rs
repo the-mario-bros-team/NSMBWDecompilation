@@ -117,6 +117,8 @@ pub use bt_host::native::acl_link;
 pub use bt_l2cap::native::runtime as l2cap;
 pub use bt_reports::native::hid_transport;
 pub use steps::select_step;
+pub use wpad::native::{tick_counters as wpad_tick, Queue as WpadQueue};
+pub use wpad::output::{rumble as wpad_rumble, Command as WpadCommand};
 
 /// Select by E1 PC, instruction count and fingerprint, including branches.
 ///
