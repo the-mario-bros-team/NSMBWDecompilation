@@ -9,6 +9,9 @@ use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DRailScnGroup};
 use crate::game::actor::*;
 
+#[cfg(all(test, feature = "guest-memory"))]
+mod tests;
+
 
 // ===========================================================================
 // 2. Object construction
@@ -193,7 +196,13 @@ pub unsafe fn d_rail_scn_group_g3d_proc(
         return;
     }
 
-    let mut local_44 = crate::platform::GuestLocal::<u32>::new( 0);
+    // E1 keeps the camera at r1+8, flags at r1+12 and the 3x4 matrix
+    // at r1+16. The camera call and all mode-4 callbacks share its bytes.
+    let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 14]);
+    let context = locals.as_mut_ptr() as usize;
+    let entry_flags = context + 4;
+    let matrix = (context + 8) as u32;
+    platform::write_u32(entry_flags, 0);
 
     if kind == 5 {
         // observed: `(**(code **)(*param_4 + 0x0C))(param_4, this,
@@ -216,14 +225,10 @@ pub unsafe fn d_rail_scn_group_g3d_proc(
 
     // observed: flush, capture the current context, then build the block.
     let _ = platform::call1(FN_8024D5E0, 0x7FF);
-    let mut context = crate::platform::GuestLocal::new( call0_r(FN_80164B30));
-    let mut block = Scratch48::new();
-    let _ = platform::call2(
-        FN_802540B0,
-        (context.as_mut_ptr() as *mut u32) as u32,
-        block.addr(),
-    );
+    platform::write_u32(context, call0_r(FN_80164B30));
+    let _ = platform::call2(FN_802540B0, context as u32, matrix);
 
+    let mut mode_flags = platform::read_u32(entry_flags);
     let count = rail_scn_group.unk_e4();
     let array = rail_scn_group.unk_dc() as usize;
 
@@ -233,7 +238,7 @@ pub unsafe fn d_rail_scn_group_g3d_proc(
         // observed: `piVar2 = *(int **)(*(int *)(this + 0xDC) + iVar4)`.
         let entry_object = crate::game::layouts::RecDRailScnGroupG3dProcArray::at(array as usize).unk_0(offset as usize) as usize;
 
-        if (*local_44 & 4) == 0 {
+        if (mode_flags & 4) == 0 {
             let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;
             let call = platform::read_u32(vtable + 0x0C) as usize;
             platform::call4(call, entry_object as u32, 2, 0, 0);
@@ -245,20 +250,15 @@ pub unsafe fn d_rail_scn_group_g3d_proc(
 
         let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;
         let call = platform::read_u32(vtable + 0x0C) as usize;
-        platform::call4(call, entry_object as u32, 4, 0, block.addr());
+        platform::call4(call, entry_object as u32, 4, 0, matrix);
 
         let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;
         let call = platform::read_u32(vtable + 0x0C) as usize;
-        platform::call4(
-            call,
-            entry_object as u32,
-            6,
-            0,
-            (local_44.as_mut_ptr() as *mut u32) as u32,
-        );
+        platform::call4(call, entry_object as u32, 6, 0, entry_flags as u32);
 
         offset = offset.wrapping_add(4);
-        *local_44 |= 4;
+        mode_flags = platform::read_u32(entry_flags) | 4;
+        platform::write_u32(entry_flags, mode_flags);
         index += 1;
     }
 }

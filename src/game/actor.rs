@@ -615,27 +615,6 @@ pub(crate) unsafe fn call6_f32(
     func(a, b, c, d, e, f)
 }
 
-/// A 48-byte, 8-byte-aligned scratch block used by [`d_rail_scn_group_g3d_proc`].
-///
-/// The original builds a 48-byte transform/state block on the stack and passes
-/// its address to `0x802540B0` and to the per-entry callbacks.
-#[repr(C, align(8))]
-pub(crate) struct Scratch48(pub(crate) [u8; 48]);
-
-impl Scratch48 {
-    /// Reserves the zeroed guest scratch buffer.
-    #[inline]
-    pub(crate) fn new() -> Self {
-        Self([0u8; 48])
-    }
-
-    /// Returns the guest address of the scratch buffer.
-    #[inline]
-    pub(crate) fn addr(&mut self) -> u32 {
-        self.0.as_mut_ptr() as u32
-    }
-}
-
 /// Releases a warning-scene object after offering its `+0x18` sub-object to
 /// the guarded release helper.
 ///

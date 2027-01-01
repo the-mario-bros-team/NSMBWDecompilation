@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 `0x8000F570` camera matrix and stack locals in `src/stage/rail_scn_group.rs`, `src/stage/rail_scn_group/tests.rs` and `Scratch48` in `src/game/actor.rs` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -237,11 +236,15 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   all observed multi-instruction blocks in the SDK range have
   native matches in those twelve profiles. This excludes single
   steps, unseen paths and code outside the SDK address range.
-  With the reduced 1-1 table, the twelve runs retired 3,558,559,227
-  native SDK instructions, 145,806,682 compiled and 23,510,852
-  interpreted. Of the interpreted instructions, 6,940 were single
-  steps at 62 addresses inside the SDK range and 23,503,912 were
+  With the reduced 1-1 table, the twelve runs retired 3,546,354,479
+  native SDK instructions, 145,805,647 compiled and 23,068,743
+  interpreted. Of the interpreted instructions, 6,934 were single
+  steps at 60 addresses inside the SDK range and 23,061,809 were
   outside. The direct selector deliberately skips single steps.
+  The E1 rail camera context, entry flags and 48-byte matrix occupy
+  one guest local at r1+8 through r1+63. Camera copies and callbacks
+  use the same matrix at r1+16. The old 7-3 fault occurred when the
+  caller truncated the host buffer address to a guest word.
   The hle-os crate builds pinned C from doldecomp/ogws with the existing
   cc package. It passes permissions, file status, safe file addresses,
   banner fields, ISFS layout fields and radio samples by value.
@@ -703,6 +706,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, rail camera matrix.**
+  - Fixed the intermittent 7-3 write fault in `PSMTXCopy`. The caller
+    at `0x8000F570` passed the low 32 bits of a host address to the
+    camera. It now uses one 56-byte guest local in the original frame.
+    The callback flags are written back after each entry. The camera
+    output keeps its incoming bytes until the camera writes to it.
+  - Two tests reproduced the error before the change and passed after
+    it. A separate check used the original PowerPC routine with stubbed
+    callbacks for 4,096 inputs. All 87,631 calls matched in arguments
+    and local bytes, including 1,650 matrix requests. The 40-seed
+    differential run passed 208 cases for the caller, camera and copy.
+    Linux passed 9,823 guest-memory tests, 21 differential tool tests
+    and 186 frontend tests including the three GPU checks.
+  - Four 7-3 runs with the direct SDK on and off matched each other
+    without faults or dropped bodies. Two independent runs with the
+    original PowerPC rail routine agreed on GX, geometry, player samples
+    and saves. Whole RAM differed from that reference at fields 6400,
+    6500 and 6600. Dumps confined the differences to the main stack
+    and the five DVD history timestamps. All bytes matched at 6700.
+  - The other eleven map routes matched the previous revision. Both
+    strict 1-1 replays ran without interpreter fallback. Including
+    the SDK on/off comparison on 7-3, all 413 RAM/GX pairs, 3,440
+    player samples and saves matched. The launcher is unchanged.
 - **2027-01-01, Codex, Bluetooth runtime records.**
   - The runtime and the Broadcom adapters now use the same 16 peer
     and 24 service slots in the native SDK. This covers 220 device and
