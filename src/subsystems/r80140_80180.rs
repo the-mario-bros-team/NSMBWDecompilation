@@ -1024,14 +1024,18 @@ pub unsafe fn mark_target_on_kind_match_801522b0(this: usize, target: usize) {
 pub unsafe fn get_ancestor_number_80154470(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj80154470::at(parent).unk_30();
         let vtable = read_u32(child as usize) as usize;
         result = platform::call1(read_u32(vtable + 0x0C) as usize, child);
         if result != 0 {
             break;
         }
-        parent = child as usize;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            parent = Obj80154470::at(parent).unk_30() as usize;
+        }
     }
     let final_node = if result == 0 {
         let child = Obj80154470::at(parent).unk_30();
@@ -4945,7 +4949,7 @@ pub unsafe fn noop_80170938() {}
 pub unsafe fn get_ancestor_number_8014a410(this: u32) {
     let mut node = this;
     let mut matched = false;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj8014a410::at(node as usize).unk_30();
         let vtable = read_u32(child as usize);
         let test = read_u32(vtable as usize + 0x0C) as usize;
@@ -4953,7 +4957,11 @@ pub unsafe fn get_ancestor_number_8014a410(this: u32) {
             matched = true;
             break;
         }
-        node = child;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            node = Obj8014a410::at(node as usize).unk_30();
+        }
     }
     if !matched {
         let child = Obj8014a410::at(node as usize).unk_30();

@@ -347,14 +347,18 @@ pub unsafe fn clear_then_release_8011b150(this: u32, flag: i32) -> u32 {
 pub unsafe fn get_ancestor_number_8011b220(this: u32) -> u32 {
     let mut node = this;
     let mut result = 0u32;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj8011b220::at(node as usize).unk_30();
         let vtable = platform::read_u32(child as usize) as usize;
         result = platform::call1(platform::read_u32(vtable + 0x0C) as usize, child);
         if result != 0 {
             break;
         }
-        node = Obj8011b220::at(node as usize).unk_30();
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            node = Obj8011b220::at(node as usize).unk_30();
+        }
     }
     let final_node = if result == 0 {
         let child = Obj8011b220::at(node as usize).unk_30();
@@ -1105,14 +1109,18 @@ pub unsafe fn clear_then_release_8010fdc0(this: u32, deleting: i32) -> u32 {
 pub unsafe fn get_inherited_state_number_8010fe90(this: u32) -> u32 {
     let mut node = this;
     let mut result = 0u32;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj8010fe90::at(node as usize).unk_30();
         let vtable = platform::read_u32(child as usize) as usize;
         result = platform::call1(platform::read_u32(vtable + 0x0C) as usize, child);
         if result != 0 {
             break;
         }
-        node = Obj8010fe90::at(node as usize).unk_30();
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            node = Obj8010fe90::at(node as usize).unk_30();
+        }
     }
     let final_node = if result == 0 {
         let child = Obj8010fe90::at(node as usize).unk_30();

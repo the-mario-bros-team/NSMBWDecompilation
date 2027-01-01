@@ -1109,14 +1109,18 @@ pub unsafe fn get_base_state_number_8001d770(this: usize) -> u32 {
 /// changed.
 pub unsafe fn get_inherited_state_number_80023980(this: usize) -> u32 {
     let mut parent = this;
-    for _ in 0..5 {
+    for step in 0..5 {
         let child = Obj80023980Parent::at(parent).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize;
         if platform::call1(probe, child as u32) != 0 {
             return platform::call1(0x8015_F930, parent as u32);
         }
-        parent = child;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if step != 4 {
+            parent = Obj80023980Parent::at(parent).unk_30() as usize;
+        }
     }
     let child = Obj80023980Parent::at(parent).unk_30() as usize;
     let found = platform::call1(0x8002_3A60, child as u32) as usize;
@@ -4311,7 +4315,7 @@ pub unsafe fn get_base_state_number_80027010(this: usize) -> u32 {
             return platform::call1(0x8015_F930, parent as u32);
         }
         if step != 4 {
-            parent = child;
+            parent = Obj80027010Parent::at(parent).unk_30() as usize;
         }
     }
     let child = Obj80027010Parent::at(parent).unk_30() as usize;
@@ -4419,7 +4423,7 @@ pub unsafe fn get_base_state_number_8002c890(this: usize) -> u32 {
             return platform::call1(0x8015_F930, parent as u32);
         }
         if step != 4 {
-            parent = child;
+            parent = Obj8002c890Parent::at(parent).unk_30() as usize;
         }
     }
     let child = Obj8002c890Parent::at(parent).unk_30() as usize;
@@ -4463,7 +4467,7 @@ pub unsafe fn get_base_state_number_80030f00(this: usize) -> u32 {
             return platform::call1(0x8015_F930, parent as u32);
         }
         if step != 4 {
-            parent = child;
+            parent = Obj80030f00Parent::at(parent).unk_30() as usize;
         }
     }
     let child = Obj80030f00Parent::at(parent).unk_30() as usize;
@@ -5392,14 +5396,18 @@ pub unsafe fn get_base_state_number_8001f3e0(this: usize) -> u32 {
 pub unsafe fn get_base_state_number_800268d0(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj800268d0Parent::at(parent).unk_30();
         let vtable = read_u32(child as usize) as usize;
         result = platform::call1(read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize, child);
         if result != 0 {
             break;
         }
-        parent = child as usize;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            parent = Obj800268d0Parent::at(parent).unk_30() as usize;
+        }
     }
     let final_node = if result == 0 {
         let child = Obj800268d0Parent::at(parent).unk_30();
@@ -5439,14 +5447,18 @@ pub unsafe fn get_base_state_number_800268d0(this: usize) -> u32 {
 pub unsafe fn get_base_state_number_8002a860(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj8002a860Parent::at(parent).unk_30();
         let vtable = read_u32(child as usize) as usize;
         result = platform::call1(read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize, child);
         if result != 0 {
             break;
         }
-        parent = child as usize;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            parent = Obj8002a860Parent::at(parent).unk_30() as usize;
+        }
     }
     let final_node = if result == 0 {
         let child = Obj8002a860Parent::at(parent).unk_30();
@@ -5676,14 +5688,18 @@ pub unsafe fn rotate_joint_angle_8002e5c0(this: usize, index: u32, joint: u32) {
 pub unsafe fn get_base_state_number_8002ec70(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj8002ec70Parent::at(parent).unk_30();
         let vtable = read_u32(child as usize) as usize;
         result = platform::call1(read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize, child);
         if result != 0 {
             break;
         }
-        parent = child as usize;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            parent = Obj8002ec70Parent::at(parent).unk_30() as usize;
+        }
     }
     let final_node = if result == 0 {
         let child = Obj8002ec70Parent::at(parent).unk_30();
@@ -5725,14 +5741,18 @@ pub unsafe fn get_base_state_number_8002ec70(this: usize) -> u32 {
 pub unsafe fn get_base_state_number_80032f00(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj80032f00Parent::at(parent).unk_30();
         let vtable = read_u32(child as usize) as usize;
         result = platform::call1(read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize, child);
         if result != 0 {
             break;
         }
-        parent = child as usize;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            parent = Obj80032f00Parent::at(parent).unk_30() as usize;
+        }
     }
     let final_node = if result == 0 {
         let child = Obj80032f00Parent::at(parent).unk_30();
@@ -5774,14 +5794,18 @@ pub unsafe fn get_base_state_number_80032f00(this: usize) -> u32 {
 pub unsafe fn get_base_state_number_800353f0(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj800353f0Parent::at(parent).unk_30();
         let vtable = read_u32(child as usize) as usize;
         result = platform::call1(read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize, child);
         if result != 0 {
             break;
         }
-        parent = child as usize;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            parent = Obj800353f0Parent::at(parent).unk_30() as usize;
+        }
     }
     let final_node = if result == 0 {
         let child = Obj800353f0Parent::at(parent).unk_30();
@@ -5823,14 +5847,18 @@ pub unsafe fn get_base_state_number_800353f0(this: usize) -> u32 {
 pub unsafe fn get_base_state_number_8003c710(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj8003c710Parent::at(parent).unk_30();
         let vtable = read_u32(child as usize) as usize;
         result = platform::call1(read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize, child);
         if result != 0 {
             break;
         }
-        parent = child as usize;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            parent = Obj8003c710Parent::at(parent).unk_30() as usize;
+        }
     }
     let final_node = if result == 0 {
         let child = Obj8003c710Parent::at(parent).unk_30();
@@ -5903,14 +5931,18 @@ pub unsafe fn call_ptmf_scall_8003c960(interface: usize, object: usize) -> u32 {
 pub unsafe fn get_base_state_number_8003d8f0(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj8003d8f0Parent::at(parent).unk_30();
         let vtable = read_u32(child as usize) as usize;
         result = platform::call1(read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize, child);
         if result != 0 {
             break;
         }
-        parent = child as usize;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            parent = Obj8003d8f0Parent::at(parent).unk_30() as usize;
+        }
     }
     let final_node = if result == 0 {
         let child = Obj8003d8f0Parent::at(parent).unk_30();

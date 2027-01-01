@@ -408,7 +408,7 @@ pub unsafe fn peach_castle_block_walk_child_chain(mut object: usize) -> usize {
         if vmethod0(child, 0xC) != 0 {
             return object;
         }
-        object = child;
+        object = DaPeachCastleBlock::at(object).unk_30() as usize;
         level += 1;
     }
     crate::platform::in_frame(crate::platform::rel(0x8072_03D0u32), || peach_castle_block_walk_child_chain(object))

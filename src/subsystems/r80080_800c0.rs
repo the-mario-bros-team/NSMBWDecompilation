@@ -4969,8 +4969,12 @@ pub unsafe fn walk_child_chain_800a2590(this: u32) -> u32 {
         if vcall0(child, 0x0C) != 0 {
             break;
         }
-        node = child;
         checks += 1;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if checks < 5 {
+            node = Obj800a2590::at(node as usize).unk_30();
+        }
     }
     if checks == 5 {
         let child = Obj800a2590::at(node as usize).unk_30();
@@ -5011,8 +5015,12 @@ pub unsafe fn walk_child_chain_800a7170(this: u32) -> u32 {
         if vcall0(child, 0x0C) != 0 {
             break;
         }
-        node = child;
         checks += 1;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if checks < 5 {
+            node = Obj800a7170::at(node as usize).unk_30();
+        }
     }
     if checks == 5 {
         let child = Obj800a7170::at(node as usize).unk_30();
@@ -5082,8 +5090,12 @@ pub unsafe fn walk_child_chain_800b04d0(this: u32) -> u32 {
         if vcall0(child, 0x0C) != 0 {
             break;
         }
-        node = child;
         checks += 1;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if checks < 5 {
+            node = Obj800b04d0::at(node as usize).unk_30();
+        }
     }
     if checks == 5 {
         let child = Obj800b04d0::at(node as usize).unk_30();
@@ -6641,7 +6653,7 @@ pub unsafe fn destroy_object_8008c1a0(this: u32, deleting: i32) -> u32 {
 pub unsafe fn walk_child_chain_8009a9c0(this: u32) {
     let mut node = this;
     let mut completed = true;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let object = Obj8009a9c0::at(node as usize).unk_30();
         let vtable = platform::read_u32(object as usize);
         let method = platform::read_u32(vtable as usize + crate::game::vslot::S_STATE_ID_IS_NULL);
@@ -6649,7 +6661,11 @@ pub unsafe fn walk_child_chain_8009a9c0(this: u32) {
             completed = false;
             break;
         }
-        node = object;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            node = Obj8009a9c0::at(node as usize).unk_30();
+        }
     }
     if completed {
         let object = Obj8009a9c0::at(node as usize).unk_30();
@@ -6683,7 +6699,7 @@ pub unsafe fn walk_child_chain_8009a9c0(this: u32) {
 pub unsafe fn walk_child_chain_8009e750(this: u32) {
     let mut node = this;
     let mut completed = true;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let object = Obj8009e750::at(node as usize).unk_30();
         let vtable = platform::read_u32(object as usize);
         let method = platform::read_u32(vtable as usize + crate::game::vslot::S_STATE_ID_IS_NULL);
@@ -6691,7 +6707,11 @@ pub unsafe fn walk_child_chain_8009e750(this: u32) {
             completed = false;
             break;
         }
-        node = object;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            node = Obj8009e750::at(node as usize).unk_30();
+        }
     }
     if completed {
         let object = Obj8009e750::at(node as usize).unk_30();

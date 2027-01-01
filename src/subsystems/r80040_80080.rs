@@ -200,8 +200,12 @@ pub unsafe fn get_base_state_number_80041920(this: u32) -> u32 {
         if crate::game::bases::vmethod0(child, 0x0C) != 0 {
             return platform::call1(0x8015_F930, node as u32);
         }
-        node = child;
         probe += 1;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe < 5 {
+            node = Obj80041920::at(node).child() as usize;
+        }
     }
     let child = Obj80041920::at(node).child() as usize;
     let tail = platform::call1(0x8004_1A00, child as u32) as usize;
@@ -2727,7 +2731,7 @@ pub unsafe fn walk_child_chain_80040640(this: usize) -> u32 {
             return platform::call1(0x8015_F930, parent as u32);
         }
         if step != 4 {
-            parent = child;
+            parent = Obj80041920::at(parent).child() as usize;
         }
     }
     let child = Obj80041920::at(parent).child() as usize;
@@ -2832,7 +2836,7 @@ pub unsafe fn walk_child_chain_80044f10(this: usize) -> u32 {
             return platform::call1(0x8015_F930, parent as u32);
         }
         if step != 4 {
-            parent = child;
+            parent = Obj80041920::at(parent).child() as usize;
         }
     }
     let child = Obj80041920::at(parent).child() as usize;
@@ -4414,14 +4418,18 @@ pub unsafe fn draw_bg_tex_buffer_unless_option7_80082660(this: u32) {
 pub unsafe fn get_base_state_number_800434f0(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
-    for _ in 0..5 {
+    for probe in 0..5 {
         let child = Obj80041920::at(parent).child();
         let vtable = read_u32(child as usize) as usize;
         result = platform::call1(read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize, child);
         if result != 0 {
             break;
         }
-        parent = child as usize;
+        // observed: the node is not advanced after the fifth probe, so the
+        // helper gets the fifth probed child; the link is loaded again.
+        if probe != 4 {
+            parent = Obj80041920::at(parent).child() as usize;
+        }
     }
     let final_node = if result == 0 {
         let child = Obj80041920::at(parent).child();
