@@ -36,9 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: host NAND attribute records,
-  IPC and saved-index compatibility (`crates/hle-ios/src/nand_metadata.rs`)
-  on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -166,6 +163,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   The hle-os crate builds pinned C from doldecomp/ogws with the existing
   cc package. It passes permissions and create fields by value. The E1
   adapters keep guest addresses, allocator calls and IOS dispatch in Rust.
+  IOS stores the owner, group, three access modes and flags in native
+  fields, including in pending creates. The ten-byte encoding stays
+  confined to IPC and the existing NA01 and NA02 index formats.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
@@ -619,6 +619,18 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, native NAND attributes.**
+  - `crates/hle-ios/src/nand_metadata.rs` keeps typed records in the
+    host table and recovery log. The guest record still has a 64-byte
+    path between the IDs and the four trailing bytes. No index migration.
+  - The same tests passed before and after conversion for packed and
+    padded IPC records, NA01 and NA02 with a pending create, truncated
+    inputs, and all 64 sets of read/write permissions. Comparing against
+    `007ba78d` over every group ID matched 262,144 records and 4,718,592
+    access checks.
+  - All 14 isolated save directories matched byte for byte, including
+    the private attribute index. Both strict 1-1 routes and 12 more
+    courses matched 413 RAM/GX pairs and 3,440 player samples.
 - **2027-01-01, Codex, E1 NAND permissions and ISFS creation.**
   - Compiled the original [nandSplitPerm](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/NAND/nand.c#L387)
     and reused the [ISFS record and field assignments](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/FS/fs.c#L271)

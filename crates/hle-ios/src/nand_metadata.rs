@@ -18,52 +18,97 @@ const VERSION: &[u8] = b"NA02";
 const MAX_INDEX_BYTES: u64 = 16 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) struct Attributes([u8; 10]);
+pub(crate) struct Attributes {
+    owner: u32,
+    group: u16,
+    owner_mode: u8,
+    group_mode: u8,
+    other_mode: u8,
+    flags: u8,
+}
 
 impl Default for Attributes {
     fn default() -> Self {
-        Self([0, 0, 0x10, 0, 0, 0, 3, 3, 3, 0])
+        Self {
+            owner: 0x1000,
+            group: 0,
+            owner_mode: 3,
+            group_mode: 3,
+            other_mode: 3,
+            flags: 0,
+        }
     }
 }
 
+// NA01 and NA02 store the two big-endian IDs followed by the four
+// attribute bytes, without the IPC path or the compiler's padding.
+fn decode_attributes(bytes: [u8; 10]) -> Attributes {
+    Attributes {
+        owner: u32::from_be_bytes(bytes[..4].try_into().unwrap()),
+        group: u16::from_be_bytes(bytes[4..6].try_into().unwrap()),
+        owner_mode: bytes[6],
+        group_mode: bytes[7],
+        other_mode: bytes[8],
+        flags: bytes[9],
+    }
+}
+
+// Existing recovery fixtures use the original ten-byte constructor.
+#[cfg(test)]
+use decode_attributes as Attributes;
+
 impl Attributes {
+    fn packed(self) -> [u8; 10] {
+        let mut bytes = [0; 10];
+        bytes[..4].copy_from_slice(&self.owner.to_be_bytes());
+        bytes[4..6].copy_from_slice(&self.group.to_be_bytes());
+        bytes[6..].copy_from_slice(&[
+            self.owner_mode,
+            self.group_mode,
+            self.other_mode,
+            self.flags,
+        ]);
+        bytes
+    }
+
     pub(crate) fn owner(self) -> u32 {
-        u32::from_be_bytes(self.0[..4].try_into().unwrap())
+        self.owner
     }
 
     pub(crate) fn with_identity(mut self, identity: Option<Identity>) -> Self {
         if let Some(identity) = identity {
-            self.0[..4].copy_from_slice(&identity.uid.to_be_bytes());
-            self.0[4..6].copy_from_slice(&identity.gid.to_be_bytes());
+            self.owner = identity.uid;
+            self.group = identity.gid;
         }
         self
     }
 
     fn allows(self, identity: Identity, mode: u8) -> bool {
-        let mode_index = if self.owner() == identity.uid {
-            6
-        } else if self.0[4..6] == identity.gid.to_be_bytes() {
-            7
+        let granted = if self.owner == identity.uid {
+            self.owner_mode
+        } else if self.group == identity.gid {
+            self.group_mode
         } else {
-            8
+            self.other_mode
         };
-        self.0[mode_index] & mode == mode
+        granted & mode == mode
     }
 
     /// Create commands carry modes and flags. IOS supplies the owner and
     /// group, which use this port's existing title identity defaults.
     pub(crate) fn from_ipc(record: &[u8], creating: bool) -> Self {
-        let mut attrs = Self::default();
+        let mut bytes = Self::default().packed();
         if !creating {
-            attrs.0[..6].copy_from_slice(&record[..6]);
+            bytes[..6].copy_from_slice(&record[..6]);
         }
-        attrs.0[6..].copy_from_slice(&record[0x46..0x4a]);
-        attrs
+        bytes[6..].copy_from_slice(&record[0x46..0x4a]);
+        decode_attributes(bytes)
     }
 
     pub(crate) fn write_ipc(self, record: &mut [u8]) {
-        record[..6].copy_from_slice(&self.0[..6]);
-        record[0x46..0x4a].copy_from_slice(&self.0[6..]);
+        let bytes = self.packed();
+        record[..6].copy_from_slice(&bytes[..6]);
+        record[0x46..0x4a].copy_from_slice(&bytes[6..]);
     }
 }
 
@@ -481,14 +526,14 @@ impl Table {
         bytes.extend_from_slice(&count.to_be_bytes());
         for (key, attrs) in &self.entries {
             put_key(&mut bytes, key)?;
-            bytes.extend_from_slice(&attrs.0);
+            bytes.extend_from_slice(&attrs.packed());
         }
         match &self.pending {
             None => bytes.push(0),
             Some(Mutation::Create(path, attrs)) => {
                 bytes.push(1);
                 put_key(&mut bytes, path)?;
-                bytes.extend_from_slice(&attrs.0);
+                bytes.extend_from_slice(&attrs.packed());
             }
             Some(Mutation::Remove(path)) => {
                 bytes.push(2);
@@ -526,7 +571,7 @@ impl Table {
         let mut entries = BTreeMap::new();
         for _ in 0..count {
             let key = read_key(&mut bytes)?;
-            let attributes = Attributes(take(&mut bytes)?);
+            let attributes = decode_attributes(take(&mut bytes)?);
             if entries.insert(key, attributes).is_some() {
                 return Err(invalid());
             }
@@ -535,7 +580,7 @@ impl Table {
             0 => None,
             1 => Some(Mutation::Create(
                 operation_key(&mut bytes)?,
-                Attributes(take(&mut bytes)?),
+                decode_attributes(take(&mut bytes)?),
             )),
             2 => Some(Mutation::Remove(operation_key(&mut bytes)?)),
             3 => {
@@ -640,6 +685,75 @@ fn invalid() -> io::Error {
 mod tests {
     use super::*;
     use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn index_and_pending_create_keep_their_original_bytes() {
+        let mut prefix = b"NA01\x00\x00\x00\x01\x00\x01a".to_vec();
+        prefix.extend_from_slice(&[0x89, 0xab, 0xcd, 0xef, 0x45, 0x67, 1, 2, 0, 0xf0]);
+        prefix.extend_from_slice(b"\x01\x00\x01b");
+        prefix.extend_from_slice(&[0, 0, 0x10, 0x12, 0x89, 0xab, 3, 1, 2, 0xff]);
+        for ordered in [false, true] {
+            let mut bytes = prefix.clone();
+            if ordered {
+                bytes[3] = b'2';
+                bytes.extend_from_slice(b"\x00\x00\x00\x01\x00\x01a");
+            }
+            let table = Table::decode(&bytes).unwrap();
+            assert_eq!(table.entries[Path::new("a")].owner(), 0x89ab_cdef);
+            let Some(Mutation::Create(path, attrs)) = &table.pending else {
+                panic!("missing pending create");
+            };
+            assert_eq!(path, Path::new("b"));
+            assert_eq!(attrs.owner(), 0x1012);
+            assert_eq!(table.encode().unwrap(), bytes);
+            for end in 0..bytes.len() {
+                assert!(
+                    Table::decode(&bytes[..end]).is_err(),
+                    "accepted {end} bytes"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn ipc_and_identity_preserve_permissions_and_unrelated_bytes() {
+        let owner = Identity {
+            uid: 0x8123_4567,
+            gid: 0x89ab,
+        };
+        let group = Identity {
+            uid: 2,
+            gid: owner.gid,
+        };
+        let other = Identity { uid: 3, gid: 4 };
+        for size in [0x4a, 0x4c] {
+            for mode in 0u8..64 {
+                let mut record = vec![0x5a; size];
+                let rights = [mode >> 4, mode >> 2 & 3, mode & 3];
+                record[..6].copy_from_slice(&[0x81, 0x23, 0x45, 0x67, 0x89, 0xab]);
+                record[0x46..0x49].copy_from_slice(&rights);
+                record[0x49] = 0xc0 | mode;
+                let attrs = Attributes::from_ipc(&record, false);
+                let created = Attributes::from_ipc(&record, true);
+                assert_eq!(created.owner(), 0x1000);
+                assert_eq!(created.with_identity(Some(owner)), attrs);
+                let mut out = vec![0xa5; size];
+                attrs.write_ipc(&mut out);
+                assert_eq!(&out[..6], &record[..6]);
+                assert_eq!(&out[6..0x46], &[0xa5; 64]);
+                assert_eq!(&out[0x46..0x4a], &record[0x46..0x4a]);
+                assert!(out[0x4a..].iter().all(|&b| b == 0xa5));
+                for (id, allowed) in [owner, group, other].into_iter().zip(rights) {
+                    for requested in 0..=3 {
+                        assert_eq!(
+                            attrs.allows(id, requested),
+                            allowed & requested == requested
+                        );
+                    }
+                }
+            }
+        }
+    }
 
     struct Fixture(PathBuf);
 
