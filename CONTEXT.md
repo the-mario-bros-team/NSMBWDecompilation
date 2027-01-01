@@ -36,8 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 DVD command blocks and file records in `src/runtime/dvd.rs`, `src/runtime/dvd/records*`, `src/runtime/bt.rs` (DVD stream copy), `crates/hle-os/src/direct_sdk{.rs,/disc*}`, `crates/hle-os/build.rs` and their ogws C bridge on `local/v38-verification`.
-- Codex (WitherBlitz), since 2027-01-01: E1 NAND files, permissions and callbacks in `src/runtime/dvd.rs`, `src/runtime/dvd/records*`, `crates/hle-os/src/direct_sdk{.rs,/nand*}` and `crates/hle-os/upstream/ogws/nand_fs.c` on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: E1 GX light records and ogws reuse in `src/runtime/dvd.rs`, `src/runtime/dvd/records*`, `crates/hle-os/src/direct_sdk{.rs,/gx_display*}`, `crates/hle-os/build.rs` and `upstream/ogws/gx_light.c` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -142,6 +140,13 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   external changes visible, including after a checkpoint load.
   The four DVD priority lists keep command order in native FIFOs.
   The sentinel and node links remain visible to guest code.
+  The runtime and direct SDK share DVD commands, file records and
+  FST destinations. Read and inquiry setup runs in ogws C. File and
+  command callbacks occupy different slots. Queue links remain visible
+  through both RAM mirrors, including during interrupt restoration.
+  NAND completion, safe save and normal file operations use native
+  file and request records with the ogws status and path helpers.
+  Runtime permissions and banner fields also use the pinned C code.
   The native GKI interrupt stack has 16 masks. GKI packet queues
   keep host descriptors and linked headers for the session. Both
   use adapted Broadcom C from ogws under Apache-2.0. E1 still
@@ -737,6 +742,49 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 NAND files and callbacks.**
+  - Native NAND file and request records are shared across the direct SDK
+    and runtime. Command offset 0x88 holds a type output pointer. In a
+    file, the same offset holds a one-byte access mode. The C bridge now
+    uses the pinned ogws nandComposePerm and shares the existing split,
+    status, safe path and banner operations with runtime callers.
+  - E1 reads the destination again after writing the file descriptor or
+    stage. The open callback is resolved after publishing the result.
+    Three new tests failed before these fixes. All six NAND regressions
+    passed, including an overlapping status write, all 256 permission
+    inputs, short buffers and RAM mirrors.
+  - All 58 routines passed with 40, 160 and 512 seeds. At 512 there
+    were 49,746 valid matches, no failures, and 318 of 382 branch
+    outcomes covered. The invalid total was 14,847, including 12,799
+    flagged cases. The type query gained 60 valid matches.
+  - On Linux all 9,874 guest-memory tests and 49 script tests passed.
+    Both SDK profiles, core, IOS, CPU integration, checker and frontend
+    suites passed with the same totals as the DVD build.
+  - The full Budget 16 gate for each of the IOS, DVD and NAND builds
+    matched the pre-IOS baseline, including 98 RAM hashes, saves,
+    13,216,297,630 instructions, 52,966 validated comparisons and
+    26,185 inconclusive comparisons. None failed. The DVD and NAND
+    builds also matched 413 RAM/GX pairs, 3,440 player samples and
+    saves on the fourteen recorded routes. The two strict runs used
+    no interpreter. The twelve others had 23,061,809 interpreted
+    instructions, all outside the SDK.
+- **2027-01-01, Codex, E1 DVD command and file records.**
+  - Both execution paths use the same native commands, file descriptors,
+    queue links and FST destinations. The NW4R stream constructor captures
+    all 15 words before copying. The pinned ogws C helpers set up reads and
+    inquiries. A new inquiry preserves the existing offset and links.
+  - The runtime now rereads the priority-list links at the original
+    interrupt boundaries. DVDFastOpen uses six bits of the shift count
+    and reloads the file table after the offset store. Five regressions
+    passed. The file-open comparison went from three failures to 2,048
+    valid matches with all six branch outcomes covered.
+  - All 41 routines passed at 40, 160 and 512 seeds. At 512 seeds there
+    were 38,960 matches, no failures and 668 of 818 branch outcomes
+    covered. The 17,616 invalid cases included 4,440 flagged by the
+    checker, unchanged from baseline in the flagged count.
+  - Linux passed 9,868 guest-memory tests, both 903-test SDK profiles,
+    1,683 core tests, 107 IOS tests, CPU integration tests, 21 checker
+    tests and 186 frontend tests including the GPU checks.
 - **2027-01-01, Codex, E1 IOS and ISFS records.**
   - Direct SDK blocks and runtime callers share request headers, vectors,
     the request ring, profiling tables, heap descriptors, chunk headers,
