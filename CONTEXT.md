@@ -38,8 +38,6 @@ claims are released. Still held:
 
 - Codex (WitherBlitz), since 2027-01-01: E1 matrix copy and camera
   dispatch on 7-3 (`0x801C0500`, `0x802540B0..0x80254110`) on `local/v38-verification`.
-- Codex (WitherBlitz), since 2027-01-01: E1 EGG depth-of-field draw
-  dispatch (`0x802C3CB0..0x802C3D7C`) on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -156,6 +154,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   in Rust. With the reduced 1-1 table, 9 and 12 single steps in
   `0x80190000..0x802F0000` still used the interpreter. Another 20,679
   instructions outside that range used it on 3-1.
+  The 2-3 depth-of-field dispatch now runs in Rust. Twelve course
+  checks from the same map seed matched the SDK-off results. The
+  additional eight exposed 393 more multi-instruction candidates.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
   replays finished in strict mode without interpreter fallback. Other
@@ -609,6 +610,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 depth-of-field draw dispatch.**
+  - Added 12 blocks in `0x802C3CB0..0x802C3D7C`. Reload flags and
+    the pane after callbacks. Clear the pane before restoring registers
+    even when the destinations overlap through mirrors.
+  - On 2-3, 768 comparisons matched CPU steps. Live interpreter use
+    fell from 123,793 to 8,951 instructions with the reduced 1-1 table.
+    Both 1-1 routes retained all 209 strict checkpoint pairs.
+  - Compared 1-2, 1-22, 2-3, 3-1, 3-20, 4-1, 5-2, 6-4, 7-3, 8-4,
+    8-24 and 9-1 from fields 6000 to 7600. SDK-off and SDK-on matched
+    all 204 RAM/GX pairs, 945 player samples, native counters, steps,
+    draws and vertices. These runs allowed fallback. Of the 393 new
+    multi-instruction SDK candidates, six matrix and camera blocks
+    accounted for 12,145,399 of 12,275,928 instructions.
 - **2027-01-01, Codex, E1 DVD waiting lists.**
   - Kept per-priority FIFO order across direct calls. Recheck the
     sentinel and successor after interrupts. Unknown chains, overlapping

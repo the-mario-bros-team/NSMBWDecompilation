@@ -1347,4 +1347,59 @@ pub(super) fn update_4(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     Some(c.lr & !3)
 }
 
+// The depth-of-field pass keeps the object and mode across calls.
+// Read flags, builder choice and pane again after each callback.
+fn begin_pass(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    super::super::push::<16, 30>(c, m)?;
+    c.gpr[30] = c.gpr[3];
+    c.gpr[31] = c.gpr[4];
+    let mode = c.gpr[4] as i32;
+    super::super::branch(c, mode.cmp(&0), mode != 0, 0x802c_3cf4, 36)
+}
+
+fn pass_gate(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let gate = word(m, c.gpr[13].wrapping_sub(0x5b00))? & 2;
+    c.gpr[0] = gate;
+    super::super::branch(c, gate.cmp(&0), gate != 0, 0x802c_3cf0, 12)
+}
+
+fn pass_flag(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let flags = half(m, c.gpr[3].wrapping_add(28))?;
+    c.gpr[0] = flags.into();
+    c.gpr[3] = u32::from((flags >> 2) & 1);
+    c.gpr[4] = c.gpr[30];
+    call(c, 0x802d_2270, c.pc + 16)
+}
+
+fn pass_kind(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    let kind = word(m, c.gpr[30].wrapping_add(32))?;
+    c.gpr[0] = kind;
+    super::super::branch(c, (kind as i32).cmp(&2), kind != 2, 0x802c_3d10, 12)
+}
+
+fn standard_pass(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+    c.gpr[3] = c.gpr[30];
+    c.gpr[4] = c.gpr[31];
+    call(c, 0x802c_3d80, c.pc + 12)
+}
+
+fn pass_mode<const MODE: i32, const TARGET: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+    let mode = c.gpr[31] as i32;
+    super::super::branch(c, mode.cmp(&MODE), mode == MODE, TARGET, 8)
+}
+
+fn unregister<const SLOT: u32, const TARGET: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
+    c.gpr[3] = SLOT;
+    c.gpr[4] = c.gpr[30];
+    call(c, TARGET, c.pc + 12)
+}
+
+fn clear_pane(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
+    // Clearing the pane can overlap saved registers through a RAM mirror.
+    // Validate the entire frame first, then restore from the updated bytes.
+    m.ram(c.gpr[1], 24)?;
+    super::super::store(m, c.gpr[30].wrapping_add(136), 0)?;
+    pop::<16, 30>(c, m)
+}
+
 pub(super) mod table;

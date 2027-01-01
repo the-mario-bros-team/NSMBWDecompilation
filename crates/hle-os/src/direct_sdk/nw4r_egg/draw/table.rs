@@ -216,6 +216,22 @@ pub(in super::super) fn lookup(pc: u32, len: usize) -> Option<(u64, Native)> {
         (0x802c_2e8c, 5) => (0x980d_1b53_9eda_980d, draw::create_display_list_41),
         (0x802c_2ea0, 20) => (0x46b4_69e3_dd1f_da26, draw::create_display_list_42),
         (0x802c_2ef0, 4) => (0x5e5a_4662_b926_f8d5, draw::create_display_list_43),
+        // draw_dof_pass_by_mode
+        (0x802c_3cb0, 9) => (0x5cf8_4a84_e940_7567, draw::begin_pass),
+        (0x802c_3cd4, 3) => (0xe6b3_b3a8_541e_6381, draw::pass_gate),
+        (0x802c_3ce0, 4) => (0x6b69_19b0_8d93_0c56, draw::pass_flag),
+        (0x802c_3cf4, 3) => (0xeb35_797b_2f66_cb1b, draw::pass_kind),
+        (0x802c_3d10, 3) => (0xbc42_2616_c1a7_7b97, draw::standard_pass),
+        (0x802c_3d1c, 2) => (0xe6b4_5a20_da3a_84c8, draw::pass_mode::<1, 0x802c_3d30>),
+        (0x802c_3d24, 2) => (0x5354_9987_3273_cd75, draw::pass_mode::<2, 0x802c_3d4c>),
+        (0x802c_3d30, 3) => (0x6b08_51a1_a794_b5db, draw::unregister::<0, 0x802d_2310>),
+        (0x802c_3d3c, 3) => (0x42c7_e19c_ca23_5407, draw::unregister::<3, 0x802d_21f0>),
+        (0x802c_3d4c, 3) => (
+            0xfabb_c992_fa4d_4491,
+            shared::inspect_branch_7::<30, 136, 3, 0x802c_3d64>,
+        ),
+        (0x802c_3d5c, 8) => (0x0beb_9a20_7906_9f28, draw::clear_pane),
+        (0x802c_3d64, 6) => (0x0280_b9c9_e958_a81e, pop::<16, 30>),
         // ct
         (0x802c_6a30, 25) => (0x485e_a1b8_24fc_1d4c, draw::construct),
         // store_float_pairs_802c7340

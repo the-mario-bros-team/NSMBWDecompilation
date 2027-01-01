@@ -464,3 +464,61 @@ fn resumed_mix_frame_checks_fp_and_the_last_read_before_writing() {
     c.msr = MSR_FP;
     decline(voice::calc_mix_param_2::<true>, &mut c, &mut m);
 }
+
+#[test]
+fn recorded_depth_of_field_passes() {
+    let Some(path) = std::env::var_os("NSMBW_TEST_DIRECT_PROFILE") else {
+        return;
+    };
+    if !std::fs::read_to_string(path)
+        .unwrap()
+        .lines()
+        .any(|line| line.starts_with("802c3cb0\t"))
+    {
+        return;
+    }
+    recorded(
+        0x802c_3cb0..0x802c_3d7c,
+        12,
+        memory,
+        select,
+        |pc, len, run, m, oracle| {
+            m.clear_dirty();
+            oracle.clear_dirty();
+            for i in 0..64u32 {
+                let setup = |mem: &mut Mem| {
+                    let mut c = fixture(pc, i, mem);
+                    let object = 0x8002_0100 + (i & 3);
+                    c.gpr[3] = object;
+                    c.gpr[4] = i & 3;
+                    c.gpr[30] = object;
+                    c.gpr[31] = i & 3;
+                    mem.write_u32(c.gpr[13] - 0x5b00, i).unwrap();
+                    mem.write_u16(object + 28, i as u16).unwrap();
+                    mem.write_u32(object + 32, i & 3).unwrap();
+                    mem.write_u32(object + 136, i & 1).unwrap();
+                    for offset in [8, 12, 20] {
+                        mem.write_u32(c.gpr[1] + offset, !i).unwrap();
+                    }
+                    if pc == 0x802c_3d5c && i >= 32 {
+                        let clear = c.gpr[1] + (i & 31);
+                        c.gpr[30] = (clear - 136) | 0x4000_0000;
+                    }
+                    c
+                };
+                let mut c = setup(m);
+                let mut expected = setup(oracle);
+                for _ in 0..len {
+                    expected.step(oracle).unwrap();
+                }
+                assert_eq!(run(&mut c, m), Some(expected.pc), "PC {pc:x}, case {i}");
+                expected.finish_native_leaf(0);
+                expected.pc = pc;
+                expected.cycles -= len as u64;
+                check(&c, &expected, m, oracle);
+                reset(m);
+                reset(oracle);
+            }
+        },
+    );
+}
