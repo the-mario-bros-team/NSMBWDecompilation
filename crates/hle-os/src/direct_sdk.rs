@@ -76,7 +76,12 @@ mod registers;
 mod request_tests;
 mod samples;
 mod sdk_ai_os;
+mod sdk_egg_arc;
+mod sdk_egg_screen;
 mod sdk_exi;
+mod sdk_msl_fmt;
+mod sdk_msl_math;
+mod sdk_msl_str;
 mod sdk_os_core;
 mod sdk_os_irq;
 mod sdk_os_link;
@@ -115,6 +120,7 @@ mod wud_events;
 /// sound manager/playback/scene helpers, AI/AX/PPC/OS init, OS cache/context/alarm/font,
 /// OS interrupt dispatch/masking and REL relocation, OS linking/queues/mutexes/reset/SRAM,
 /// OS ROM/RTC/STM/thread scheduling, EXI transfers/play-record and SI/DBPrintf,
+/// EGG screen/stateGX/archive/audio/effect helpers and MSL/C++ runtime, I/O, formatting and trig,
 /// local features, discovery, controller settings and events,
 /// remote names, power modes, service records, connection callbacks, alarms, WPAD
 /// management, calibration, user reports, controller reset, link events,
@@ -220,6 +226,11 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| sdk_os_rtc::select(pc, words))
         .or_else(|| sdk_exi::select(pc, words))
         .or_else(|| sdk_si::select(pc, words))
+        .or_else(|| sdk_egg_screen::select(pc, words))
+        .or_else(|| sdk_egg_arc::select(pc, words))
+        .or_else(|| sdk_msl_str::select(pc, words))
+        .or_else(|| sdk_msl_fmt::select(pc, words))
+        .or_else(|| sdk_msl_math::select(pc, words))
 }
 
 // CR0 contains LT, GT, EQ and a copy of XER's summary overflow bit.

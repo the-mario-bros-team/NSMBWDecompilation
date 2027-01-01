@@ -78,7 +78,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 - **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  7,760 and 7,887 native blocks respectively for parts
+  8,417 and 8,544 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -124,9 +124,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   helpers, AI/AX/PPC/OS initialization, OS cache/context/alarm/font,
   OS interrupt dispatch/masking, REL relocation, OS module linking,
   message queues, memory protection, mutexes, reset/SRAM, OS ROM/RTC/STM,
-  thread scheduling, play-record/CRC32, EXI, SI and DBPrintf.
-  Native helpers handled 1,632,907,808 standard and 2,363,850,200
-  four-player instructions. The remaining 220,228,116 and 299,271,778 ran in
+  thread scheduling, play-record/CRC32, EXI, SI, DBPrintf, EGG
+  screen/StateGX/archive/audio/effect helpers and MSL/C++ runtime, I/O,
+  formatting and trig.
+  Native helpers handled 1,650,631,816 standard and 2,379,469,949
+  four-player instructions. The remaining 202,504,108 and 283,652,029 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -581,6 +583,41 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2026-12-31, Antigravity, E1 Revolution SDK Wave 3 closure (EGG, MSL, C++ runtime).**
+  - Added 657 checked blocks in 0x802D0AE0..0x802F0000 across five new
+    modules (`sdk_egg_screen`: 151 blocks covering `EGG::Screen`,
+    `EGG::StateGX`, and `EGG::ArcPlayer` setup; `sdk_egg_arc`: 155 blocks
+    covering `EGG::ArcPlayer`, `EGG::SimpleAudioMgr`/`AudioFxMgr`,
+    `EGG::ExpAudioMgrBase`/`AudioSystem`, and `EGG::Effect`/`ExEffectParam`;
+    `sdk_msl_str`: 141 blocks covering `strlen`, `__va_arg`, C++ global/array
+    construction, `__cvt_fp2unsigned`, `__shl2i`, buffered file I/O,
+    `memchr`/`__memrchr`/`memcmp`, `parse_format`, and `long2str`;
+    `sdk_msl_fmt`: 151 blocks covering `__pformatter`, `vsnprintf`/`snprintf`/
+    `vsprintf`/`sprintf`/`vprintf`, string helpers, and console write;
+    `sdk_msl_math`: 59 blocks covering `__ieee754_rem_pio2`, `__kernel_sin`/
+    `__kernel_cos`, `sin`/`cos`/`tan`, and float conversions). Both routes
+    use all 657 blocks, closing out 0x802D0000..0x802F0000 completely
+    (0 remaining multi-instruction blocks across 0x80190000..0x80227000 and
+    0x802D0000..0x802F0000 on both standard and four-player routes).
+  - Both routes matched 42,048 CPU comparisons and rejected 113,504
+    single-bit changes. Standalone checks cover FP-unavailable atomicity,
+    paired-single `GQR0` quantization guards, IEEE single/double rounding
+    and `FPSCR`/`CR` flags, `srawi`/`__shl2i` XER[CA] carry, mirror aliasing
+    and retryable late faults. Passed 761 SDK tests per route including 18
+    new tests, 25 CPU, 19 memory, 1,157 OS, 149 hardware and 179 GX tests.
+    SDK formatting, documentation lint (412 files) and whitespace passed.
+  - Muted strict E1 release replays with 16,630 local variants matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs,
+    423 and 2,072 player samples, steps, nested calls, disabled bodies,
+    draws and vertices per field. No skips or interpreted instructions.
+    Native helpers took over 17,724,008 and 15,619,749 additional
+    instructions (reaching 1,650,631,816 / 2,379,469,949 native, 89.1% /
+    89.3% of executed instructions). Other routes are unverified. No
+    installation.
+  - Remaining generated multi-instruction blocks are outside the closed
+    Revolution SDK + IPC/IOS/ISFS + EGG/MSL/C++ bands (25 low/vector blocks,
+    3,407 / 3,390 game DOL blocks in 0x8000..0x8019, 3,214 / 3,259 NW4R/EGG
+    blocks in 0x80227..0x802D, and 38 / 55 REL blocks).
 - **2026-12-31, Antigravity, E1 Revolution SDK Wave 2B closure (OS link/RTC, EXI, SI).**
   - Added 626 checked blocks in 0x801B1C30..0x801F0000 across four new
     modules (`sdk_os_link`: 148 blocks covering `OSLink`/`Link`, message
