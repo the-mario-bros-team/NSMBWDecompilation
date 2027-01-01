@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 IOS request, completion, vector and ring records in `src/runtime/bt.rs`, `src/runtime/bt/ipc*`, `crates/hle-os/src/direct_sdk{.rs,/ipc*,/ios_*}` and their ogws C bridge on `local/v38-verification`.
+- Codex (WitherBlitz), since 2027-01-01: E1 DVD command blocks and file records in `src/runtime/dvd.rs`, `src/runtime/dvd/records*`, `src/runtime/bt.rs` (DVD stream copy), `crates/hle-os/src/direct_sdk{.rs,/disc*}`, `crates/hle-os/build.rs` and their ogws C bridge on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -273,6 +273,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   The hle-os crate builds pinned C from doldecomp/ogws with the existing
   cc package. It passes permissions, file status, safe file addresses,
   banner fields, ISFS layout fields and radio samples by value.
+  IOS also uses the pinned IPC routines for requests, queueing,
+  profile tables and allocation. Runtime and direct handlers share
+  native request, vector, completion, reply, ring and heap records.
+  Reloads account for RAM mirrors, callbacks and device changes.
   The E1 adapters keep memory accesses, allocator calls and IOS
   dispatch in Rust.
   IOS stores the owner, group, three access modes and flags in native
@@ -731,6 +735,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 IOS and ISFS records.**
+  - Direct SDK blocks and runtime callers share request headers, vectors,
+    the request ring, profiling tables, heap descriptors, chunk headers,
+    filesystem completions and replies. The pinned ogws C sources supply
+    request setup, nullable address conversion, queue updates, profile
+    matching, heap initialization and alignment. Only host records and
+    32-bit handles cross the C interface.
+  - Completion reloads each destination after the preceding store. Heap
+    release now compares wrapping 32-bit bounds. The callback at
+    0x802265C0 went from ten failures to zero and passed 2,048 valid
+    comparisons covering all 26 branch outcomes. All 49 procedures passed
+    at 40, 160 and 512 seeds. The 512 run had 75,762 valid matches, no
+    suspects and 378 of 634 branch outcomes covered. Invalid inputs are
+    excluded.
+  - Linux passed all 9,863 guest-memory tests, both 902-test SDK profiles,
+    1,682 core tests, 107 IOS tests, CPU integration tests, 37 replay-tool
+    tests, 21 checker tests and 186 frontend tests including the three
+    GPU checks. The optional CPU benchmark still stops at 0x800. The
+    default build still reports the same 26 call_registers errors and
+    the wider source tree has 12,833 documentation findings.
+  - Strict E1 1-1 passed for one and four players with no interpreted
+    instructions. All 209 RAM and GX hash pairs, 2,495 player samples,
+    native counters, draw counts and saves matched.
 - **2027-01-01, Codex, E1 report and filter discrepancies.**
   - The split report rereads its input after overlapping stores. DPD
     uses signed bounds, omits calls for empty points and evaluates

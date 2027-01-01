@@ -43,7 +43,7 @@ impl<R, const N: usize> Default for Bank<R, N> {
     }
 }
 
-fn observe<R: Copy + 'static, const N: usize>(
+pub(in crate::direct_sdk) fn observe<R: Copy + 'static, const N: usize>(
     m: &Mem,
     base: u32,
     decode: impl Fn(&[u8; N]) -> R,

@@ -252,3 +252,41 @@ fn overflowing_heap_end_rejects_payload_before_reading_the_chunk() {
         assert_eq!(Chunk(BASE).padding(32), 16);
     });
 }
+
+#[test]
+fn profile_uses_the_first_matching_pair_and_preserves_full_tables() {
+    use super::super::{
+        ip_ci_prof_ack, ip_ci_prof_init, ip_ci_prof_queue_req, ip_ci_prof_reply, IPC_CONTEXT_TABLE,
+        IPC_REQUEST_TABLE, SDA_IPC_COMPLETIONS, SDA_IPC_INFLIGHT,
+    };
+    let _session = session();
+    let mut mem = Mem::new(Box::new(NullMmio));
+    platform::with_guest_memory(&mut mem, || unsafe {
+        ip_ci_prof_init();
+        platform::write_u32(IPC_CONTEXT_TABLE | MIRROR as usize, 8);
+        for i in 1..32 {
+            ip_ci_prof_queue_req(BASE, i);
+        }
+        ip_ci_prof_queue_req(TABLE, 9);
+        ip_ci_prof_ack();
+        assert_eq!(platform::read_u32(SDA_IPC_INFLIGHT), 32);
+        assert_eq!(platform::read_u32(SDA_IPC_COMPLETIONS), 31);
+        assert_eq!(platform::read_u32(IPC_REQUEST_TABLE), 0);
+        assert_eq!(platform::read_u32(IPC_CONTEXT_TABLE), 8);
+        assert_eq!(platform::read_u32(IPC_REQUEST_TABLE + 124), BASE);
+        assert_eq!(platform::read_u32(IPC_CONTEXT_TABLE + 124), 31);
+        platform::write_u32((IPC_CONTEXT_TABLE + 8) | MIRROR as usize, 1);
+        ip_ci_prof_reply(BASE, 1);
+        assert_eq!(platform::read_u32(IPC_REQUEST_TABLE + 4), 0);
+        assert_eq!(platform::read_u32(IPC_CONTEXT_TABLE + 4), u32::MAX);
+        assert_eq!(platform::read_u32(IPC_REQUEST_TABLE + 8), BASE);
+        ip_ci_prof_queue_req(OTHER, 0x41);
+        ip_ci_prof_reply(OTHER, 0x42);
+        assert_eq!(platform::read_u32(IPC_REQUEST_TABLE + 4), OTHER);
+        assert_eq!(platform::read_u32(IPC_CONTEXT_TABLE + 4), 0x41);
+    });
+    let profile = direct_sdk::IpcProfile::observe(&mem).unwrap();
+    assert_eq!(profile.pair(0), (0, 8));
+    assert_eq!(profile.pair(1), (OTHER, 0x41));
+    assert_eq!(profile.pair(2), (BASE, 1));
+}

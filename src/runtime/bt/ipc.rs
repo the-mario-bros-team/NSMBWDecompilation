@@ -366,3 +366,54 @@ pub(super) unsafe fn advance(saved: Option<u32>) {
         platform::write_u32(IPC_RING_POP, read.wrapping_add(1) & 15);
     }
 }
+
+const FREE: (u32, u32) = (0, u32::MAX);
+
+unsafe fn publish(index: usize, (request, descriptor): (u32, u32)) {
+    platform::write_u32(super::IPC_REQUEST_TABLE + index * 4, request);
+    platform::write_u32(super::IPC_CONTEXT_TABLE + index * 4, descriptor);
+}
+
+pub(super) unsafe fn clear_profile() {
+    #[cfg(feature = "guest-memory")]
+    let profile = direct_sdk::IpcProfile::cleared();
+    for i in 0..super::IPC_TABLE_SLOTS as usize {
+        #[cfg(feature = "guest-memory")]
+        publish(i, profile.pair(i));
+        #[cfg(not(feature = "guest-memory"))]
+        publish(i, FREE);
+    }
+}
+
+// Both arrays are fixed MEM1 globals. No device or callback can intervene
+// in the scan. Release the loan before either store, including on a miss.
+unsafe fn replace(old: (u32, u32), new: (u32, u32)) {
+    #[cfg(feature = "guest-memory")]
+    {
+        let profile = platform::access_guest_memory(super::IPC_REQUEST_TABLE, false, |m, _| {
+            Ok(direct_sdk::IpcProfile::observe(m))
+        });
+        if let Some(mut profile) = profile {
+            if let Some(i) = profile.replace(old, new) {
+                publish(i, profile.pair(i));
+            }
+            return;
+        }
+    }
+    for i in 0..super::IPC_TABLE_SLOTS as usize {
+        if platform::read_u32(super::IPC_REQUEST_TABLE + 4 * i) == old.0
+            && platform::read_u32(super::IPC_CONTEXT_TABLE + 4 * i) == old.1
+        {
+            publish(i, new);
+            return;
+        }
+    }
+}
+
+pub(super) unsafe fn track(request: u32, descriptor: u32) {
+    replace(FREE, (request, descriptor));
+}
+
+pub(super) unsafe fn complete(request: u32, descriptor: u32) {
+    replace((request, descriptor), FREE);
+}

@@ -1,5 +1,94 @@
-//! IPC request profiler initialization, queueing, acknowledgement and reply matching.
+//! E1 IPC profiling tables. A free slot needs both the null request and
+//! the sentinel descriptor. The counters live separately in small data.
 use super::*;
+use crate::direct_sdk::ipc::records::observe;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct Profile {
+    descriptors: [u32; 32],
+    requests: [u32; 32],
+}
+
+unsafe extern "C" {
+    fn ogws_ipc_profile_init(profile: *mut Profile);
+    fn ogws_ipc_profile_replace(
+        profile: *mut Profile,
+        request: u32,
+        fd: u32,
+        new_request: u32,
+        new_fd: u32,
+    ) -> u32;
+}
+
+impl Profile {
+    /// Stage both arrays after resetting the counters.
+    ///
+    /// # Original
+    /// E1 0x802262B0, IPCiProfInit.
+    /// # Confidence
+    /// The caller publishes one request/descriptor pair at a time.
+    pub fn cleared() -> Self {
+        let mut p = Self {
+            descriptors: [0; 32],
+            requests: [0; 32],
+        };
+        // SAFETY: private repr(C) arrays, no retained pointers.
+        unsafe { ogws_ipc_profile_init(&mut p) };
+        p
+    }
+
+    /// Import the adjacent E1 descriptor and request arrays.
+    ///
+    /// # Original
+    /// E1 0x803D9FC0..0x803DA0C0, IpcFdArray and IpcReqPtrArray.
+    /// # Confidence
+    /// Both tables are in fixed MEM1 and may be altered through its mirror.
+    pub fn observe(m: &Mem) -> Option<Self> {
+        observe(m, REQ_CMDS, |b: &[u8; 256]| {
+            let words = b.as_chunks::<4>().0;
+            Self {
+                descriptors: std::array::from_fn(|i| u32::from_be_bytes(words[i])),
+                requests: std::array::from_fn(|i| u32::from_be_bytes(words[32 + i])),
+            }
+        })
+    }
+
+    /// Read a staged pair in publication order.
+    ///
+    /// # Original
+    /// E1 0x802263C0 and 0x80226450.
+    /// # Confidence
+    /// The table has exactly 32 slots.
+    pub fn pair(&self, index: usize) -> (u32, u32) {
+        (self.requests[index], self.descriptors[index])
+    }
+
+    /// Replace only the first matching pair, leaving an unmatched table intact.
+    ///
+    /// # Original
+    /// E1 0x80226370 and 0x80226410, AddReqInfo and DelReqInfo.
+    /// # Confidence
+    /// Full tables and unmatched replies still update their counters.
+    pub fn replace(&mut self, old: (u32, u32), new: (u32, u32)) -> Option<usize> {
+        // SAFETY: repr(C) record. The C scan bounds every index to 32 slots.
+        let i = unsafe { ogws_ipc_profile_replace(self, old.0, old.1, new.0, new.1) };
+        (i < 32).then_some(i as usize)
+    }
+
+    fn load(m: &Mem, addr: u32) -> Option<u32> {
+        // A direct block can resume at any register value, including a
+        // misaligned pointer or a different table. Keep the scalar fallback.
+        let off = addr.wrapping_sub(REQ_CMDS);
+        if off < 256 && off % 4 == 0 {
+            if let Some(profile) = Self::observe(m) {
+                let (request, fd) = profile.pair((off as usize / 4) & 31);
+                return Some(if off < 128 { fd } else { request });
+            }
+        }
+        word(m, addr)
+    }
+}
 
 pub(super) fn init_head(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let sda0 = c.gpr[13].wrapping_sub(0x4ab8);
@@ -72,7 +161,7 @@ pub(super) fn queue_start(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.write_u32(sda0, queued).unwrap();
     m.write_u32(sda1, pending).unwrap();
     // Reload after both counter stores in case r13 aliases the request table.
-    let slot = word(m, REQ_ADDRS).unwrap();
+    let slot = Profile::load(m, REQ_ADDRS).unwrap();
     c.gpr[6] = queued;
     c.gpr[5] = pending;
     c.gpr[8] = REQ_ADDRS;
@@ -84,13 +173,13 @@ pub(super) fn queue_start(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn queue_addr(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let slot = word(m, c.gpr[8])?;
+    let slot = Profile::load(m, c.gpr[8])?;
     c.gpr[0] = slot;
     branch(c, (slot as i32).cmp(&0), slot != 0, 0x8022_63e0, 12)
 }
 
 pub(super) fn queue_cmd(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let cmd = word(m, c.gpr[9])?;
+    let cmd = Profile::load(m, c.gpr[9])?;
     c.gpr[0] = cmd;
     branch(
         c,
@@ -142,7 +231,7 @@ pub(super) fn reply_start(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(REQ_ADDRS, 4)?;
     m.write_u32(sda0, count).unwrap();
     // Reload after the counter store in case r13 aliases the request table.
-    let slot = word(m, REQ_ADDRS).unwrap();
+    let slot = Profile::load(m, REQ_ADDRS).unwrap();
     c.gpr[5] = 0;
     c.gpr[6] = REQ_ADDRS;
     c.gpr[7] = REQ_CMDS;
@@ -152,13 +241,13 @@ pub(super) fn reply_start(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn reply_addr(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let slot = word(m, c.gpr[6])?;
+    let slot = Profile::load(m, c.gpr[6])?;
     c.gpr[0] = slot;
     branch(c, c.gpr[3].cmp(&slot), c.gpr[3] != slot, 0x8022_6478, 12)
 }
 
 pub(super) fn reply_cmd(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let cmd = word(m, c.gpr[7])?;
+    let cmd = Profile::load(m, c.gpr[7])?;
     c.gpr[0] = cmd;
     branch(
         c,

@@ -19979,7 +19979,7 @@ pub unsafe fn ios_seek_async(
 /// high - one read, one subtract, one store.
 pub unsafe fn ip_ci_prof_ack() {
     let value = platform::read_i32(SDA_IPC_COMPLETIONS);
-    platform::write_i32(SDA_IPC_COMPLETIONS, value - 1);
+    platform::write_i32(SDA_IPC_COMPLETIONS, value.wrapping_sub(1));
 }
 
 /// Retires one in-flight request from the 32-slot wait table.
@@ -20011,25 +20011,7 @@ pub unsafe fn ip_ci_prof_reply(request: u32, context: u32) {
     let inflight = platform::read_u32(SDA_IPC_INFLIGHT);
     platform::write_u32(SDA_IPC_INFLIGHT, inflight.wrapping_sub(1));
 
-    let mut index: u32 = 0;
-    let mut remaining = IPC_TABLE_SLOTS;
-    loop {
-        let slot = index as usize * 4;
-        if request == crate::game::layouts::GlbIpcRequestTableAt803da040::at(IPC_REQUEST_TABLE as usize).unk_0(slot)
-            && context == crate::game::layouts::GlbIpcContextTableAt803d9fc0::at(IPC_CONTEXT_TABLE as usize).unk_0(slot)
-        {
-            break;
-        }
-        index += 1;
-        remaining -= 1;
-        if remaining == 0 {
-            return;
-        }
-    }
-
-    let slot = index as usize * 4;
-    crate::game::layouts::GlbIpcRequestTableAt803da040::at(IPC_REQUEST_TABLE as usize).set_unk_0(slot, 0);
-    crate::game::layouts::GlbIpcContextTableAt803d9fc0::at(IPC_CONTEXT_TABLE as usize).set_unk_0(slot, 0xFFFF_FFFF);
+    ipc::complete(request, context);
 }
 
 /// Allocates a completion block and submits a kind-5 request for it.
@@ -25918,12 +25900,7 @@ pub unsafe fn ip_ci_prof_init() {
     platform::write_u32(SDA_IPC_INFLIGHT, 0);
     platform::write_u32(SDA_IPC_COMPLETIONS, 0);
 
-    let mut i = 0usize;
-    while i < IPC_TABLE_SLOTS as usize {
-        crate::game::layouts::GlbIpcRequestTableAt803da040::at(IPC_REQUEST_TABLE as usize).set_unk_0_u32(i, 0);
-        crate::game::layouts::GlbIpcContextTableAt803d9fc0::at(IPC_CONTEXT_TABLE as usize).set_unk_0_u32(i, 0xFFFF_FFFF);
-        i += 1;
-    }
+    ipc::clear_profile();
 }
 
 /// Records one request and its context in the first free wait-table slot.
@@ -25958,17 +25935,7 @@ pub unsafe fn ip_ci_prof_queue_req(request: u32, context: u32) {
     let completions = platform::read_u32(SDA_IPC_COMPLETIONS);
     platform::write_u32(SDA_IPC_COMPLETIONS, completions.wrapping_add(1));
 
-    let mut slot = 0usize;
-    while slot < IPC_TABLE_SLOTS as usize {
-        if crate::game::layouts::GlbIpcRequestTableAt803da040::at(IPC_REQUEST_TABLE as usize).unk_0_u32(slot) == 0
-            && crate::game::layouts::GlbIpcContextTableAt803d9fc0::at(IPC_CONTEXT_TABLE as usize).unk_0_u32(slot) == 0xFFFF_FFFF
-        {
-            crate::game::layouts::GlbIpcRequestTableAt803da040::at(IPC_REQUEST_TABLE as usize).set_unk_0_u32(slot, request);
-            crate::game::layouts::GlbIpcContextTableAt803d9fc0::at(IPC_CONTEXT_TABLE as usize).set_unk_0_u32(slot, context);
-            return;
-        }
-        slot += 1;
-    }
+    ipc::track(request, context);
 }
 
 /// Brings up the second IPC arena.

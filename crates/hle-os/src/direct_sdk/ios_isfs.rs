@@ -6,7 +6,7 @@ use super::{branch, pop, push, store, word, Cpu, Mem, Native};
 mod create;
 mod isfs;
 mod metadata;
-mod prof;
+pub(super) mod prof;
 #[cfg(test)]
 mod tests;
 

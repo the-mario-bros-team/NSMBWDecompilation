@@ -83,3 +83,32 @@ u32 ogws_ipc_padding(u32 chunk, u32 align, u32 mask) {
     u32 chunkMem = chunk + sizeof(IPCHeapChunk);
     return mask & (align - (chunkMem & mask));
 }
+
+// src/revolution/IPC/ipcProfile.c:3-25, 43-65. The two guest arrays are
+// adjacent in E1. Keep one copy per session instead of static process state.
+#define IPC_REQUEST_MAX 32
+typedef struct IPCProfile {
+    u32 descriptors[IPC_REQUEST_MAX];
+    u32 requests[IPC_REQUEST_MAX];
+} IPCProfile;
+
+void ogws_ipc_profile_init(IPCProfile* profile) {
+    for (u32 i = 0; i < IPC_REQUEST_MAX; i++) {
+        profile->requests[i] = 0;
+        profile->descriptors[i] = UINT32_MAX;
+    }
+}
+
+// AddReqInfo and DelReqInfo use the same first-match scan. Return the
+// changed index so the caller can publish just the two original stores.
+u32 ogws_ipc_profile_replace(IPCProfile* profile, u32 request, u32 fd,
+                             u32 newRequest, u32 newFd) {
+    for (u32 i = 0; i < IPC_REQUEST_MAX; i++) {
+        if (profile->requests[i] == request && profile->descriptors[i] == fd) {
+            profile->requests[i] = newRequest;
+            profile->descriptors[i] = newFd;
+            return i;
+        }
+    }
+    return IPC_REQUEST_MAX;
+}
