@@ -42,6 +42,8 @@ claims are released. Still held:
   memory setup (`0x500..0xC1C`, `0x1B2740..0x1B2894`) on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: host SDK calls returning directly into the
   scratch buffer in `hle-os` (`invoke_guest_call` and `run_slice`) on `local/v38-verification`.
+- Codex (WitherBlitz), since 2027-01-01: E1 IPC request ring shared by SDK submission
+  and IOS interrupts (`0x803D9E80`, `hle-os/direct_sdk`) on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
