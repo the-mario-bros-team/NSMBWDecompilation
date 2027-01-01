@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 GX light records and ogws reuse in `src/runtime/dvd.rs`, `src/runtime/dvd/records*`, `crates/hle-os/src/direct_sdk{.rs,/gx_display*}`, `crates/hle-os/build.rs` and `upstream/ogws/gx_light.c` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -147,6 +146,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   NAND completion, safe save and normal file operations use native
   file and request records with the ogws status and path helpers.
   Runtime permissions and banner fields also use the pinned C code.
+  GX light records contain the color and four three-component vectors.
+  The pinned GXLight.c code computes spotlight and distance coefficients.
+  The E1 adapter supplies the constants, cosine and ordered FIFO writes.
   The native GKI interrupt stack has 16 masks. GKI packet queues
   keep host descriptors and linked headers for the session. Both
   use adapted Broadcom C from ogws under Apache-2.0. E1 still
@@ -742,6 +744,39 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 GX lights.**
+  - Native light records cover color, spot and distance coefficients,
+    position and direction. The original reads the whole direction before
+    any output store. Position still interleaves loads and stores.
+    GXInitLightSpot now groups the two products in sharp mode and rounds
+    the final multiply before subtraction in the second ring mode.
+    The pinned ogws GXLight.c provides both attenuation calculations.
+  - At 2,048 seeds the original runtime had ten spotlight failures and
+    one direction failure. All 16 light routines passed at 40, 160,
+    512 and 2,048 seeds. The last run had 38,912 valid matches, 714
+    invalid cases, no suspects and 59 of 60 branch outcomes. At 8,192
+    seeds the two repaired routines had 16,384 matches, no failures,
+    no suspects and all 16 branch outcomes covered.
+  - The final 512-seed checks across IOS, DVD, NAND and light routines
+    covered 164 addresses with 174,196 valid matches and no failures.
+    The checker excluded 39,017 invalid cases, including 17,239 flagged
+    cases. Linux passed 9,879 guest-memory tests, both 903-test SDK
+    profiles, 1,683 core tests, 107 IOS tests, CPU integration tests,
+    21 checker tests and 186 frontend tests including the GPU checks.
+    All 49 script tests passed. The 14 recorded routes matched 413
+    RAM/GX pairs, 3,440 player samples and saves. Neither strict route
+    used the interpreter. All 23,061,809 interpreted instructions on the
+    other routes were outside the SDK range.
+  - The four unfiltered Budget 16 replays for IOS, DVD, NAND and GX
+    matched the same 98 hashes and all save files. Each retired
+    13,216,297,630 instructions and recorded 52,966 validations, zero
+    failures and 26,185 inconclusive comparisons.
+  - For the next OS pass, the pinned ogws OS/OSThread.c has 23 names
+    also present in the E1 hook table. OSExitThread could not be checked
+    with random RAM alone. With 128 seeds and a MEM1 plus MEM2 dump at
+    either field 1100 or 2450 of the standard run, each check yielded
+    266 matches and 246 flagged invalid cases, covering two of eight
+    branch outcomes. The same snapshots passed the two light routines.
 - **2027-01-01, Codex, E1 NAND files and callbacks.**
   - Native NAND file and request records are shared across the direct SDK
     and runtime. Command offset 0x88 holds a type output pointer. In a
