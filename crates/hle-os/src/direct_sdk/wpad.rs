@@ -7,6 +7,8 @@ use super::{compare, word, Native};
 use guest_cpu::{Cpu, XER_CA};
 use guest_mem::Mem;
 
+pub(super) mod native;
+use native::advance_counters;
 mod report;
 mod sample;
 #[cfg(test)]
@@ -104,16 +106,7 @@ pub(super) fn difference<const REG: usize, const OFFSET: u32>(
     cpu: &mut Cpu,
     mem: &mut Mem,
 ) -> Option<u32> {
-    let pair = mem.ram(cpu.gpr[REG].wrapping_add(OFFSET), 2)?;
-    let first = u32::from(pair[0]);
-    let delta = u32::from(pair[1]).wrapping_sub(first);
-    // The full subtraction stays live in r0. Only the low byte is signed.
-    let signed = delta as i8 as i32;
-    cpu.gpr[0] = delta;
-    cpu.gpr[4] = first;
-    cpu.gpr[17] = signed as u32;
-    compare(cpu, signed.cmp(&0));
-    Some(cpu.pc + if signed < 0 { 0x14 } else { 0x20 })
+    native::count(cpu, mem, cpu.gpr[REG].wrapping_add(OFFSET), 17)
 }
 
 fn check_difference(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
@@ -224,48 +217,6 @@ fn next_channel(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
     } else {
         0x801d_f4c4
     })
-}
-
-struct Counter {
-    next: u32,
-    reset_mask: u32,
-}
-
-impl Counter {
-    fn advance(value: u32, limit: u32) -> Self {
-        // The sign mask is all ones only for equality. Overflow of the
-        // stored byte or halfword must remain visible in the register.
-        let reset_mask = 0u32.wrapping_sub(u32::from(value == limit));
-        Self {
-            next: (value + 1) & !reset_mask,
-            reset_mask,
-        }
-    }
-}
-
-fn advance_counters(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let base = cpu.gpr[13].wrapping_sub(0x4c0e);
-    let fields = mem.ram(base, 6)?;
-    let first = Counter::advance(u32::from(u16::from_be_bytes([fields[0], fields[1]])), 10);
-    let byte = u32::from(fields[2]);
-    let last = u32::from(u16::from_be_bytes([fields[4], fields[5]]));
-    let second = Counter::advance(byte, 5);
-    let third = Counter::advance(last, 60_000);
-    // Keep all three tracked stores separate and leave the padding intact.
-    mem.write_u16(base, first.next as u16).unwrap();
-    mem.write_u8(base + 2, second.next as u8).unwrap();
-    mem.write_u16(base + 4, third.next as u16).unwrap();
-    cpu.gpr[0] = third.next;
-    cpu.gpr[3] = third.reset_mask;
-    cpu.gpr[4] = second.next;
-    cpu.gpr[5] = second.reset_mask;
-    cpu.gpr[6] = first.next;
-    cpu.gpr[7] = first.reset_mask;
-    cpu.gpr[8] = byte;
-    cpu.gpr[9] = last;
-    // The final arithmetic shift discards set bits only for a reset.
-    cpu.xer = (cpu.xer & !XER_CA) | (third.reset_mask & XER_CA);
-    call(cpu, 0x801f_f91c, 0x801d_f534)
 }
 
 #[cfg(test)]

@@ -1,7 +1,8 @@
 //! Checked E1 WPADControlSpeaker blocks. Keep each lock, copy and callback
 //! boundary visible to the dispatcher, including both locks around a push.
-use super::wpad::{call, TABLE};
+use super::wpad::{call, native, CURSORS_160, TABLE};
 use super::{compare, word, Cpu, Mem, Native};
+#[cfg(test)]
 use guest_cpu::XER_CA;
 
 mod command;
@@ -205,19 +206,11 @@ pub(super) fn queue_count<const CTRL: usize, const REG: usize>(
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let pair = m.ram(c.gpr[CTRL].wrapping_add(0x160), 2)?;
-    let tail = u32::from(pair[0]);
-    let delta = u32::from(pair[1]).wrapping_sub(tail);
-    let signed = delta as i8 as i32;
-    c.gpr[0] = delta;
-    c.gpr[4] = tail;
-    c.gpr[REG] = signed as u32;
-    compare(c, signed.cmp(&0));
-    Some(c.pc + if signed < 0 { 20 } else { 32 })
+    native::count(c, m, c.gpr[CTRL].wrapping_add(CURSORS_160), REG)
 }
 
 fn reserve(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let capacity = word(m, c.gpr[31].wrapping_add(0x168))?;
+    let capacity = native::capacity(m, c.gpr[31].wrapping_add(CURSORS_160))?;
     let required = c.gpr[30].wrapping_add(7);
     let limit = capacity.wrapping_sub(1);
     c.gpr[3] = capacity;
@@ -239,7 +232,7 @@ pub(super) fn queue_room<const CTRL: usize, const REG: usize>(
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let capacity = word(m, c.gpr[CTRL].wrapping_add(0x168))?;
+    let capacity = native::capacity(m, c.gpr[CTRL].wrapping_add(CURSORS_160))?;
     let limit = capacity.wrapping_sub(1);
     let used = c.gpr[REG];
     c.gpr[3] = capacity;
@@ -264,9 +257,8 @@ struct QueueSlot {
 
 impl QueueSlot {
     fn read(m: &Mem, control: u32) -> Option<Self> {
-        let head = m.ram(control.wrapping_add(0x161), 1)?[0] as i8;
+        let (head, base) = native::slot(m, control.wrapping_add(CURSORS_160), true)?;
         let offset = (i32::from(head) * 48) as u32;
-        let base = word(m, control.wrapping_add(0x164))?;
         Some(Self {
             offset,
             destination: base.wrapping_add(offset),
@@ -302,21 +294,7 @@ pub(super) fn queue_advance<const CTRL: usize, const TOKEN: usize>(
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let control = c.gpr[CTRL];
-    let address = control.wrapping_add(0x161);
-    let head = m.ram(address, 1)?[0] as i8 as i32 as u32;
-    let limit = word(m, control.wrapping_add(0x168))?.wrapping_sub(1);
-    // Keep both the subtraction and the carry of the arithmetic shift.
-    let delta = head.wrapping_sub(limit);
-    let equal = !(delta | delta.wrapping_neg());
-    let mask = ((equal as i32) >> 31) as u32;
-    let next = head.wrapping_add(1) & !mask;
-    m.write_u8(address, next as u8).unwrap();
-    c.gpr[0] = next;
-    c.gpr[3] = c.gpr[TOKEN];
-    c.gpr[4..7].copy_from_slice(&[mask, delta, head]);
-    c.xer = (c.xer & !XER_CA) | (mask & XER_CA);
-    call(c, RESTORE, c.pc + 52)
+    native::advance(c, m, c.gpr[CTRL].wrapping_add(CURSORS_160), true, TOKEN)
 }
 
 fn unlock(c: &mut Cpu, _: &mut Mem) -> Option<u32> {

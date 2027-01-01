@@ -2,6 +2,8 @@
 //! The two long store sequences stop at the original block size limit.
 use super::{call, word, Cpu, Mem, CLEAR, COPY, DISABLE, RESTORE, TABLE};
 
+use crate::direct_sdk::wpad::native::{self, Queue as Ring};
+
 const TIME: u32 = 0x801b_5fb0;
 
 pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
@@ -124,30 +126,13 @@ pub(super) fn rings(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     call(c, DISABLE, c.pc + 40)
 }
 
-struct Ring {
-    base: u32,
-    capacity: u32,
-}
-
-impl Ring {
-    fn read(m: &Mem, addr: u32) -> Option<Self> {
-        Some(Self {
-            capacity: word(m, addr.wrapping_add(8))?,
-            base: word(m, addr.wrapping_add(4))?,
-        })
-    }
-}
-
 pub(super) fn flush<const OFFSET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let ring = c.gpr[27].wrapping_add(OFFSET);
-    m.ram(ring, 12)?;
-    m.write_u8(ring, c.gpr[28] as u8).unwrap();
-    m.write_u8(ring + 1, c.gpr[28] as u8).unwrap();
     // The interrupt lock can change either buffer since rings() ran.
-    let fields = Ring::read(m, ring).unwrap();
+    let Ring { base, capacity, .. } = native::clear(m, ring, c.gpr[28] as u8)?;
     c.gpr[29] = c.gpr[3];
-    c.gpr[0] = fields.capacity;
-    c.gpr[3..6].copy_from_slice(&[fields.base, 0, fields.capacity.wrapping_mul(48)]);
+    c.gpr[0] = capacity;
+    c.gpr[3..6].copy_from_slice(&[base, 0, capacity.wrapping_mul(48)]);
     call(c, CLEAR, c.pc + 32)
 }
 

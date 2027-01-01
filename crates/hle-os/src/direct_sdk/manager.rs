@@ -1,7 +1,7 @@
 //! E1 controller manager, following wpad_manage_handler and dvd_wpad_drain
 //! in src/runtime/dvd.rs. Every nested call returns to the dispatcher.
 //! A controller slot may change while interrupts are disabled or restored.
-use super::wpad::{call, channel, difference, CURSORS_160, CURSORS_5EC, TABLE};
+use super::wpad::{call, channel, difference, native, CURSORS_160, CURSORS_5EC, TABLE};
 use super::{compare, word, Cpu, Mem, Native};
 use guest_cpu::XER_CA;
 
@@ -322,10 +322,8 @@ struct RingEntry {
 
 impl RingEntry {
     fn read(m: &Mem, ring: u32) -> Option<Self> {
-        Some(Self {
-            cursor: m.ram(ring, 1)?[0] as i8,
-            base: word(m, ring.wrapping_add(4))?,
-        })
+        let (cursor, base) = native::slot(m, ring, false)?;
+        Some(Self { cursor, base })
     }
     fn offset(&self) -> u32 {
         (self.cursor as u32).wrapping_mul(SIZE)
@@ -484,27 +482,7 @@ fn clear<const A: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 fn advance<const A: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let base = ring::<A>(c);
-    let cursor = m.ram(base, 1)?[0] as i8 as u32;
-    let last = word(m, base.wrapping_add(8))?.wrapping_sub(1);
-    let delta = cursor.wrapping_sub(last);
-    // Retain the full signed mask and the discarded low bits for XER.
-    let bits = !(delta | last.wrapping_sub(cursor));
-    let mask = ((bits as i32) >> 31) as u32;
-    let next = cursor.wrapping_add(1) & !mask;
-    m.write_u8(base, next as u8).unwrap();
-    c.xer = (c.xer & !XER_CA)
-        | if mask != 0 && bits & 0x7fff_ffff != 0 {
-            XER_CA
-        } else {
-            0
-        };
-    c.gpr[0] = next;
-    c.gpr[3] = c.gpr[27];
-    c.gpr[4] = mask;
-    c.gpr[5] = delta;
-    c.gpr[6] = cursor;
-    call(c, RESTORE, c.pc + 52)
+    native::advance(c, m, ring::<A>(c), false, 27)
 }
 
 fn drained(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
@@ -521,8 +499,7 @@ fn done(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn wrapped(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let capacity = word(m, ring::<false>(c).wrapping_add(8))?;
-    let count = capacity.wrapping_add(c.gpr[17]);
+    let count = native::wrapped(m, ring::<false>(c), c.gpr[17])?;
     c.gpr[0] = count;
     c.gpr[17] = count as i8 as u32;
     call(c, RESTORE, c.pc + 16)

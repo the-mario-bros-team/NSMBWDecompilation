@@ -161,6 +161,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   The OS alarm queue, 64-bit deadlines, handler handles and links
   have native session storage. The decrementer, system time reads,
   context switches and some unrecorded paths still use guest state.
+  Four WPAD controllers share eight native command queue records.
+  The speaker, connection setup, report sender and manager reload
+  the cursors after callbacks. WPAD also owns its three manager
+  timers. The command payloads and dispatcher copies still use RAM.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -650,6 +654,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 WPAD command queues and manager timers.**
+  - Adapted the CC0 [WPAD queue routines](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L2511)
+    and [management timers](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L697).
+    Keep the signed cursor, raw subtraction and full increment live
+    across branches. Reconcile the queues by physical RAM address.
+    Memset, memcpy and the two lock boundaries still dispatch separately.
+  - Matched 21 recorded blocks against CPU steps in one session.
+    ASan and UBSan passed 524,288 queue and 65,536 timer cases. All
+    191 focused checks, 854 SDK tests per profile, 1,741 library,
+    37 CPU integration and 186 frontend tests passed. Both strict
+    replays used zero interpreter instructions. Together with 12 map
+    replays they matched 413 RAM/GX pairs, 3,440 player samples and
+    all 14 save trees. The 7-3 issue and map single steps remain.
 - **2027-01-01, Codex, E1 OS alarm queue.**
   - Adapted [OSAlarm.c from ogws](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/OS/OSAlarm.c#L38)
     using host records and 32-bit handles. The periodic deadline
