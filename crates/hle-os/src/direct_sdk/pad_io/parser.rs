@@ -63,9 +63,7 @@ pub(super) fn status<const ERROR: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32>
 }
 pub(super) fn swap(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let control = word(m, c.gpr[31].wrapping_add(c.gpr[30]))?;
-    let addr = control.wrapping_add(SELECTOR);
-    let next = u32::from(byte(m, addr)? == 0);
-    put(m, addr, next)?;
+    let next = input::select_buffer(m, control, None)?;
     c.gpr[3] = c.gpr[28];
     c.gpr[0] = next;
     call(c, RESTORE, c.pc + 28)

@@ -82,3 +82,62 @@ void ogws_wpad_tick(WPADTimers* p) {
     p->check = p->check == 5 ? 0 : p->check + 1;
     p->afh = p->afh == 60000 ? 0 : p->afh + 1;
 }
+
+// WPAD.c:195-225, 250-277, 448-485, 510 and 1735-1775. E1 splits
+// publication, threshold comparisons and callbacks across dispatches.
+// Only live counters cross the ABI. The dispatcher owns the buffer copies.
+typedef struct {
+    u8 rxBufIndex;
+    u8 radioQuality;
+    u8 radioQualityOkMs;
+    u8 radioSensitivity;
+    u16 copyOutCount;
+    u16 comboHeld;
+    u16 filterSameAcc;
+    u16 filterSameDpd;
+} WPADInput;
+
+u8 ogws_wpad_completed(const WPADInput* p) {
+    u8 rxBufIndex = p->rxBufIndex != 0 ? 0 : 1;
+    return rxBufIndex;
+}
+
+void ogws_wpad_copy_out(WPADInput* p) {
+    p->copyOutCount++;
+}
+
+void ogws_wpad_combine(WPADInput* p, u16 pressed) {
+    p->comboHeld += pressed;
+}
+
+void ogws_wpad_publish(WPADInput* p, u16 a) {
+    p->radioSensitivity = a;
+    p->copyOutCount = 0;
+}
+
+void ogws_wpad_dwell(WPADInput* p) {
+    p->radioQualityOkMs++;
+}
+
+// E1 has the reset byte in r4, normally zero.
+void ogws_wpad_quality(WPADInput* p, u8 bad, u8 reset) {
+    p->radioQuality = bad ? 1 : reset;
+    p->radioQualityOkMs = reset;
+}
+
+u8 ogws_wpad_button_changed(u16 lhs, u16 rhs) {
+    return lhs != rhs ? 1 : 0;
+}
+
+// CALC_ANALOG_NOISE_ACC and CALC_ANALOG_NOISE_DPD, unchanged-input
+// branches. E1 leaves the dividend when its division produces zero
+// for a zero period. Reload the threshold after the store on the Rust side.
+void ogws_wpad_decay(WPADInput* p, u8 dpd, u16 period) {
+    if (dpd) {
+        p->filterSameDpd = period ? (p->filterSameDpd + 1) % period
+                                  : p->filterSameDpd + 1;
+    } else {
+        p->filterSameAcc = period ? (p->filterSameAcc + 1) % period
+                                  : p->filterSameAcc + 1;
+    }
+}

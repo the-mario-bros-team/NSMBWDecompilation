@@ -131,9 +131,7 @@ pub(super) fn callback(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     branch(c, cb.cmp(&0), cb == 0, 0x801e_1da0, 12)
 }
 pub(super) fn count(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let addr = c.gpr[31].wrapping_add(0x984);
-    let prior = half(m, addr)?;
-    m.write_u16(addr, prior.wrapping_add(1)).unwrap();
+    let prior = input::copy_out(m, c.gpr[31])?;
     c.gpr[4] = prior.into();
     c.gpr[3] = c.gpr[30];
     c.gpr[0] = u32::from(prior) + 1;

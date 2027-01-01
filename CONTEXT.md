@@ -165,6 +165,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   The speaker, connection setup, report sender and manager reload
   the cursors after callbacks. WPAD also owns its three manager
   timers. The command payloads and dispatcher copies still use RAM.
+  WPAD has four native input records for report selection, radio
+  quality, completed copies, calibration holds and filter counters.
+  Each handler reloads the fields it consumes. The report bytes and
+  application sampling callbacks remain guest-visible.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -654,6 +658,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 WPAD input and radio.**
+  - Adapted [WPAD.c from ogws](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L185)
+    for four controller records. The receive buffer can change between
+    reports. Reload the copy count after the callback, and the filter
+    period after storing the remainder because these fields can alias.
+  - Verified nine input blocks against CPU stepping in a native session.
+    Used the local E1 executable to test all 17 radio and list blocks
+    separately, including radio paths absent from both 1-1 profiles.
+    ASan and UBSan passed 16,777,216 averages and 1,310,720 filter updates.
+    The 195 focused, 858 SDK checks per profile, 1,745 library, 37 CPU
+    integration and 186 frontend tests passed. All 413 RAM/GX pairs,
+    3,440 player samples and 14 save trees matched. Both strict routes
+    used zero interpreter instructions. The 7-3 issue remains.
 - **2027-01-01, Codex, E1 WPAD command queues and manager timers.**
   - Adapted the CC0 [WPAD queue routines](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L2511)
     and [management timers](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L697).

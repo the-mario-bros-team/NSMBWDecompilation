@@ -5,11 +5,6 @@ use super::*;
 #[cfg(test)]
 mod tests;
 
-const QUALITY: u32 = 0x8cd;
-const DURATION: u32 = 0x8ce;
-const SENSITIVITY: u32 = 0x983;
-const COPIES: u32 = 0x984;
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct RadioSample {
@@ -23,9 +18,10 @@ unsafe extern "C" {
 
 impl RadioSample {
     fn read(m: &Mem, base: u32) -> Option<Self> {
+        let (sensitivity, copies) = input::sample(m, base)?;
         Some(Self {
-            copies: half(m, base.wrapping_add(COPIES))?,
-            sensitivity: byte(m, base.wrapping_add(SENSITIVITY))? as u8,
+            sensitivity,
+            copies,
         })
     }
 
@@ -52,11 +48,7 @@ pub(super) fn sensitivity(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 pub(super) fn publish<const CLAMPED: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let base = c.gpr[7];
     let value = c.gpr[if CLAMPED { 0 } else { 5 }];
-    let quality = byte(m, base.wrapping_add(QUALITY))?;
-    let copies = base.wrapping_add(COPIES);
-    m.ram(copies, 2)?;
-    put(m, base.wrapping_add(SENSITIVITY), value)?;
-    m.write_u16(copies, 0).unwrap();
+    let quality = input::publish(m, base, value as u16)?;
     c.gpr[0] = quality;
     c.gpr[3] = value & 0xffff;
     c.gpr[4] = 0;
@@ -91,21 +83,14 @@ pub(super) fn weaker(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn count<const LIMIT: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let timer = c.gpr[7].wrapping_add(DURATION);
-    let old = byte(m, timer)?;
-    let next = (old + 1) & 0xff;
-    put(m, timer, next)?;
+    let (old, next) = input::dwell(m, c.gpr[7])?;
     c.gpr[3] = old;
     c.gpr[0] = next;
     branch(c, next.cmp(&LIMIT), next < LIMIT, c.lr & !3, 24)
 }
 
 pub(super) fn quality<const GOOD: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let state = c.gpr[7].wrapping_add(QUALITY);
-    m.ram(state, 2)?;
-    let value = if GOOD { c.gpr[4] } else { 1 };
-    m.write_u8(state, value as u8).unwrap();
-    m.write_u8(state + 1, c.gpr[4] as u8).unwrap();
+    input::quality(m, c.gpr[7], GOOD, c.gpr[4] as u8)?;
     if !GOOD {
         c.gpr[0] = 1;
     }

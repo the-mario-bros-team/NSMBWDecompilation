@@ -1,9 +1,11 @@
 //! Checked E1 controller reads, command queues and incoming HID reports.
 use super::speaker::{lock, Command};
 use super::transport::{enter, finish, half, leave};
-use super::wpad::{call, TABLE};
+use super::wpad::{call, input, TABLE};
 use super::{after_store, branch, byte, pop, push, put, store, word, Cpu, Mem, Native};
 use guest_cpu::XER_CA;
+#[cfg(test)]
+use input::SELECTOR;
 
 mod accel;
 mod ack;
@@ -24,7 +26,6 @@ const ZERO: u32 = 0x8000_46b4;
 const PARSERS: u32 = 0x8034_3e90;
 const REPORT: u32 = 0xa0;
 const STRIDE: u32 = 96;
-const SELECTOR: u32 = 0x8c8;
 const FORMAT: u32 = 0x8b8;
 const DEVICE: u32 = 0x8c1;
 
@@ -252,8 +253,7 @@ struct SampleBuffer {
 }
 impl SampleBuffer {
     fn read(m: &Mem, control: u32, active: bool) -> Option<Self> {
-        let index = byte(m, control.wrapping_add(SELECTOR))?;
-        let offset = if active { index } else { u32::from(index == 0) } * STRIDE;
+        let offset = input::index(m, control, active)? * STRIDE;
         Some(Self {
             base: control.wrapping_add(offset),
             offset,

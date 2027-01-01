@@ -145,7 +145,7 @@ fn position(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let first = half(mem, cpu.gpr[4])?;
     let second = half(mem, cpu.gpr[5])?;
     let pair = SamplePair::read(cpu, mem, 4)?;
-    cpu.gpr[0] = u32::from(first != second);
+    cpu.gpr[0] = super::input::changed(first as u16, second as u16);
     cpu.gpr[6] = second.wrapping_sub(first);
     cpu.gpr[7] = first;
     pair.publish(cpu, 8, 9, 10, 0x801d_e088)
@@ -230,11 +230,8 @@ fn extra_flags(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 fn decay<const EXTRA_GROUP: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let base = cpu.gpr[13].wrapping_sub(0x5e80);
     let period_addr = base.wrapping_add(if EXTRA_GROUP { 2 } else { 0 });
-    let tick = cpu.gpr[3].wrapping_add(if EXTRA_GROUP { 0x900 } else { 0x8fe });
     let period = half(mem, period_addr)?;
-    let next = half(mem, tick)? + 1;
-    let remainder = next.checked_rem(period).unwrap_or(next) & 0xffff;
-    mem.write_u16(tick, remainder as u16).unwrap();
+    let (next, remainder) = super::input::decay(mem, cpu.gpr[3], EXTRA_GROUP, period as u16)?;
     let reloaded = half(mem, period_addr).unwrap();
     let end = reloaded.wrapping_sub(1);
     cpu.gpr[7] = remainder;

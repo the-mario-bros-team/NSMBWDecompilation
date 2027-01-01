@@ -7,6 +7,7 @@ use super::{compare, word, Native};
 use guest_cpu::{Cpu, XER_CA};
 use guest_mem::Mem;
 
+pub(super) mod input;
 pub(super) mod native;
 use native::advance_counters;
 mod report;

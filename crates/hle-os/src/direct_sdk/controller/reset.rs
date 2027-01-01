@@ -94,9 +94,7 @@ pub(super) fn clear<const OFFSET: u32, const SIZE: u32>(c: &mut Cpu, _: &mut Mem
 
 pub(super) fn reports(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let control = c.gpr[27];
-    let state = control.wrapping_add(0x8c8);
-    m.ram(state, 1)?;
-    m.write_u8(state, c.gpr[28] as u8).unwrap();
+    crate::direct_sdk::wpad::input::select_buffer(m, control, Some(c.gpr[28] as u8))?;
     c.gpr[3..6].copy_from_slice(&[control.wrapping_add(0xa0), 0, 0xc0]);
     call(c, CLEAR, c.pc + 20)
 }

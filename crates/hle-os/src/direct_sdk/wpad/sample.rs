@@ -80,10 +80,7 @@ fn second_family(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn tick(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let field = cpu.gpr[7].wrapping_add(0x912);
-    let current = u16::from_be_bytes(mem.ram(field, 2)?.try_into().ok()?);
-    let next = current.wrapping_add(cpu.gpr[8] as u16);
-    mem.write_u16(field, next).unwrap();
+    let next = super::input::combine(mem, cpu.gpr[7], cpu.gpr[8] as u16)?;
     cpu.gpr[0] = next.into();
     compare(cpu, next.cmp(&600));
     Some(if next > 600 { 0x801d_e9a0 } else { 0x801d_e9b8 })
@@ -127,8 +124,7 @@ fn channel(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 
 fn choose_report(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let ctrl = cpu.gpr[29];
-    let selector = mem.ram(ctrl.wrapping_add(0x8c8), 1)?[0];
-    let offset = if selector == 0 { 96 } else { 0 };
+    let offset = super::input::index(mem, ctrl, false)? * 96;
     cpu.gpr[0] = offset;
     cpu.gpr[4] = ctrl.wrapping_add(offset);
     cpu.gpr[27] = cpu.gpr[4].wrapping_add(160);
