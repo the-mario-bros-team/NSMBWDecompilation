@@ -523,8 +523,9 @@
 
 use crate::game::layouts::{GXProjectionParams, GXStageState, GXViewportParams, MVec3, Mtx34, Mtx44, Quaternion};
 use crate::game::layouts::SettingsRecord801dc280;
-use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDCommandBlock, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDFileInfo, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, DVDQueueHead801cfa70, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, NANDBannerHeader801dafa0, NANDFile801d9320, NANDRequestBlock801d86e0, NANDStatusBlock801d91c0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WPADControlBlock, WpadPositionRecord801de010};
+use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDCommandBlock, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDFileInfo, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, DVDQueueHead801cfa70, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, NANDBannerHeader801dafa0, NANDFile801d9320, NANDRequestBlock801d86e0, NANDStatusBlock801d91c0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WpadPositionRecord801de010};
 use super::input::queue::{copied_id, Ring};
+use super::input::records::{buttons_changed, WPADControlBlock};
 use crate::platform::{self, call4, call5, call6, call7};
 use crate::runtime::os::{
     call0_ret, disable_interrupts, enable_interrupts, restore_interrupts, sda2, SDA_BASE,
@@ -32581,7 +32582,7 @@ pub unsafe fn wpad_is_controller_data_changed(context: usize, first: usize, seco
         && (status_second == 0 || status_second == -7)
     {
         // observed: exact tag at +0, then the three position deltas.
-        if de010_u16(first) != de010_u16(second) {
+        if buttons_changed(de010_u16(first) as u16, de010_u16(second) as u16) {
             flag |= 1;
         }
         let dz = de010_abs(de010_s16(first + 0x04), de010_s16(second + 0x04));

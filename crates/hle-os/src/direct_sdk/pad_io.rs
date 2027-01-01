@@ -13,7 +13,7 @@ mod channel;
 mod info;
 mod parser;
 mod queue;
-mod radio;
+pub(super) mod radio;
 mod read;
 mod sample;
 #[cfg(test)]

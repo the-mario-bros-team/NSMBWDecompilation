@@ -32,6 +32,20 @@ impl RadioSample {
     }
 }
 
+/// Average two separately sampled radio fields, retaining the E1 halfword wrap.
+///
+/// # Original
+/// ogws WPAD.c WPADiRadioSensitivity, E1 0x801DDF00.
+/// # Confidence
+/// This is the same sample and operation used by the direct SDK entry.
+pub fn average(sensitivity: u8, copies: u16) -> u32 {
+    RadioSample {
+        sensitivity,
+        copies,
+    }
+    .average()
+}
+
 pub(super) fn sensitivity(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let sample = RadioSample::read(m, c.gpr[7])?;
     let average = sample.average();

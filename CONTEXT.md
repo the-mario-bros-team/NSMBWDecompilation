@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: WPADControlBlock, KPADChannel and KpadStatus runtime records in `src/runtime/{input.rs,dvd.rs,input/records*}` and shared WPAD fields in `crates/hle-os/src/direct_sdk{.rs,/wpad*}` on `local/v38-verification`.
+- Codex (WitherBlitz), since 2027-01-01: E1 controller sample and report discrepancies at `0x801E74C0`, `0x801E9570`, `0x801EADD0`, `0x801EB160`, `0x801EBD20`, `0x801EDAF0` in `src/runtime/input.rs` and `input/records/tests.rs` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -169,6 +169,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   manager counters and motor flags as the direct SDK. Both paths
   decode the same 48-byte commands. Backing buffers, frame copies
   and callbacks remain visible through guest RAM.
+  WPADControlBlock, KPADChannel and KpadStatus now have session-owned
+  fields in the Rust runtime. The two WPAD request and input projections
+  share the direct SDK records and ogws operations. Raw packets, callback
+  handles, buffer addresses and the RAM mirrors remain guest-visible.
   WPAD has four native input records for report selection, radio
   quality, completed copies, calibration holds and filter counters.
   Each handler reloads the fields it consumes. The report bytes and
@@ -727,6 +731,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 WPAD and KPAD controller records.**
+  - Routed 1,260 runtime view constructions through native records.
+    Six tests check the 269 fields and array projections, mirrored and
+    partial RAM, overlapping fields, nested loans, MMIO access widths,
+    and ogws arithmetic. The SDK supplies report selection, copy
+    counts, held-button accumulation, comparison and radio averaging.
+  - The same 85 routines produced identical comparison reports at
+    40, 160 and 512 seeds before and after the conversion. The last
+    run had 55,965 successful comparisons and 22 failures across six
+    routines. The original failures involve two report decoders,
+    acceleration filtering, sample handling, pointing and initialization.
+  - Linux passed 9,851 guest-memory tests, both 898-test SDK profiles,
+    1,678 core tests, 107 IOS tests, 37 CPU integration tests, 37
+    replay-tool tests, 21 checker tests and 186 frontend tests including
+    three GPU checks. The optional CPU benchmark still stops at 0x800.
+    The default build still has 26 missing call_registers diagnostics
+    and the wider source tree has 12,833 documentation findings.
+  - Single-player and four-player 1-1 used no interpreter. Across
+    those and 12 other maps, 413 RAM and GX checkpoint pairs, 3,440
+    player samples, draw counts and save files matched. The maps
+    still interpreted 23,061,809 instructions outside the SDK range
+    and zero inside it.
 - **2027-01-01, Codex, E1 WPAD command queues.**
   - Shared the native descriptors, slot decoder and ogws operations
     with runtime producers, the manager, disconnect and report output.

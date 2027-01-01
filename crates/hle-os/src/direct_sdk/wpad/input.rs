@@ -9,15 +9,15 @@ mod tests;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-struct Input {
-    index: u8,
-    quality: u8,
-    duration: u8,
-    sensitivity: u8,
-    copies: u16,
-    combo: u16,
-    same_acc: u16,
-    same_dpd: u16,
+pub struct Input {
+    pub index: u8,
+    pub quality: u8,
+    pub duration: u8,
+    pub sensitivity: u8,
+    pub copies: u16,
+    pub combo: u16,
+    pub same_acc: u16,
+    pub same_dpd: u16,
 }
 
 unsafe extern "C" {
@@ -70,6 +70,70 @@ fn half(m: &Mem, addr: u32) -> Option<u16> {
     Some(u16::from_be_bytes(m.ram(addr, 2)?.try_into().unwrap()))
 }
 
+impl Input {
+    /// Reconcile a runtime controller with the same four slots used by HID.
+    ///
+    /// # Original
+    /// E1 WPAD report selection, radio quality and motion filter fields.
+    ///
+    /// # Confidence
+    /// Only complete RAM records participate. A caller at a bank edge
+    /// still handles the specific scalar operand independently.
+    pub fn observe(m: &Mem, control: u32) -> Option<Self> {
+        let b = m.ram(control, 0x986)?;
+        let word = |i| u16::from_be_bytes([b[i], b[i + 1]]);
+        let observed = Self {
+            index: b[SELECTOR as usize],
+            quality: b[QUALITY as usize],
+            duration: b[DURATION as usize],
+            sensitivity: b[SENSITIVITY as usize],
+            copies: word(COPIES as usize),
+            combo: word(0x912),
+            same_acc: word(0x8fe),
+            same_dpd: word(0x900),
+        };
+        Some(access(m, control, |p| {
+            *p = observed;
+            *p
+        }))
+    }
+
+    /// Select the completed report using the caller's sampled index.
+    ///
+    /// # Original
+    /// ogws WPAD.c completed report selector, E1 WPADRead.
+    /// # Confidence
+    /// Nonzero selects the first buffer, including corrupt index bytes.
+    pub fn completed(&self) -> u8 {
+        // SAFETY: only the native receive index is read.
+        unsafe { ogws_wpad_completed(self) }
+    }
+
+    /// Count a completed copy after its callback.
+    ///
+    /// # Original
+    /// ogws WPAD.c copy-out counter.
+    /// # Confidence
+    /// The C routine increments exactly one native unsigned halfword.
+    pub fn copied(&mut self) -> u16 {
+        // SAFETY: this record is exclusively borrowed and contains no pointers.
+        unsafe { ogws_wpad_copy_out(self) };
+        self.copies
+    }
+
+    /// Accumulate the sampled recalibration button state.
+    ///
+    /// # Original
+    /// E1 0x801DE910, ogws WPAD.c combo count.
+    /// # Confidence
+    /// The caller still applies the E1 threshold after the halfword store.
+    pub fn accumulate(&mut self, pressed: u16) -> u16 {
+        // SAFETY: C only updates the native combo counter.
+        unsafe { ogws_wpad_combine(self, pressed) };
+        self.combo
+    }
+}
+
 pub(in crate::direct_sdk) fn reset_filter(m: &Mem, control: u32) -> (u16, u16, u16) {
     access(m, control, |p| {
         // SAFETY: C clears only the three native input counters.
@@ -111,12 +175,7 @@ pub(in crate::direct_sdk) fn index(m: &Mem, control: u32, active: bool) -> Optio
     let observed = m.ram(control.wrapping_add(SELECTOR), 1)?[0];
     Some(access(m, control, |p| {
         p.index = observed;
-        // SAFETY: only the current receive index is read.
-        u32::from(if active {
-            p.index
-        } else {
-            unsafe { ogws_wpad_completed(p) }
-        })
+        u32::from(if active { p.index } else { p.completed() })
     }))
 }
 
@@ -129,9 +188,9 @@ pub(in crate::direct_sdk) fn select_buffer(
     let observed = m.ram(addr, 1)?[0];
     let next = access(m, control, |p| {
         p.index = observed;
-        // SAFETY: C reads only the index. E1 publishes the completed buffer
+        // E1 publishes the completed buffer
         // by using that same opposite index as the next write position.
-        p.index = reset.unwrap_or_else(|| unsafe { ogws_wpad_completed(p) });
+        p.index = reset.unwrap_or_else(|| p.completed());
         p.index
     });
     m.write_u8(addr, next).unwrap();
@@ -143,9 +202,7 @@ pub(in crate::direct_sdk) fn copy_out(m: &mut Mem, control: u32) -> Option<u16> 
     let prior = half(m, addr)?;
     let next = access(m, control, |p| {
         p.copies = prior;
-        // SAFETY: C increments only the native halfword after the callback.
-        unsafe { ogws_wpad_copy_out(p) };
-        p.copies
+        p.copied()
     });
     m.write_u16(addr, next).unwrap();
     Some(prior)
@@ -214,15 +271,19 @@ pub(super) fn combine(m: &mut Mem, control: u32, pressed: u16) -> Option<u16> {
     let held = half(m, addr)?;
     let next = access(m, control, |p| {
         p.combo = held;
-        // SAFETY: only the owned halfword is updated, with unsigned wrap.
-        unsafe { ogws_wpad_combine(p, pressed) };
-        p.combo
+        p.accumulate(pressed)
     });
     m.write_u16(addr, next).unwrap();
     Some(next)
 }
 
-pub(super) fn changed(lhs: u16, rhs: u16) -> u32 {
+/// Compare two sampled button masks.
+///
+/// # Original
+/// WPAD button comparison at E1 0x801DE010.
+/// # Confidence
+/// ogws compares unsigned halfwords and returns zero or one.
+pub fn changed(lhs: u16, rhs: u16) -> u32 {
     // SAFETY: no pointers cross this boundary.
     unsafe { ogws_wpad_button_changed(lhs, rhs).into() }
 }

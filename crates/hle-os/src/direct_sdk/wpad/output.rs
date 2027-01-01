@@ -75,17 +75,17 @@ impl Command {
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-struct Pending {
-    deadline: u64,
-    destination: u32,
-    address: u32,
-    error: u32,
-    callback: u32,
-    info: u32,
-    length: u16,
-    busy: u8,
-    id: u8,
-    delayed: u8,
+pub struct Pending {
+    pub deadline: u64,
+    pub destination: u32,
+    pub address: u32,
+    pub error: u32,
+    pub callback: u32,
+    pub info: u32,
+    pub length: u16,
+    pub busy: u8,
+    pub id: u8,
+    pub delayed: u8,
 }
 
 unsafe extern "C" {
@@ -139,6 +139,18 @@ fn record<R>(m: &Mem, control: u32, op: impl Fn(&mut Pending) -> R) -> Option<R>
         })
         .unwrap_or_else(|| op(&mut actual)),
     )
+}
+
+impl Pending {
+    /// Sample the same outstanding request as the direct acknowledgement path.
+    ///
+    /// # Original
+    /// E1 0x801DDD20 and 0x801E7380, WPAD status and register requests.
+    /// # Confidence
+    /// Reimports on callbacks and uses the shared record for RAM mirrors.
+    pub fn observe(m: &Mem, control: u32) -> Option<Self> {
+        record(m, control, |pending| *pending)
+    }
 }
 
 // An E1 block can run on a partial controller at a RAM edge. Only require
