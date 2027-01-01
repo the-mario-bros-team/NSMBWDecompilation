@@ -170,9 +170,9 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
     DaMdActor::at(this).set_unk_beb8(table as u32);
     DaMdActor::at(this).set_unk_bebc((count) as i32);
 
-    let pane_count = DaMdActor::at(this).unk_bebc() as u32 as usize;
     let mut pane = 0usize;
-    while pane < pane_count {
+    // observed 0x806F3B48: the count is loaded again for every pane (`cmpw`).
+    while (pane as i32) < DaMdActor::at(this).unk_bebc() {
         let entry = DaMdActor::at(this).unk_beb8() as usize + pane * 100;
         let name = ActUnk806f2e50Entry::at(entry as usize).unk_0() as usize;
         if name != 0 {
@@ -205,6 +205,10 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
             let model_slot = this + DaMdActor::OFFSET_UNK_154 + pane * 4;
             ActUnk806f2e50ModelSlot::at(model_slot).set_unk_0(resource);
 
+            // observed 0x806F34D4/0x806F34D8: table and name are loaded again
+            // after the calls.
+            let entry = DaMdActor::at(this).unk_beb8() as usize + pane * 100;
+            let name = ActUnk806f2e50Entry::at(entry as usize).unk_0() as usize;
             let pane_object = this + 0x1F4 + pane * 0x40;
             let binding = abi_call2!(0x8023_9E30, model_slot, name);
             let mut binding_pair = crate::platform::GuestLocal::new( [binding]);
@@ -232,6 +236,8 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
                 let offset_c = 0x10 + slot * 16;
                 let offset_d = 0x0C + slot * 16;
 
+                // observed: `+0xBEB8` is loaded again before each of the four fields.
+                let entry = DaMdActor::at(this).unk_beb8() as usize + pane * 100;
                 let field_a = platform::read_u32(entry + offset_a);
                 crate::game::layouts::DaMdActor::at(this).set_arr_bc34(pane, field_a);
                 if field_a != 0 {
@@ -261,6 +267,7 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
                     }
                 }
 
+                let entry = DaMdActor::at(this).unk_beb8() as usize + pane * 100;
                 let field_b = platform::read_u32(entry + offset_b);
                 crate::game::layouts::DaMdActor::at(this).set_arr_bcd4(pane, field_b);
                 if field_b != 0 {
@@ -290,6 +297,7 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
                     }
                 }
 
+                let entry = DaMdActor::at(this).unk_beb8() as usize + pane * 100;
                 let field_c = platform::read_u32(entry + offset_c);
                 crate::game::layouts::DaMdActor::at(this).set_arr_be14(pane, field_c);
                 if field_c != 0 {
@@ -319,6 +327,7 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
                     }
                 }
 
+                let entry = DaMdActor::at(this).unk_beb8() as usize + pane * 100;
                 let field_d = platform::read_u32(entry + offset_d);
                 crate::game::layouts::DaMdActor::at(this).set_arr_bd74(pane, field_d);
                 if field_d != 0 {
@@ -352,6 +361,7 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
             }
 
             // observed: the export re-writes slot 0's four fields after the loop.
+            let entry = DaMdActor::at(this).unk_beb8() as usize + pane * 100;
             crate::game::layouts::DaMdActor::at(this).set_arr_bc34(pane, ActUnk806f2e50Entry::at(entry as usize).unk_4());
             crate::game::layouts::DaMdActor::at(this).set_arr_bcd4(pane, ActUnk806f2e50Entry::at(entry as usize).unk_8());
             crate::game::layouts::DaMdActor::at(this).set_arr_be14(pane, ActUnk806f2e50Entry::at(entry as usize).unk_10());

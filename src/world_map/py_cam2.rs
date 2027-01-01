@@ -602,8 +602,9 @@ pub unsafe fn move_camera_along_z_80c54050(actor: usize, enabled: i32, from: usi
         }
 
         let mode = platform::read_i32(crate::platform::rel(0x80C6_C81C));
-        if (mode != 5 || from_z <= cam_base.unk_2c())
-            && (mode != 4 || cam_base.unk_2c() <= from_z)
+        // observed 0x80C54134/0x80C5414C: `bgt` and `bge`, so NaN goes on.
+        if (mode != 5 || !(from_z > cam_base.unk_2c()))
+            && (mode != 4 || !(from_z < cam_base.unk_2c()))
         {
             let same_point = from_x == platform::read_f32(to)
                 && RecCopyTravelSegmentFrom::at(from).unk_4_f32() == RecCopyTravelSegmentTo::at(to).unk_4_f32()
@@ -635,13 +636,21 @@ pub unsafe fn move_camera_along_z_80c54050(actor: usize, enabled: i32, from: usi
                 let mut dz = zero;
                 if platform::call1(0x800F_A1D0, from as u32) == 0 {
                     dy = RecCopyTravelSegmentFrom::at(from).unk_4_f32() - cam_base.unk_28();
-                    dz = if cam.unk_44() <= from_z {
+                    // observed 0x80C5421C..0x80C5423C: `from.z` is loaded after
+                    // the calls; `bge` also takes the `+0x44` arm for NaN.
+                    let from_z = RecCopyTravelSegmentFrom::at(from).unk_8_f32();
+                    dz = if !(from_z < cam.unk_44()) {
                         from_z - cam.unk_44()
                     } else {
                         from_z - cam_base.unk_2c()
                     };
                 }
 
+                // observed 0x80C54240..0x80C54274: the points are compared again
+                // after the calls.
+                let same_point = platform::read_f32(from) == platform::read_f32(to)
+                    && RecCopyTravelSegmentFrom::at(from).unk_4_f32() == RecCopyTravelSegmentTo::at(to).unk_4_f32()
+                    && RecCopyTravelSegmentFrom::at(from).unk_8_f32() == RecCopyTravelSegmentTo::at(to).unk_8_f32();
                 let dx = if same_point {
                     platform::read_f32(from) - cam_base.unk_24()
                 } else {
@@ -660,9 +669,13 @@ pub unsafe fn move_camera_along_z_80c54050(actor: usize, enabled: i32, from: usi
                 let length = call_f32_1(0x801C_14C0, delta.as_mut_ptr() as u32);
 
                 cam_base.camera_move_2().set_unk_24(length);
-                cam.set_unk_10c(cam.unk_10c() + dx);
-                cam.set_unk_110(cam.unk_110() + dy);
-                cam.set_unk_114(cam.unk_114() + dz);
+                // observed 0x80C54348..0x80C54350: loaded back after the call.
+                let moved_x = cam_base.camera_move_2().unk_0();
+                let moved_y = cam_base.camera_move_2().unk_4();
+                let moved_z = cam_base.camera_move_2().unk_8();
+                cam.set_unk_10c(cam.unk_10c() + moved_x);
+                cam.set_unk_110(cam.unk_110() + moved_y);
+                cam.set_unk_114(cam.unk_114() + moved_z);
             }
         }
     } else {

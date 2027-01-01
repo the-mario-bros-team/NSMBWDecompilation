@@ -14559,7 +14559,9 @@ unsafe fn build_effect_slot(
     let mut engine = 0usize;
     // observed: `bl <constructor>` runs with `r3` still holding the block the
     // second allocator returned, and the constructor stores through `r3`.
-    let object = platform::call3(0x802B_9240, object_size, count, 4) as usize;
+    // observed: `lwz r4,0xc(r26)` again before the second and the third
+    // allocation, after the calls in between.
+    let object = platform::call3(0x802B_9240, object_size, egg_audio_fx.unk_c(), 4) as usize;
     if object != 0 {
         engine = platform::call1(constructor, object as u32) as usize;
     }
@@ -14573,7 +14575,7 @@ unsafe fn build_effect_slot(
     }
 
     let size = platform::call1(size_query, engine as u32);
-    let buffer = platform::call3(0x802B_9270, size, count, 4);
+    let buffer = platform::call3(0x802B_9270, size, egg_audio_fx.unk_c(), 4);
     if buffer == 0 {
         let vtable = platform::read_u32(engine) as usize;
         platform::call2(platform::read_u32(vtable + 8) as usize, engine as u32, 1);
