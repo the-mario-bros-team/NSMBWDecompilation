@@ -36,6 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
+- Codex (WitherBlitz), since 2027-01-01: Bluetooth runtime peer/service records in `src/runtime/bt.rs`, `src/runtime/bt/records.rs`, `src/platform.rs`, `crates/hle-os/src/direct_sdk{.rs,/bt_access/records*}` and guest-memory SDK linkage in `Cargo.toml` and `Cargo.lock` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
