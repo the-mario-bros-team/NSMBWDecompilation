@@ -3,7 +3,8 @@
 //! Each branch ends a block, including the calls into interrupt and thread
 //! code. The dispatcher owns retirement and the poll between blocks.
 
-mod native;
+pub(super) mod native;
+use super::OsThread;
 use super::{compare, store, word, Native};
 use guest_cpu::{Cpu, XER_CA};
 use guest_mem::Mem;
@@ -211,7 +212,9 @@ fn contend(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let waiting = native::owned(mem, thread, |t| t.waiting = mutex).map_or(mutex, |t| t.waiting);
     store(mem, thread.wrapping_add(WAIT_MUTEX), waiting)?;
     cpu.gpr[3] = mem.read_u32(owner).unwrap();
-    cpu.gpr[4] = mem.read_u32(priority).unwrap();
+    cpu.gpr[4] = OsThread::observe(mem, thread)
+        .map(|t| t.priority as u32)
+        .unwrap_or_else(|| mem.read_u32(priority).unwrap());
     call(cpu, 0x801b_4e50, 0x801b_2f04)
 }
 
@@ -290,9 +293,12 @@ fn unlink_head(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     Some(0x801b_2fb8)
 }
 
-struct ThreadPriorities {
-    current: i32,
-    base: i32,
+pub(super) fn priorities(mem: &Mem, thread: u32) -> Option<(i32, i32)> {
+    if let Some(t) = OsThread::observe(mem, thread) {
+        return Some((t.priority, t.base_priority));
+    }
+    let p = thread.wrapping_add(PRIORITY);
+    Some((word(mem, p)? as i32, word(mem, p.wrapping_add(4))? as i32))
 }
 
 fn release<const LINKED: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
@@ -307,13 +313,10 @@ fn release<const LINKED: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     }
     mem.write_u32(owner, cleared).unwrap();
     // Read both signed priorities only after unlinking and clearing owner.
-    let priorities = ThreadPriorities {
-        current: mem.read_u32(priority).unwrap() as i32,
-        base: mem.read_u32(priority + 4).unwrap() as i32,
-    };
-    cpu.gpr[0] = priorities.base as u32;
-    cpu.gpr[4] = priorities.current as u32;
-    let order = priorities.current.cmp(&priorities.base);
+    let (current, base) = priorities(mem, cpu.gpr[3]).unwrap();
+    cpu.gpr[0] = base as u32;
+    cpu.gpr[4] = current as u32;
+    let order = current.cmp(&base);
     compare(cpu, order);
     Some(if order.is_lt() {
         0x801b_2fd0

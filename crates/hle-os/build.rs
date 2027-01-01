@@ -6,6 +6,7 @@ fn main() {
         "upstream/ogws/gx_light.c",
         "upstream/ogws/wpad.c",
         "upstream/ogws/os_mutex.c",
+        "upstream/ogws/os_thread.c",
         "upstream/ogws/os_alarm.c",
         "upstream/bte/gki_ppc.c",
         "upstream/bte/gki_buffer.c",

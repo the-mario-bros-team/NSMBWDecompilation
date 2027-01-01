@@ -2,6 +2,7 @@
 //! `OSTryLockMutex` and `OSWaitCond` blocks (`0x801b_2bc0..0x801b_3230`).
 
 use super::*;
+use crate::direct_sdk::{mutex, OsMutex, OsThreadLocks};
 use guest_cpu::{MSR_FP_FORCE, SPR_SRR0, SPR_SRR1};
 
 const RFI_MASK: u32 = 0x87c0_ff73;
@@ -128,11 +129,17 @@ pub(super) fn trylock_claim(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let r3 = c.gpr[3];
     m.ram(r29.wrapping_add(8), 8)?;
     m.ram(r3.wrapping_add(0x2f8), 4)?;
-    let count = word(m, r29.wrapping_add(0xc)).unwrap();
-    m.write_u32(r29.wrapping_add(8), r3).unwrap();
-    let next_count = count.wrapping_add(1);
+    let (owner, next_count) = if let Some(mut lock) = OsMutex::observe(m, r29) {
+        lock.acquire(Some(r3));
+        (lock.owner, lock.count)
+    } else {
+        (r3, word(m, r29.wrapping_add(0xc)).unwrap().wrapping_add(1))
+    };
+    m.write_u32(r29.wrapping_add(8), owner).unwrap();
     m.write_u32(r29.wrapping_add(0xc), next_count).unwrap();
-    let tail = word(m, r3.wrapping_add(0x2f8)).unwrap();
+    let tail = OsThreadLocks::observe(m, r3)
+        .map(|t| t.tail)
+        .unwrap_or_else(|| word(m, r3.wrapping_add(0x2f8)).unwrap());
     c.gpr[0] = next_count;
     c.gpr[4] = tail;
     branch(c, (tail as i32).cmp(&0), tail != 0, 0x801b_30d8, 28)
@@ -168,7 +175,9 @@ pub(super) fn wait_cond_save(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn wait_cond_check_owner(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let r0 = word(m, c.gpr[28].wrapping_add(8))?;
+    let r0 = OsMutex::observe(m, c.gpr[28])
+        .map(|lock| lock.owner)
+        .or_else(|| word(m, c.gpr[28].wrapping_add(8)))?;
     let r3 = c.gpr[3];
     c.gpr[0] = r0;
     c.gpr[30] = r3;
@@ -177,9 +186,15 @@ pub(super) fn wait_cond_check_owner(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn wait_cond_unlink_head(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let r28 = c.gpr[28];
-    let r4 = word(m, r28.wrapping_add(0x10))?;
-    let r29 = word(m, r28.wrapping_add(0xc))?;
-    let r5 = word(m, r28.wrapping_add(0x14))?;
+    let (r4, r29, r5) = if let Some(lock) = OsMutex::observe(m, r28) {
+        (lock.next, lock.count, lock.prev)
+    } else {
+        (
+            word(m, r28.wrapping_add(0x10))?,
+            word(m, r28.wrapping_add(0xc))?,
+            word(m, r28.wrapping_add(0x14))?,
+        )
+    };
     store(m, r28.wrapping_add(0xc), 0)?;
     c.gpr[0] = 0;
     c.gpr[4] = r4;
@@ -204,8 +219,8 @@ pub(super) fn wait_cond_clear_owner(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(r28.wrapping_add(8), 4)?;
     m.ram(r3.wrapping_add(0x2d0), 8)?;
     m.write_u32(r28.wrapping_add(8), 0).unwrap();
-    let r4 = word(m, r3.wrapping_add(0x2d0)).unwrap();
-    let r0 = word(m, r3.wrapping_add(0x2d4)).unwrap();
+    let (current, base) = mutex::priorities(m, r3).unwrap();
+    let (r4, r0) = (current as u32, base as u32);
     c.gpr[4] = r4;
     c.gpr[0] = r0;
     branch(

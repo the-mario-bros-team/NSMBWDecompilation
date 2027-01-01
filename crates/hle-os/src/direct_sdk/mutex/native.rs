@@ -10,7 +10,7 @@ mod tests;
 
 #[repr(C)]
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct Mutex {
+pub struct Mutex {
     pub owner: u32,
     pub count: u32,
     pub next: u32,
@@ -19,10 +19,61 @@ pub(super) struct Mutex {
 
 #[repr(C)]
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct Thread {
+pub struct Thread {
     pub waiting: u32,
     pub head: u32,
     pub tail: u32,
+}
+
+impl Mutex {
+    /// Read a held lock without following its owner or links.
+    ///
+    /// # Original
+    /// E1 0x801b2e60, OSLockMutex.
+    /// # Confidence
+    /// Ownership and link fields begin after the wait queue.
+    pub fn observe(m: &Mem, addr: u32) -> Option<Self> {
+        inspect(m, addr)
+    }
+
+    /// Apply the OS lock transition to a local copy.
+    ///
+    /// # Original
+    /// E1 0x801b2e60 and 0x801b3080.
+    /// # Confidence
+    /// The caller publishes the owner before reading the held queue.
+    pub fn acquire(&mut self, owner: Option<u32>) {
+        // SAFETY: only the supplied host record is modified.
+        unsafe {
+            match owner {
+                Some(thread) => ogws_os_lock(self, thread),
+                None => ogws_os_recurse(self),
+            }
+        }
+    }
+
+    /// Decrement the recursion count, leaving the list intact.
+    ///
+    /// # Original
+    /// E1 0x801b2f40, OSUnlockMutex.
+    /// # Confidence
+    /// The caller releases ownership only when the count reaches zero.
+    pub fn decrement(&mut self) {
+        // SAFETY: the C function writes only this host record.
+        unsafe { ogws_os_unlock(self) }
+    }
+}
+
+impl Thread {
+    /// Read the waiting handle and the held mutex queue in one observation.
+    ///
+    /// # Original
+    /// E1 0x801b3010, __OSUnlockAllMutex.
+    /// # Confidence
+    /// The list endpoints are adjacent to the waiting handle at 0x2f0.
+    pub fn observe(m: &Mem, addr: u32) -> Option<Self> {
+        owned(m, addr, |_| {})
+    }
 }
 
 unsafe extern "C" {
@@ -125,13 +176,10 @@ pub(super) fn change(m: &Mem, addr: u32, action: Action) -> Option<(u32, Mutex)>
     Some(records(|r| {
         let current = refresh(&mut r.locks, observed);
         let count = current.count;
-        // SAFETY: each function updates only this exclusive record.
-        unsafe {
-            match action {
-                Action::Acquire(thread) => ogws_os_lock(current, thread),
-                Action::Recurse => ogws_os_recurse(current),
-                Action::Unlock => ogws_os_unlock(current),
-            }
+        match action {
+            Action::Acquire(thread) => current.acquire(Some(thread)),
+            Action::Recurse => current.acquire(None),
+            Action::Unlock => current.decrement(),
         }
         (count, *current)
     }))

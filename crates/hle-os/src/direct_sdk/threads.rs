@@ -6,7 +6,9 @@ use super::{compare, store, word, Native};
 use guest_cpu::{Cpu, XER_CA};
 use guest_mem::Mem;
 
+pub(super) mod records;
 mod scheduler;
+use records::{Queue, Thread};
 
 const WAKE: u32 = 0x801b_5d80;
 const BEGIN: u32 = 0x801b_5d9c;
@@ -68,6 +70,37 @@ impl Waiter {
     }
 }
 
+fn queue_head(m: &Mem, queue: u32) -> Option<u32> {
+    Queue::observe(m, queue)
+        .map(|q| q.head)
+        .or_else(|| word(m, queue))
+}
+
+fn queue_tail(m: &Mem, queue: u32) -> Option<u32> {
+    Queue::observe(m, queue)
+        .map(|q| q.tail)
+        .or_else(|| word(m, queue.wrapping_add(4)))
+}
+
+fn next_thread(m: &Mem, thread: u32) -> Option<u32> {
+    Thread::observe(m, thread)
+        .map(|t| t.link_next)
+        .or_else(|| word(m, Waiter::at(thread).next))
+}
+
+fn run_priority(m: &Mem, thread: u32) -> Option<u32> {
+    Thread::observe(m, thread)
+        .map(|t| t.priority as u32)
+        .or_else(|| word(m, Waiter::at(thread).priority))
+}
+
+fn run_tail(m: &Mem, thread: u32) -> Option<u32> {
+    let queue = Thread::observe(m, thread)
+        .map(|t| t.queue)
+        .or_else(|| word(m, Waiter::at(thread).queue))?;
+    Some(queue.wrapping_add(4))
+}
+
 fn enter(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let sp = cpu.gpr[1].wrapping_sub(16);
     mem.ram(sp, 24)?;
@@ -92,7 +125,7 @@ fn begin(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn pop(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let next = word(mem, Waiter::at(cpu.gpr[8]).next)?;
+    let next = next_thread(mem, cpu.gpr[8])?;
     cpu.gpr[4] = next;
     compare(cpu, (next as i32).cmp(&0));
     Some(if next == 0 { LAST } else { UNLINK })
@@ -109,7 +142,9 @@ fn ready(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     mem.ram(t.suspend, 4)?;
     store(mem, cpu.gpr[30], cpu.gpr[4])?;
     mem.write_u16(t.state, cpu.gpr[3] as u16).unwrap();
-    let suspend = word(mem, t.suspend).unwrap() as i32;
+    let suspend = Thread::observe(mem, cpu.gpr[8])
+        .map(|thread| thread.suspend)
+        .unwrap_or_else(|| word(mem, t.suspend).unwrap() as i32);
     cpu.gpr[0] = suspend as u32;
     compare(cpu, suspend.cmp(&0));
     Some(if suspend > 0 { HEAD } else { ENQUEUE })
@@ -117,12 +152,12 @@ fn ready(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 
 fn enqueue(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let t = Waiter::at(cpu.gpr[8]);
-    let offset = word(mem, t.priority)? << 3;
+    let offset = run_priority(mem, cpu.gpr[8])? << 3;
     let queue = cpu.gpr[5].wrapping_add(offset);
     let tail = queue.wrapping_add(4);
     mem.ram(tail, 4)?;
     store(mem, t.queue, queue)?;
-    let previous = word(mem, tail).unwrap();
+    let previous = queue_tail(mem, queue).unwrap();
     cpu.gpr[0] = offset;
     cpu.gpr[4] = queue;
     cpu.gpr[7] = previous;
@@ -152,7 +187,7 @@ fn append<const LINK: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     {
         return None;
     }
-    let tail = word(mem, t.queue)?.wrapping_add(4);
+    let tail = run_tail(mem, node)?;
     let mask = cpu.gpr[13].wrapping_sub(0x4f78);
     let hint = mask.wrapping_sub(4);
     let queue = cpu.gpr[30];
@@ -162,20 +197,20 @@ fn append<const LINK: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     if LINK {
         mem.write_u32(link, node).unwrap();
     }
-    mem.write_u32(t.prev, previous).unwrap();
-    mem.write_u32(t.next, cpu.gpr[6]).unwrap();
-    mem.write_u32(tail, node).unwrap();
+    let (prev, next, last) = Thread::append(node, previous, cpu.gpr[6]);
+    mem.write_u32(t.prev, prev).unwrap();
+    mem.write_u32(t.next, next).unwrap();
+    mem.write_u32(tail, last).unwrap();
 
-    let priority = word(mem, t.priority).unwrap();
+    let priority = run_priority(mem, node).unwrap();
     let old = word(mem, mask).unwrap();
-    let shift = 31u32.wrapping_sub(priority) & 63;
-    let new = old | cpu.gpr[3].checked_shl(shift).unwrap_or(0);
+    let new = old | Thread::run_bit(cpu.gpr[3], priority);
     mem.write_u32(mask, new).unwrap();
     mem.write_u32(hint, cpu.gpr[3]).unwrap();
     cpu.gpr[0] = new;
     cpu.gpr[4] = old;
     cpu.xer = (cpu.xer & !XER_CA) | if priority <= 31 { XER_CA } else { 0 };
-    Some(read_head(cpu, word(mem, queue).unwrap()))
+    Some(read_head(cpu, queue_head(mem, queue).unwrap()))
 }
 
 fn read_head(cpu: &mut Cpu, thread: u32) -> u32 {
@@ -189,7 +224,7 @@ fn read_head(cpu: &mut Cpu, thread: u32) -> u32 {
 }
 
 fn head(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    Some(read_head(cpu, word(mem, cpu.gpr[30])?))
+    Some(read_head(cpu, queue_head(mem, cpu.gpr[30])?))
 }
 
 fn hint(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {

@@ -127,12 +127,16 @@ pub use ipc::records::{
     buffer as ipc_buffer, Completion as IsfsCompletion, Reply as IsfsReply, Request as IpcRequest,
     Vector as IpcVector,
 };
+pub use mutex::native::{Mutex as OsMutex, Thread as OsThreadLocks};
 pub use nand::{
     banner as nand_banner, compose as nand_compose, file_paths as nand_paths, split as nand_split,
     status as nand_status, File as NandFile, Request as NandRequest,
 };
 pub use pad_io::radio::average as wpad_radio_average;
 pub use steps::select_step;
+pub use threads::records::{
+    Active as OsActive, Context as OsThreadContext, Queue as OsQueue, Thread as OsThread,
+};
 pub use wpad::input::{changed as wpad_buttons_changed, Input as WpadInput};
 pub use wpad::native::{tick_counters as wpad_tick, Queue as WpadQueue};
 pub use wpad::output::{rumble as wpad_rumble, Command as WpadCommand, Pending as WpadPending};

@@ -1,8 +1,12 @@
 //! Ready-queue selection for E1 dispatch_threads in src/runtime/os.rs.
 //! Every idle poll, context operation and switch hook ends its own block.
-//! No thread, context or queue data survives the return to the dispatcher.
+//! Reobserve RAM after every dispatch, including returns from the switch hook.
 
-use super::{compare, store, word, Cpu, Mem, Native, Waiter, XER_CA};
+use super::records::Context;
+use super::{
+    compare, next_thread, queue_head, queue_tail, run_priority, run_tail, store, word, Cpu, Mem,
+    Native, Thread, Waiter, XER_CA,
+};
 
 const ENTER: u32 = 0x801b_4ea0;
 const LOCKED: u32 = 0x801b_4ec4;
@@ -148,7 +152,9 @@ fn half(mem: &Mem, addr: u32) -> Option<u32> {
 }
 
 fn running(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let state = half(mem, Waiter::at(cpu.gpr[5]).state)?;
+    let state = Thread::observe(mem, cpu.gpr[5])
+        .map(|t| t.state as u32)
+        .or_else(|| half(mem, Waiter::at(cpu.gpr[5]).state))?;
     cpu.gpr[0] = state;
     compare(cpu, state.cmp(&2));
     Some(if state == 2 { FORCE } else { FLAGS })
@@ -161,7 +167,7 @@ fn force(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn priority(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let active = word(mem, Waiter::at(cpu.gpr[5]).priority)? as i32;
+    let active = run_priority(mem, cpu.gpr[5])? as i32;
     let first = word(mem, Scheduler::at(cpu).mask)?.leading_zeros();
     cpu.gpr[0] = active as u32;
     cpu.gpr[3] = first;
@@ -171,7 +177,7 @@ fn priority(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 
 fn requeue(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let t = Waiter::at(cpu.gpr[5]);
-    let offset = word(mem, t.priority)? << 3;
+    let offset = run_priority(mem, cpu.gpr[5])? << 3;
     let queue = QUEUES.wrapping_add(offset);
     let tail = queue.wrapping_add(4);
     mem.ram(t.state, 2)?;
@@ -179,7 +185,7 @@ fn requeue(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     mem.ram(tail, 4)?;
     mem.write_u16(t.state, 1).unwrap();
     mem.write_u32(t.queue, queue).unwrap();
-    let previous = word(mem, tail).unwrap();
+    let previous = queue_tail(mem, queue).unwrap();
     cpu.gpr[0] = offset;
     cpu.gpr[3] = queue;
     cpu.gpr[4] = previous;
@@ -196,8 +202,7 @@ fn empty(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 // count. Priorities outside the usual 0..32 range still update carry.
 fn priority_bit(cpu: &mut Cpu, priority: u32) -> u32 {
     cpu.xer = (cpu.xer & !XER_CA) | if priority <= 31 { XER_CA } else { 0 };
-    1u32.checked_shl(31u32.wrapping_sub(priority) & 63)
-        .unwrap_or(0)
+    Thread::run_bit(1, priority)
 }
 
 fn append<const LINK: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
@@ -218,7 +223,7 @@ fn append<const LINK: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     {
         return None;
     }
-    let tail = word(mem, t.queue)?.wrapping_add(4);
+    let tail = run_tail(mem, thread)?;
     for addr in [tail, t.priority, s.mask, s.hint] {
         mem.ram(addr, 4)?;
     }
@@ -226,10 +231,11 @@ fn append<const LINK: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     if LINK {
         mem.write_u32(link, thread).unwrap();
     }
-    mem.write_u32(t.prev, previous).unwrap();
-    mem.write_u32(t.next, 0).unwrap();
-    mem.write_u32(tail, thread).unwrap();
-    let bit = priority_bit(cpu, word(mem, t.priority).unwrap());
+    let (prev, next, last) = Thread::append(thread, previous, 0);
+    mem.write_u32(t.prev, prev).unwrap();
+    mem.write_u32(t.next, next).unwrap();
+    mem.write_u32(tail, last).unwrap();
+    let bit = priority_bit(cpu, run_priority(mem, thread).unwrap());
     let ready = word(mem, s.mask).unwrap();
     mem.write_u32(s.mask, ready | bit).unwrap();
     mem.write_u32(s.hint, 1).unwrap();
@@ -239,7 +245,10 @@ fn append<const LINK: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 }
 
 fn flags(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let bits = half(mem, cpu.gpr[5].wrapping_add(0x1a2))? & 2;
+    let bits = Context::observe(mem, cpu.gpr[5])
+        .map(|ctx| ctx.context_state as u32)
+        .or_else(|| half(mem, cpu.gpr[5].wrapping_add(0x1a2)))?
+        & 2;
     cpu.gpr[0] = bits;
     compare(cpu, bits.cmp(&0));
     Some(if bits == 0 { SAVE } else { MASK })
@@ -312,11 +321,11 @@ fn pick(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     {
         return None;
     }
-    let head = u32::from_be_bytes(slot.try_into().ok()?);
+    let head = queue_head(mem, queue)?;
     let link = Waiter::at(head).next;
     mem.ram(link, 4)?;
     mem.write_u32(s.hint, 0).unwrap();
-    let next = word(mem, link).unwrap();
+    let next = next_thread(mem, head).unwrap();
     cpu.gpr[0] = offset;
     cpu.gpr[3] = queue;
     cpu.gpr[4] = 0;
