@@ -74,6 +74,8 @@ struct Pending {
 }
 
 unsafe extern "C" {
+    fn ogws_wpad_reset_command(p: &mut Pending);
+    fn ogws_wpad_reset_read(p: &mut Pending, now: u64);
     fn ogws_wpad_read_request(p: &mut Pending, command: &Command);
     fn ogws_wpad_status_request(p: &mut Pending, command: &Command);
     fn ogws_wpad_schedule(p: &mut Pending, command: &Command, id: u8);
@@ -136,6 +138,39 @@ fn update(m: &Mem, ctrl: u32, op: impl Fn(&mut Pending)) -> Pending {
         op(&mut local);
         local
     })
+}
+
+// The caller has checked the entire controller prefix. Keep the initial
+// clears separate from the timeout reset after the second clock read.
+pub(in crate::direct_sdk) fn reset_command(m: &Mem, ctrl: u32) -> (u32, u32, u8) {
+    // SAFETY: the C routine only clears native handles and the busy flag.
+    let p = update(m, ctrl, |p| unsafe { ogws_wpad_reset_command(p) });
+    (p.info, p.callback, p.busy)
+}
+
+pub(in crate::direct_sdk) fn reset_read(m: &mut Mem, ctrl: u32, now: u64, fill: u32) {
+    let p = update(m, ctrl, |p| {
+        // SAFETY: the clock is a scalar value. No C callback can run here.
+        unsafe { ogws_wpad_reset_read(p, now) };
+        if fill != 0 {
+            // A resumed block can carry a nonzero fill register.
+            p.delayed = fill as u8;
+            p.destination = fill;
+            p.address = fill;
+            p.length = fill as u16;
+            p.error = fill;
+        }
+    });
+    m.write_u32(ctrl + 0x90c, p.deadline as u32).unwrap();
+    m.write_u32(ctrl + 0x908, (p.deadline >> 32) as u32)
+        .unwrap();
+    m.write_u8(ctrl + 0x910, p.delayed).unwrap();
+    m.write_u8(ctrl + 0x8c9, fill as u8).unwrap();
+    m.write_u32(ctrl + 0x8c4, fill).unwrap();
+    m.write_u32(ctrl + 0x974, p.destination).unwrap();
+    m.write_u32(ctrl + 0x978, p.address).unwrap();
+    m.write_u16(ctrl + 0x980, p.length).unwrap();
+    m.write_u32(ctrl + 0x97c, p.error).unwrap();
 }
 
 pub(in crate::direct_sdk) fn destination(m: &Mem, ctrl: u32) -> Option<u32> {

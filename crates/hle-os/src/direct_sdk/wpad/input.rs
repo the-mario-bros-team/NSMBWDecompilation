@@ -21,6 +21,8 @@ struct Input {
 }
 
 unsafe extern "C" {
+    fn ogws_wpad_reset_filter(p: &mut Input);
+    fn ogws_wpad_reset_radio(p: &mut Input);
     fn ogws_wpad_completed(input: &Input) -> u8;
     fn ogws_wpad_copy_out(input: &mut Input);
     fn ogws_wpad_combine(input: &mut Input, pressed: u16);
@@ -66,6 +68,43 @@ const COPIES: u32 = 0x984;
 
 fn half(m: &Mem, addr: u32) -> Option<u16> {
     Some(u16::from_be_bytes(m.ram(addr, 2)?.try_into().unwrap()))
+}
+
+pub(in crate::direct_sdk) fn reset_filter(m: &Mem, control: u32) -> (u16, u16, u16) {
+    access(m, control, |p| {
+        // SAFETY: C clears only the three native input counters.
+        unsafe { ogws_wpad_reset_filter(p) };
+        (p.combo, p.same_acc, p.same_dpd)
+    })
+}
+
+// The timeouts block has checked all destinations. Preserve the unrelated
+// byte stores between duration and sensitivity, in E1 instruction order.
+pub(in crate::direct_sdk) fn reset_radio(m: &mut Mem, control: u32, fill: u16) {
+    let p = access(m, control, |p| {
+        // SAFETY: C initializes the owned radio state, retaining no pointer.
+        unsafe { ogws_wpad_reset_radio(p) };
+        if fill != 0 {
+            p.duration = fill as u8;
+            p.sensitivity = fill as u8;
+            p.copies = fill;
+        }
+        *p
+    });
+    m.write_u8(control + QUALITY, p.quality).unwrap();
+    m.write_u8(control + DURATION, p.duration).unwrap();
+    m.write_u8(control + 0x8cf, fill as u8).unwrap();
+    m.write_u8(control + 0x982, fill as u8).unwrap();
+    m.write_u8(control + SENSITIVITY, p.sensitivity).unwrap();
+    m.write_u16(control + COPIES, p.copies).unwrap();
+}
+
+pub(in crate::direct_sdk) fn connected(m: &mut Mem, control: u32) {
+    let value = access(m, control, |p| {
+        p.sensitivity = 100;
+        p.sensitivity
+    });
+    m.write_u8(control + SENSITIVITY, value).unwrap();
 }
 
 pub(in crate::direct_sdk) fn index(m: &Mem, control: u32, active: bool) -> Option<u32> {

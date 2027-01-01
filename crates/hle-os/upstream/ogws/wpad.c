@@ -206,3 +206,33 @@ u8 ogws_wpad_rumble(u8 flags, u8 rumble) {
     }
     return pRptData[RPT_OUT_FLAGS];
 }
+
+// __ClearControlBlock, WPAD.c:712-769. These stores span two system
+// clock calls in E1. Use the sampled time at the second boundary.
+void ogws_wpad_reset_command(WPADPending* p) {
+    p->wpInfoOut = 0;
+    p->cmdBlkCB = 0;
+    p->statusReqBusy = 0;
+}
+
+void ogws_wpad_reset_filter(WPADInput* p) {
+    p->comboHeld = 0;
+    p->filterSameDpd = 0;
+    p->filterSameAcc = 0;
+}
+
+void ogws_wpad_reset_read(WPADPending* p, uint64_t now) {
+    p->lastReportSendTime = now;
+    p->UNK_0x910 = 0;
+    p->wmReadDataPtr = 0;
+    p->wmReadAddress = 0;
+    p->wmReadLength = 0;
+    p->wmReadHadError = 0;
+}
+
+void ogws_wpad_reset_radio(WPADInput* p) {
+    p->radioQuality = 1;
+    p->radioQualityOkMs = 0;
+    p->radioSensitivity = 0;
+    p->copyOutCount = 0;
+}

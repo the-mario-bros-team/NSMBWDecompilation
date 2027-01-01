@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: WPAD controller records in `crates/hle-os/src/direct_sdk` and `crates/hle-os/upstream/ogws/wpad.c` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -174,6 +173,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   destination, callback handle and deadline. Calibration, KPAD
   and acknowledgement handlers consult the same native records.
   Queue backing storage, HID packets and clock calls still use E1.
+  Controller reset now clears the pending command, receive selector,
+  input filters and radio records across the two clock calls. The
+  connection callback stays installed. The manager checks the live
+  status request before starting transmission.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -663,6 +666,20 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 WPAD reset and reconnect.**
+  - Adapted [the ogws reset routine](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L713).
+    Keep the connection callback across reset. A command can change
+    during the clock calls. Reload before clearing the read parameters.
+    The radio sample starts at 100 on connection. Both manager paths
+    check the native status request.
+  - Linux on duobeast passed 216 focused checks, 864 SDK tests per
+    profile, 1,751 library, 37 CPU integration and 186 frontend tests.
+    ASan and UBSan passed 65,536 reset sequences. Both strict 1-1
+    routes used zero interpreter instructions. With the 12 map routes
+    they matched 413 RAM/GX pairs, 3,440 player samples and 14 save
+    trees. Map routes still used the interpreter for 6,940 single
+    instructions in the SDK range. The 7-3 fault still appears in the
+    reference and test logs. The installed launcher is unchanged.
 - **2027-01-01, Codex, E1 WPAD command transfer and completion.**
   - Reused [ogws __SendData](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/WPAD/WPAD.c#L2184)
     and the [WPADCommand layout](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/include/revolution/WPAD/WPADInternal.h).

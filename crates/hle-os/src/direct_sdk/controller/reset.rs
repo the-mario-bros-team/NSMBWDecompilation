@@ -2,7 +2,11 @@
 //! The two long store sequences stop at the original block size limit.
 use super::{call, word, Cpu, Mem, CLEAR, COPY, DISABLE, RESTORE, TABLE};
 
-use crate::direct_sdk::wpad::native::{self, Queue as Ring};
+use crate::direct_sdk::wpad::{
+    input,
+    native::{self, Queue as Ring},
+    output,
+};
 
 const TIME: u32 = 0x801b_5fb0;
 
@@ -11,22 +15,31 @@ pub(super) fn begin(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let offset = channel << 2;
     let control = word(m, TABLE.wrapping_add(offset))?;
     m.ram(control, 0x914)?;
-    for field in [
-        0x850, 0x8d4, 0x89c, 0x8a0, 0x8a8, 0x8ac, 0x8b0, 0x8b4, 0x8b8,
-    ] {
+    let (info, callback, busy) = output::reset_command(m, control);
+    let (combo, acc, dpd) = input::reset_filter(m, control);
+    m.write_u32(control + 0x850, info).unwrap();
+    m.write_u32(control + 0x8d4, 0).unwrap();
+    m.write_u32(control + 0x89c, callback).unwrap();
+    for field in [0x8a0, 0x8a8, 0x8ac, 0x8b0, 0x8b4, 0x8b8] {
         m.write_u32(control + field, 0).unwrap();
     }
     m.write_u32(control + 0x8bc, u32::MAX).unwrap();
     m.write_u8(control + 0x8c1, 0xfd).unwrap();
     m.write_u8(control + 0x8c2, 0).unwrap();
     m.write_u8(control + 0x911, 0).unwrap();
-    m.write_u16(control + 0x912, 0).unwrap();
-    m.write_u8(control + 0x8c0, 0).unwrap();
+    m.write_u16(control + 0x912, combo).unwrap();
+    m.write_u8(control + 0x8c0, busy).unwrap();
     m.write_u8(control + 0x8ca, 12).unwrap();
     m.write_u8(control + 0x8cb, 0).unwrap();
     m.write_u8(control + 0x8cc, 0).unwrap();
-    for field in [0x8f8, 0x8fe, 0x8fa, 0x900, 0x8fc] {
-        m.write_u16(control + field, 0).unwrap();
+    for (field, value) in [
+        (0x8f8, 0),
+        (0x8fe, acc),
+        (0x8fa, 0),
+        (0x900, dpd),
+        (0x8fc, 0),
+    ] {
+        m.write_u16(control + field, value).unwrap();
     }
     c.gpr[0] = offset;
     c.gpr[4] = TABLE;
@@ -54,24 +67,13 @@ pub(super) fn timeouts(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let fill = c.gpr[28];
     let byte = fill as u8;
     m.ram(control, 0x994)?;
-    m.write_u32(control + 0x90c, c.gpr[4]).unwrap();
-    m.write_u32(control + 0x908, c.gpr[3]).unwrap();
-    m.write_u8(control + 0x910, byte).unwrap();
-    m.write_u8(control + 0x8c9, byte).unwrap();
-    for field in [0x8c4, 0x974, 0x978] {
-        m.write_u32(control + field, fill).unwrap();
-    }
-    m.write_u16(control + 0x980, fill as u16).unwrap();
-    m.write_u32(control + 0x97c, fill).unwrap();
+    let now = (u64::from(c.gpr[3]) << 32) | u64::from(c.gpr[4]);
+    output::reset_read(m, control, now, fill);
     m.write_u8(control + 0x8c3, c.gpr[29] as u8).unwrap();
     for field in [0x8d8, 0x8dc, 0x8e0] {
         m.write_u32(control + field, fill).unwrap();
     }
-    m.write_u8(control + 0x8cd, 1).unwrap();
-    for field in [0x8ce, 0x8cf, 0x982, 0x983] {
-        m.write_u8(control + field, byte).unwrap();
-    }
-    m.write_u16(control + 0x984, fill as u16).unwrap();
+    input::reset_radio(m, control, fill as u16);
     m.write_u8(control + 0x986, 1).unwrap();
     m.write_u8(control + 0x98c, byte).unwrap();
     m.write_u32(control + 0x988, fill).unwrap();
@@ -94,7 +96,7 @@ pub(super) fn clear<const OFFSET: u32, const SIZE: u32>(c: &mut Cpu, _: &mut Mem
 
 pub(super) fn reports(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let control = c.gpr[27];
-    crate::direct_sdk::wpad::input::select_buffer(m, control, Some(c.gpr[28] as u8))?;
+    input::select_buffer(m, control, Some(c.gpr[28] as u8))?;
     c.gpr[3..6].copy_from_slice(&[control.wrapping_add(0xa0), 0, 0xc0]);
     call(c, CLEAR, c.pc + 20)
 }

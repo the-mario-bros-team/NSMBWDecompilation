@@ -82,7 +82,7 @@ pub(super) fn prepare(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.write_u8(control + 0x8c3, c.gpr[27] as u8).unwrap();
     m.write_u32(control + 0x8d8, 1).unwrap();
     m.write_u32(control + 0x8bc, 0).unwrap();
-    m.write_u8(control + 0x983, 100).unwrap();
+    crate::direct_sdk::wpad::input::connected(m, control);
     m.write_u8(control + 0x986, 0).unwrap();
     m.write_u8(control + 0x98d, 0).unwrap();
     let kind = m.ram(control + 0x8c1, 1).unwrap()[0];

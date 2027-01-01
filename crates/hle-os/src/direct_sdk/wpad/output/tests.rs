@@ -221,3 +221,41 @@ fn live_register_replies_and_overlapping_requests_match_e1() {
         differential,
     );
 }
+
+#[test]
+fn reset_preserves_the_connection_callback_and_uses_the_second_clock() {
+    let _session = Session::start_with_native(&[], false, true, select).unwrap();
+    let mut m = Mem::new(Box::new(NoIo));
+    m.track_writes();
+    m.mark_code(A, 0x988).unwrap();
+    m.write_u32(A + 0x8a4, 0x8000_4000).unwrap();
+    m.write_u32(SRC + 44, 0x8000_0100).unwrap();
+    m.write_u32(SRC + 40, 0x9000_0080).unwrap();
+    status(&mut m, A, SRC, 0).unwrap();
+    schedule(&mut m, A, SRC, 0x15, None).unwrap();
+    arm(&mut m, A, 9, 2).unwrap();
+    assert_eq!(reset_command(&m, A | MIRROR), (0, 0, 0));
+    let first = state(&m, A);
+    assert_eq!((first.deadline, first.id), (11, 0x15));
+    // Simulate the stores followed by a new command during the clock call.
+    for field in [0x850, 0x89c] {
+        m.write_u32(A + field, 0).unwrap();
+    }
+    m.write_u8(A + 0x8c0, 0).unwrap();
+    m.write_u32((A + 0x89c) | MIRROR, 0x8000_2000).unwrap();
+    let epoch = m.code_epoch();
+    reset_read(&mut m, A, 0x1234_5678_90ab_cdef, 0);
+    let p = state(&m, A);
+    assert_eq!(m.code_epoch(), epoch + 9);
+    assert_eq!(p.deadline, 0x1234_5678_90ab_cdef);
+    assert_eq!((p.callback, p.id), (0x8000_2000, 0x15));
+    assert_eq!(m.read_u32(A + 0x8a4).unwrap(), 0x8000_4000);
+    reset_read(&mut m, A | MIRROR, 7, 0x1234_abcd);
+    let p = state(&m, A);
+    assert_eq!(
+        (p.destination, p.address, p.error),
+        (0x1234_abcd, 0x1234_abcd, 0x1234_abcd)
+    );
+    assert_eq!((p.deadline, p.length, p.delayed), (7, 0xabcd, 0xcd));
+    assert_eq!(deadline(&m, A), Some(7));
+}

@@ -198,3 +198,35 @@ fn input_dispatch_matches_cpu_with_a_live_session() {
         compare_block,
     );
 }
+
+#[test]
+fn reset_keeps_filter_and_radio_clock_boundaries_separate() {
+    let _session = Session::start_with_native(&[], false, true, select).unwrap();
+    let mut m = Mem::new(Box::new(NoIo));
+    m.track_writes();
+    m.mark_code(CONTROL, 0x986).unwrap();
+    combine(&mut m, CONTROL, 600).unwrap();
+    decay(&mut m, CONTROL, false, 10).unwrap();
+    decay(&mut m, CONTROL, true, 8).unwrap();
+    copy_out(&mut m, CONTROL).unwrap();
+    connected(&mut m, CONTROL);
+    assert_eq!(reset_filter(&m, ALIAS), (0, 0, 0));
+    let before = state(&m, CONTROL);
+    assert_eq!((before.sensitivity, before.copies), (100, 1));
+    let epoch = m.code_epoch();
+    reset_radio(&mut m, ALIAS, 0);
+    assert_eq!(m.code_epoch(), epoch + 6);
+    assert_eq!(
+        state(&m, CONTROL),
+        Input {
+            quality: 1,
+            ..Input::default()
+        }
+    );
+    reset_radio(&mut m, ALIAS, 0x1234);
+    let p = state(&m, CONTROL);
+    assert_eq!((p.duration, p.sensitivity, p.copies), (0x34, 0x34, 0x1234));
+    assert_eq!(sample(&m, CONTROL), Some((0x34, 0x1234)));
+    connected(&mut m, CONTROL);
+    assert_eq!(sample(&m, ALIAS), Some((100, 0x1234)));
+}

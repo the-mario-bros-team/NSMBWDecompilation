@@ -413,9 +413,9 @@ fn stage<const A: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 fn busy(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let flag = m.ram(c.gpr[27].wrapping_add(0x8c0), 1)?[0];
+    let flag = super::wpad::output::busy(m, c.gpr[27])?;
     c.gpr[17] = c.gpr[3];
-    c.gpr[0] = flag.into();
+    c.gpr[0] = flag;
     compare(c, flag.cmp(&0));
     Some(c.pc + if flag == 0 { 24 } else { 16 })
 }
