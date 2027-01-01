@@ -37,6 +37,7 @@ The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is fi
 claims are released. Still held:
 
 - Codex (WitherBlitz), since 2027-01-01: native HCI packets in `crates/hle-os/src/direct_sdk/{bt_commands.rs,bt_commands/link.rs,bt_commands/settings.rs,bt_commands/packet*,bt_hci/queue.rs,bt_hci/reply.rs,bt_hci/event.rs}` and `crates/hle-os/{build.rs,upstream/bte/hci.c}` on `local/v38-verification`.
+- Codex (WitherBlitz), since 2027-01-01: native OS mutex and owning thread records in `crates/hle-os/src/direct_sdk/{mutex.rs,mutex/native*}` and `crates/hle-os/{build.rs,upstream/ogws/os_mutex.c}` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
