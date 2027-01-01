@@ -2,30 +2,34 @@
 //! E1 differ by 16 bytes. Resolve mirrors to the same slot, but never let
 //! an interior pointer, another table or slot 16 overwrite a real device.
 use super::{byte, half, word, Mem, POOL, STRIDE};
+use crate::direct_sdk::btm;
 use guest_cpu::direct::with_native_state;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-struct Link {
-    state: u8,
-    flags: u8,
-    control_id: u8,
-    control: u16,
-    interrupt: u16,
-    mtu: u16,
-    reason: u16,
+pub struct Link {
+    pub state: u8,
+    pub flags: u8,
+    pub control_id: u8,
+    pub control: u16,
+    pub interrupt: u16,
+    pub mtu: u16,
+    pub reason: u16,
 }
 
 #[derive(Clone, Copy, Default)]
-struct Device {
-    used: u8,
-    connected: u8,
-    link: Link,
+pub struct Device {
+    pub used: u8,
+    pub attributes: u16,
+    pub connected: u8,
+    pub flag: u8,
+    pub link: Link,
 }
 
 #[derive(Default)]
 struct Host {
     devices: [Device; 16],
+    epochs: [Option<u64>; 16],
     callback: u32,
 }
 
@@ -37,17 +41,61 @@ unsafe extern "C" {
     fn ogws_hidh_congested(link: &Link) -> u8;
 }
 
+fn slot(m: &Mem, p: u32) -> Option<usize> {
+    let view = m.view();
+    let stride = STRIDE as usize;
+    let delta = view.offset(p, stride)?.checked_sub(view.offset(POOL, 1)?)?;
+    (delta % stride == 0 && delta / stride < 16).then_some(delta / stride)
+}
+
+/// Project a transport field from the same device the C link routines use.
+/// # Original
+/// E1's 16 HID records start at 0x803d4838 with a connection at +16.
+/// # Confidence
+/// Checked against both mirrors and the interrupt-channel table.
+pub fn hid_transport<T: Copy>(
+    m: &Mem,
+    p: u32,
+    epoch: u64,
+    value: Option<T>,
+    project: impl FnOnce(&mut Device) -> &mut T,
+) -> Option<T> {
+    let i = slot(m, p)?;
+    with_native_state(|h: &mut Host| {
+        let d = &mut h.devices[i];
+        let stamp = &mut h.epochs[i];
+        if *stamp != Some(epoch) {
+            let b = m.ram(p, STRIDE as usize).unwrap();
+            *d = Device {
+                used: b[0],
+                attributes: btm::half(b, 8),
+                connected: b[10],
+                flag: b[12],
+                link: Link {
+                    state: b[16],
+                    flags: b[17],
+                    control_id: b[18],
+                    control: btm::half(b, 20),
+                    interrupt: btm::half(b, 22),
+                    mtu: btm::half(b, 24),
+                    reason: btm::half(b, 26),
+                },
+            };
+        }
+        btm::field(project(d), value, stamp, epoch)
+    })
+}
+
 // Reconcile just the inputs consumed at this dispatch boundary. A short
 // descriptor still permits operations on its accessible fields.
 fn device<R>(m: &Mem, p: u32, mut op: impl FnMut(&mut Device) -> R) -> R {
-    let view = m.view();
-    let index = view.offset(p, STRIDE as usize).and_then(|off| {
-        let delta = off.checked_sub(view.offset(POOL, 1)?)?;
-        let stride = STRIDE as usize;
-        (delta % stride == 0 && delta / stride < 16).then_some(delta / stride)
-    });
-    index
-        .and_then(|i| with_native_state(|host: &mut Host| op(&mut host.devices[i])))
+    slot(m, p)
+        .and_then(|i| {
+            with_native_state(|host: &mut Host| {
+                host.epochs[i] = None;
+                op(&mut host.devices[i])
+            })
+        })
         .unwrap_or_else(|| op(&mut Device::default()))
 }
 

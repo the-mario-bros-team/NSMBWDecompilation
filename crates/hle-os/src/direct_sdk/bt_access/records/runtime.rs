@@ -22,11 +22,11 @@ pub(super) struct Views {
     details: [Details; 16],
 }
 
-fn word(b: &[u8], start: usize) -> u32 {
+pub(in crate::direct_sdk) fn word(b: &[u8], start: usize) -> u32 {
     u32::from_be_bytes(b[start..start + 4].try_into().unwrap())
 }
 
-fn half(b: &[u8], start: usize) -> u16 {
+pub(in crate::direct_sdk) fn half(b: &[u8], start: usize) -> u16 {
     u16::from_be_bytes(b[start..start + 2].try_into().unwrap())
 }
 
@@ -68,7 +68,12 @@ fn import_service(b: &[u8]) -> Service {
 
 // A successful platform store advances its epoch exactly once after this
 // access. It has already updated the RAM mirror, including dirty tracking.
-fn field<T: Copy>(slot: &mut T, value: Option<T>, stamp: &mut Option<u64>, epoch: u64) -> T {
+pub(in crate::direct_sdk) fn field<T: Copy>(
+    slot: &mut T,
+    value: Option<T>,
+    stamp: &mut Option<u64>,
+    epoch: u64,
+) -> T {
     if let Some(new) = value {
         *slot = new;
         *stamp = Some(epoch.wrapping_add(1));

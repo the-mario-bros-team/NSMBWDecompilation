@@ -36,7 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 HID and ACL runtime records in `src/runtime/bt.rs`, `src/runtime/bt/records*`, `src/runtime/input.rs`, `crates/hle-os/src/direct_sdk.rs` and its `bt_devices/host`, `bt_reports/native` and `bt_host/native` modules on `local/v38-verification`.
+- Codex (WitherBlitz), since 2027-01-01: E1 SDP callback frame at `0x801FE174` in `src/runtime/input.rs`, its `crates/native-hooks/src/generated.rs` adapter and `crates/diff-test/tests/hid_callback.rs`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -209,9 +209,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   flags, clock offsets, requests and callbacks. The ACL scan uses peer
   feature bytes. Service creation, L2CAP and multiplexed requests share
   24 service records. Names, addresses and opaque payloads still use
-  E1 copies. The Bluetooth runtime now shares BTM peer and service
-  fields with the native SDK under `guest-memory`. Records can be
-  reused within a memory loan. Stores update the E1 mirror. A new
+  E1 copies. Under `guest-memory`, the runtime shares peer and service
+  fields, four ACL links, both 16-device HID tables, the handle map
+  and application callbacks with the native SDK. The address and trace
+  cursors start eight and fourteen bytes into an application device.
+  A memory loan can reuse these fields. Stores update the mirror. A new
   loan, callback or overlapping write forces the next read to import
   current fields. With the SDK off, access stays scalar.
   Native handlers also cover the recorded physical exception vectors and
@@ -707,6 +709,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, HID and ACL runtime records.**
+  - The Bluetooth and input runtimes now share both HID tables, the
+    application controls and all four ACL links with the existing
+    Broadcom adapters. This covers 379 generated view sites. The C
+    layouts are unchanged. The executable contains all 17 C routines
+    used by these three modules. Payloads, partial words, short records
+    and out-of-range handles still follow E1 memory access order.
+  - Five new tests cover the two RAM aliases, every slot, partial
+    writes, release callbacks, SDK handoffs and invalid pointers.
+    All 92 callers passed 8,913 comparisons in each mode at 40 seeds.
+    Linux passed 9,826 guest-memory tests, 315 focused checks, 886
+    SDK tests per input profile, 1,773 library tests, 37 CPU integration
+    tests, 21 differential tool tests, 32 script tests and 186 frontend
+    checks including the GPU tests. Both revisions without guest-memory
+    reported the same 26 missing `call_registers` errors. Source
+    documentation findings held at 12,833.
+  - Both strict 1-1 runs used zero interpreted instructions. With the
+    twelve other maps, 413 RAM/GX pairs, 3,440 player samples and all
+    saves matched. The maps still used 6,934 SDK single steps.
+  - At 160 seeds the prior and current builds gave identical verdicts.
+    Of the 92 rows, 91 agreed in every column. SDP startup gained six
+    passing cases after 32-bit address wrapping replaced a host-width
+    overflow. Both revisions failed two callback cases at `0x801FE174`.
+    L2CAP at `0x80213240` and `0x80215CEC` remained inconclusive.
 - **2027-01-01, Codex, rail camera matrix.**
   - Fixed the intermittent 7-3 write fault in `PSMTXCopy`. The caller
     at `0x8000F570` passed the low 32 bits of a host address to the

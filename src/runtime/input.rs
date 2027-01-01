@@ -334,7 +334,8 @@
 
 use crate::game::layouts::{BtaDmSecMsg, BtaHhSdpEvent, WudSearchEvent};
 use crate::game::layouts::{BtDeviceInfo801ff024, BtaConfigBlock801fe2a8, BtaDeviceEntry801fca3c, BtaDmAclReport801fc5e4, BtaDmConfig801fab34, BtaDmDiscoverReq801fb0c4, BtaDmDiscoveryEntry801fc958, BtaDmEvent801fadb8, BtaDmInqRecord801fb1d8, BtaDmLinkTable801fcc74, BtaDmNameReply801fc104, BtaDmSearchRecord801fc5e4, BtaDmSecEntry801fdd2c, BtaDmServiceRecord801fd4bc, BtaHhApiConfig801fde58, BtaHhEventMsg801f6480, BtaHidConfig801fd43c, BtaSysConfig801fa6cc, BtaSysHandler801fa8a0, BtmDeviceRecord801ff024, GkiBuffer801ddd20, GkiQueue801f6f90, HciPacket801f8bc0, HciRxControl801f8820, HidDeviceEventSlot801ff308, HidDeviceRecord801e0700, HidMethodTable801f9b50, HidStateBlock801f8ed0, HidTransportContext801f8da0, IosUsbContext801ef030, IosUsbCtrlContext801ef8b0, IosUsbRecord801eec10, KpadAccelCal801ee230, KpadReport801de910, KpadSample801ed3c0, KpadSensorPoint801ea9c0, KpadStatus801e6d10, TimerList801f8220, TimerNode801f8240, WpadCommandBlock801ddd20, WpadDpdCorner801e55c0, WpadExtRecord801e55c0, WpadReportStatus801f07b0, WpadRingHeader801e4a40, WudEventMsg801f59d0, WudLinkKeyEvent801f5cd0, WudSecurityEvent801f5260, WudSlotLink801f0180};
-use crate::game::layouts::{BTAHHDeviceCB, KPADChannel, WPADControlBlock};
+use super::bt::records::{BteHhDevCb, BTAHHDeviceCB, HID};
+use crate::game::layouts::{KPADChannel, WPADControlBlock};
 use crate::boot::entry::SDA2_BASE;
 use crate::platform::{self, call7};
 use crate::runtime::os::{
@@ -4993,18 +4994,8 @@ const BTA_HH_CB_BASE: usize = 0x803D_1958;
 /// Stride between [`BTA_HH_CB_BASE`] entries.
 const BTA_HH_CB_STRIDE: usize = 0x20;
 
-/// `0x803D1B6C`: application HID-host event callback, `(event, payload)`.
-const BTA_HH_APP_CALLBACK: usize = 0x803D_1B6C;
-/// `0x803D1B58`: SDP control block currently being opened.
-const BTA_HH_SDP_CB: usize = 0x803D_1B58;
 /// `0x803D1B70`: SDP request buffer allocated by `0x801FE2A8`.
 const BTA_HH_SDP_BUFFER: usize = 0x803D_1B70;
-/// `0x803D1B5C`: 16-entry handle -> device-id map.
-const BTA_HH_DEVICE_BY_HANDLE: usize = 0x803D_1B5C;
-/// `0x803D1B75`: number of open HID devices (byte).
-const BTA_HH_OPEN_COUNT: usize = 0x803D_1B75;
-/// `0x803D1B76`: shutdown/disable-pending flag (byte).
-const BTA_HH_SHUTDOWN_FLAG: usize = 0x803D_1B76;
 /// `0x803D1948`..: base of the 0x230-byte table cleared on shutdown.
 const BTA_HH_CLEAR_BASE: usize = 0x803D_1948;
 /// `0x803A3804`: number of open HID handles (byte).
@@ -5029,9 +5020,6 @@ const HID_HOST_QUEUE_ID: usize = 0x803D_1755;
 /// `0x803D16D8`: event-number -> queue-object table indexed by `0x801FA83C`.
 const HID_HOST_EVENT_QUEUE: usize = 0x803D_16D8;
 
-/// `0x803D484E` (`0x803D4838 + 0x16`): per-device `0x34`-byte records whose `+0x16`
-/// halfword is read when building the ACL list.
-const HID_LINK_TABLE: usize = 0x803D_484E;
 /// `0x803D4C42`/`0x803D4C44`: 16-bit counters copied into the ACL-list event.
 const HID_ACL_COUNTER_A: usize = 0x803D_4C42;
 const HID_ACL_COUNTER_B: usize = 0x803D_4C44;
@@ -5447,18 +5435,18 @@ pub unsafe fn wu_di_hid_host_event_callback(event: u32, data: usize) {
 /// `()`.
 ///
 /// # Side effects
-/// Writes `BTA_HH_DEVICE_BY_HANDLE[handle]`, clears `+0x15` on failure, frees
+/// Updates the HID handle map, clears `+0x15` on failure, frees
 /// the SDP buffer and calls [`bta_hh_sm_execute`].
 ///
 /// # Safety
 /// `event` must be readable through `+0x68`; the SDP callback must only run
-/// with a valid [`BTA_HH_SDP_CB`].
+/// with a valid pending HID device.
 ///
 /// # Confidence
 /// medium - every call and field is explicit; the SDP result bit `0x8000` is
 /// observed but not named by a string.
 pub unsafe fn bta_hh_sdp_cback(status: u32, result: u16, event: usize) {
-    let control = platform::read_u32(BTA_HH_SDP_CB) as usize;
+    let control = HID.pending() as usize;
     let mut message = crate::platform::GuestLocal::new( [0u8; 12]);
     message[0] = 0x10;
 
@@ -5493,10 +5481,7 @@ pub unsafe fn bta_hh_sdp_cback(status: u32, result: u16, event: usize) {
             ) as u8;
             if message[0] == 0 {
                 let handle = message[1];
-                platform::write_u8(
-                    BTA_HH_DEVICE_BY_HANDLE + handle as usize,
-                    BTAHHDeviceCB::at(control).unk_12(),
-                );
+                HID.set_handle(handle as usize, BTAHHDeviceCB::at(control).unk_12());
                 platform::call6(
                     0x8020_0080,
                     control as u32,
@@ -5537,7 +5522,7 @@ pub unsafe fn bta_hh_sdp_cback(status: u32, result: u16, event: usize) {
 /// `()`.
 ///
 /// # Side effects
-/// May allocate/free the SDP buffer, write `BTA_HH_SDP_CB`, and queue event
+/// May allocate/free the SDP buffer, set the pending HID device, and queue event
 /// `0x1707`.
 ///
 /// # Safety
@@ -5550,22 +5535,16 @@ pub unsafe fn bta_hh_start_sdp(control: usize, event: usize) {
     let bta_hh_sm_execute = crate::platform::guest_fn!(0x801F_F970usize, fn(usize, u32, usize));
     let mut message = crate::platform::GuestLocal::at_frame(9, [0u8; 1]);
     message[0] = 0x10;
-    platform::write_u8(
-        control + BTAHHDeviceCB::OFFSET_UNK_14,
-        BtaHhSdpEvent::at(event).unk_e(),
-    );
-    platform::write_u8(
-        control + BTAHHDeviceCB::OFFSET_UNK_1B,
-        BtaHhSdpEvent::at(event).unk_f(),
-    );
+    BTAHHDeviceCB::at(control).set_unk_14(BtaHhSdpEvent::at(event).unk_e());
+    BTAHHDeviceCB::at(control).set_unk_1b(BtaHhSdpEvent::at(event).unk_f());
 
     if BTAHHDeviceCB::at(control).unk_15() == 0 {
-        if platform::read_u32(BTA_HH_SDP_BUFFER) == 0 {
+        if HID.buffer() == 0 {
             let config = platform::read_u32(SDA_BTA_CONFIG) as usize;
             let size = BtaConfigBlock801fe2a8::at(config).unk_8() as u32;
             let buffer = platform::call1(BTA_HH_GETBUF, size);
-            platform::write_u32(BTA_HH_SDP_BUFFER, buffer);
-            platform::write_u32(BTA_HH_SDP_CB, control as u32);
+            HID.set_buffer(buffer);
+            HID.set_pending(control as u32);
             message[0] = platform::call4(
                 0x8020_F8B4,
                 (event + 8) as u32,
@@ -5616,10 +5595,7 @@ pub unsafe fn bta_hh_start_sdp(control: usize, event: usize) {
                     BTAHHDeviceCB::at(control).unk_13() as u32,
                     BTAHHDeviceCB::at(control).unk_15() as u32,
                 );
-                platform::write_u8(
-                    BTA_HH_DEVICE_BY_HANDLE + *handle as usize,
-                    BTAHHDeviceCB::at(control).unk_12(),
-                );
+                HID.set_handle(*handle as usize, BTAHHDeviceCB::at(control).unk_12());
             }
         }
         bta_hh_sm_execute(control, 0x1707, message.as_ptr() as usize);
@@ -5706,7 +5682,7 @@ pub unsafe fn bta_hh_sdp_cmpl(control: usize, status: usize) {
         } else {
             7
         };
-        let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+        let callback = HID.callback();
         {
             platform::call2(callback as usize, 2, payload.as_ptr() as u32);
         }
@@ -5753,7 +5729,7 @@ pub unsafe fn bta_hh_api_disc_act(control: usize, event: usize) {
     // argument while keeping the computed `handle` in a local.
     let opened = platform::call1(0x8021_036C, handle as u32) as u8;
     if opened != 0 {
-        let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+        let callback = HID.callback();
         if callback != 0 {
             platform::call2(callback as usize, 3, payload.as_mut_ptr() as u32);
         }
@@ -5774,7 +5750,7 @@ pub unsafe fn bta_hh_api_disc_act(control: usize, event: usize) {
 /// `()`.
 ///
 /// # Side effects
-/// Increments `BTA_HH_OPEN_COUNT`, calls the connect notification
+/// Increments the HID open count, calls the connect notification
 /// (`0x801FA4A8`), posts application event `2`, and either marks the block
 /// open or starts report mode `7` through `0x8021022C`.
 ///
@@ -5799,8 +5775,8 @@ pub unsafe fn bta_hh_open_cmpl_act(control: usize, event: usize) {
         (control + 8) as u32,
     );
 
-    let open_count = platform::read_u8(BTA_HH_OPEN_COUNT).wrapping_add(1);
-    platform::write_u8(BTA_HH_OPEN_COUNT, open_count);
+    let open_count = HID.count().wrapping_add(1);
+    HID.set_count(open_count);
     platform::call4(
         0x801F_6A40,
         BTAHHDeviceCB::at(control).unk_16() as u32,
@@ -5815,7 +5791,7 @@ pub unsafe fn bta_hh_open_cmpl_act(control: usize, event: usize) {
         (control + 8) as u32,
     );
 
-    let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+    let callback = HID.callback();
     if BTAHHDeviceCB::at(control).unk_1b() == 0 {
         BTAHHDeviceCB::at(control).set_unk_1a(1);
         if callback != 0 {
@@ -5996,7 +5972,7 @@ pub unsafe fn bta_hh_handsk_act(control: usize, event: usize) {
                 payload.as_mut_ptr() as u32,
                 (control + 8) as u32,
             );
-            let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+            let callback = HID.callback();
             if callback != 0 {
                 platform::call2(callback as usize, transaction as u32, payload.as_ptr() as u32);
             }
@@ -6019,7 +5995,7 @@ pub unsafe fn bta_hh_handsk_act(control: usize, event: usize) {
             } else {
                 5
             };
-            let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+            let callback = HID.callback();
             if callback != 0 {
                 platform::call2(callback as usize, transaction as u32, payload.as_ptr() as u32);
             }
@@ -6036,7 +6012,7 @@ pub unsafe fn bta_hh_handsk_act(control: usize, event: usize) {
             } else {
                 5
             };
-            let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+            let callback = HID.callback();
             if callback != 0 {
                 platform::call2(callback as usize, transaction as u32, payload.as_ptr() as u32);
             }
@@ -6168,7 +6144,7 @@ pub unsafe fn bta_hh_ctrl_dat_act(control: usize, event: usize) {
         BTAHHDeviceCB::at(control).unk_15() as u32,
         (control + 8) as u32,
     );
-    let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+    let callback = HID.callback();
     if callback != 0 {
         platform::call2(callback as usize, transaction as u32, payload.as_ptr() as u32);
     }
@@ -6229,13 +6205,13 @@ pub unsafe fn bta_hh_close_act(control: usize, event: usize) {
             BTAHHDeviceCB::at(control).unk_15() as u32,
             (control + 8) as u32,
         );
-        let open_count = platform::read_u8(BTA_HH_OPEN_COUNT).wrapping_sub(1);
-        platform::write_u8(BTA_HH_OPEN_COUNT, open_count);
+        let open_count = HID.count().wrapping_sub(1);
+        HID.set_count(open_count);
         BTAHHDeviceCB::at(control).set_unk_1a(0);
 
         let mut status = crate::platform::GuestLocal::at_frame(0xc, [0u8, handle as u8]);
         status[0] = if reason as u8 != 0 { 6 } else { 0 };
-        let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+        let callback = HID.callback();
         if callback != 0 {
             platform::call2(
                 callback as usize,
@@ -6251,7 +6227,7 @@ pub unsafe fn bta_hh_close_act(control: usize, event: usize) {
         BTAHHDeviceCB::at(control).set_unk_17(0);
         BTAHHDeviceCB::at(control).set_unk_10(0);
 
-        if platform::read_u8(BTA_HH_OPEN_COUNT) == 0 && platform::read_u8(BTA_HH_SHUTDOWN_FLAG) != 0
+        if HID.count() == 0 && HID.shutdown() != 0
         {
             let mut close_status = crate::platform::GuestLocal::at_frame(8, [0u8; 1]);
             if call0_ret(0x8020_FE8C) as u8 != 0 {
@@ -6279,7 +6255,7 @@ pub unsafe fn bta_hh_close_act(control: usize, event: usize) {
             (control + 8) as u32,
         );
         platform::call1(0x8021_036C, handle as u32);
-        let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+        let callback = HID.callback();
         if callback != 0 {
             platform::call2(callback as usize, 2, payload.as_ptr() as u32);
         }
@@ -6324,7 +6300,7 @@ pub unsafe fn bta_hh_get_acl_q_info() {
                 0x8021_7F88,
                 0,
                 // observed 0x801FF098 `mulli r0,r4,52` + 0x801FF0A4 `lhz r4,0x16(r4)`.
-                crate::game::layouts::HidLinkTableRecord::at(HID_LINK_TABLE).entry(handle as usize) as u32,
+                BteHhDevCb::slot(handle as usize).intr_cid() as u32,
             ) as usize;
             if device != 0 {
                 let name = BtmDeviceRecord801ff024::at(device).unk_10() as usize;
@@ -6344,7 +6320,7 @@ pub unsafe fn bta_hh_get_acl_q_info() {
     );
     crate::game::layouts::RecBtaHhGetAclQInfoAsMutPtr::at(payload.as_mut_ptr() as usize).set_unk_4( count as u16);
 
-    let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+    let callback = HID.callback();
     if callback != 0 {
         platform::call2(callback as usize, 0x0F, payload.as_ptr() as u32);
     }
@@ -6404,7 +6380,7 @@ pub unsafe fn bta_hh_write_dev_act(control: usize, event: usize) {
         payload[0] = 6;
         let command = BtaHhEventMsg801f6480::at(event).unk_8();
         if command != 1 && command != 10 {
-            let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+            let callback = HID.callback();
             if callback != 0 {
                 platform::call2(callback as usize, command as u32, payload.as_ptr() as u32);
             }
@@ -6413,7 +6389,7 @@ pub unsafe fn bta_hh_write_dev_act(control: usize, event: usize) {
         if BtaHhEventMsg801f6480::at(event).unk_9() != 5 {
             return;
         }
-        let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+        let callback = HID.callback();
         if callback != 0 {
             platform::call2(callback as usize, 0x0D, payload.as_ptr() as u32);
         }
@@ -12581,10 +12557,10 @@ pub unsafe fn bta_hh_hdl_event(msg: usize) -> u32 {
         if BtaHhEventMsg801f6480::at(msg).unk_10() == 0x0B {
             handle = platform::call1(0x801F_FEC4, (msg + 8) as u32) as u8;
         } else {
-            handle = platform::read_u8(BTA_HH_DEVICE_BY_HANDLE + message_handle as usize);
+            handle = HID.handle(message_handle as usize);
         }
     } else if message_handle < 0x10 {
-        handle = platform::read_u8(BTA_HH_DEVICE_BY_HANDLE + message_handle as usize);
+        handle = HID.handle(message_handle as usize);
     }
 
     if handle != 0x10 {
@@ -15316,10 +15292,7 @@ pub unsafe fn bta_hh_api_enable(record: u32) {
         BtaHhApiConfig801fde58::at(record).unk_8() as u32,
     );
     if platform::call1(BTA_HH_START, 0x801F_F308) == 0 {
-        platform::write_u32(
-            BTA_HH_APP_CALLBACK,
-            BtaHhApiConfig801fde58::at(record).unk_30(),
-        );
+        HID.set_callback(BtaHhApiConfig801fde58::at(record).unk_30());
         platform::write_u8(base, 0);
         let mut index = 0usize;
         while index < 16 {
@@ -15327,11 +15300,11 @@ pub unsafe fn bta_hh_api_enable(record: u32) {
             BTAHHDeviceCB::at(block as usize).set_unk_12(index as u8);
             BTAHHDeviceCB::at(block as usize).set_unk_16(0xFF);
             BTAHHDeviceCB::at(block as usize).set_unk_1c(1);
-            platform::write_u8(BTA_HH_DEVICE_BY_HANDLE + index, 0x10);
+            HID.set_handle(index, 0x10);
             index += 1;
         }
     }
-    let callback = platform::read_u32(BTA_HH_APP_CALLBACK) as usize;
+    let callback = HID.callback() as usize;
     platform::call2(callback, 0, base as u32);
 }
 
@@ -15364,12 +15337,12 @@ pub unsafe fn bta_hh_api_enable(record: u32) {
 /// high - both branches, the `0x1C == 3` test and the `0x1701` request are
 /// literal.
 pub unsafe fn bta_hh_api_disable() {
-    if platform::read_u32(BTA_HH_APP_CALLBACK) == 0 {
+    if HID.callback() == 0 {
         return;
     }
     let mut payload = crate::platform::GuestLocal::new( [0u8; 16]);
     let base = payload.as_mut_ptr() as usize;
-    if platform::read_u8(BTA_HH_OPEN_COUNT) == 0 {
+    if HID.count() == 0 {
         platform::write_u8(base, 0);
         if call0_ret(BTA_HH_CONNECTED) != 0 {
             platform::write_u8(base, 6);
@@ -15380,11 +15353,11 @@ pub unsafe fn bta_hh_api_disable() {
             index += 1;
         }
         platform::in_frame(0x801F_AAF0, || utl_freebuf(BTA_HH_SDP_BUFFER));
-        let callback = platform::read_u32(BTA_HH_APP_CALLBACK) as usize;
+        let callback = HID.callback() as usize;
         platform::call2(callback, 1, base as u32);
         platform::call3(MEMSET, BTA_HH_CLEAR_BASE as u32, 0, 0x230);
     } else {
-        platform::write_u8(BTA_HH_SHUTDOWN_FLAG, 1);
+        HID.set_shutdown(1);
         let mut index = 0u32;
         while index < 16 {
             let block = bta_hh_cb(index);
@@ -15434,7 +15407,7 @@ pub unsafe fn bta_hh_disc_cmpl() {
         index += 1;
     }
     platform::in_frame(0x801F_AAF0, || utl_freebuf(BTA_HH_SDP_BUFFER));
-    let callback = platform::read_u32(BTA_HH_APP_CALLBACK) as usize;
+    let callback = HID.callback() as usize;
     platform::call2(callback, 1, base as u32);
     platform::call3(MEMSET, BTA_HH_CLEAR_BASE as u32, 0, 0x230);
 }
@@ -19900,6 +19873,8 @@ pub unsafe fn bta_hh_find_cb(address: usize) -> u32 {
 
     while index < 0x10 {
         let block = HID_CONTROL_BLOCK + index as usize * 0x20;
+        // The address comparison starts at the six-byte BD_ADDR at +8.
+        let device = BTAHHDeviceCB::at(block - 8);
         let different = bdcmp(address, block);
         if different == 0 && bdcmp(address, HID_NULL_ADDR) != 0 {
             if trace_level > 4 {
@@ -19908,7 +19883,7 @@ pub unsafe fn bta_hh_find_cb(address: usize) -> u32 {
                     0x504,
                     MSG_FOUND_KDEV as u32,
                     index,
-                    platform::read_u8(block + BTAHHDeviceCB::OFFSET_UNK_E) as u32,
+                    device.unk_16() as u32,
                 );
             }
             found = true;
@@ -19919,10 +19894,10 @@ pub unsafe fn bta_hh_find_cb(address: usize) -> u32 {
                 HID_TRACE_6,
                 0x504,
                 MSG_IN_USE_KDEV as u32,
-                platform::read_u8(block + BTAHHDeviceCB::OFFSET_UNK_10) as u32,
+                device.unk_18() as u32,
                 index,
-                platform::read_u8(block + BTAHHDeviceCB::OFFSET_UNK_E) as u32,
-                BTAHHDeviceCB::at(block as usize).unk_14() as u32,
+                device.unk_16() as u32,
+                device.unk_1c() as u32,
             );
         }
         index += 1;
@@ -19933,7 +19908,7 @@ pub unsafe fn bta_hh_find_cb(address: usize) -> u32 {
         let mut remaining = 0x10;
         loop {
             let block = HID_CONTROL_BLOCK + index as usize * 0x20;
-            if platform::read_u8(block + BTAHHDeviceCB::OFFSET_UNK_10) == 0 {
+            if BTAHHDeviceCB::at(block - 8).unk_18() == 0 {
                 bdcpy(block, address);
                 break;
             }
@@ -24086,7 +24061,7 @@ pub unsafe fn bta_hh_sm_execute(control: usize, event: u32, data: usize) {
         return;
     }
 
-    if platform::read_u32(BTA_HH_APP_CALLBACK) == 0 {
+    if HID.callback() == 0 {
         return;
     }
 
@@ -24145,7 +24120,7 @@ pub unsafe fn bta_hh_sm_execute(control: usize, event: u32, data: usize) {
     }
 
     if notification != 0 {
-        let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
+        let callback = HID.callback();
         platform::call2(
             callback as usize,
             notification as u32,

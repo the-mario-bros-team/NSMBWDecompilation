@@ -2,6 +2,7 @@
 //! power callbacks. A session owns four physical links. Reload inputs
 //! after guest writes or checkpoint restores, including through aliases.
 use super::{byte, half, put, word, Mem, BTM, FIRST, STRIDE};
+use crate::direct_sdk::btm;
 use guest_cpu::direct::with_native_state;
 
 mod power;
@@ -11,15 +12,15 @@ mod tests;
 
 #[repr(C)]
 #[derive(Default, Clone, Copy)]
-struct Link {
-    handle: u16,
-    packets: u16,
-    restore: u16,
-    timeout: u16,
-    features: [u8; 8],
-    active: u8,
-    role: u8,
-    switch_role: u8,
+pub struct Link {
+    pub handle: u16,
+    pub packets: u16,
+    pub restore: u16,
+    pub timeout: u16,
+    pub features: [u8; 8],
+    pub active: u8,
+    pub role: u8,
+    pub switch_role: u8,
 }
 
 #[repr(C)]
@@ -44,8 +45,18 @@ struct Controller {
     source: u8,
 }
 
+#[derive(Default, Clone, Copy)]
+pub struct Remote {
+    pub clock: u16,
+    pub manufacturer: u16,
+    pub subversion: u16,
+    pub version: u8,
+}
+
 #[derive(Default)]
 struct Manager {
+    remote: [Remote; 4],
+    epochs: [Option<u64>; 4],
     controller: Controller,
     links: [Link; 4],
     modes: [power::Power; 4],
@@ -75,8 +86,53 @@ fn index(m: &Mem, p: u32, base: u32, stride: u32) -> Option<usize> {
 
 fn link<R>(m: &Mem, p: u32, mut f: impl FnMut(&mut Link) -> R) -> R {
     index(m, p, FIRST, STRIDE)
-        .and_then(|i| with_native_state(|h: &mut Manager| f(&mut h.links[i])))
+        .and_then(|i| {
+            with_native_state(|h: &mut Manager| {
+                h.epochs[i] = None;
+                f(&mut h.links[i])
+            })
+        })
         .unwrap_or_else(|| f(&mut Link::default()))
+}
+
+/// Project the fields shared by runtime ACL lookups and native BTM callbacks.
+/// # Original
+/// E1 uses four 0x11c-byte records starting at 0x803d1bac.
+/// # Confidence
+/// Checked with both aliases and all four slots in handle and count lookups.
+pub fn acl_link<T: Copy>(
+    m: &Mem,
+    p: u32,
+    epoch: u64,
+    value: Option<T>,
+    project: impl for<'a> FnOnce(&'a mut Link, &'a mut Remote) -> &'a mut T,
+) -> Option<T> {
+    let i = index(m, p, FIRST, STRIDE)?;
+    with_native_state(|h: &mut Manager| {
+        let link = &mut h.links[i];
+        let info = &mut h.remote[i];
+        let stamp = &mut h.epochs[i];
+        if *stamp != Some(epoch) {
+            let b = m.ram(p, STRIDE as usize).unwrap();
+            *link = Link {
+                handle: btm::half(b, 0),
+                packets: btm::half(b, 2),
+                restore: btm::half(b, 4),
+                timeout: btm::half(b, 0x10e),
+                features: b[0x110..0x118].try_into().unwrap(),
+                active: b[0x119],
+                role: b[0x11a],
+                switch_role: b[0x11b],
+            };
+            *info = Remote {
+                clock: btm::half(b, 6),
+                manufacturer: btm::half(b, 0x10a),
+                subversion: btm::half(b, 0x10c),
+                version: b[0x118],
+            };
+        }
+        btm::field(project(link, info), value, stamp, epoch)
+    })
 }
 
 fn controller<R>(m: &Mem, base: u32, mut f: impl FnMut(&mut Controller) -> R) -> R {

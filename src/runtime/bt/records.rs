@@ -1,11 +1,18 @@
-//! Runtime views of the SDK's native BTM records. The platform still
+//! Runtime views of the SDK's native Bluetooth records. The platform still
 //! charges each scalar access. A callback, a new memory loan or any other
 //! store ends reuse of the previous fields. Short records and ordinary
 //! non-SDK runs keep the original scalar behavior.
 use crate::{game::layouts, platform};
-use hle_os::direct_sdk::btm;
+#[cfg(feature = "guest-memory")]
+use hle_os::direct_sdk::{
+    acl_link,
+    btm::{peer, service},
+    hid_application, hid_control, hid_transport,
+};
 
-#[cfg(test)]
+#[cfg(all(test, feature = "guest-memory"))]
+mod hid_tests;
+#[cfg(all(test, feature = "guest-memory"))]
 mod tests;
 
 #[derive(Clone, Copy)]
@@ -19,32 +26,52 @@ pub(super) struct BteBtmSecServRec(u32);
 macro_rules! fields {
     ($view:ident, $access:ident, $ty:ty, $read:ident, $write:ident;
         $($get:ident, $set:ident, $offset:ident, $project:expr;)+) => {
+        projected_fields! { $view, $access, $ty, $read, $write;
+            $($get, $set, layouts::$view::$offset, $project;)+
+        }
+    }
+}
+
+macro_rules! projected_fields {
+    ($view:ident, $access:ident, $ty:ty, $read:ident, $write:ident;
+        $($get:ident, $set:ident, $offset:expr, $project:expr;)+) => {
         impl $view {
             $(
                 #[inline]
-                pub(super) unsafe fn $get(self) -> $ty {
-                    let addr = self.0.wrapping_add(layouts::$view::$offset as u32);
-                    platform::access_guest_memory(addr as usize, false, |m, a| {
-                        match btm::$access(m, self.0, platform::guest_epoch(), None, $project) {
-                            Some(value) => Ok(value),
-                            None => m.$read(a),
-                        }
-                    })
+                pub(in crate::runtime) unsafe fn $get(self) -> $ty {
+                    let addr = self.0.wrapping_add($offset as u32);
+                    #[cfg(feature = "guest-memory")]
+                    {
+                        platform::access_guest_memory(addr as usize, false, |m, a| {
+                            match $access(m, self.0, platform::guest_epoch(), None, $project) {
+                                Some(value) => Ok(value),
+                                None => m.$read(a),
+                            }
+                        })
+                    }
+                    #[cfg(not(feature = "guest-memory"))]
+                    platform::$read(addr as usize)
                 }
 
                 #[inline]
-                pub(super) unsafe fn $set(self, value: $ty) {
-                    let addr = self.0.wrapping_add(layouts::$view::$offset as u32);
+                pub(in crate::runtime) unsafe fn $set(self, value: $ty) {
+                    let addr = self.0.wrapping_add($offset as u32);
+                    #[cfg(feature = "guest-memory")]
                     platform::access_guest_memory(addr as usize, true, |m, a| {
                         m.$write(a, value)?;
-                        btm::$access(m, self.0, platform::guest_epoch(), Some(value), $project);
+                        $access(m, self.0, platform::guest_epoch(), Some(value), $project);
                         Ok(())
-                    })
+                    });
+                    #[cfg(not(feature = "guest-memory"))]
+                    platform::$write(addr as usize, value);
                 }
             )+
         }
     }
 }
+
+mod hid;
+pub(in crate::runtime) use hid::{BTAHHDeviceCB, BteBtmAclConn, BteHhDevCb, HID};
 
 impl BteBtmDevRec {
     pub(super) fn at(addr: usize) -> Self {

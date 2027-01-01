@@ -659,15 +659,11 @@
 //! blocks as unreachable, which is why waves 108 and 113 skipped it. The four
 //! transfer helpers still call the address, as they did before.
 
-#[cfg(feature = "guest-memory")]
-mod records;
-#[cfg(feature = "guest-memory")]
-use records::{BteBtmDevRec, BteBtmSecServRec};
-#[cfg(not(feature = "guest-memory"))]
-use crate::game::layouts::{BteBtmDevRec, BteBtmSecServRec};
+pub(super) mod records;
+use records::{BteBtmAclConn, BteBtmDevRec, BteBtmSecServRec, BteHhDevCb, BTAHHDeviceCB, HID};
 
 use crate::game::vslot;
-use crate::game::layouts::{BteBtHdr, BteBtmAclConn, BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteFlowSpec, BteGapConn, BteGapDisc, BteGki, BteHciCmd, BteHhDevCb, BteL2cCcb, BteL2cCfgInfo, BteL2cConnInfo, BteL2cLcb, BteL2cRcb, BteL2capApplInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkIosIpcCompletion, SdkIosIpcReq, SdkIsfsReply, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
+use crate::game::layouts::{BteBtHdr, BteBtmInqInfo, BteBtmInqResults, BteBtmSco, BteFlowSpec, BteGapConn, BteGapDisc, BteGki, BteHciCmd, BteL2cCcb, BteL2cCfgInfo, BteL2cConnInfo, BteL2cLcb, BteL2cRcb, BteL2capApplInfo, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkBinaryFileHeader, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileInfo, SdkDvdFileStream, SdkFontCodeMapBlock, SdkFontGlyphInfo, SdkFontInfoBlock, SdkFontTextureGlyph, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkGlyph, SdkIosIpcCompletion, SdkIosIpcReq, SdkIsfsReply, SdkLockedDvdFileStream, SdkNandFileInfo, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkResFontInfo, SdkRomFont, SdkRomFontHeader, SdkRomFontSheet, SdkTextWriterBase, SdkTplHeader, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor, SdkWencState};
 use crate::platform;
 use crate::game::bases::{interface_call_desc, Descriptor};
 
@@ -725,12 +721,6 @@ const SLOT_IN_USE: usize = 0x119;
 
 /// Number of slots in [`SLOT_TABLE`] (`// observed:` all scans use `4`).
 const SLOT_COUNT: u32 = 4;
-
-/// Byte array of per-slot status codes, indexed by the byte at `device + 0x16`.
-///
-/// `// observed:` `(&DAT_803d1b5c)[*(byte *)(param_1 + 0x16)] = 0x10`.
-/// The array ends at [`SLOT_TABLE`], so it holds at most 0x50 status bytes.
-const SLOT_STATUS_ARRAY: usize = 0x803D_1B5C;
 
 /// `u16` global written by `0x80200270` (literal 32000) and by `0x80201094`
 /// (caller-supplied value).
@@ -1469,17 +1459,17 @@ const L2CAP_CB_DATA_IND: usize = 0x24;
 /// medium - the memory effects are exact; the meaning of `+0x12`, `+0x16` and
 /// `+0x1C` is unknown (no symbols in the image).
 pub unsafe fn bta_hh_clean_up_kdev(device: usize) {
-    let bte_hh_dev_cb = BteHhDevCb::at(device);
+    let bte_hh_dev_cb = BTAHHDeviceCB::at(device);
     // observed: `*(byte *)(param_1 + 0x16)` is an index into a byte array that
     // immediately precedes the slot table; 0xFF means "no index assigned".
-    let index = crate::game::layouts::BteHhDevCb::at(device as usize).unk_16();
+    let index = bte_hh_dev_cb.unk_16();
     if index != 0xFF {
         // unknown: 0x10 is a status code; its meaning is not in the evidence.
-        crate::game::layouts::GlbSlotStatusArrayAt803d1b5c::at(SLOT_STATUS_ARRAY as usize).set_unk_0(index as usize, 0x10);
+        HID.set_handle(index as usize, 0x10);
     }
 
     // observed: the byte at +0x12 survives the memset and is restored after it.
-    let saved = bte_hh_dev_cb.setup_byte();
+    let saved = bte_hh_dev_cb.unk_12();
 
     // observed: `FUN_801faaf0(param_1 + 4)` - release the owned block.
     platform::call1(RELEASE_BLOCK, (device + 4) as u32);
@@ -1488,9 +1478,9 @@ pub unsafe fn bta_hh_clean_up_kdev(device: usize) {
     platform::call3(MEMSET_WRAPPER, device as u32, 0, 0x20);
 
     // observed: restore the preserved byte and publish the reset state.
-    bte_hh_dev_cb.set_setup_byte(saved);
+    bte_hh_dev_cb.set_unk_12(saved);
     bte_hh_dev_cb.set_unk_1c(1);
-    crate::game::layouts::BteHhDevCb::at(device as usize).set_unk_16( 0xFF);
+    bte_hh_dev_cb.set_unk_16(0xFF);
 }
 
 /// Maps a connection id to its slot index (`0..=3`), or `4` when absent.
@@ -1525,29 +1515,29 @@ pub unsafe fn bta_hh_clean_up_kdev(device: usize) {
 pub unsafe fn btm_handle_to_acl_index(handle: u32) -> u32 {
     // observed: `(DAT_803d1cc5 == '\0') || (DAT_803d1bac != param_1)` with the
     // accumulator set to 0; a false condition returns 0. Equivalent to:
-    if crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).in_use() != 0
-        && crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).id() as u32 == handle
+    if BteBtmAclConn::slot(0).in_use() != 0
+        && BteBtmAclConn::slot(0).id() as u32 == handle
     {
         return 0;
     }
 
     // observed: `(uVar1 = 1, DAT_803d1de1 == '\0' || (DAT_803d1cc8 != param_1))`
-    if crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).unk_235() != 0
-        && crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).unk_11c() as u32 == handle
+    if BteBtmAclConn::slot(1).in_use() != 0
+        && BteBtmAclConn::slot(1).id() as u32 == handle
     {
         return 1;
     }
 
     // observed: `(uVar1 = 2, ... DAT_803d1efd ... DAT_803d1de4 ...)`
-    if crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).unk_119(2) != 0
-        && crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).unk_0(2) as u32 == handle
+    if BteBtmAclConn::slot(2).in_use() != 0
+        && BteBtmAclConn::slot(2).id() as u32 == handle
     {
         return 2;
     }
 
     // observed: `(uVar1 = 3, ... DAT_803d2019 ... DAT_803d1f00 ...)`
-    if crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).unk_119(3) != 0
-        && crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).unk_0(3) as u32 == handle
+    if BteBtmAclConn::slot(3).in_use() != 0
+        && BteBtmAclConn::slot(3).id() as u32 == handle
     {
         return 3;
     }
@@ -1963,17 +1953,17 @@ pub unsafe fn btm_acl_device_down() {
 /// high - the four byte addresses are `SLOT_TABLE + 0x119 + n * 0x11C`.
 pub unsafe fn btm_get_num_acl_links() -> i8 {
     // observed: `cVar1 = DAT_803d1cc5 != '\0';`
-    let mut count: i8 = (crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).in_use() != 0) as i8;
+    let mut count: i8 = (BteBtmAclConn::slot(0).in_use() != 0) as i8;
 
     // observed: three guarded increments; `char` arithmetic wraps in the
     // original but cannot exceed 4 here.
-    if crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).unk_235() != 0 {
+    if BteBtmAclConn::slot(1).in_use() != 0 {
         count = count.wrapping_add(1);
     }
-    if crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).unk_119(2) != 0 {
+    if BteBtmAclConn::slot(2).in_use() != 0 {
         count = count.wrapping_add(1);
     }
-    if crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).unk_119(3) != 0 {
+    if BteBtmAclConn::slot(3).in_use() != 0 {
         count = count.wrapping_add(1);
     }
 
@@ -20955,7 +20945,7 @@ pub unsafe fn btm_process_clk_off_comp_evt(handle: u32, value: u16) {
         return;
     }
 
-    crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).set_unk_6(index as usize, value);
+    BteBtmAclConn::slot(index as usize).set_clock(value);
 }
 
 /// Reports a finished role switch to the pending callback.
@@ -29379,7 +29369,7 @@ pub unsafe fn hidh_l2cif_connect_cfm(cid: u32, status: u32) {
         if BteHhDevCb::at(record).ctrl_cid() as u32 == cid {
             BteHhDevCb::at(record).set_state(6);
             // observed: bytes +0x1A/+0x1B become 0x01/0x00, i.e. MTU 0x0100.
-            crate::game::layouts::BteHhDevCb::at(record as usize).set_unk_1a( 1);
+            BteHhDevCb::at(record).set_unk_1a(1);
             BteHhDevCb::at(record).set_unk_1b(0);
             platform::call7(
                 HID_SECURITY_REGISTER,
@@ -41042,7 +41032,7 @@ pub unsafe fn btm_pm_snd_md_req(source: u32, index: u32, current: usize) -> u32 
     platform::write_u8(SCO_ACTIVE_INDEX, index as u8);
     platform::write_u8(SCO_ACTIVE_SLOT, source as u8);
 
-    let handle = crate::game::layouts::GlbSlotTableAt803d1bac::at(SLOT_TABLE as usize).unk_0(index as usize);
+    let handle = BteBtmAclConn::slot(index as usize).id();
     let first = SdkPmModeRange::at(out).unk_0();
     let second = SdkPmModeRange::at(out).unk_2();
     let third = SdkPmModeRange::at(out).unk_4();
@@ -46468,27 +46458,27 @@ pub unsafe fn bta_hh_add_device_to_list(
     log_value: u32,
     tail: u8,
 ) {
-    let bte_hh_dev_cb = BteHhDevCb::at(record);
+    let bte_hh_dev_cb = BTAHHDeviceCB::at(record);
     // observed: `if (4 < *(byte *)(unaff_r13 + -0x4ae8))`.
     if platform::read_u8(BTA_HH_LOG_LEVEL) > 4 {
         platform::call3(LOG_2, 0x0000_0504, S_HID_SUBCLASS, log_value);
     }
 
-    crate::game::layouts::BteHhDevCb::at(record as usize).set_unk_16( kind);
-    crate::game::layouts::BteHhDevCb::at(record as usize).set_unk_18_u8( 1);
-    crate::game::layouts::BteHhDevCb::at(record as usize).set_unk_e( handle);
+    bte_hh_dev_cb.set_unk_16(kind);
+    bte_hh_dev_cb.set_unk_18(1);
+    bte_hh_dev_cb.set_unk_e(handle);
     bte_hh_dev_cb.set_unk_13(log_value as u8);
     bte_hh_dev_cb.set_unk_15(tail);
 
     if descriptor != 0 {
         // observed: `FUN_801faaf0(psVar1 + 2)` - the word, not its value.
-        platform::call1(HEAP_BLOCK_RELEASE, (record + BteHhDevCb::OFFSET_HID_DB_INDEX) as u32);
+        platform::call1(HEAP_BLOCK_RELEASE, (record + crate::game::layouts::BteHhDevCb::OFFSET_UNK_4) as u32);
         let length = platform::read_u16(descriptor);
         if length != 0 {
             let block = platform::call1(HID_ALLOC_801F6FB0, length as u32) as usize;
-            crate::game::layouts::BteHhDevCb::at(record as usize).set_unk_4( block as u32);
+            bte_hh_dev_cb.set_descriptor(block as u32);
             if block != 0 {
-                crate::game::layouts::BteHhDevCb::at(record as usize).set_unk_0( length);
+                bte_hh_dev_cb.set_length(length);
                 platform::call3(
                     MEMCPY,
                     block as u32,
@@ -53433,7 +53423,9 @@ pub unsafe fn bta_hh_trace_dev_db() {
     loop {
         // observed: `iVar1 = (uVar2 & 0xff) * 0x20`.
         let index = (entry & 0xFF) as usize;
+        // The logging cursor starts at the attribute mask, 14 bytes into the device.
         let record = BTA_HH_DEV_DB + index * BTA_HH_DEV_DB_STRIDE;
+        let device = BTAHHDeviceCB::at(record - 14);
 
         // observed: `FUN_801f9d70(0x504, s_kdev..., i, in_use, handle)`.
         if platform::read_u8(BTA_HH_LOG_LEVEL) > 4 {
@@ -53442,8 +53434,8 @@ pub unsafe fn bta_hh_trace_dev_db() {
                 0x0000_0504,
                 S_HID_KDEV,
                 index as u32,
-                BteHhDevCb::at(record).peer_state() as u32,
-                crate::game::layouts::BteHhDevCb::at(record as usize).unk_8_u8() as u32,
+                device.unk_18() as u32,
+                device.unk_16() as u32,
             );
         }
 
@@ -53454,10 +53446,10 @@ pub unsafe fn bta_hh_trace_dev_db() {
                 LOG_6,
                 0x0000_0504,
                 S_HID_ATTR_MASK,
-                crate::game::layouts::BteHhDevCb::at(record as usize).unk_0() as u32,
-                BteHhDevCb::at(record).hid_db_state() as u32,
-                BteHhDevCb::at(record).hid_db_sub_class() as u32,
-                BteHhDevCb::at(record).hid_db_index() as u32,
+                device.unk_e() as u32,
+                device.unk_1c() as u32,
+                device.unk_13() as u32,
+                device.unk_12() as u32,
             );
         }
 

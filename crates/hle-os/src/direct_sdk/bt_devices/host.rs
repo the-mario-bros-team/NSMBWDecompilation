@@ -1,9 +1,12 @@
 //! Application HID host. Its 16 devices and handle map are separate
 //! from the lower HID transport pool. Guest addresses are never pointers.
 use super::{byte, half, put, store, word, Mem, HID};
+use crate::direct_sdk::btm;
 use guest_cpu::direct::with_native_state;
 use std::ops::Range;
 
+#[cfg(test)]
+mod runtime_tests;
 #[cfg(test)]
 mod tests;
 
@@ -12,30 +15,51 @@ const MAP: u32 = HID + 0x214;
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
-struct Device {
-    address: [u8; 6],
-    attributes: u16,
-    index: u8,
-    subclass: u8,
-    application: u8,
-    handle: u8,
-    used: u8,
-    incoming: u8,
-    opened: u8,
-    mode: u8,
-    state: u8,
+pub struct Device {
+    pub address: [u8; 6],
+    pub attributes: u16,
+    pub index: u8,
+    pub subclass: u8,
+    pub application: u8,
+    pub handle: u8,
+    pub used: u8,
+    pub incoming: u8,
+    pub opened: u8,
+    pub mode: u8,
+    pub state: u8,
 }
 
 #[repr(C)]
 #[derive(Default)]
-struct Control {
-    callback: u32,
-    map: [u8; 16],
-    count: u8,
+pub struct Control {
+    pub callback: u32,
+    pub map: [u8; 16],
+    pub count: u8,
+}
+
+// Fields outside the Broadcom C records, kept in the same session.
+#[derive(Clone, Copy, Default)]
+pub struct Descriptor {
+    pub length: u16,
+    pub data: u32,
+    pub transaction: u16,
+    pub unk_14: u8,
+    pub unk_17: u8,
+}
+
+#[derive(Default)]
+pub struct Pending {
+    pub device: u32,
+    pub buffer: u32,
+    pub shutdown: u8,
 }
 
 #[derive(Default)]
 struct Host {
+    descriptors: [Descriptor; 16],
+    epochs: [Option<u64>; 16],
+    pending: Pending,
+    control_epoch: Option<u64>,
     devices: [Device; 16],
     control: Control,
 }
@@ -55,15 +79,109 @@ fn offset(m: &Mem, p: u32, base: u32, len: usize) -> Option<usize> {
 }
 
 fn control<T>(mut f: impl FnMut(&mut Control) -> T) -> T {
-    with_native_state(|h: &mut Host| f(&mut h.control))
-        .unwrap_or_else(|| f(&mut Control::default()))
+    with_native_state(|h: &mut Host| {
+        h.control_epoch = None;
+        f(&mut h.control)
+    })
+    .unwrap_or_else(|| f(&mut Control::default()))
+}
+
+fn slot(m: &Mem, p: u32) -> Option<usize> {
+    let d = offset(m, p, FIRST, 32)?;
+    (d % 32 == 0 && d / 32 < 16).then_some(d / 32)
 }
 
 fn device<T>(m: &Mem, p: u32, mut f: impl FnMut(&mut Device) -> T) -> T {
-    offset(m, p, FIRST, 32)
-        .filter(|d| d % 32 == 0 && d / 32 < 16)
-        .and_then(|d| with_native_state(|h: &mut Host| f(&mut h.devices[d / 32])))
+    slot(m, p)
+        .and_then(|i| {
+            with_native_state(|h: &mut Host| {
+                h.epochs[i] = None;
+                f(&mut h.devices[i])
+            })
+        })
         .unwrap_or_else(|| f(&mut Device::default()))
+}
+
+/// Project an application field after acquiring the platform memory loan.
+/// # Original
+/// E1's 16 BTA HH devices at 0x803d1958 have 32-byte strides.
+/// # Confidence
+/// Checked against the generated layouts, including both interior views.
+pub fn hid_application<T: Copy>(
+    m: &Mem,
+    p: u32,
+    epoch: u64,
+    value: Option<T>,
+    project: impl for<'a> FnOnce(&'a mut Device, &'a mut Descriptor) -> &'a mut T,
+) -> Option<T> {
+    let i = slot(m, p)?;
+    with_native_state(|h: &mut Host| {
+        let d = &mut h.devices[i];
+        let info = &mut h.descriptors[i];
+        let stamp = &mut h.epochs[i];
+        if *stamp != Some(epoch) {
+            let b = m.ram(p, 32).unwrap();
+            *d = Device {
+                address: b[8..14].try_into().unwrap(),
+                attributes: btm::half(b, 14),
+                index: b[18],
+                subclass: b[19],
+                application: b[21],
+                handle: b[22],
+                used: b[24],
+                incoming: b[25],
+                opened: b[26],
+                mode: b[27],
+                state: b[28],
+            };
+            *info = Descriptor {
+                length: btm::half(b, 0),
+                data: btm::word(b, 4),
+                transaction: btm::half(b, 16),
+                unk_14: b[20],
+                unk_17: b[23],
+            };
+        }
+        btm::field(project(d, info), value, stamp, epoch)
+    })
+}
+
+/// Share the handle map, callbacks and pending requests with the SDK.
+/// # Original
+/// E1 stores the pending device at 0x803d1b58, followed by the handle map.
+/// # Confidence
+/// Checked with raw callback stores and out-of-range handle aliases.
+pub fn hid_control<T: Copy>(
+    m: &Mem,
+    p: u32,
+    epoch: u64,
+    value: Option<T>,
+    project: impl for<'a> FnOnce(&'a mut Control, &'a mut Pending) -> &'a mut T,
+) -> Option<T> {
+    if offset(m, p, MAP - 4, 31)? != 0 {
+        return None;
+    }
+    with_native_state(|h: &mut Host| {
+        if h.control_epoch != Some(epoch) {
+            let b = m.ram(p, 31).unwrap();
+            h.control = Control {
+                map: b[4..20].try_into().unwrap(),
+                callback: btm::word(b, 20),
+                count: b[29],
+            };
+            h.pending = Pending {
+                device: btm::word(b, 0),
+                buffer: btm::word(b, 24),
+                shutdown: b[30],
+            };
+        }
+        btm::field(
+            project(&mut h.control, &mut h.pending),
+            value,
+            &mut h.control_epoch,
+            epoch,
+        )
+    })
 }
 
 // A callback or raw guest store can replace one field without touching
