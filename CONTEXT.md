@@ -36,9 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 ARC archive records,
-  path lookup and EGG file access (`0x8019F660..0x801A004C`,
-  `0x802B76C0..0x802B7760`) on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -158,9 +155,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   The 2-3 depth-of-field dispatch now runs in Rust. Twelve course
   checks from the same map seed matched the SDK-off results. The
   additional eight exposed 393 more multi-instruction candidates.
-  After matrix copy, camera lookup, emitter transforms and message
-  table lookup, 369 remain in those profiles. Together they account
-  for 15,353 interpreted instructions. This excludes single steps,
+  After matrix copy, camera lookup, emitter transforms, message
+  lookup and ARC, 324 remain in those profiles. Together they account
+  for 9,377 interpreted instructions. This excludes single steps,
   unseen paths and code outside the SDK address range.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -615,6 +612,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 ARC and EGG archive lookup.**
+  - The current U8 directory lives in the native session. Reconcile
+    fields on demand so raw edits, aliases and restored saves remain
+    visible. Preserve output order if file info overlaps the entry.
+    Checked the [ARC](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/ARC/arc.c#L64)
+    and [EGG](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/egg/core/eggArchive.cpp#L95)
+    behavior against E1. Error reporting and directory enumeration
+    still use separate dispatch paths.
+  - Compared 82 blocks with 5,248 single-step cases using local E1
+    inputs, including 37 blocks beyond the recordings. Run
+    `recorded_archive_paths` alone against the residual 7-3 profile
+    for the 45 recorded blocks. Verified 14 complete path walks.
+  - Strict 1-1 matched 209 RAM/GX pairs and 2,495 player samples
+    without fallback. Twelve other courses matched all 204 pairs
+    and 945 player samples against SDK-off from field 6000 to 7600.
+    On 6-4, 7-3, 8-24 and 9-1 each, 1,494 more instructions used ARC.
 - **2027-01-01, Codex, E1 emitter transforms and message lookup.**
   - Checked [NW4R emitter updates](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/nw4r/ef/ef_emitter.cpp#L1000)
     and [EGG message lookup](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/egg/util/eggMsgRes.cpp#L190)

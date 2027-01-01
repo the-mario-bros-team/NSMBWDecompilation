@@ -5,6 +5,9 @@ use super::{after_store, branch, byte, pop, push, result, store, word, Cpu, Mem,
 use guest_cpu::{MSR_FP, MSR_FP_FORCE, XER_CA};
 
 mod ai;
+mod arc;
+#[cfg(test)]
+mod archive_tests;
 mod ax;
 mod os_console;
 mod os_init;
@@ -14,7 +17,7 @@ mod tests;
 
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (expected, run): (u64, Native) = match (pc, words.len()) {
-        // AI / ARC (0x8019_f0b0..0x8019_f6fc)
+        // AI, ARC and the EGG archive wrapper
         (0x8019_f0b0, 8) => (0x368d_dcae_6cba_8a85, ai::reg_cb_enter),
         (0x8019_f0d0, 2) => (0x95df_f983_9dc0_cfff, ai::reg_cb_store),
         (0x8019_f0d8, 7) => (0x9ecc_a547_0f01_542b, ai::reg_cb_exit),
@@ -56,7 +59,8 @@ pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
         (0x8019_f644, 2) => (0x3d4b_d526_f5b9_e63a, leave::<32, 0x802d_cdc0>),
         (0x8019_f64c, 4) => (0x14e4_0812_7a44_b65a, finish::<32>),
         (0x8019_f660, 11) => (0x0001_a4fc_16ca_127f, ai::arc_init_check),
-        (0x8019_f6a4, 23) => (0x5131_9551_3afb_4d43, ai::arc_init_fill),
+        (0x8019_f6a4, 23) => (0x5131_9551_3afb_4d43, arc::mount),
+        (0x8019_f700..=0x8019_fe90 | 0x802b_76c0..=0x802b_7740, n) => arc::lookup(pc, n)?,
         // AX reverb callback (0x801a_5c10..0x801a_5e84)
         (0x801a_5c10, 5) => (0x2143_1f13_a9fa_a8eb, enter::<64, 0x802d_cd58>),
         (0x801a_5c24, 3) => (0x30c6_599b_d771_06de, ax::check_active),
