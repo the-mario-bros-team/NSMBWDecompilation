@@ -1,0 +1,304 @@
+//! Compare register results, dirty RAM, code invalidation and FIFO writes.
+use super::super::checks::{check, decline, recorded, NoIo};
+use super::*;
+use guest_cpu::{MSR_FP, MSR_FP_FORCE};
+use guest_mem::Mmio;
+use std::{cell::RefCell, rc::Rc};
+
+type Trace = Rc<RefCell<Vec<(u32, u32)>>>;
+struct Port(Trace);
+impl Mmio for Port {
+    fn read(&mut self, _: u32, _: u32) -> u32 {
+        panic!("unexpected device read")
+    }
+    fn write(&mut self, addr: u32, size: u32, value: u32) {
+        assert_eq!(addr, 0xcc00_8000);
+        self.0.borrow_mut().push((size, value));
+    }
+}
+
+fn bus(m: &mut Mem) -> Trace {
+    let trace = Trace::default();
+    m.mmio = Box::new(Port(trace.clone()));
+    trace
+}
+
+fn memory() -> Mem {
+    let mut m = Mem::new(Box::new(NoIo));
+    m.track_writes();
+    m.mark_code(0x8000_0000, 0x90000).unwrap();
+    m
+}
+
+fn fixture(pc: u32, i: u32, m: &mut Mem) -> Cpu {
+    let seed = i.wrapping_mul(0x9e37_79b9);
+    let mut c = Cpu::new();
+    c.pc = pc;
+    c.lr = seed;
+    c.cr = seed.rotate_right(4);
+    c.ctr = i & 3;
+    c.xer = seed;
+    c.fpscr = !seed;
+    c.calls = 7;
+    c.cycles = 13;
+    c.msr = if i & 1 == 0 { MSR_FP } else { MSR_FP_FORCE };
+    let samples = [
+        0.0,
+        -0.0,
+        1.0,
+        -1.0,
+        0.5,
+        -0.5,
+        1e25,
+        -1e-40,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        33.75,
+        -128.5,
+        f64::from_bits(0x7ff8_0000_0000_1234),
+        f64::from_bits(0xfff0_0000_0000_0011),
+        1.0 + f64::EPSILON,
+        -1e18,
+    ];
+    c.fpr = std::array::from_fn(|j| {
+        [
+            samples[(i as usize + j) % 16],
+            samples[(i as usize * 3 + j + 5) % 16],
+        ]
+    });
+    c.gpr = std::array::from_fn(|j| {
+        let base = 0x10000 + (i & 3);
+        if i & 4 == 0 {
+            base + j as u32 * 128
+        } else {
+            base
+        }
+    });
+    c.gpr[1] = 0x8004_0000 + (i & 3);
+    c.gpr[2] = 0x8006_0000 + (i & 3);
+    c.gpr[13] = 0x8008_0000 + (i & 3);
+    for j in 0..32 {
+        m.write_u32(c.gpr[j], 0x10000 + (seed & 0x3ff)).unwrap();
+    }
+    match pc {
+        0x8028_3700 => {
+            let pitches = [
+                i32::MIN,
+                -257,
+                -256,
+                -255,
+                -1,
+                0,
+                1,
+                255,
+                256,
+                257,
+                i32::MAX,
+            ];
+            c.gpr[3] = pitches[i as usize % pitches.len()] as u32;
+        }
+        0x8027_dab8 => {
+            c.gpr[21] = i & 7;
+            c.gpr[24] = 32;
+        }
+        0x8028_3498 => m.write_u32(c.gpr[3] + 4, 0x8005_0080).unwrap(),
+        0x802c_1570 | 0x802c_16a4 if i & 8 != 0 => c.gpr[29] = 0xcc01_0000,
+        0x802c_2830..=0x802c_2dc8 if i & 8 != 0 => c.gpr[24] = 0xcc01_0000,
+        _ => {}
+    }
+    c
+}
+
+fn reset(m: &mut Mem) {
+    for page in m.dirty_pages().collect::<Vec<_>>() {
+        assert!(m.fill_ram(page, 0, 4096));
+    }
+    m.clear_dirty();
+}
+
+fn differential(pc: u32, len: usize, run: Native, m: &mut Mem, oracle: &mut Mem) {
+    let actual_writes = bus(m);
+    let expected_writes = bus(oracle);
+    m.clear_dirty();
+    oracle.clear_dirty();
+    for i in 0..32 {
+        let mut c = fixture(pc, i, m);
+        let mut expected = fixture(pc, i, oracle);
+        for _ in 0..len {
+            expected
+                .step(oracle)
+                .unwrap_or_else(|err| panic!("reference {pc:x} case {i} {err:?}"));
+        }
+        assert_eq!(run(&mut c, m), Some(expected.pc), "next {pc:x} case {i}");
+        expected.finish_native_leaf(0);
+        expected.pc = pc;
+        expected.cycles -= len as u64;
+        assert_eq!(c.gpr, expected.gpr, "registers {pc:x} case {i}");
+        for j in 0..32 {
+            assert_eq!(
+                c.fpr[j].map(f64::to_bits),
+                expected.fpr[j].map(f64::to_bits),
+                "f{j} {pc:x} case {i}"
+            );
+        }
+        assert_eq!(c.cr, expected.cr, "cr {pc:x} case {i}");
+        assert_eq!(c.xer, expected.xer, "xer {pc:x} case {i}");
+        assert_eq!(
+            actual_writes.take(),
+            expected_writes.take(),
+            "port {pc:x} case {i}"
+        );
+        assert_eq!(
+            (c.ctr, c.lr, c.fpscr, c.calls),
+            (expected.ctr, expected.lr, expected.fpscr, expected.calls),
+            "special {pc:x} case {i}"
+        );
+        assert!(c.spr == expected.spr, "spr {pc:x} case {i}");
+        check(&c, &expected, m, oracle);
+        reset(m);
+        reset(oracle);
+    }
+}
+
+#[test]
+fn recorded_sound_layout_and_egg() {
+    let Some(path) = std::env::var_os("NSMBW_TEST_DIRECT_PROFILE") else {
+        return;
+    };
+    let four = std::fs::read_to_string(path)
+        .unwrap()
+        .lines()
+        .any(|row| row.starts_with("80265fa8\t"));
+    recorded(
+        0x8026_3768..0x802d_0000,
+        if four { 2604 } else { 2560 },
+        memory,
+        select,
+        differential,
+    );
+}
+
+#[test]
+fn mirrored_edits_are_ordered_and_retryable() {
+    let mut m = memory();
+    let ptr = 0x8000_0ffe;
+    m.write_u32(ptr, 0x1122_3344).unwrap();
+    m.clear_dirty();
+    let epoch = m.code_epoch();
+    let mut fields = Edits::<3>::new();
+    fields.stage(&m, ptr + 1, 2, 0xaabbu32).unwrap();
+    fields.stage(&m, 0xc000_1000, 1, 0xccu32).unwrap();
+    assert_eq!(fields.read::<4>(&m, 0xffe), Some([0x11, 0xaa, 0xcc, 0x44]));
+    assert!(fields.stage(&m, 0x817f_ffff, 4, 1u32).is_none());
+    assert_eq!(word(&m, ptr), Some(0x1122_3344));
+    assert_eq!(m.dirty_pages().count(), 0);
+    assert_eq!(m.code_epoch(), epoch);
+    fields.commit(&mut m);
+    assert_eq!(word(&m, ptr), Some(0x11aa_cc44));
+    assert_eq!(m.dirty_pages().count(), 2);
+}
+
+#[test]
+fn failed_dispatch_leaves_receiver_unchanged() {
+    let mut c = Cpu::new();
+    let mut m = memory();
+    c.gpr[31] = 0x8000_1000;
+    m.write_u32(c.gpr[31], 0x817f_fff8).unwrap();
+    decline(callback::<31, 8>, &mut c, &mut m);
+    m.write_u32(c.gpr[31], 0x8000_4000).unwrap();
+    m.write_u32(0x8000_4008, 0x8000_2003).unwrap();
+    assert_eq!(callback::<31, 8>(&mut c, &mut m), Some(0x8000_2000));
+    assert_eq!(c.gpr[3], c.gpr[31]);
+    assert_eq!(c.ctr, 0x8000_2003);
+    assert_eq!(c.calls, 1);
+}
+
+#[test]
+fn late_vertex_fault_keeps_fifo_empty() {
+    let mut c = Cpu::new();
+    c.msr = MSR_FP;
+    c.gpr[1] = 0x8180_0000 - 76;
+    let mut m = memory();
+    let writes = bus(&mut m);
+    decline(texture::emit_fan_origin, &mut c, &mut m);
+    assert!(writes.borrow().is_empty());
+}
+
+#[test]
+fn voice_frame_requires_fp_and_float_quantization() {
+    let mut c = Cpu::new();
+    c.gpr[1] = 0x8000_1000;
+    let mut m = memory();
+    c.msr = 0;
+    decline(channels::set_src, &mut c, &mut m);
+    c.msr = MSR_FP;
+    c.spr[SPR_GQR0] = 4;
+    decline(channels::set_src, &mut c, &mut m);
+}
+
+#[test]
+fn saved_float_restores_full_scalar_and_packed_second_lane() {
+    let mut m = memory();
+    let addr = 0x8000_0ff8;
+    let scalar = 1.0 + f64::EPSILON;
+    let mut fields = Edits::<4>::new();
+    SavedFloat([scalar, -2.5])
+        .stage(&mut fields, &m, addr)
+        .unwrap();
+    // A later scalar write changes only the redundant packed first lane.
+    fields.stage(&m, 0x1000, 4, 0u32).unwrap();
+    let pending = SavedFloat::read(&fields, &m, 0xc000_0ff8).unwrap();
+    assert_eq!(pending.0, [scalar, -2.5]);
+    fields.commit(&mut m);
+    assert_eq!(
+        SavedFloat::read(&Edits::<0>::new(), &m, addr).unwrap().0,
+        pending.0
+    );
+}
+
+#[test]
+fn mix_record_keeps_signed_delta_and_adjacent_bytes() {
+    let mut m = memory();
+    let addr = 0x8000_2001;
+    m.fill_ram(addr - 1, 0x55, 6);
+    let mut fields = Edits::<2>::new();
+    MixLevel {
+        volume: 0xff00,
+        delta: -2,
+    }
+    .stage(&mut fields, &m, addr)
+    .unwrap();
+    fields.commit(&mut m);
+    assert_eq!(
+        m.ram(addr - 1, 6).unwrap(),
+        &[0x55, 0xff, 0, 0xff, 0xfe, 0x55]
+    );
+}
+
+#[test]
+fn pitch_ratio_replaces_incoming_count_and_carry() {
+    let mut c = Cpu::new();
+    let mut m = memory();
+    c.pc = 0x8028_35f0;
+    c.ctr = 0;
+    c.gpr[5] = 1;
+    assert_eq!(mix::calc_pitch_ratio_3(&mut c, &mut m), Some(0x8028_3600));
+    assert_eq!(c.ctr, 0);
+    c.pc = 0x8028_3700;
+    for (pitch, whole, fraction, outgoing) in [
+        (-257, -1, -1, 0),
+        (-256, -1, 0, 0),
+        (-255, 0, -255, XER_CA),
+        (255, 0, 255, 0),
+    ] {
+        for incoming in [0, XER_CA] {
+            c.xer = incoming;
+            c.gpr[3] = pitch as u32;
+            let next = if whole == 0 { 0x8028_3734 } else { c.pc + 32 };
+            assert_eq!(mix::calc_pitch_ratio_16(&mut c, &mut m), Some(next));
+            assert_eq!(c.gpr[3] as i32, fraction);
+            assert_eq!(c.gpr[5] as i32, whole);
+            assert_eq!(c.xer, outgoing);
+        }
+    }
+}

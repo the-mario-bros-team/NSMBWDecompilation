@@ -68,6 +68,7 @@ mod matrix;
 mod messages;
 mod mutex;
 mod nand;
+mod nw4r_egg;
 mod nw4r_g3d;
 mod nw4r_snd_a;
 mod nw4r_snd_b;
@@ -240,6 +241,7 @@ pub fn select(pc: u32, words: &[u32]) -> Option<Native> {
         .or_else(|| nw4r_g3d::select(pc, words))
         .or_else(|| nw4r_snd_a::select(pc, words))
         .or_else(|| nw4r_snd_b::select(pc, words))
+        .or_else(|| nw4r_egg::select(pc, words))
 }
 
 // CR0 contains LT, GT, EQ and a copy of XER's summary overflow bit.

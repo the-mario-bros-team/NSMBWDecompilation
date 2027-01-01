@@ -35,7 +35,6 @@ before you start: someone may have taken the same thing.
 
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
-- Codex, since 2027-01-01: E1 direct SDK handlers in `0x80263768..0x802D0000` and their registration in `crates/hle-os/src/direct_sdk.rs`.
 
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -77,9 +76,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
-- **Direct SDK blocks (2026-12-31)** — `NSMBW_DIRECT_SDK=1` requires
+- **Direct SDK blocks (2027-01-01)** — `NSMBW_DIRECT_SDK=1` requires
   local E1 direct tables. The standard and four-player 1-1 routes used
-  9,071 and 9,199 native blocks respectively for parts
+  11,631 and 11,803 native blocks respectively for parts
   of audio, member calls, copies, signed division, streaming LZ headers
   and tokens, matrix and vector math, ESP request descriptors,
   heap lookup, registration, splitting and recycling, expandable and
@@ -128,9 +127,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   thread scheduling, play-record/CRC32, EXI, SI, DBPrintf, EGG
   screen/StateGX/archive/audio/effect helpers, MSL/C++ runtime, I/O,
   formatting and trig, and NW4R utility/font/stream/G3D/sound manager/AX
-  voice and mix helpers.
-  Native helpers handled 1,655,784,539 standard and 2,388,128,584
-  four-player instructions. The remaining 197,351,385 and 274,993,394 ran in
+  voice and mix helpers, sequence and stream players, layout, EGG heap,
+  controller, display and drawing helpers.
+  Native helpers handled 1,753,258,258 standard and 2,522,250,034
+  four-player instructions. The remaining 99,877,666 and 140,871,944 ran in
   generated blocks.
   The installed release at `da53e7ff` still has the first 15 blocks.
   With 16,630 local variants, both its standard and four-player 1-1
@@ -585,6 +585,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 NW4R sound, layout and EGG.**
+  - Added 2,619 checked multi-instruction blocks in
+    `0x80263768..0x802D0000` (2,560 standard, 2,604 four-player).
+    Both profiles now select a native handler for every recorded
+    multi-instruction block in `0x80190000..0x802F0000`.
+    Single steps are outside the selector. This only measures these
+    two input recordings.
+  - Rust owns callback dispatch, mix levels, saved scalar and paired
+    floats, vertices and pending record edits for the duration of a
+    block. Mirrored reads see earlier stores by physical byte offset.
+    FIFO writes wait for the final input read. Signed pitch conversion
+    uses the shifted fraction and the newly loaded loop count.
+  - Both profiles passed 781 SDK tests each, including eight new tests.
+    The new handlers matched 81,920 and 83,328 single-step comparisons
+    and rejected 438,592 and 445,184 single-bit mutations respectively.
+    A separate randomized check matched 138,989 executions and verified
+    28,627 clean retries. Passed 25 CPU, 19 memory, 1,179 OS, 149 hardware
+    and 184 GX tests, SDK formatting and documentation lint (473 files).
+  - With 16,630 local variants, muted strict release replays matched
+    98 standard and 111 four-player RAM and GX checkpoint pairs, player
+    samples, instruction totals, nested calls and per-field draws and
+    vertices. No skips or interpreted instructions. No installation.
+  - The selector still needs the local E1 tables and live guest RAM.
+    Other routes and persistent ownership of shared records remain open.
+    Keep performance work out of scope.
 - **2026-12-31, Antigravity, E1 NW4R Wave 4 (ut/font/stream, G3D, sound/AX voice & mix).**
   - Added 655 checked blocks (`654` standard / `655` four-player, including
     `[4P_ONLY]` `0x802627C0`) in 0x802275A0..0x80263768 across four new

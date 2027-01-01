@@ -1705,7 +1705,7 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   length match. A write to a code page or a new hook forces a fresh check.
   With `NSMBW_DIRECT_PROFILE` set as well, this records the remaining gaps.
 - `NSMBW_DIRECT_SDK=1` enables compiled dispatch and requires local E1
-  tables. The standard and four-player 1-1 profiles match 9,071 and 9,199
+  tables. The standard and four-player 1-1 profiles match 11,631 and 11,803
   blocks across audio, member dispatch, copies and integer division,
   streaming LZ headers and tokens, matrix and vector math, ESP requests,
   heap registration, lookup, splitting and recycling,
@@ -1745,7 +1745,8 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   scheduling, play-record/CRC32, EXI, SI, DBPrintf, EGG
   screen/StateGX/archive/audio/effect helpers, MSL/C++ runtime, I/O,
   formatting and trig, and NW4R utility/font/stream/G3D/sound manager/AX
-  voice and mix helpers, system clocks,
+  voice and mix helpers, sequence and stream players, layout, EGG heap,
+  controller, display and drawing helpers, system clocks,
   DVD files, queues, drive state and low-level commands, GX initialization,
   vertex descriptors, formats, command buffers, texture coordinates,
   pixel engine, dirty state, display copy, lighting, texture dimensions,
@@ -2020,6 +2021,13 @@ NSMBW_DIRECT_SDK=1 NSMBW_NO_INTERPRETER=1 target/release/nsmbw-port \
   before the next read. Nineteen alarm variants still use generated code.
   A failed RAM check leaves the block for its compiled implementation.
   The CPU still polls at the same boundaries.
+  The NW4R and EGG handlers in `0x80263768..0x802D0000` cover the union
+  of both profiles, including 15 blocks unique to standard and 59 unique
+  to four-player. Keep dispatch records, mix levels, saved floats and
+  vertices local to each block. Resolve pending field writes by physical
+  RAM offset so a read through a mirror sees earlier edits. Delay FIFO
+  writes until all input fields are readable. Only multi-instruction
+  blocks are eligible for this selector.
   The `native_sdk`, `compiled` and `interpreted` counters are
   disjoint and measure instructions, including those in nested calls.
   Set `NSMBW_TEST_DIRECT_PROFILE` to the full recording when running
