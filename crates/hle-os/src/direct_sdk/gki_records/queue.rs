@@ -1,11 +1,14 @@
 //! GKI queue links point to block headers, while queue endpoints point to data.
 use super::*;
+mod native;
+
 pub(super) fn init(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let q = c.gpr[3];
     m.ram(q, 10)?;
-    m.write_u32(q + 4, 0).unwrap();
-    m.write_u32(q, 0).unwrap();
-    m.write_u16(q + 8, 0).unwrap();
+    let empty = native::init(m, q);
+    m.write_u32(q + 4, empty.last).unwrap();
+    m.write_u32(q, empty.first).unwrap();
+    m.write_u16(q + 8, empty.count).unwrap();
     c.gpr[0] = 0;
     Some(c.lr & !3)
 }
@@ -86,22 +89,32 @@ impl QueueUpdate {
             count: half(m, base + 8)?.into(),
         })
     }
-    fn finish(&self, m: &mut Mem, count: u32, state: u8) {
+    fn finish(&self, c: &mut Cpu, m: &mut Mem, count: u32, header: native::Header) {
         m.write_u16(self.base + 8, count as u16).unwrap();
-        m.write_u32(self.block, 0).unwrap();
-        m.write_u8(self.block + 6, state).unwrap();
+        m.write_u32(self.block, header.next).unwrap();
+        m.write_u8(self.block + 6, header.status).unwrap();
+        c.gpr[4] = count;
+        c.gpr[3] = header.next;
+        c.gpr[0] = header.status.into();
     }
 }
 pub(super) fn publish<const FIRST: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let q = QueueUpdate::read(m, c.gpr[29], c.gpr[31])?;
+    let data = c.gpr[30];
+    let (first, last, count, header) = match native::enqueue::<FIRST>(m, &q, data) {
+        Some((state, header)) => (state.first, state.last, state.count.into(), header),
+        None => (
+            data,
+            data,
+            q.count + 1,
+            native::Header { next: 0, status: 2 },
+        ),
+    };
     if FIRST {
-        m.write_u32(q.base, c.gpr[30]).unwrap();
+        m.write_u32(q.base, first).unwrap();
     }
-    m.write_u32(q.base + 4, c.gpr[30]).unwrap();
-    q.finish(m, q.count + 1, 2);
-    c.gpr[4] = q.count + 1;
-    c.gpr[3] = 0;
-    c.gpr[0] = 2;
+    m.write_u32(q.base + 4, last).unwrap();
+    q.finish(c, m, count, header);
     call(c, ENABLE, c.pc + if FIRST { 40 } else { 36 })
 }
 pub(super) fn dequeue(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
@@ -137,15 +150,20 @@ pub(super) fn advance(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 pub(super) fn take<const LAST: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let q = QueueUpdate::read(m, c.gpr[30], c.gpr[31].wrapping_sub(8))?;
+    let (first, last, count, header) = match native::dequeue::<LAST>(m, &q) {
+        Some((state, header)) => (state.first, state.last, state.count.into(), header),
+        None => (
+            0,
+            0,
+            q.count.wrapping_sub(1),
+            native::Header { next: 0, status: 1 },
+        ),
+    };
     if LAST {
-        m.write_u32(q.base, 0).unwrap();
-        m.write_u32(q.base + 4, 0).unwrap();
+        m.write_u32(q.base, first).unwrap();
+        m.write_u32(q.base + 4, last).unwrap();
     }
-    let n = q.count.wrapping_sub(1);
-    q.finish(m, n, 1);
-    c.gpr[4] = n;
-    c.gpr[3] = 0;
-    c.gpr[0] = 1;
+    q.finish(c, m, count, header);
     call(c, ENABLE, c.pc + if LAST { 44 } else { 32 })
 }
 pub(super) fn done(c: &mut Cpu, m: &mut Mem) -> Option<u32> {

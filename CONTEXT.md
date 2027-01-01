@@ -140,6 +140,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   external changes visible, including after a checkpoint load.
   The four DVD priority lists keep command order in native FIFOs.
   The sentinel and node links remain visible to guest code.
+  The native GKI interrupt stack has 16 masks. GKI packet queues
+  keep host descriptors and linked headers for the session. Both
+  use adapted Broadcom C from ogws under Apache-2.0. E1 still
+  needs the RAM mirrors for other callers and checkpoint loads.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -629,6 +633,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 GKI interrupt masks and packet queues.**
+  - Built the [interrupt stack](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/rvl/gki_ppc.c#L299)
+    and [queue operations](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/gki/common/gki_buffer.c#L761)
+    with the existing C build. The pinned BTE NOTICE accompanies
+    the sources. Host records use 32-bit handles for guest addresses.
+  - The 16 slots exclude the padding after the mask array. Invalid
+    depths keep the byte wrap and ordered E1 stores. A restored queue
+    with unknown links uses the existing RAM path until empty.
+  - All 19 focused tests passed, including every depth and a full
+    three-packet sequence checked against single steps. Both strict
+    replays ran without interpretation. The 14 runs matched 413 RAM/GX
+    pairs, 3,440 player samples and all save trees. The three caught
+    panics on 7-3 also occurred on its SDK-off reference run.
 - **2027-01-01, Codex, E1 sound channel and track cleanup.**
   - Used the existing lock, dispatch, list, saved-float and mixing
     routines. A mid-call entry keeps the already computed mix offset.

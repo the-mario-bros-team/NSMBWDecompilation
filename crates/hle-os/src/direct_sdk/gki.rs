@@ -2,6 +2,7 @@
 //! and integer_sync::{PUSH, POP}. Both interrupt routines run separately.
 
 use super::Native;
+use guest_cpu::direct::with_native_state;
 use guest_cpu::Cpu;
 use guest_mem::Mem;
 
@@ -10,6 +11,19 @@ const DISABLE: u32 = 0x801f_8760;
 const SAVE_MASK: u32 = 0x801f_8770;
 const DEPTH: u32 = 0x803a_52c8;
 const MASKS: u32 = DEPTH + 4;
+
+// REVOLUTION tGKI_OS. The sixteen bytes after int_state are padding.
+#[repr(C)]
+#[derive(Default)]
+struct Interrupts {
+    index: u8,
+    masks: [u32; 16],
+}
+
+unsafe extern "C" {
+    fn ogws_gki_disable(os: &mut Interrupts, mask: u32);
+    fn ogws_gki_enable(os: &mut Interrupts) -> u32;
+}
 
 pub(super) fn select(pc: u32, words: &[u32]) -> Option<Native> {
     let (expected, run): (u64, Native) = match (pc, words.len()) {
@@ -40,19 +54,37 @@ fn depth(mem: &Mem) -> Option<u8> {
     Some(mem.ram(DEPTH, 4 + 256 * 4)?[0])
 }
 
+// GKI_init and GKI_disable share this stack. A checkpoint can replace
+// any slot. Synchronize the index on entry and each mask when popped.
+pub(super) fn save_mask(mem: &mut Mem, mask: u32) -> Option<(u32, u32)> {
+    let old = depth(mem)?;
+    let offset = 4 * u32::from(old);
+    let (saved, index) = with_native_state(|os: &mut Interrupts| {
+        if usize::from(old) >= os.masks.len() {
+            return None;
+        }
+        os.index = old;
+        // SAFETY: exclusive tGKI_OS with a checked insert position.
+        unsafe { ogws_gki_disable(os, mask) };
+        Some((os.masks[usize::from(old)], os.index))
+    })
+    .flatten()
+    .unwrap_or((mask, old.wrapping_add(1)));
+    mem.write_u32(MASKS + offset, saved).unwrap();
+    mem.write_u8(DEPTH, index).unwrap();
+    Some((u32::from(old), DEPTH + offset))
+}
+
 fn push(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let offset = 4 * u32::from(depth(mem)?);
     let saved_lr = cpu.gpr[1].wrapping_add(0x14);
     mem.ram(saved_lr, 4)?;
-    mem.write_u32(MASKS + offset, cpu.gpr[3]).unwrap();
-    let old = mem.read_u8(DEPTH).unwrap();
-    mem.write_u8(DEPTH, old.wrapping_add(1)).unwrap();
+    let (old, base) = save_mask(mem, cpu.gpr[3])?;
     // The saved link can alias either store, including through a mirror.
     let lr = mem.read_u32(saved_lr).unwrap();
     cpu.gpr[0] = lr;
     cpu.gpr[1] = cpu.gpr[1].wrapping_add(0x10);
-    cpu.gpr[3] = u32::from(old);
-    cpu.gpr[4] = DEPTH + offset;
+    cpu.gpr[3] = old;
+    cpu.gpr[4] = base;
     cpu.gpr[5] = DEPTH & 0xffff_0000;
     cpu.lr = lr;
     Some(lr & !3)
@@ -62,8 +94,21 @@ fn pop(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let old = depth(mem)?;
     let index = old.wrapping_sub(1);
     let offset = 4 * u32::from(index);
-    mem.write_u8(DEPTH, index).unwrap();
-    let mask = mem.read_u32(MASKS + offset).unwrap();
+    let observed = mem.read_u32(MASKS + offset).unwrap();
+    let (mask, depth) = with_native_state(|os: &mut Interrupts| {
+        let top = os.masks.get_mut(usize::from(index))?;
+        if *top != observed {
+            *top = observed;
+        }
+        os.index = old;
+        // SAFETY: index = old - 1 is in bounds, including the zero-depth
+        // check above (wrapped index 255 cannot select a native slot).
+        let mask = unsafe { ogws_gki_enable(os) };
+        Some((mask, os.index))
+    })
+    .flatten()
+    .unwrap_or((observed, index));
+    mem.write_u8(DEPTH, depth).unwrap();
     cpu.gpr[0] = offset;
     cpu.gpr[3] = mask;
     cpu.gpr[4] = u32::from(old);
@@ -127,6 +172,45 @@ mod tests {
         assert_eq!(cpu.calls, expected.calls);
         assert_eq!(cpu.exceptions, expected.exceptions);
         assert_eq!(cpu.tb_reads, expected.tb_reads);
+    }
+
+    #[test]
+    fn session_stack_survives_nested_masks_and_guest_replacements() {
+        let mut mem = memory();
+        let mut cpu = registers(ENABLE, SP, 5);
+        let state = || with_native_state(|os: &mut Interrupts| (os.index, os.masks));
+        let session =
+            guest_cpu::direct::Session::start_with_native(&[], false, true, select).unwrap();
+        for i in 0..16 {
+            assert_eq!(save_mask(&mut mem, !i), Some((i, DEPTH + 4 * i)));
+        }
+        assert_eq!(state(), Some((16, std::array::from_fn(|i| !(i as u32)))));
+        mem.write_u32((MASKS + 60) | 0x4000_0000, 17).unwrap();
+        assert_eq!(pop(&mut cpu, &mut mem), Some(0x801b_1180));
+        assert_eq!(cpu.gpr[3], 17);
+        assert_eq!(state().unwrap().0, 15);
+        mem.write_u8(DEPTH, 2).unwrap();
+        for i in [1u32, 0] {
+            assert_eq!(pop(&mut cpu, &mut mem), Some(0x801b_1180));
+            assert_eq!(cpu.gpr[3], !i);
+        }
+        assert_eq!(state().unwrap().0, 0);
+        drop(session);
+        assert!(state().is_none());
+        let _session =
+            guest_cpu::direct::Session::start_with_native(&[], false, true, select).unwrap();
+        assert_eq!(state(), Some((0, [0; 16])));
+    }
+
+    #[test]
+    fn checked_stack_matches_steps_at_every_depth_in_a_session() {
+        // Permit single steps on the reference CPU. The candidate is
+        // invoked directly and must still return the same PC and stores.
+        let _session =
+            guest_cpu::direct::Session::start_with_native(&[], false, false, select).unwrap();
+        recorded_e1_blocks_match_steps_and_reject_patches();
+        invalid_frames_and_devices_decline_before_stores();
+        mirrored_saved_link_sees_both_tracked_stores();
     }
 
     #[test]

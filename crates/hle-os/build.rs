@@ -1,5 +1,10 @@
 fn main() {
-    let sources = ["upstream/ogws/nand_fs.c", "upstream/ogws/wpad.c"];
+    let sources = [
+        "upstream/ogws/nand_fs.c",
+        "upstream/ogws/wpad.c",
+        "upstream/bte/gki_ppc.c",
+        "upstream/bte/gki_buffer.c",
+    ];
     for source in sources {
         println!("cargo:rerun-if-changed={source}");
     }

@@ -172,11 +172,17 @@ fn control(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 fn masks(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let state = c.gpr[30].wrapping_add(0x52c8);
-    let base = c.gpr[31].wrapping_add(byte(m, state)? * 4);
     m.ram(c.gpr[1], 24)?;
-    store(m, base.wrapping_add(4), c.gpr[3])?;
-    let depth = byte(m, state).unwrap();
-    m.write_u8(state, (depth + 1) as u8).unwrap();
+    let (depth, base) = if state == GKI && c.gpr[31] == GKI {
+        super::gki::save_mask(m, c.gpr[3])?
+    } else {
+        // A resumed block can alias the mask store with the depth byte.
+        let base = c.gpr[31].wrapping_add(byte(m, state)? * 4);
+        store(m, base.wrapping_add(4), c.gpr[3])?;
+        let depth = byte(m, state).unwrap();
+        m.write_u8(state, (depth + 1) as u8).unwrap();
+        (depth, base)
+    };
     c.gpr[4] = base;
     c.gpr[3] = depth;
     pop::<16, 30>(c, m)
