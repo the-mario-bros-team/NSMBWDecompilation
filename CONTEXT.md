@@ -399,15 +399,39 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   - 344 of them are "chain walk" twins, byte-identical code in two shapes (56 instructions, for example `0x80023A60`; 55,
     for example `0x8001D770`): five probes of `*(node+0x30)` through vtable slot `+0xC`; after each of the first four zero
     probes the node is loaded again from `+0x30`; after the fifth the fifth child goes to the tail call. 141 corrected: 34
-    passed the sixth link ("one link too far", changes behaviour), the others kept the child in a local where the listing
-    loads it again.
-  - Other corrections that change behaviour: `0x80A9F360` and `0x80A9F210` (r5 left in the register is the callee's third
+    passed the sixth link ("one link too far"), the others kept the child in a local where the listing loads it again.
+    The sixth link can not show in play: a trace of all 720 state ids the start-up code builds (172 classes) finds no
+    chain longer than four links (castle Lemmy, tower Lemmy, the tower-boss base, the boss base), so the recursive
+    helpers are never called. That trace was made by a helper and not re-checked; what fits it: in the 1-1 gate none of
+    the 33 recursive helpers of the DOL is called, 7 of the 33 walkers are. Do not count these 34 as behaviour bugs.
+  - Corrections that change behaviour (7): `0x80A9F360` and `0x80A9F210` (r5 left in the register is the callee's third
     argument), `0x80A188A0` (the same through slot `+0x130`), `0x8078CE70` (unsigned `a <= b` idiom), `0x80231AC0` and
     `0x802319B0` (signed length clamp, so the formatter's -1 is passed on), `0x8067E160` (only when all four bytes
     `+0x3ED..+0x3F0` are `0xFF`: the channel is the r7 that `0x80161460` leaves).
   - The rest are loads before or after a call in the listing's order, a count loaded in every loop round, `fctiwz` of NaN
     (`rel_fill::fctiwz`), NaN-exact compares, and `addic.` guards on a member address.
   - `cargo build --profile quick -p frontend -p diff-test` passes (13 min 41 s at one job).
+  - Course sweep (`scripts/rust-sweep.ps1 -Scenes`, rev 1, budget 8, the exe of this tip, a set of 124 of the corrected
+    addresses, 39 scenes: towers and castles through `--course W-L:area:entrance`, Select Players with four remotes,
+    world maps): 67 of the 124 were called, 49 validated at least once, 0 failed, 18 only inconclusive; no
+    `native lockstep mismatch` line in any log. One game takes 0.18 GB at most; the 39 scenes ran in about 25 minutes.
+    - Validated: `0x80023980`, `0x800268D0`, `0x80027010`, `0x8002A860`, `0x8002C890`, `0x8002EC70`, `0x80030F00`,
+      `0x80032F00`, `0x800353F0`, `0x8003C710`, `0x8003D8F0`, `0x80041920`, `0x800434F0`, `0x80044F10`, `0x8005B150`,
+      `0x8009A9C0`, `0x8009E750`, `0x800A0EA0`, `0x800A2590`, `0x800A7170`, `0x800B04D0`, `0x8014A410`, `0x806BE160`,
+      `0x80744820`, `0x807C0EB0`, `0x807C1130`, `0x80A4A440`, `0x80A4C8B0`, `0x80A4D5F0`, `0x80A50490`, `0x80A51A90`,
+      `0x80A54CD0`, `0x80A555B0`, `0x80A65410`, `0x80A72F70`, `0x80A81AA0`, `0x80A83AF0`, `0x80A8A680`, `0x80A8E8E0`,
+      `0x80AA1CC0`, `0x80AA5FB0`, `0x80AB7640`, `0x80AEA620`, `0x80AFECE0`, `0x80B092C0`, `0x80C2A460`, `0x80C35640`,
+      `0x80C43670`, `0x80C47210`.
+    - Called, every call inconclusive (number of calls): `0x8008F640` (5), `0x800B9230` (1), `0x802770D0` (5),
+      `0x8068EB80` (5), `0x8069DB90` (1), `0x806B7B70` (3), `0x806C2530` (8), `0x8075D300` (9), `0x807B23B0` (41),
+      `0x80A9F210` (6), `0x80AE4790` (8), `0x80AE4E20` (8), `0x80C04EF0` (8), `0x80C15E50` (6), `0x80C215C0` (1),
+      `0x80C32350` (1), `0x80C38FD0` (6), `0x80C3DAB0` (8). Why they never reach a verdict was not looked into.
+    - Of the seven that change behaviour: `0x80A9F210` is called by a Dry Bones the player touches (3-tower, 2-tower),
+      inconclusive all six times. `0x80A188A0` (a fireball on one of Morton's piles) and `0x8078CE70` (the Bros on the
+      World 3 map taking a turn) were aimed at and not reached. `0x80A9F360` needs Yoshi touching a Dry Bones: no scene
+      found. `0x8067E160`: its object is in no course file. `0x80231AC0`/`0x802319B0`: no caller found.
+    - Module functions are logged under their load address; to compare with link addresses subtract per module
+      (load minus link): d_profile `0x2684C0`, d_bases `0x16D680`, d_enemies `-0x5D340`, d_en_boss `-0xE36C0`.
   - `diff-test`, USA rev 1, all 39,291 addresses: 39,064 pass, 174 untested, 49 FAIL, 2 alias, 1 suspect, 1 crash. Not one
     status differs from the run at `ee4b6fec`. That is "nothing got worse", not proof of the corrections: these bodies
     passed before too, because `diff-test` does not reach the branches in question.
