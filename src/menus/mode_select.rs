@@ -208,7 +208,9 @@ pub unsafe fn destroy_member_then_free_when_flagged_80622f30(this: usize, free: 
 /// second instantiation.
 pub unsafe fn destroy_member_then_free_when_flagged_80622f90(this: usize, free: i32) -> usize {
     if this != 0 {
-        abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        if this + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        }
         if free > 0 {
             abi_call1!(0x802B_9280, this);
         }

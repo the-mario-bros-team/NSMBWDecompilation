@@ -2149,7 +2149,9 @@ pub unsafe fn point_result_date_file_execute_state_star_coin_add(this: usize) {
         row.set_unk_7c0(row.unk_7c0() + 10);
         let pane = row.unk_7e0();
         abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, pane + 0x1D, 0);
-        let channel = platform::read_u32(crate::platform::rel(0x807C_7EC0) + pane as usize * 12 + count as usize * 4);
+        // observed 0x806384C8: `+0x8C4` is loaded again after the first call.
+        let column = point_result_date_file.unk_8c4();
+        let channel = platform::read_u32(crate::platform::rel(0x807C_7EC0) + pane as usize * 12 + column as usize * 4);
         abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, channel, 0);
         crate::platform::in_frame(crate::platform::rel(0x8063_7050u32), || write_point_result_score_panels_80637050(this));
         vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6C60));

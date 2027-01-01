@@ -1145,7 +1145,8 @@ pub unsafe fn number_of_people_change_execute_state_story_mode_course_select_exi
         number_of_people_change.set_unk_6c8(0);
         let mut record = screen;
         let mut slot = 1;
-        while slot < count {
+        // observed 0x80634150: the count is loaded again in every round, after the calls.
+        while slot < number_of_people_change.unk_6c4() as i32 {
             platform::write_u8(ptr_at(record + 0x78) + 0x29B, 1);
             record += 4;
             slot += 1;

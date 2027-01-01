@@ -1421,7 +1421,9 @@ pub unsafe fn delete_object_80641f30(this: usize, free: i32) -> usize {
 /// high - identical body to [`delete_object_80641f30`], only the allocation size differs.
 pub unsafe fn destroy_state_mgr_80641f90(this: usize, free: i32) -> usize {
     if this != 0 {
-        abi_call2!(0x8015_F9F0, this + FBase::OFFSET_MANAGER + 8, 0);
+        if this + FBase::OFFSET_MANAGER + 8 != 0 {
+            abi_call2!(0x8015_F9F0, this + FBase::OFFSET_MANAGER + 8, 0);
+        }
         if free > 0 {
             abi_call1!(0x802B_9280, this);
         }
