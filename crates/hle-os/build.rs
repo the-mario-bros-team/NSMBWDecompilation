@@ -4,6 +4,7 @@ fn main() {
         "upstream/ogws/wpad.c",
         "upstream/bte/gki_ppc.c",
         "upstream/bte/gki_buffer.c",
+        "upstream/bte/gki_time.c",
     ];
     for source in sources {
         println!("cargo:rerun-if-changed={source}");

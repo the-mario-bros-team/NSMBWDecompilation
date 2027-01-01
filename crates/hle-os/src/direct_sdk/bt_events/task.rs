@@ -1,5 +1,6 @@
 //! Task startup, mailbox dispatch and timer delivery.
 use super::*;
+use crate::direct_sdk::gki_records::timers;
 
 const ALARM: u32 = 0x1620;
 const TASK: u32 = HIGH + 0x1650;
@@ -169,17 +170,17 @@ pub(super) fn remove(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     call(c, REMOVE, c.pc + 16)
 }
 pub(super) fn event(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let id = half(m, c.gpr[28].wrapping_add(20))?;
+    let id = timers::event(m, c.gpr[28])?;
     c.gpr[0] = id.into();
     branch(c, id.cmp(&10), id == 10, 0x801f_a204, 12)
 }
 pub(super) fn head(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let ptr = word(m, c.gpr[29].wrapping_add(64))? as i32;
+    let ptr = timers::first_link(m, c.gpr[29].wrapping_add(64))? as i32;
     c.gpr[28] = ptr as u32;
     branch(c, ptr.cmp(&0), ptr == 0, 0x801f_a2b4, 12)
 }
 pub(super) fn expired(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let time = word(m, c.gpr[28].wrapping_add(12))? as i32;
+    let time = timers::ticks(m, c.gpr[28])? as i32;
     c.gpr[0] = time as u32;
     branch(c, time.cmp(&0), time == 0, 0x801f_a158, 12)
 }
@@ -208,22 +209,9 @@ pub(super) fn restart(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[3] = TASK + 64;
     call(c, REMOVE, c.pc + 60)
 }
-struct Timer {
-    event: u16,
-    delay: u32,
-}
 pub(super) fn add(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let node = c.gpr[28];
-    let timer = Timer {
-        event: c.gpr[29] as u16,
-        delay: c.gpr[30],
-    };
-    let event = node.wrapping_add(20);
-    let delay = node.wrapping_add(12);
-    m.ram(event, 2)?;
-    m.ram(delay, 4)?;
-    m.write_u16(event, timer.event).unwrap();
-    m.write_u32(delay, timer.delay).unwrap();
+    timers::schedule(m, node, c.gpr[29] as u16, c.gpr[30])?;
     c.gpr[4] = node;
     c.gpr[3] = c.gpr[31].wrapping_add(64);
     call(c, 0x801f_82d0, c.pc + 20)

@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: native GKI timer lists and deadlines in `crates/hle-os/src/direct_sdk/{gki_records.rs,gki_records/timers*,bt_events/task.rs,bt_events/system.rs}` and `crates/hle-os/{build.rs,upstream/bte/gki_time.c}` on `local/v38-verification`.
 - Codex (WitherBlitz), since 2027-01-01: native HCI packets in `crates/hle-os/src/direct_sdk/{bt_commands.rs,bt_commands/link.rs,bt_commands/settings.rs,bt_commands/packet*,bt_hci/queue.rs,bt_hci/reply.rs,bt_hci/event.rs}` and `crates/hle-os/{build.rs,upstream/bte/hci.c}` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
@@ -149,8 +148,10 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   header handles. The tail is left untouched when the last item leaves.
   The same nine GKI pool records serve size-based allocation, indexed
   allocation and release. Event delivery uses eight native task masks
-  and the shared interrupt stack. Timer lists and the packet payloads
-  still use guest memory.
+  and the shared interrupt stack. The direct GKI timer paths also
+  keep eight tasks, relative timer lists and entries in host records.
+  A restored checkpoint or the separate timer update hook can still
+  change the RAM mirror. Packet payloads still use guest memory.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -640,6 +641,20 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 GKI timers.**
+  - Adapted the [Broadcom timer routines](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/gki/common/gki_time.c#L838)
+    for the recorded direct blocks. Bluetooth tasks and system events
+    share the same host lists. Entries keep relative ticks, event code,
+    links and the active byte. Split insertions and removals preserve
+    intermediate stores. Aliased or short descriptors retain the ordered
+    field accesses. Other callers still need the mirror.
+  - All 56 focused tests and 844 SDK checks on each profile passed.
+    Compared timer lifecycles to CPU stepping at every block. Checked
+    all 256 task IDs and 65,536 sequences under ASan and UBSan.
+    The 14 replays matched all 413 RAM/GX pairs, 3,440 player samples
+    and save trees. Strict standard and four-player 1-1 used no
+    interpreter. The map runs still used 6,940 single steps at 62 SDK
+    addresses. The known 7-3 fault also appears with the SDK off.
 - **2027-01-01, Codex, E1 GKI buffer pools and event delivery.**
   - Reused the [Broadcom pool operations](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/gki/common/gki_buffer.c#L390)
     and [event update](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/rvl/gki_ppc.c#L255).

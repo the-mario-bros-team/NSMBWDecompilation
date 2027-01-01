@@ -194,7 +194,7 @@ pub(super) fn advance(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     call(c, 0x801f_8240, c.pc + 32)
 }
 pub(super) fn head(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let ptr = word(m, c.gpr[30])?;
+    let ptr = crate::direct_sdk::gki_records::timers::first_link(m, c.gpr[30])?;
     c.gpr[31] = ptr;
     branch(c, (ptr as i32).cmp(&0), ptr == 0, 0x801f_a9e8, 12)
 }

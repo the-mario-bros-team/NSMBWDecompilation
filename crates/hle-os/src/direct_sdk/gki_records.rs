@@ -8,7 +8,7 @@ mod queue;
 mod tables;
 #[cfg(test)]
 mod tests;
-mod timers;
+pub(super) mod timers;
 const GKI: u32 = 0x803a_52c8;
 const HIGH: u32 = 0x30000;
 const ARENA: u32 = GKI + 84;
