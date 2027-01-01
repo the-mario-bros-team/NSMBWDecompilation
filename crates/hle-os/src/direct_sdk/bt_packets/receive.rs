@@ -109,8 +109,8 @@ pub(super) fn lookup(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn role(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(CONTEXT + 8, 1)?;
-    put(m, c.gpr[3].wrapping_add(48), c.gpr[30])?;
-    let active = byte(m, CONTEXT + 8).unwrap();
+    native::set_role(m, c.gpr[3], c.gpr[30])?;
+    let active = native::link_active(m, CONTEXT + 8).unwrap();
     c.gpr[3] = CONTEXT;
     c.gpr[30] = 0;
     c.gpr[31] = CONTEXT + 8;
@@ -119,7 +119,7 @@ pub(super) fn role(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn connecting(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let state = word(m, c.gpr[31].wrapping_add(4))?;
+    let state = native::link_state(m, c.gpr[31])?;
     c.gpr[0] = state;
     branch(c, (state as i32).cmp(&2), state != 2, 0x8021_56f4, 12)
 }
@@ -154,7 +154,7 @@ pub(super) fn first_links(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(head, 3 * CHANNEL_SIZE as usize + 12)?;
     for i in 0..4 {
         let p = head + i * CHANNEL_SIZE;
-        m.write_u32(p + 8, p + CHANNEL_SIZE).unwrap();
+        native::chain(m, p, p + CHANNEL_SIZE);
     }
     c.gpr[0] = 8;
     c.gpr[3..12].copy_from_slice(&[
@@ -187,8 +187,7 @@ pub(super) fn last_links(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
         first.wrapping_add(c.gpr[7].wrapping_mul(CHANNEL_SIZE)),
     ];
     for (i, next) in tail.into_iter().enumerate() {
-        m.write_u32(base + 0x370 + i as u32 * CHANNEL_SIZE, next)
-            .unwrap();
+        native::chain(m, base + 0x368 + i as u32 * CHANNEL_SIZE, next);
     }
     m.write_u32(base + 0x7b0, c.gpr[5]).unwrap();
     m.write_u32(base + 0x7b4, base + 0x5d4).unwrap();

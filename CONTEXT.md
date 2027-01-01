@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: native L2CAP service, link and channel records in `crates/hle-os/src/direct_sdk/{bt_l2cap,bt_service,bt_packets,bt_commands/packet,acl}`, `crates/hle-os/upstream/bte/l2cap.c` and `crates/hle-os/build.rs` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -183,6 +182,11 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   survive dispatch. HID reuses the HCI packet pool for BT_HDR and
   discards stale command bytes when the header changes. Callbacks,
   packet bodies, timers and L2CAP calls still use the E1 interface.
+  L2CAP now shares eight service records, ten channels, four links and
+  the controller credit window across registration, setup and packet
+  dispatch. E1 still sees the RAM fields and supplies callback handles,
+  timers, packet storage and channel allocation. Reads pick up changes
+  from callbacks and restored snapshots.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -672,6 +676,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 Bluetooth L2CAP registration and link credits.**
+  - Adapted Broadcom's Apache-2.0 [l2c_utils.c](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/l2cap/l2c_utils.c)
+    and its API, command, link and channel code. E1 copies ten callback
+    handles in pairs and starts signaling IDs at zero. Keep the link
+    and controller credit updates separate. Completion can return a link
+    credit before the controller window changes.
+  - Compared 286 operations with E1 in one session per profile, including
+    every service, channel and link. Checked 81 overlapping callback
+    tables, snapshot changes and 65,536 ASan and UBSan sequences.
+    Linux passed 259 focused checks, 869 SDK tests per profile, 1,756
+    library tests, 37 CPU integration tests, 186 frontend tests and 32
+    replay-tool tests. All 14 runs matched 413 RAM/GX pairs, 3,440 player
+    samples and the save files. Both strict 1-1 runs used zero interpreter
+    instructions. The map runs still used 6,940 SDK single steps.
+    Both 7-3 logs show a fault in 0x801c0500 at different write addresses.
+    The installed launcher is unchanged.
 - **2027-01-01, Codex, E1 Bluetooth HID connections and reports.**
   - Adapted Broadcom's Apache-2.0 [hidh_conn.c](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/BTE/stack/hid/hidh_conn.c)
     and HID definitions from ogws. The saved control channel is read

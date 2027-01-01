@@ -1,4 +1,5 @@
 //! Checked E1 link utilities, serial registration and service discovery.
+use super::bt_l2cap::native;
 use super::transport::{enter, finish, half, leave};
 use super::wpad::call;
 use super::{branch, byte, pop, push, put, result, store, word, Cpu, Mem, Native};
@@ -216,7 +217,11 @@ fn flag<const REG: usize, const OFFSET: u32, const TARGET: u32>(
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let value = byte(m, c.gpr[REG].wrapping_add(OFFSET))?;
+    let value = match (REG, OFFSET) {
+        (4, 0) => native::registered(m, c.gpr[4])?,
+        (30, 0) => native::link_active(m, c.gpr[30])?,
+        _ => byte(m, c.gpr[REG].wrapping_add(OFFSET))?,
+    };
     c.gpr[0] = value;
     branch(c, value.cmp(&0), value == 0, TARGET, 12)
 }

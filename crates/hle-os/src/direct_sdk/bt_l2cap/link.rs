@@ -24,7 +24,7 @@ pub(super) fn lookup<const SRC: usize, const TARGET: u32>(c: &mut Cpu, _: &mut M
 
 pub(super) fn accept(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let role = c.gpr[3];
-    put(m, c.gpr[31].wrapping_add(48), role)?;
+    native::set_role(m, c.gpr[31], role)?;
     c.gpr[0] = role;
     c.gpr[3] = c.gpr[30];
     c.gpr[4] = c.gpr[29];
@@ -33,7 +33,7 @@ pub(super) fn accept(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn arm(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    store(m, c.gpr[31].wrapping_add(4), 3)?;
+    native::set_link_state(m, c.gpr[31], 3)?;
     c.gpr[0] = 3;
     c.gpr[3] = c.gpr[31].wrapping_add(16);
     c.gpr[4] = 2;
@@ -57,31 +57,29 @@ pub(super) fn address(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn connecting(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let state = word(m, c.gpr[3].wrapping_add(4))?;
+    let state = native::link_state(m, c.gpr[3])?;
     c.gpr[5] = state;
     branch(c, (state as i32).cmp(&3), state == 3, 0x8021_4948, 12)
 }
 
 pub(super) fn assign(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let handle = c.gpr[3].wrapping_add(40);
     let status = c.gpr[1].wrapping_add(14);
-    m.ram(handle, 2)?;
     m.ram(status, 1)?;
-    m.write_u16(handle, c.gpr[29] as u16).unwrap();
+    native::set_handle(m, c.gpr[3], c.gpr[29] as u16)?;
     let code = byte(m, status).unwrap();
     c.gpr[0] = code;
     branch(c, code.cmp(&0), code != 0, 0x8021_4a2c, 16)
 }
 
 pub(super) fn connected(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    store(m, c.gpr[3].wrapping_add(4), 4)?;
+    native::set_link_state(m, c.gpr[3], 4)?;
     c.gpr[0] = 4;
     c.gpr[3] = c.gpr[30];
     call(c, 0x8020_2460, c.pc + 16)
 }
 
 pub(super) fn device(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let role = byte(m, c.gpr[31].wrapping_add(48))?;
+    let role = native::role(m, c.gpr[31])?;
     let p = c.gpr[5];
     c.gpr[7] = role;
     c.gpr[4] = p.wrapping_add(34);
@@ -102,7 +100,7 @@ pub(super) fn stop(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn head(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[30] = word(m, c.gpr[31].wrapping_add(8))?;
+    c.gpr[30] = native::head(m, c.gpr[31])?;
     Some(0x8021_49d4)
 }
 
@@ -122,7 +120,11 @@ pub(super) fn test_field<
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let field = word(m, c.gpr[SRC].wrapping_add(OFFSET))?;
+    let field = match OFFSET {
+        4 => native::link_state(m, c.gpr[SRC])?,
+        8 => native::head(m, c.gpr[SRC])?,
+        _ => word(m, c.gpr[SRC].wrapping_add(OFFSET))?,
+    };
     c.gpr[DEST] = field;
     let order = (field as i32).cmp(&VALUE);
     branch(c, order, order.is_eq() == EQ, TARGET, 12)
@@ -153,7 +155,7 @@ pub(super) fn checked(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn channels(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let first = word(m, c.gpr[3].wrapping_add(8))?;
+    let first = native::head(m, c.gpr[3])?;
     c.gpr[0] = u32::from(c.gpr[30] == 0);
     c.gpr[3] = first;
     c.gpr[31] = c.gpr[0].wrapping_neg();
@@ -161,7 +163,7 @@ pub(super) fn channels(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn notify(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let next = word(m, c.gpr[3].wrapping_add(8))?;
+    let next = native::next(m, c.gpr[3])?;
     c.gpr[0] = c.gpr[31].wrapping_add(8);
     c.gpr[30] = next;
     c.gpr[4] = c.gpr[0] & 255;
@@ -179,7 +181,7 @@ pub(super) fn timeout(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[3].wrapping_add(4);
     m.ram(p, 4)?;
     push::<16, 30>(c, m)?;
-    let state = word(m, p).unwrap();
+    let state = native::link_state(m, c.gpr[3]).unwrap();
     c.gpr[0] = state;
     c.gpr[30] = c.gpr[3];
     branch(c, (state as i32).cmp(&2), state == 2, 0x8021_4cc4, 36)

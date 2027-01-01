@@ -2,14 +2,14 @@
 use super::*;
 
 pub(super) fn first(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let used = byte(m, CONTEXT + 8)?;
+    let used = native::link_active(m, CONTEXT + 8)?;
     c.gpr[4] = CONTEXT + 8;
     c.gpr[0] = used;
     branch(c, used.cmp(&0), used == 0, 0x8021_6b5c, 20)
 }
 
 pub(super) fn handle(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let id = u32::from(half(m, c.gpr[4].wrapping_add(40))?);
+    let id = u32::from(native::handle(m, c.gpr[4])?);
     let wanted = c.gpr[3];
     c.gpr[0] = id;
     branch(c, id.cmp(&wanted), id != wanted, c.pc + 20, 12)
@@ -22,7 +22,7 @@ pub(super) fn selected(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 
 pub(super) fn next(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[4].wrapping_add(92);
-    let used = byte(m, p)?;
+    let used = native::link_active(m, p)?;
     c.gpr[0] = used;
     c.gpr[4] = p;
     branch(c, used.cmp(&0), used == 0, c.pc + 32, 12)
@@ -102,8 +102,8 @@ pub(super) fn connect(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(id, 1)?;
     push::<32, 29>(c, m)?;
     c.gpr.copy_within(3..6, 29);
-    c.gpr[3] = half(m, handle).unwrap().into();
-    c.gpr[6] = byte(m, id).unwrap();
+    c.gpr[3] = native::handle(m, link).unwrap().into();
+    c.gpr[6] = native::identifier(m, c.gpr[29], true).unwrap();
     c.gpr[4] = 8;
     c.gpr[5] = 3;
     call(c, 0x8021_6bd4, c.pc + 60)
@@ -134,7 +134,7 @@ pub(super) fn reply(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     c.gpr[0] = (status >> 8) & 255;
     c.gpr[5] = p;
     c.gpr[4] = 0;
-    c.gpr[3] = word(m, slot + 16).unwrap();
+    c.gpr[3] = native::owner(m, slot).unwrap();
     call(c, 0x8021_4f04, c.pc + 80)
 }
 
@@ -147,9 +147,7 @@ pub(super) fn request(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(id, 1)?;
     m.ram(mtu, 1)?;
     push::<16, 30>(c, m)?;
-    let old = byte(m, counter).unwrap();
-    m.write_u8(counter, (old + 1) as u8).unwrap();
-    m.write_u8(id, (old + 1) as u8).unwrap();
+    let old = native::request(m, c.gpr[3], link);
     let present = byte(m, mtu).unwrap();
     c.gpr[0] = present;
     c.gpr[7] = 0;
@@ -178,9 +176,9 @@ pub(super) fn size<const FIRST: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn build<const REPLY: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let link = word(m, c.gpr[3].wrapping_add(16))?;
-    let id = byte(m, c.gpr[30].wrapping_add(if REPLY { 54 } else { 53 }))?;
-    let handle = half(m, link.wrapping_add(40))?;
+    let link = native::owner(m, c.gpr[3])?;
+    let id = native::identifier(m, c.gpr[30], REPLY)?;
+    let handle = native::handle(m, link)?;
     let size = if REPLY {
         c.gpr[5].wrapping_add(6)
     } else {
@@ -253,7 +251,7 @@ pub(super) fn option<const MTU: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn send(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[3] = word(m, c.gpr[30].wrapping_add(16))?;
+    c.gpr[3] = native::owner(m, c.gpr[30])?;
     c.gpr[4] = 0;
     call(c, 0x8021_4f04, c.pc + 12)
 }

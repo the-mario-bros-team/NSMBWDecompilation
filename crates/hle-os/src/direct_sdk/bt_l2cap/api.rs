@@ -28,7 +28,7 @@ pub(super) fn callback<const OFF: u32, const ZERO: bool>(c: &mut Cpu, m: &mut Me
 pub(super) fn psm(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     let bits = c.gpr[29] & 0x101;
     c.gpr[0] = bits;
-    branch(c, bits.cmp(&1), bits == 1, 0x8021_274c, 12)
+    branch(c, bits.cmp(&1), native::valid(c.gpr[29]), 0x8021_274c, 12)
 }
 
 pub(super) fn service<const TARGET: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
@@ -42,27 +42,9 @@ pub(super) fn found(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
     branch(c, (p as i32).cmp(&0), p != 0, 0x8021_27a0, 12)
 }
 
-struct CallbackPair {
-    first: u32,
-    second: u32,
-}
-
 pub(super) fn install(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let src = c.gpr[30];
-    let dest = c.gpr[5].wrapping_add(4);
-    m.ram(src, 40)?;
-    m.ram(dest, 40)?;
     m.ram(c.gpr[1], 40)?;
-    // Load each pair before its stores, then let the next pair see both writes.
-    for off in (0..40).step_by(8) {
-        let pair = CallbackPair {
-            first: word(m, src + off).unwrap(),
-            second: word(m, src + off + 4).unwrap(),
-        };
-        m.write_u32(dest + off, pair.first).unwrap();
-        m.write_u32(dest + off + 4, pair.second).unwrap();
-        c.gpr[4] = pair.first;
-    }
+    c.gpr[4] = native::install(m, c.gpr[5], c.gpr[30])?;
     c.gpr[3] = 1;
     pop::<32, 29>(c, m)
 }
@@ -94,7 +76,7 @@ pub(super) fn channel(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn identifier(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let id = byte(m, c.gpr[3].wrapping_add(54))?;
+    let id = native::identifier(m, c.gpr[3], true)?;
     let requested = c.gpr[27];
     c.gpr[5] = id;
     branch(c, id.cmp(&requested), id == requested, 0x8021_2c04, 12)
@@ -179,16 +161,16 @@ pub(super) fn has_channel(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn fits(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let size = half(m, c.gpr[29].wrapping_add(2))?;
-    let mtu = half(m, c.gpr[3].wrapping_add(58))?;
+    let size = crate::direct_sdk::bt_commands::packet::report_length(m, c.gpr[29])?;
+    let mtu = native::peer_mtu(m, c.gpr[3])?;
     c.gpr[4] = size.into();
     c.gpr[0] = mtu.into();
     branch(c, size.cmp(&mtu), size > mtu, 0x8021_300c, 16)
 }
 
 pub(super) fn congested(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let link = word(m, c.gpr[30].wrapping_add(16))?;
-    let flag = byte(m, link.wrapping_add(65))?;
+    let link = native::owner(m, c.gpr[30])?;
+    let flag = native::congested(m, link)?;
     c.gpr[0] = flag.wrapping_neg() | flag;
     c.gpr[3] = 1 + u32::from(flag != 0);
     Some(0x8021_3038)

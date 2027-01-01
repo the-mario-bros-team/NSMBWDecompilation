@@ -89,11 +89,7 @@ pub(super) fn allocate(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn connect(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let channel = c.gpr[3];
-    m.ram(channel, 55)?;
-    m.write_u8(channel + 54, c.gpr[25] as u8).unwrap();
-    m.write_u32(channel + 48, c.gpr[16]).unwrap();
-    m.write_u16(channel + 22, c.gpr[17] as u16).unwrap();
+    native::connect(m, c.gpr[3], c.gpr[25] as u8, c.gpr[16], c.gpr[17] as u16)?;
     c.gpr[5] = c.gpr[1].wrapping_add(8);
     c.gpr[4] = 10;
     call(c, 0x8021_3240, c.pc + 24)
@@ -168,7 +164,7 @@ pub(super) fn channel(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn identifier(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    put(m, c.gpr[3].wrapping_add(54), c.gpr[25])?;
+    native::set_remote_id(m, c.gpr[3], c.gpr[25])?;
     let code = c.gpr[19] as i32;
     branch(c, code.cmp(&0), code == 0, 0x8021_62d4, 12)
 }
@@ -213,7 +209,7 @@ pub(super) fn lookup(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn matches(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let id = byte(m, c.gpr[3].wrapping_add(53))?;
+    let id = native::identifier(m, c.gpr[3], false)?;
     let wanted = c.gpr[25];
     c.gpr[5] = id;
     branch(c, id.cmp(&wanted), id == wanted, 0x8021_6564, 12)
@@ -243,7 +239,7 @@ pub(super) fn held(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 pub(super) fn first(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(CONTEXT + 8, 1)?;
     push::<16, 30>(c, m)?;
-    let active = byte(m, CONTEXT + 8).unwrap();
+    let active = native::link_active(m, CONTEXT + 8).unwrap();
     c.gpr[0] = active;
     c.gpr[4] = CONTEXT;
     c.gpr[31] = CONTEXT + 8;
@@ -269,21 +265,7 @@ pub(super) fn copy_address(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn initialize(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[31];
-    m.ram(p, 90)?;
-    m.ram(CONTEXT + 0x7b8, 4)?;
-    m.write_u32(p + 4, 0).unwrap();
-    m.write_u16(p + 40, u16::MAX).unwrap();
-    m.write_u32(p + 80, 0).unwrap();
-    m.write_u16(p + 50, u16::MAX).unwrap();
-    m.write_u32(p + 32, p).unwrap();
-    m.write_u16(p + 56, 0).unwrap();
-    let timeout = half(m, CONTEXT + 0x7ba).unwrap();
-    m.write_u16(p + 88, timeout).unwrap();
-    m.write_u8(p + 49, 0).unwrap();
-    let active = half(m, CONTEXT + 0x7b8).unwrap();
-    m.write_u16(CONTEXT + 0x7b8, active.wrapping_add(1))
-        .unwrap();
+    let active = native::initialize(m, c.gpr[31])?;
     c.gpr[5] = 0;
     c.gpr[3] = active.into();
     c.gpr[0] = u32::from(active) + 1;

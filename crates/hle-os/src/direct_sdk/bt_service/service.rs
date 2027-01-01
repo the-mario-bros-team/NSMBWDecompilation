@@ -11,7 +11,7 @@ pub(super) fn bounds(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 
 pub(super) fn slot(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let base = CONTEXT + (c.gpr[4].wrapping_sub(64) & 65535) * 124;
-    let used = byte(m, base + 0x178)?;
+    let used = native::active(m, base + 0x178)?;
     c.gpr[0] = used;
     c.gpr[4] = base;
     c.gpr[5] = base + 0x178;
@@ -19,7 +19,7 @@ pub(super) fn slot(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn owner(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = word(m, c.gpr[5].wrapping_add(16))?;
+    let p = native::owner(m, c.gpr[5])?;
     let link = c.gpr[3];
     c.gpr[0] = p;
     branch(c, link.cmp(&p), link == p, 0x8021_7fdc, 12)
@@ -31,7 +31,7 @@ pub(super) fn channel(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn first<const ALLOC: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let used = byte(m, SERVICES)?;
+    let used = native::registered(m, SERVICES)?;
     c.gpr[4] = SERVICES;
     c.gpr[0] = used;
     c.gpr[5] = 0;
@@ -46,16 +46,14 @@ pub(super) fn first<const ALLOC: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> 
 }
 
 pub(super) fn occupied(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let used = byte(m, c.gpr[4])?;
+    let used = native::registered(m, c.gpr[4])?;
     c.gpr[0] = used;
     branch(c, used.cmp(&0), used != 0, 0x8021_801c, 12)
 }
 
 pub(super) fn claim(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[4];
-    m.ram(p, 4)?;
-    m.write_u8(p, 1).unwrap();
-    m.write_u16(p + 2, c.gpr[3] as u16).unwrap();
+    native::claim(m, p, c.gpr[3] as u16)?;
     c.gpr[0] = 1;
     c.gpr[3] = p;
     Some(c.lr & !3)
@@ -69,7 +67,7 @@ pub(super) fn advance<const TARGET: u32>(c: &mut Cpu, _: &mut Mem) -> Option<u32
 }
 
 pub(super) fn psm(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let id = u32::from(half(m, c.gpr[4].wrapping_add(2))?);
+    let id = u32::from(native::psm(m, c.gpr[4])?);
     let wanted = c.gpr[3];
     c.gpr[0] = id;
     branch(c, id.cmp(&wanted), id != wanted, 0x8021_8078, 12)
@@ -77,7 +75,7 @@ pub(super) fn psm(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn next(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[4].wrapping_add(44);
-    let used = byte(m, p)?;
+    let used = native::registered(m, p)?;
     c.gpr[0] = used;
     c.gpr[4] = p;
     c.gpr[5] = c.gpr[5].wrapping_add(1);
@@ -100,9 +98,7 @@ pub(super) fn configure(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn mtu(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let value = half(m, c.gpr[4].wrapping_add(4))?;
-    let dst = c.gpr[3].wrapping_add(56);
-    m.ram(dst, 2)?;
-    m.write_u16(dst, value).unwrap();
+    native::set_mtu(m, c.gpr[3], value)?;
     c.gpr[0] = value.into();
     branch(c, value.cmp(&0x69b), value <= 0x69b, 0x8021_82bc, 16)
 }
@@ -115,16 +111,16 @@ pub(super) fn has_flush(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn flush(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[3];
-    let owner = word(m, p.wrapping_add(16))?;
+    let owner = native::owner(m, p)?;
     let dst = p.wrapping_add(60);
     let src = c.gpr[4].wrapping_add(34);
     let limit = owner.wrapping_add(50);
     m.ram(dst, 2)?;
     m.ram(src, 2)?;
     m.ram(limit, 2)?;
-    m.write_u16(dst, c.gpr[0] as u16).unwrap();
+    native::set_flush(m, p, c.gpr[0] as u16);
     let requested = half(m, src).unwrap();
-    let current = half(m, limit).unwrap();
+    let current = native::flush(m, owner).unwrap();
     c.gpr[31] = owner;
     c.gpr[3] = requested.into();
     c.gpr[0] = current.into();
@@ -140,7 +136,7 @@ pub(super) fn flush(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 pub(super) fn reset(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(CONTEXT + 8, 1)?;
     push::<16, 30>(c, m)?;
-    let used = byte(m, CONTEXT + 8).unwrap();
+    let used = native::link_active(m, CONTEXT + 8).unwrap();
     c.gpr[0] = used;
     c.gpr[3] = CONTEXT;
     c.gpr[31] = 0;

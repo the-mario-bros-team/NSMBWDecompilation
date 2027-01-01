@@ -2,7 +2,7 @@
 use super::*;
 
 pub(super) fn dispatch(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let state = word(m, c.gpr[3].wrapping_add(4))?;
+    let state = native::state(m, c.gpr[3])?;
     c.gpr[0] = state;
     branch(c, state.cmp(&8), state > 8, c.lr & !3, 12)
 }
@@ -30,10 +30,10 @@ struct ChannelEvent {
 
 impl ChannelEvent {
     fn load(m: &Mem, p: u32) -> Option<Self> {
-        let service = word(m, p.wrapping_add(48))?;
+        let service = native::registration(m, p)?;
         let level = byte(m, TRACE)?;
-        let close = word(m, service.wrapping_add(24))?;
-        let cid = half(m, p.wrapping_add(20))?;
+        let close = native::callback(m, service, 24)?;
+        let cid = native::local_cid(m, p)?;
         Some(Self {
             service,
             level,
@@ -52,22 +52,13 @@ impl ChannelEvent {
 
 pub(super) fn closed(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[3];
-    let service = word(m, p.wrapping_add(48))?;
-    let level = byte(m, TRACE)?;
-    let close = word(m, service.wrapping_add(24))?;
-    let connect = word(m, service.wrapping_add(8))?;
-    let cid = half(m, p.wrapping_add(20))?;
-    let event = ChannelEvent {
-        service,
-        level,
-        close,
-        cid,
-    };
+    let event = ChannelEvent::load(m, p)?;
+    let connect = native::callback(m, event.service, 8)?;
     c.gpr[31] = NAMES;
-    c.gpr[27] = close;
+    c.gpr[27] = event.close;
     c.gpr[28] = p;
     c.gpr[30] = connect;
-    c.gpr[29] = cid.into();
+    c.gpr[29] = event.cid.into();
     c.gpr[25] = c.gpr[4];
     c.gpr[26] = c.gpr[5];
     event.route(c, 0x8021_32e8, 52)
@@ -80,18 +71,17 @@ pub(super) fn limit(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 
 pub(super) fn verify_link(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[28];
-    let link = word(m, p.wrapping_add(16))?;
-    let field = p.wrapping_add(4);
-    let service = p.wrapping_add(48);
+    let link = native::owner(m, p)?;
+    let service = native::registration(m, p)?;
     let handle = link.wrapping_add(40);
     // The state and service fields are in one record, but the two
     // referenced halfwords may overlap the state through a RAM mirror.
-    let target = word(m, service)?.wrapping_add(2);
+    let target = service.wrapping_add(2);
     m.ram(handle, 2)?;
     m.ram(target, 2)?;
-    store(m, field, 2)?;
-    let id = half(m, handle).unwrap();
-    let psm = half(m, target).unwrap();
+    native::transition(m, p, 2)?;
+    let id = native::handle(m, link).unwrap();
+    let psm = native::psm(m, service).unwrap();
     c.gpr[0] = 2;
     c.gpr[3..8].copy_from_slice(&[link.wrapping_add(42), psm.into(), id.into(), 0, 0x8021_4aa8]);
     call(c, 0x8020_815c, c.pc + 44)
@@ -121,7 +111,7 @@ pub(super) fn arm<const SLOT: usize, const STATE: u32, const SECONDS: u32>(
     m: &mut Mem,
 ) -> Option<u32> {
     let p = c.gpr[SLOT];
-    store(m, p.wrapping_add(4), STATE)?;
+    native::transition(m, p, STATE)?;
     c.gpr[0] = STATE;
     c.gpr[3..6].copy_from_slice(&[p.wrapping_add(24), 3, SECONDS]);
     call(c, 0x801f_a320, c.pc + 24)
@@ -136,12 +126,12 @@ pub(super) fn trace<const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> 
 
 pub(super) fn notify(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[29];
-    let service = word(m, p.wrapping_add(48))?;
-    let link = word(m, p.wrapping_add(16))?;
-    let dest = word(m, service.wrapping_add(4))?;
-    let cid = half(m, p.wrapping_add(20))?;
-    let psm = half(m, service.wrapping_add(2))?;
-    let id = byte(m, p.wrapping_add(54))?;
+    let service = native::registration(m, p)?;
+    let link = native::owner(m, p)?;
+    let dest = native::callback(m, service, 4)?;
+    let cid = native::local_cid(m, p)?;
+    let psm = native::psm(m, service)?;
+    let id = native::identifier(m, p, true)?;
     c.gpr[3..7].copy_from_slice(&[link.wrapping_add(42), cid.into(), psm.into(), id]);
     c.gpr[12] = dest;
     c.ctr = dest;
@@ -198,9 +188,9 @@ pub(super) fn callback<const SLOT: usize, const DATA: usize, const OFFSET: u32>(
     m: &mut Mem,
 ) -> Option<u32> {
     let p = c.gpr[SLOT];
-    let service = word(m, p.wrapping_add(48))?;
-    let id = half(m, p.wrapping_add(20))?;
-    let dest = word(m, service.wrapping_add(OFFSET))?;
+    let service = native::registration(m, p)?;
+    let id = native::local_cid(m, p)?;
+    let dest = native::callback(m, service, OFFSET)?;
     c.gpr[5] = service;
     c.gpr[4] = c.gpr[DATA];
     c.gpr[3] = id.into();
@@ -210,10 +200,7 @@ pub(super) fn callback<const SLOT: usize, const DATA: usize, const OFFSET: u32>(
 }
 
 pub(super) fn mark<const BIT: u32, const TARGET: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[29].wrapping_add(52);
-    let bits = byte(m, p)? | BIT;
-    put(m, p, bits)?;
-    let other = bits & (3 ^ BIT);
+    let (bits, other) = native::mark(m, c.gpr[29], BIT as u8)?;
     c.gpr[0] = other;
     c.gpr[3] = bits;
     branch(c, other.cmp(&0), other == 0, TARGET, 20)
@@ -221,7 +208,7 @@ pub(super) fn mark<const BIT: u32, const TARGET: u32>(c: &mut Cpu, m: &mut Mem) 
 
 pub(super) fn stop(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[29];
-    store(m, p.wrapping_add(4), 6)?;
+    native::transition(m, p, 6)?;
     c.gpr[0] = 6;
     c.gpr[3] = p.wrapping_add(24);
     call(c, 0x801f_a390, c.pc + 16)
@@ -252,7 +239,7 @@ pub(super) fn open(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn forward(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let id = half(m, c.gpr[31].wrapping_add(20))?;
+    let id = native::local_cid(m, c.gpr[31])?;
     m.ram(c.gpr[27], 2)?;
     m.write_u16(c.gpr[27], id).unwrap();
     c.gpr[0] = id.into();

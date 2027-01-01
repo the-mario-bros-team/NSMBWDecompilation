@@ -2,7 +2,7 @@
 //! and event, src/runtime/bt.rs for L2CAP channel owners and queue fields.
 //! Each call, including the register helpers, returns to the dispatcher.
 
-use super::{compare, store, word, Native};
+use super::{bt_l2cap::native, bt_reports::native as hid, compare, store, word, Native};
 use guest_cpu::Cpu;
 use guest_mem::Mem;
 
@@ -120,7 +120,7 @@ fn find_channel(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     mem.ram(cid, 2)?;
     // The handle can alias either byte of the channel id.
     mem.write_u8(record.handle, handle).unwrap();
-    cpu.gpr[4] = u32::from(mem.read_u16(cid).unwrap());
+    cpu.gpr[4] = u32::from(hid::channel(mem, cpu.gpr[30].wrapping_add(link), true).unwrap());
     cpu.gpr[0] = link;
     cpu.gpr[3] = 0;
     cpu.gpr[5] = offset;
@@ -140,14 +140,14 @@ fn check_channel(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn load_owner(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let owner = word(mem, cpu.gpr[3].wrapping_add(0x10))?;
+    let owner = native::owner(mem, cpu.gpr[3])?;
     cpu.gpr[3] = owner;
     compare(cpu, (owner as i32).cmp(&0));
     Some(if owner == 0 { 0x801f_f0dc } else { 0x801f_f0c0 })
 }
 
 fn check_owner(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let active = u32::from(mem.ram(cpu.gpr[3], 1)?[0]);
+    let active = native::link_active(mem, cpu.gpr[3])?;
     cpu.gpr[0] = active;
     compare(cpu, active.cmp(&0));
     Some(if active == 0 {
@@ -170,7 +170,7 @@ fn copy_counts(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     mem.ram(load_addr, 2)?;
     mem.write_u16(record.recv_pending, pending).unwrap();
     // The first store may overlap the second source through a RAM mirror.
-    let load = mem.read_u16(load_addr).unwrap();
+    let load = native::outstanding(mem, owner).unwrap();
     mem.write_u16(record.load, load).unwrap();
     cpu.gpr[0] = u32::from(load);
     cpu.gpr[31] = cpu.gpr[31].wrapping_add(1);

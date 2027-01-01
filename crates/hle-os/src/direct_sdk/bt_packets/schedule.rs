@@ -12,7 +12,7 @@ pub(super) fn begin(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 pub(super) fn queue_limit<const FIRST: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[if FIRST { 3 } else { 29 }];
     let queued = half(m, p.wrapping_add(76))?;
-    let limit = half(m, p.wrapping_add(if FIRST { 58 } else { 62 }))?;
+    let limit = native::limit(m, p, !FIRST)?;
     c.gpr[if FIRST { 4 } else { 3 }] = queued.into();
     c.gpr[0] = limit.into();
     let (take, target) = if FIRST {
@@ -76,8 +76,8 @@ pub(super) fn active(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn share(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let total = i32::from(half(m, CONTEXT + 2)?);
-    let active = byte(m, CONTEXT + 8)?;
+    let total = i32::from(native::total(m)?);
+    let active = native::link_active(m, CONTEXT + 8)?;
     let share = total.checked_div(c.gpr[4] as i32).unwrap_or(0) as u32;
     c.gpr[30] = BASE;
     c.gpr[29] = 0;
@@ -98,11 +98,7 @@ pub(super) fn priority(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn window(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[28].wrapping_add(52);
-    m.ram(p, 4)?;
-    let ceiling = c.gpr[27] as u16;
-    m.write_u16(p, ceiling).unwrap();
-    m.write_u16(p + 2, ceiling).unwrap();
+    native::set_quota(m, c.gpr[28], c.gpr[27] as u16)?;
     Some(0x8021_52d0)
 }
 
@@ -114,7 +110,7 @@ struct Thresholds {
 
 pub(super) fn thresholds(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let p = c.gpr[28];
-    let ceiling = half(m, p.wrapping_add(52))?;
+    let ceiling = native::quota(m, p)?;
     let dest = p.wrapping_add(58);
     let trace = c.gpr[30].wrapping_add(0x4c40);
     m.ram(dest, 6)?;
@@ -133,9 +129,7 @@ pub(super) fn thresholds(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
         },
         high: scaled.wrapping_add(2),
     };
-    m.write_u16(dest, limits.scaled).unwrap();
-    m.write_u16(dest + 2, limits.low as u16).unwrap();
-    m.write_u16(dest + 4, limits.high).unwrap();
+    native::thresholds(m, p, limits.scaled, limits.low as u16, limits.high);
     let level = byte(m, trace).unwrap();
     c.gpr[0] = level;
     c.gpr[3] = limits.low;
@@ -183,28 +177,22 @@ pub(super) fn completion(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn restore(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[3].wrapping_add(52);
-    m.ram(p, 4)?;
-    let n = half(m, p + 2)?.wrapping_add(c.gpr[26] as u16);
-    m.write_u16(p + 2, n).unwrap();
-    let max = half(m, p).unwrap();
+    let (n, max) = native::restore(m, c.gpr[3], c.gpr[26] as u16)?;
     c.gpr[0] = n.into();
     c.gpr[4] = max.into();
     branch(c, n.cmp(&max), n <= max, 0x8021_53f0, 28)
 }
 
 pub(super) fn outstanding(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let current = u32::from(half(m, c.gpr[3].wrapping_add(56))?);
+    let current = u32::from(native::outstanding(m, c.gpr[3])?);
     let done = c.gpr[26];
     c.gpr[0] = current;
     branch(c, current.cmp(&done), current <= done, 0x8021_5408, 12)
 }
 
 pub(super) fn subtract(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[3].wrapping_add(56);
-    m.ram(p, 2)?;
     let left = c.gpr[0].wrapping_sub(c.gpr[26]);
-    m.write_u16(p, left as u16).unwrap();
+    native::set_outstanding(m, c.gpr[3], left as u16)?;
     c.gpr[0] = left;
     Some(0x8021_540c)
 }
@@ -213,12 +201,9 @@ pub(super) fn resume<const CLEAR: bool>(c: &mut Cpu, m: &mut Mem) -> Option<u32>
     let total = c.gpr[28].wrapping_add(4);
     m.ram(total, 2)?;
     if CLEAR {
-        let load = c.gpr[3].wrapping_add(56);
-        m.ram(load, 2)?;
-        m.write_u16(load, c.gpr[27] as u16).unwrap();
+        native::set_outstanding(m, c.gpr[3], c.gpr[27] as u16)?;
     }
-    let n = u32::from(half(m, total).unwrap()).wrapping_add(c.gpr[26]);
-    m.write_u16(total, n as u16).unwrap();
+    let n = native::credit(m, c.gpr[28], c.gpr[26]).unwrap();
     c.gpr[0] = n;
     c.gpr[4] = 0;
     c.gpr[5] = 0;
@@ -242,10 +227,7 @@ pub(super) fn advance<const INC: bool>(c: &mut Cpu, _: &mut Mem) -> Option<u32> 
 }
 
 pub(super) fn buffers(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    m.ram(CONTEXT + 2, 4)?;
-    let n = c.gpr[3] as u16;
-    m.write_u16(CONTEXT + 2, n).unwrap();
-    m.write_u16(CONTEXT + 4, n).unwrap();
+    native::buffers(m, c.gpr[3] as u16)?;
     c.gpr[4] = CONTEXT;
     Some(c.lr & !3)
 }

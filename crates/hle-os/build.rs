@@ -9,6 +9,7 @@ fn main() {
         "upstream/bte/gki_time.c",
         "upstream/bte/hci.c",
         "upstream/bte/hidh_conn.c",
+        "upstream/bte/l2cap.c",
     ];
     for source in sources {
         println!("cargo:rerun-if-changed={source}");

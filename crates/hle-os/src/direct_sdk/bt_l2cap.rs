@@ -4,6 +4,7 @@ use super::wpad::call;
 use super::{branch, byte, pop, push, put, result, store, word, Cpu, Mem, Native};
 mod api;
 mod link;
+pub(super) mod native;
 mod peer;
 mod state;
 #[cfg(test)]

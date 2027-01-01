@@ -36,7 +36,7 @@ pub(super) fn prepare<const POPPED: bool>(c: &mut Cpu, _: &mut Mem) -> Option<u3
 }
 
 pub(super) fn room(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let n = half(m, c.gpr[28].wrapping_add(4))?;
+    let n = crate::direct_sdk::bt_commands::packet::report_offset(m, c.gpr[28])?;
     c.gpr[5] = n.into();
     branch(c, n.cmp(&9), n >= 9, 0x8021_4624, 12)
 }
@@ -126,13 +126,17 @@ pub(super) fn header(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
         .unwrap();
     let len = half(m, size).unwrap();
     m.write_u8(p + 3, (len.wrapping_sub(4) >> 8) as u8).unwrap();
-    m.write_u8(p + 4, half(m, cid).unwrap() as u8).unwrap();
-    m.write_u8(p + 5, (half(m, cid).unwrap() >> 8) as u8)
+    m.write_u8(p + 4, native::remote_cid(m, c.gpr[27]).unwrap() as u8)
         .unwrap();
+    m.write_u8(
+        p + 5,
+        (native::remote_cid(m, c.gpr[27]).unwrap() >> 8) as u8,
+    )
+    .unwrap();
     let total = u32::from(half(m, size).unwrap()) + 4;
     m.write_u16(size, total as u16).unwrap();
     c.gpr[0] = total;
-    c.gpr[3] = word(m, owner).unwrap();
+    c.gpr[3] = native::owner(m, c.gpr[27]).unwrap();
     c.gpr[4] = 0;
     c.gpr[5] = c.gpr[28];
     c.gpr[6] = len.into();
@@ -169,16 +173,7 @@ pub(super) fn lower(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn credits(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let p = c.gpr[3].wrapping_add(54);
-    m.ram(p, 4)?;
-    m.ram(TRACE + 4, 2)?;
-    let window = u32::from(half(m, p)?).wrapping_sub(1);
-    let load = half(m, p + 2)?.wrapping_add(1);
-    m.write_u16(p, window as u16).unwrap();
-    m.write_u16(p + 2, load).unwrap();
-    let global = u32::from(half(m, TRACE + 4).unwrap());
-    let left = global.wrapping_sub(1);
-    m.write_u16(TRACE + 4, left as u16).unwrap();
+    let (window, global, left) = native::send(m, c.gpr[3])?;
     c.gpr[3] = c.gpr[0];
     c.gpr[4..8].copy_from_slice(&[0x2100, global, TRACE, window]);
     c.gpr[0] = left;

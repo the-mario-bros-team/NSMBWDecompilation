@@ -1,4 +1,5 @@
 //! Checked E1 L2CAP send scheduling, ACL receive and command handling.
+use super::bt_l2cap::native;
 use super::transport::{enter, finish, half, leave};
 use super::wpad::call;
 use super::{branch, byte, pop, push, put, result, store, word, Cpu, Mem, Native};
@@ -175,7 +176,12 @@ fn flag<const REG: usize, const OFF: u32, const VALUE: u32, const EQ: bool, cons
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let v = byte(m, c.gpr[REG].wrapping_add(OFF))?;
+    let v = match (REG, OFF) {
+        (29, 65) => native::congested(m, c.gpr[29])?,
+        (28 | 31, 0) => native::link_active(m, c.gpr[REG])?,
+        (3, 8 | 100 | 192 | 284) => native::link_active(m, c.gpr[3].wrapping_add(OFF))?,
+        _ => byte(m, c.gpr[REG].wrapping_add(OFF))?,
+    };
     c.gpr[0] = v;
     branch(c, v.cmp(&VALUE), (v == VALUE) == EQ, TARGET, 12)
 }
@@ -184,7 +190,11 @@ fn test_half<const REG: usize, const OFF: u32, const ZERO: bool, const TARGET: u
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let n = half(m, c.gpr[REG].wrapping_add(OFF))?;
+    let n = match (REG, OFF) {
+        (28, 4) => native::available(m, c.gpr[28])?,
+        (29, 54) => native::remaining(m, c.gpr[29])?,
+        _ => half(m, c.gpr[REG].wrapping_add(OFF))?,
+    };
     c.gpr[0] = n.into();
     branch(c, n.cmp(&0), (n == 0) == ZERO, TARGET, 12)
 }
