@@ -1,7 +1,8 @@
 //! Checked E1 `OSCreateThread`, `OSResumeThread`, `OSSuspendThread`,
 //! `OSSleepThread` and `OSGetThreadPriority` blocks (`0x801b_5130..0x801b_5f78`).
 
-use super::{branch, call, half, pop, push, store, word, Cpu, Mem};
+use super::{branch, call, pop, push, store, threads, word, Cpu, Mem, OsThread};
+use crate::direct_sdk::OsThreadLocks;
 use guest_cpu::XER_CA;
 use std::cmp::Ordering;
 
@@ -28,15 +29,7 @@ pub(super) fn create_init_fields(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(t.wrapping_add(0x2c8), 0x14)?;
     m.ram(t.wrapping_add(0x2e8), 0x14)?;
     m.ram(frame, 8)?;
-    m.write_u16(t.wrapping_add(0x2c8), 1).unwrap();
-    m.write_u16(t.wrapping_add(0x2ca), attr as u16).unwrap();
-    m.write_u32(t.wrapping_add(0x2d4), prio).unwrap();
-    m.write_u32(t.wrapping_add(0x2d0), prio).unwrap();
-    m.write_u32(t.wrapping_add(0x2cc), 1).unwrap();
-    m.write_u32(t.wrapping_add(0x2d8), u32::MAX).unwrap();
-    for off in [0x2f0, 0x2ec, 0x2e8, 0x2f8, 0x2f4] {
-        m.write_u32(t.wrapping_add(off), 0).unwrap();
-    }
+    super::initialize_thread(m, t, Some((prio as i32, attr as u16)));
     m.write_u32(frame, 0).unwrap();
     m.write_u32(frame.wrapping_add(4), 0).unwrap();
     c.gpr[0] = attr;
@@ -82,7 +75,7 @@ pub(super) fn create_check_prof(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn create_check_tail(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let tail = word(m, 0x8000_00e0)? as i32;
+    let tail = threads::queue_tail(m, 0x8000_00dc)? as i32;
     c.gpr[4] = 0x8000_0000;
     c.gpr[5] = tail as u32;
     branch(c, tail.cmp(&0), tail != 0, 0x801b_5364, 16)
@@ -119,7 +112,7 @@ pub(super) fn save_r29_disable(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn resume_dec_suspend(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let addr = c.gpr[29].wrapping_add(0x2cc);
-    let old = word(m, addr)?;
+    let old = super::suspension(m, c.gpr[29])?;
     let next = old.wrapping_sub(1);
     m.write_u32(addr, next).unwrap();
     c.xer = (c.xer & !XER_CA) | if old != 0 { XER_CA } else { 0 };
@@ -134,15 +127,17 @@ pub(super) fn check_state<const VAL: i32, const TARGET: u32>(
     c: &mut Cpu,
     m: &mut Mem,
 ) -> Option<u32> {
-    let state = u32::from(half(m, c.gpr[29].wrapping_add(0x2c8))?);
+    let state = super::state(m, c.gpr[29])?;
     c.gpr[0] = state;
     branch(c, (state as i32).cmp(&VAL), state as i32 == VAL, TARGET, 12)
 }
 
 pub(super) fn resume_load_prio(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let t = c.gpr[29];
-    let prio = word(m, t.wrapping_add(0x2d4))?;
-    let mutex = word(m, t.wrapping_add(0x2f4))?;
+    let prio = base_priority(m, t)?;
+    let mutex = OsThreadLocks::observe(m, t)
+        .map(|r| r.head)
+        .or_else(|| word(m, t.wrapping_add(0x2f4)))?;
     c.gpr[5] = prio;
     c.gpr[4] = mutex;
     Some(0x801b_58e8)
@@ -173,7 +168,7 @@ pub(super) fn resume_return(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn suspend_inc(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let addr = c.gpr[29].wrapping_add(0x2cc);
-    let old = word(m, addr)?;
+    let old = super::suspension(m, c.gpr[29])?;
     let next = old.wrapping_add(1);
     m.write_u32(addr, next).unwrap();
     c.gpr[30] = old;
@@ -204,7 +199,7 @@ pub(super) fn sleep_setup(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(q, 4)?;
     m.write_u16(a_state, 4).unwrap();
     m.write_u32(a_q, q).unwrap();
-    let head = word(m, q).unwrap();
+    let head = threads::queue_head(m, q).unwrap();
     c.gpr[0] = 4;
     c.gpr[4] = cur;
     c.gpr[5] = head;
@@ -221,7 +216,7 @@ pub(super) fn sleep_check_r5<const ZERO: bool, const TARGET: u32>(
 }
 
 pub(super) fn sleep_load_tail(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let tail = word(m, c.gpr[30].wrapping_add(4))? as i32;
+    let tail = threads::queue_tail(m, c.gpr[30])? as i32;
     c.gpr[3] = tail as u32;
     branch(c, tail.cmp(&0), tail != 0, 0x801b_5d08, 12)
 }
@@ -238,9 +233,10 @@ pub(super) fn sleep_link_tail(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let a_tail = q.wrapping_add(4);
     m.ram(a_link, 8)?;
     m.ram(a_tail, 4)?;
-    m.write_u32(a_link + 4, c.gpr[3]).unwrap();
-    m.write_u32(a_link, 0).unwrap();
-    m.write_u32(a_tail, t).unwrap();
+    let (prev, next, last) = OsThread::append(t, c.gpr[3], 0);
+    m.write_u32(a_link + 4, prev).unwrap();
+    m.write_u32(a_link, next).unwrap();
+    m.write_u32(a_tail, last).unwrap();
     c.gpr[0] = 0;
     Some(0x801b_5d44)
 }
@@ -251,7 +247,13 @@ pub(super) fn sleep_mark_resched(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     branch(c, Ordering::Greater, false, 0x801b_5d60, 20)
 }
 
+fn base_priority(m: &Mem, t: u32) -> Option<u32> {
+    OsThread::observe(m, t)
+        .map(|r| r.base_priority as u32)
+        .or_else(|| word(m, t.wrapping_add(0x2d4)))
+}
+
 pub(super) fn get_priority(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    c.gpr[3] = word(m, c.gpr[3].wrapping_add(0x2d4))?;
+    c.gpr[3] = base_priority(m, c.gpr[3])?;
     Some(c.lr & !3)
 }

@@ -267,8 +267,10 @@
 
 use crate::game::vslot;
 use crate::game::layouts::{GXTexRegionTable, MVec3, Mtx34, NW4RCalcVtxChannel, NW4RClrAnmResult, NW4RDrawResource, NW4RMaterialOverrides, NW4RRenderModeObj, NW4RResAnmClr, NW4RResAnmShp, NW4RResAnmTexPat, NW4RResAnmTexSrt, NW4RResAnmVis, NW4RResLightInfo, NW4RResMatEntry, NW4RResMdlEntry, NW4RResShpEntry, NW4RSetupDrawTable, NW4RTexPatAnmResult, OsRelaunchArena, PlayTimeWork, W228bSlot, W278Link, W278Node, W278Table};
-use crate::game::layouts::{C273Object, C273ObjectChild, G3dProcContainer, G3dProcNode, NW4RAnmObjChr, NW4RAnmObjChrBlend, NW4RAnmObjChrRes, NW4RAnmObjMatClr, NW4RAnmObjTexPat, NW4RAnmObjTexPatEntry, NW4RAnmObjTexSrt, NW4RAnmObjTexSrtEntry, NW4RAnmObjVis, NW4RAnmResChr, NW4RAnmResMatClr, NW4RAnmResTexPat, NW4RAnmResTexSrt, NW4RAnmResVis, NW4RApplyAnmResult, NW4RCalcView, NW4RCalcViewChild, NW4RCalcVtx, NW4RCamera, NW4RChrAnmComponent, NW4RChrAnmResult, NW4RDetailDcc, NW4RDetailDccRecord, NW4RDetailIndMtxContext, NW4RDraw1Mat1Shp, NW4RDrawContext, NW4RDrawPose, NW4RDrawVisibility, NW4RDrawable, NW4RFifoGd, NW4RFogBlock, NW4RG3dObj, NW4RG3dState, NW4RG3dStateRes, NW4RLightSetting, NW4RNodeTreeRoot, NW4RRenderMode, NW4RResAnmChr, NW4RResAnmScn, NW4RScnGatherHolder, NW4RScnGroup, NW4RScnLeaf, NW4RScnMdl, NW4RScnMdlHandle, NW4RScnMdlSimple, NW4RScnObj, NW4RScnProc, NW4RScnRoot, NW4RSortRecord, NW4RWorldMtxParams, OSBootInfo, OSContext, OSDeviceCallback, OSThreadQueue, OsCalendarTime, OsFont, OsPlayTimeFadeState, OsPlayTimeRecord, SiDescriptor, SiLastStamp, SramBlock, StmImmediateRequest, ViScanWindow, ViTimingRecord, ViTvFormatRecord, W116Record, W278Object, W290Object};
-use crate::game::layouts::{OSAlarm, OSExiControl, OSMessageQueue, OSMutexS, OSPowerCallback, OSThread};
+use crate::game::layouts::{C273Object, C273ObjectChild, G3dProcContainer, G3dProcNode, NW4RAnmObjChr, NW4RAnmObjChrBlend, NW4RAnmObjChrRes, NW4RAnmObjMatClr, NW4RAnmObjTexPat, NW4RAnmObjTexPatEntry, NW4RAnmObjTexSrt, NW4RAnmObjTexSrtEntry, NW4RAnmObjVis, NW4RAnmResChr, NW4RAnmResMatClr, NW4RAnmResTexPat, NW4RAnmResTexSrt, NW4RAnmResVis, NW4RApplyAnmResult, NW4RCalcView, NW4RCalcViewChild, NW4RCalcVtx, NW4RCamera, NW4RChrAnmComponent, NW4RChrAnmResult, NW4RDetailDcc, NW4RDetailDccRecord, NW4RDetailIndMtxContext, NW4RDraw1Mat1Shp, NW4RDrawContext, NW4RDrawPose, NW4RDrawVisibility, NW4RDrawable, NW4RFifoGd, NW4RFogBlock, NW4RG3dObj, NW4RG3dState, NW4RG3dStateRes, NW4RLightSetting, NW4RNodeTreeRoot, NW4RRenderMode, NW4RResAnmChr, NW4RResAnmScn, NW4RScnGatherHolder, NW4RScnGroup, NW4RScnLeaf, NW4RScnMdl, NW4RScnMdlHandle, NW4RScnMdlSimple, NW4RScnObj, NW4RScnProc, NW4RScnRoot, NW4RSortRecord, NW4RWorldMtxParams, OSBootInfo, OSContext, OSDeviceCallback, OsCalendarTime, OsFont, OsPlayTimeFadeState, OsPlayTimeRecord, SiDescriptor, SiLastStamp, SramBlock, StmImmediateRequest, ViScanWindow, ViTimingRecord, ViTvFormatRecord, W116Record, W278Object, W290Object};
+use crate::game::layouts::{OSAlarm, OSExiControl, OSMessageQueue, OSPowerCallback};
+mod records;
+use records::{Mutex as OSMutexS, Queue as OSThreadQueue, Thread as OSThread};
 use crate::platform:: {
     call0, call1, call2, call3, call4, call5, call6, call7, call_u64, read_f32, read_i32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32,
 };
@@ -450,8 +452,6 @@ const NW4R_G3D_ANM_TEXSRT_RES_CTOR_TABLE: usize = 0x8034_e540;
 const NW4R_G3D_ANM_TEXSRT_OVERRIDE_CTOR_PTR: usize = 0x8034_e574;
 const NW4R_G3D_ANM_CHR_BLEND_BASE_CTOR_PTR: usize = 0x8034_e6c4;
 const SRAM_FORMAT: usize = 0x8038_e91c;
-const OS_DATA_8038EC34: usize = 0x8038_ec34;
-const OS_DATA_8038EC38: usize = 0x8038_ec38;
 const PLAY_RECORD_SUM: usize = 0x8038_f400;
 const PLAY_RECORD_TICK_HIGH: usize = 0x8038_f460;
 const PLAY_RECORD_TICK_LOW: usize = 0x8038_f464;
@@ -1840,8 +1840,6 @@ const MQ_RECEIVE_QUEUE: usize = 0x08;
 const CURRENT_THREAD: usize = 0x8000_00e4;
 /// Head of the doubly linked list of all live threads.
 const ACTIVE_THREAD_HEAD: usize = 0x8000_00dc;
-/// Tail of the doubly linked list of all live threads.
-const ACTIVE_THREAD_TAIL: usize = 0x8000_00e0;
 /// Run-queue table: `{head, tail}` per priority, 8 bytes each.
 const RUN_QUEUE_TABLE: usize = 0x8038_ec50;
 /// Context used while no thread is ready.
@@ -1909,12 +1907,7 @@ fn run_queue(priority: u32) -> usize {
 #[inline]
 unsafe fn ready_set(priority: u32) {
     let mask = read_u32(sda(READY_MASK));
-    write_u32(
-        sda(READY_MASK),
-        mask | 1u32
-            .checked_shl(31u32.wrapping_sub(priority) & 63)
-            .unwrap_or(0),
-    );
+    write_u32(sda(READY_MASK), mask | OSThread::run_bit(priority));
 }
 
 /// Removes `thread` from whatever `{head, tail}` queue it is linked into.
@@ -1932,12 +1925,12 @@ unsafe fn queue_unlink_raw(thread: usize) {
     let next = OSThread::at(thread).link_next() as usize;
     let prev = OSThread::at(thread).link_prev() as usize;
     if next == 0 {
-        OSThreadQueue::at(queue).set_unk_4(prev as u32);
+        OSThreadQueue::at(queue).set_tail(prev as u32);
     } else {
         OSThread::at(next).set_link_prev(prev as u32);
     }
     if prev == 0 {
-        write_u32(queue, next as u32);
+        OSThreadQueue::at(queue).set_head(next as u32);
     } else {
         OSThread::at(prev).set_link_next(next as u32);
     }
@@ -1953,15 +1946,13 @@ unsafe fn queue_unlink_raw(thread: usize) {
 /// `queue` must be a valid `{head, tail}` pair and `thread` must not already
 /// be linked.
 unsafe fn queue_push_tail(queue: usize, thread: usize) {
-    let tail = OSThreadQueue::at(queue).unk_4() as usize;
+    let tail = OSThreadQueue::at(queue).tail() as usize;
     if tail == 0 {
-        write_u32(queue, thread as u32);
+        OSThreadQueue::at(queue).set_head(thread as u32);
     } else {
         OSThread::at(tail).set_link_next(thread as u32);
     }
-    OSThread::at(thread).set_link_prev(tail as u32);
-    OSThread::at(thread).set_link_next(0);
-    OSThreadQueue::at(queue).set_unk_4(thread as u32);
+    OSThread::at(thread).append(OSThreadQueue::at(queue), tail as u32);
 }
 
 /// Inserts `thread` into `queue` in descending-priority order.
@@ -1976,7 +1967,7 @@ unsafe fn queue_push_tail(queue: usize, thread: usize) {
 /// be linked.
 unsafe fn queue_insert_desc(queue: usize, thread: usize) {
     let priority = OSThread::at(thread).priority();
-    let mut cursor = read_u32(queue) as usize;
+    let mut cursor = OSThreadQueue::at(queue).head() as usize;
     while cursor != 0 && OSThread::at(cursor).priority() <= priority {
         cursor = OSThread::at(cursor).link_next() as usize;
     }
@@ -1989,7 +1980,7 @@ unsafe fn queue_insert_desc(queue: usize, thread: usize) {
     OSThread::at(thread).set_link_prev(prev as u32);
     OSThread::at(cursor).set_link_prev(thread as u32);
     if prev == 0 {
-        write_u32(queue, thread as u32);
+        OSThreadQueue::at(queue).set_head(thread as u32);
     } else {
         OSThread::at(prev).set_link_next(thread as u32);
     }
@@ -2004,17 +1995,17 @@ unsafe fn queue_insert_desc(queue: usize, thread: usize) {
 /// # Safety
 /// `thread` must be a valid control block not already in the list.
 unsafe fn active_list_append(thread: usize) {
-    let tail = read_u32(ACTIVE_THREAD_TAIL) as usize;
+    let tail = OSThreadQueue::at(ACTIVE_THREAD_HEAD).tail() as usize;
     let head = if tail != 0 {
         OSThread::at(tail).set_active_next(thread as u32);
-        read_u32(ACTIVE_THREAD_HEAD)
+        OSThreadQueue::at(ACTIVE_THREAD_HEAD).head()
     } else {
         thread as u32
     };
-    write_u32(ACTIVE_THREAD_HEAD, head);
+    OSThreadQueue::at(ACTIVE_THREAD_HEAD).set_head(head);
     OSThread::at(thread).set_active_prev(tail as u32);
     OSThread::at(thread).set_active_next(0);
-    write_u32(ACTIVE_THREAD_TAIL, thread as u32);
+    OSThreadQueue::at(ACTIVE_THREAD_HEAD).set_tail(thread as u32);
 }
 
 /// Removes a thread from the global active-thread list.
@@ -2030,18 +2021,18 @@ unsafe fn active_list_remove(thread: usize) {
     let prev = OSThread::at(thread).active_prev() as usize;
     let tail = if next != 0 {
         OSThread::at(next).set_active_prev(prev as u32);
-        read_u32(ACTIVE_THREAD_TAIL)
+        OSThreadQueue::at(ACTIVE_THREAD_HEAD).tail()
     } else {
         prev as u32
     };
-    write_u32(ACTIVE_THREAD_TAIL, tail);
+    OSThreadQueue::at(ACTIVE_THREAD_HEAD).set_tail(tail);
     let head = if prev != 0 {
         OSThread::at(prev).set_active_next(next as u32);
-        read_u32(ACTIVE_THREAD_HEAD)
+        OSThreadQueue::at(ACTIVE_THREAD_HEAD).head()
     } else {
         next as u32
     };
-    write_u32(ACTIVE_THREAD_HEAD, head);
+    OSThreadQueue::at(ACTIVE_THREAD_HEAD).set_head(head);
 }
 
 /// Programs the decrementer for the next alarm deadline.
@@ -2433,7 +2424,7 @@ pub unsafe fn receive_message(queue: usize, out: usize, flags: u32) -> u32 {
 /// # Confidence
 /// high.
 pub unsafe fn init_mutex(mutex: usize) {
-    init_thread_queue(mutex + OSMutexS::OFFSET_QUEUE);
+    init_thread_queue(mutex);
     OSMutexS::at(mutex).set_owner(0);
     OSMutexS::at(mutex).set_count(0);
 }
@@ -2466,35 +2457,19 @@ pub unsafe fn init_mutex(mutex: usize) {
 /// # Confidence
 /// high.
 pub unsafe fn lock_mutex(mutex: usize) {
-    let was_enabled = disable_interrupts();
-    let thread = current_thread();
-    loop {
-        let owner = OSMutexS::at(mutex).owner();
-        if owner == 0 {
-            OSMutexS::at(mutex).set_owner(thread as u32);
-            OSMutexS::at(mutex).set_count(OSMutexS::at(mutex).count() + 1);
-            let tail = OSThread::at(thread as usize).mutex_tail() as usize;
-            if tail == 0 {
-                OSThread::at(thread as usize).set_mutex_head(mutex as u32);
-            } else {
-                OSMutexS::at(tail).set_next(mutex as u32);
-            }
-            OSMutexS::at(mutex).set_prev(tail as u32);
-            OSMutexS::at(mutex).set_next(0);
-            OSThread::at(thread as usize).set_mutex_tail(mutex as u32);
-            restore_interrupts(was_enabled);
-            return;
-        }
-        if owner == thread as u32 {
-            OSMutexS::at(mutex).set_count(OSMutexS::at(mutex).count() + 1);
-            restore_interrupts(was_enabled);
-            return;
-        }
-        OSThread::at(thread as usize).set_wait_mutex(mutex as u32);
-        lower_thread_priority(owner as usize, OSThread::at(thread as usize).priority());
-        sleep_thread(mutex + OSMutexS::OFFSET_QUEUE);
-        OSThread::at(thread as usize).set_wait_mutex(0);
+    let was_enabled = call0_ret(0x801b_1140);
+    let current = call0_ret(0x801b_4b30);
+    let thread = OSThread::at(current as usize);
+    let lock = OSMutexS::at(mutex);
+    while !lock.try_acquire(current) {
+        thread.set_wait_mutex(mutex as u32);
+        // E1 reloads the owner after publishing the wait handle. Sleeping
+        // can change both the owner and the current thread's held queue.
+        call2(0x801b_4e50, lock.owner(), thread.priority() as u32);
+        call1(0x801b_5c90, mutex as u32);
+        thread.set_wait_mutex(0);
     }
+    call1(0x801b_1180, was_enabled);
 }
 
 /// Releases one level of a mutex and wakes its waiters.
@@ -2528,8 +2503,7 @@ pub unsafe fn unlock_mutex(mutex: usize) {
     let was_enabled = disable_interrupts();
     let thread = current_thread();
     if OSMutexS::at(mutex).owner() == thread as u32 {
-        let count = OSMutexS::at(mutex).count().wrapping_sub(1);
-        OSMutexS::at(mutex).set_count(count);
+        let count = OSMutexS::at(mutex).decrement();
         if count == 0 {
             let next = OSMutexS::at(mutex).next() as usize;
             let prev = OSMutexS::at(mutex).prev() as usize;
@@ -2548,7 +2522,7 @@ pub unsafe fn unlock_mutex(mutex: usize) {
                 let priority = priority_from_mutexes(thread);
                 OSThread::at(thread as usize).set_priority((priority as u32) as i32);
             }
-            wake_all(mutex + OSMutexS::OFFSET_QUEUE);
+            wake_all(mutex);
         }
     }
     restore_interrupts(was_enabled);
@@ -2576,29 +2550,11 @@ pub unsafe fn unlock_mutex(mutex: usize) {
 /// # Confidence
 /// high.
 pub unsafe fn try_lock_mutex(mutex: usize) -> u32 {
-    let was_enabled = disable_interrupts();
-    let thread = current_thread();
-    let mut result = 0;
-    let owner = OSMutexS::at(mutex).owner();
-    if owner == 0 {
-        OSMutexS::at(mutex).set_owner(thread as u32);
-        OSMutexS::at(mutex).set_count(OSMutexS::at(mutex).count() + 1);
-        let tail = OSThread::at(thread as usize).mutex_tail() as usize;
-        if tail == 0 {
-            OSThread::at(thread as usize).set_mutex_head(mutex as u32);
-        } else {
-            OSMutexS::at(tail).set_next(mutex as u32);
-        }
-        OSMutexS::at(mutex).set_prev(tail as u32);
-        OSMutexS::at(mutex).set_next(0);
-        OSThread::at(thread as usize).set_mutex_tail(mutex as u32);
-        result = 1;
-    } else if owner == thread as u32 {
-        OSMutexS::at(mutex).set_count(OSMutexS::at(mutex).count() + 1);
-        result = 1;
-    }
-    restore_interrupts(was_enabled);
-    result
+    let was_enabled = call0_ret(0x801b_1140);
+    let current = call0_ret(0x801b_4b30);
+    let locked = OSMutexS::at(mutex).try_acquire(current);
+    call1(0x801b_1180, was_enabled);
+    u32::from(locked)
 }
 
 /// Blocks on a condition variable, atomically releasing a mutex.
@@ -2655,7 +2611,7 @@ pub unsafe fn wait_condition(condition: usize, mutex: usize) {
             OSThread::at(thread as usize).set_priority((priority as u32) as i32);
         }
         scheduler_lock();
-        wake_all(mutex + OSMutexS::OFFSET_QUEUE);
+        wake_all(mutex);
         scheduler_unlock();
         sleep_thread(condition);
         lock_mutex(mutex);
@@ -2688,8 +2644,8 @@ pub unsafe fn wait_condition(condition: usize, mutex: usize) {
 /// # Confidence
 /// high.
 pub unsafe fn init_thread_queue(queue: usize) {
-    write_u32(queue, 0);
-    OSThreadQueue::at(queue).set_unk_4(0);
+    OSThreadQueue::at(queue).set_head(0);
+    OSThreadQueue::at(queue).set_tail(0);
 }
 
 /// Returns the thread that owns the CPU, or 0 in the idle context.
@@ -2784,11 +2740,10 @@ pub unsafe fn scheduler_unlock() -> u32 {
 pub unsafe fn run_queue_remove(thread: usize) {
     let queue = OSThread::at(thread).queue() as usize;
     queue_unlink_raw(thread);
-    if read_u32(queue) == 0 {
+    if OSThreadQueue::at(queue).head() == 0 {
         let priority = OSThread::at(thread).priority() as u32;
         let mask = read_u32(sda(READY_MASK));
-        let shift = 31u32.wrapping_sub(priority) & 63;
-        write_u32(sda(READY_MASK), mask & !1u32.checked_shl(shift).unwrap_or(0));
+        write_u32(sda(READY_MASK), mask & !OSThread::run_bit(priority));
     }
     OSThread::at(thread).set_queue(0);
 }
@@ -2819,12 +2774,10 @@ pub unsafe fn priority_from_mutexes(thread: usize) -> i32 {
     let mut best = OSThread::at(thread).base_priority();
     let mut mutex = OSThread::at(thread).mutex_head() as usize;
     while mutex != 0 {
-        let waiter = OSMutexS::at(mutex).queue() as usize;
+        let waiter = OSThreadQueue::at(mutex).head() as usize;
         if waiter != 0 {
             let priority = OSThread::at(waiter).priority();
-            if priority < best {
-                best = priority;
-            }
+            best = OSThread::inherit(best, priority);
         }
         mutex = OSMutexS::at(mutex).next() as usize;
     }
@@ -2986,7 +2939,7 @@ pub unsafe fn dispatch_threads(force: u32) -> usize {
             ready_set(priority as u32);
             write_u32(sda(RESCHEDULE_FLAG), 1);
         }
-        if OSThread::at(current as usize).unk_1a2() & 2 == 0
+        if OSThread::at(current).context_state() & 2 == 0
 // unknown: `0x801acdb0` vetoes a switch for a non-preemptible thread.
         && call1(0x801a_cdb0, current as u32) != 0 {
             return 0;
@@ -3014,16 +2967,17 @@ pub unsafe fn dispatch_threads(force: u32) -> usize {
     write_u32(sda(RESCHEDULE_FLAG), 0);
     let mask = read_u32(sda(READY_MASK));
     let priority = mask.leading_zeros();
-    let next = read_u32(run_queue(priority)) as usize;
+    let ready = OSThreadQueue::at(run_queue(priority));
+    let next = ready.head() as usize;
     let new_head = OSThread::at(next).link_next() as usize;
     if new_head == 0 {
-        write_u32(run_queue(priority) + 4, 0);
+        ready.set_tail(0);
     } else {
         OSThread::at(new_head).set_link_prev(0);
     }
-    write_u32(run_queue(priority), new_head as u32);
+    ready.set_head(new_head as u32);
     if new_head == 0 {
-        let cleared = mask & !(1u32 << (31 - priority));
+        let cleared = mask & !OSThread::run_bit(priority);
         write_u32(sda(READY_MASK), cleared);
     }
     OSThread::at(next).set_queue(0);
@@ -3083,38 +3037,31 @@ pub unsafe fn create_thread(thread: usize, entry: usize, arg: u32, stack_top: us
         return 0;
     }
     let stack = stack_top & !7usize;
-    OSThread::at(thread).set_state(STATE_READY);
-    OSThread::at(thread).set_attr((attr & 1) as u16);
-    OSThread::at(thread).set_base_priority((priority as u32) as i32);
-    OSThread::at(thread).set_priority((priority as u32) as i32);
-    OSThread::at(thread).set_suspend(1);
-    OSThread::at(thread).set_retval(0xffff_ffff);
-    OSThread::at(thread).set_wait_mutex(0);
-    OSThread::at(thread).set_join_tail(0);
-    OSThread::at(thread).set_join_head(0);
-    OSThread::at(thread).set_mutex_tail(0);
-    OSThread::at(thread).set_mutex_head(0);
+    let task = OSThread::at(thread);
+    task.initialize(Some((priority, attr as u16)));
+    task.set_wait_mutex(0);
+    task.join().set_tail(0);
+    task.join().set_head(0);
+    task.set_mutex_tail(0);
+    task.set_mutex_head(0);
     write_u32(stack - 8, 0);
     write_u32(stack - 4, 0);
 // unknown: `0x801acfb0` builds the initial saved register context.
     call3(0x801a_cfb0, thread as u32, entry as u32, (stack - 8) as u32);
-    OSThread::at(thread).set_unk_84(0x801b_53a0);
-    OSThread::at(thread).set_unk_c(arg);
-    OSThread::at(thread).set_stack_end(stack_top as u32);
-    OSThread::at(thread).set_stack_start((stack_top - stack_size as usize) as u32);
+    // The saved CPU registers are written independently of the scheduling fields.
+    task.set_entry(0x801b_53a0, arg);
+    task.set_stack_end(stack_top as u32);
+    task.set_stack_start((stack_top - stack_size as usize) as u32);
     write_u32(stack_top - stack_size as usize, 0xdead_babe);
-    OSThread::at(thread).set_unk_30c(0);
-    OSThread::at(thread).set_unk_310(0);
-    OSThread::at(thread).set_unk_314(0);
+    task.set_error(0);
+    task.set_specific0(0);
+    task.set_specific1(0);
     let was_enabled = disable_interrupts();
     if read_u32(FPU_CONTEXT_ENABLED) != 0 {
-        write_u32(thread + OSThread::OFFSET_UNK_19C, OSThread::at(thread).unk_19c() | 0x900);
-        write_u16(thread + OSThread::OFFSET_UNK_1A2, OSThread::at(thread).unk_1a2() | 1);
-        OSThread::at(thread).set_unk_194((read_u32(sda(CONTEXT_STATUS_TEMPLATE)) & 0xf8) | 4);
-        for index in 0..64 {
-            crate::game::layouts::OSThread::at(thread).set_arr_90(index, 0xffff_ffff);
-            crate::game::layouts::OSThread::at(thread).set_arr_1c8(index, 0xffff_ffff);
-        }
+        task.set_srr1(task.srr1() | 0x900);
+        task.set_context_state(task.context_state() | 1);
+        task.set_fpscr((read_u32(sda(CONTEXT_STATUS_TEMPLATE)) & 0xf8) | 4);
+        task.fill_fp_registers();
     }
     active_list_append(thread);
     restore_interrupts(was_enabled);
@@ -3280,12 +3227,12 @@ pub unsafe fn cancel_thread(thread: usize) {
 /// high.
 pub unsafe fn join_thread(thread: usize, out_retval: usize) -> u32 {
     let was_enabled = disable_interrupts();
-    if OSThread::at(thread).attr() & 1 == 0 && OSThread::at(thread).state() != STATE_MORIBUND && OSThread::at(thread).join_head() == 0 {
+    if OSThread::at(thread).attr() & 1 == 0 && OSThread::at(thread).state() != STATE_MORIBUND && OSThread::at(thread).join().head() == 0 {
         sleep_thread(thread + OSThread::OFFSET_JOIN_HEAD);
         let still_active = if OSThread::at(thread).state() == STATE_DEAD {
             false
         } else {
-            let mut cursor = read_u32(ACTIVE_THREAD_HEAD) as usize;
+            let mut cursor = OSThreadQueue::at(ACTIVE_THREAD_HEAD).head() as usize;
             let mut found = false;
             while cursor != 0 {
                 if cursor == thread {
@@ -3547,17 +3494,17 @@ pub unsafe fn sleep_thread(queue: usize) {
 pub unsafe fn wake_all(queue: usize) {
     let was_enabled = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     loop {
-        let thread = read_u32(queue) as usize;
+        let thread = OSThreadQueue::at(queue).head() as usize;
         if thread == 0 {
             break;
         }
         let next = OSThread::at(thread).link_next() as usize;
         if next == 0 {
-            OSThreadQueue::at(queue).set_unk_4(0);
+            OSThreadQueue::at(queue).set_tail(0);
         } else {
             OSThread::at(next).set_link_prev(0);
         }
-        write_u32(queue, next as u32);
+        OSThreadQueue::at(queue).set_head(next as u32);
         OSThread::at(thread).set_state(STATE_READY);
         if OSThread::at(thread).suspend() < 1 {
             let priority = OSThread::at(thread).priority() as u32;
@@ -4078,22 +4025,18 @@ pub unsafe fn init_context(context: usize, entry: u32, stack: u32) {
 /// `0xdeadbabe` guard and the 0x200-byte run-queue clear.
 pub unsafe fn init_thread_system() {
     let context = SYSTEM_CONTEXT;
-    OSContext::at(context as usize).set_unk_2c8(2);
-    OSContext::at(context as usize).set_unk_2ca(1);
-    OSContext::at(context as usize).set_unk_2d4(0x10);
-    OSContext::at(context as usize).set_unk_2d0(0x10);
-    OSContext::at(context as usize).set_unk_2cc(0);
-    OSContext::at(context as usize).set_unk_2d8(0xffff_ffff);
-    OSContext::at(context as usize).set_unk_2e8(0);
-    OSContext::at(context as usize).set_unk_2ec(0);
-    OSContext::at(context as usize).set_unk_2f0(0);
-    OSContext::at(context as usize).set_unk_2f4(0);
-    OSContext::at(context as usize).set_unk_2f8(0);
+    let boot = OSThread::at(context);
+    boot.initialize(None);
+    boot.join().set_head(0);
+    boot.join().set_tail(0);
+    boot.set_wait_mutex(0);
+    boot.set_mutex_head(0);
+    boot.set_mutex_tail(0);
     write_u32(CURRENT_CONTEXT, context as u32);
     call1(0x801A_CF80, context as u32);
     call1(0x801A_CD40, context as u32);
-    OSContext::at(context as usize).set_unk_304(0x8043_fc40);
-    OSContext::at(context as usize).set_unk_308(0x8042_fc3c);
+    boot.set_stack_end(0x8043_fc40);
+    boot.set_stack_start(0x8042_fc3c);
     write_u32(OS_DATA_8042FC3C, 0xdead_babe);
     let handler = read_u32(sda(SWITCH_HANDLER_OFFSET)) as usize;
     call2(handler, read_u32(CURRENT_THREAD), context as u32);
@@ -4108,15 +4051,13 @@ pub unsafe fn init_thread_system() {
     }
     write_u32(sda(READY_MASK), 0);
     write_u32(sda(RESCHEDULE_FLAG), 0);
-    let mut queue = RUN_QUEUE_TABLE;
-    for _ in 0..(2 * 0x20) {
-        write_u32(queue, 0);
-        queue += 4;
+    for priority in 0..32 {
+        init_thread_queue(run_queue(priority));
     }
-    write_u32(ACTIVE_THREAD_HEAD, context as u32);
-    write_u32(OS_DATA_8038EC34, 0);
-    write_u32(OS_DATA_8038EC38, 0);
-    write_u32(ACTIVE_THREAD_TAIL, context as u32);
+    OSThreadQueue::at(ACTIVE_THREAD_HEAD).set_head(context as u32);
+    boot.set_active_next(0);
+    boot.set_active_prev(0);
+    OSThreadQueue::at(ACTIVE_THREAD_HEAD).set_tail(context as u32);
     call1(0x801A_CF80, IDLE_CONTEXT as u32);
     write_u32(sda(SCHEDULER_LOCK), 0);
 }
@@ -16323,10 +16264,10 @@ pub unsafe fn os_shutdown_devices(reason: u32) {
     }
     call0_ret(0x801b_4300);
     call0(0x801a_c6e0);
-    let mut thread = read_u32(ACTIVE_THREAD_HEAD) as usize;
+    let mut thread = OSThreadQueue::at(ACTIVE_THREAD_HEAD).head() as usize;
     if !keep_context {
         call1(0x801d_d9d0, saved_context);
-        thread = read_u32(ACTIVE_THREAD_HEAD) as usize;
+        thread = OSThreadQueue::at(ACTIVE_THREAD_HEAD).head() as usize;
     }
     while thread != 0 {
         let state = OSThread::at(thread).state();
@@ -17268,7 +17209,7 @@ pub unsafe fn exi_unlock(channel: u32) -> u32 {
     let count = exi_control(channel, EXI_LOCK_COUNT);
     if read_i32(count) > 0 {
         let queue = exi_control(channel, EXI_LOCK_QUEUE);
-        let callback = OSThreadQueue::at(queue as usize).unk_4();
+        let callback = read_u32(queue + 4); // callback of the first EXI lock request
         let remaining = read_i32(count) - 1;
         write_u32(count, remaining as u32);
         if remaining > 0 {
@@ -17423,7 +17364,7 @@ pub unsafe fn os_start_play_record() {
 /// literal; `0x80003128` is treated as the stack top because the same word is
 /// both the base and the create call's fourth argument.
 pub unsafe fn os_play_time_alarm_expired() {
-    let mut thread = read_u32(ACTIVE_THREAD_HEAD) as usize;
+    let mut thread = OSThreadQueue::at(ACTIVE_THREAD_HEAD).head() as usize;
     let hook = sda(OS_PLAY_TIME_ALARM_HOOK_SDA);
     if read_u32(hook) == 0 {
         while thread != 0 {
@@ -21851,19 +21792,21 @@ const W98_SI_COUNTER: usize = 0x8000_30c0;
 /// node is passed explicitly here because `r3` still holds it.
 pub unsafe fn os_unlock_all_mutex(this: usize) {
     loop {
-        let node = OSMutexS::at(this).unk_2f4() as usize;
+        let thread = OSThread::at(this);
+        let node = thread.mutex_head() as usize;
         if node == 0 {
             return;
         }
-        let next = OSThread::at(node).unk_10() as usize;
+        let lock = OSMutexS::at(node);
+        let next = lock.next();
         if next == 0 {
-            OSMutexS::at(this).set_unk_2f8(0);
+            thread.set_mutex_tail(0);
         } else {
-            OSThread::at(next).set_unk_14(0);
+            OSMutexS::at(next as usize).set_prev(0);
         }
-        OSMutexS::at(this).set_unk_2f4(next as u32);
-        OSThread::at(node).set_unk_c(0);
-        OSThread::at(node).set_unk_8(0);
+        thread.set_mutex_head(next);
+        lock.set_count(0);
+        lock.set_owner(0);
 // unknown: the export prints no argument; r3 still holds `node`.
         call1(0x801b_5d80, node as u32);
     }

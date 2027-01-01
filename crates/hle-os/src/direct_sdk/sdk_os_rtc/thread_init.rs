@@ -16,15 +16,7 @@ pub(super) fn enter(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.write_u32(top - 4, c.gpr[31]).unwrap();
     m.write_u32(top - 8, c.gpr[30]).unwrap();
     m.write_u32(top - 12, c.gpr[29]).unwrap();
-    m.write_u16(thread + 0x2c8, 2).unwrap();
-    m.write_u16(thread + 0x2ca, 1).unwrap();
-    m.write_u32(thread + 0x2d4, 16).unwrap();
-    m.write_u32(thread + 0x2d0, 16).unwrap();
-    m.write_u32(thread + 0x2cc, 0).unwrap();
-    m.write_u32(thread + 0x2d8, u32::MAX).unwrap();
-    for off in [0x2f0, 0x2ec, 0x2e8, 0x2f8, 0x2f4] {
-        m.write_u32(thread + off, 0).unwrap();
-    }
+    super::initialize_thread(m, thread, None);
     m.write_u32(0x8000_00d8, thread).unwrap();
     c.gpr[0] = u32::MAX;
     c.gpr[1] = sp;
@@ -76,7 +68,9 @@ pub(super) fn store_current(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn clear_stack_start(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let cur = word(m, c.gpr[29].wrapping_add(0xe4))?;
-    let base = word(m, cur.wrapping_add(0x308))?;
+    let base = crate::direct_sdk::OsActive::observe(m, cur)
+        .map(|t| t.stack_start)
+        .or_else(|| word(m, cur.wrapping_add(0x308)))?;
     let ptr = base.wrapping_add(4);
     c.gpr[4] = base;
     c.gpr[8] = ptr;

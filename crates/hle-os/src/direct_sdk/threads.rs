@@ -70,13 +70,13 @@ impl Waiter {
     }
 }
 
-fn queue_head(m: &Mem, queue: u32) -> Option<u32> {
+pub(super) fn queue_head(m: &Mem, queue: u32) -> Option<u32> {
     Queue::observe(m, queue)
         .map(|q| q.head)
         .or_else(|| word(m, queue))
 }
 
-fn queue_tail(m: &Mem, queue: u32) -> Option<u32> {
+pub(super) fn queue_tail(m: &Mem, queue: u32) -> Option<u32> {
     Queue::observe(m, queue)
         .map(|q| q.tail)
         .or_else(|| word(m, queue.wrapping_add(4)))
@@ -88,7 +88,7 @@ fn next_thread(m: &Mem, thread: u32) -> Option<u32> {
         .or_else(|| word(m, Waiter::at(thread).next))
 }
 
-fn run_priority(m: &Mem, thread: u32) -> Option<u32> {
+pub(super) fn run_priority(m: &Mem, thread: u32) -> Option<u32> {
     Thread::observe(m, thread)
         .map(|t| t.priority as u32)
         .or_else(|| word(m, Waiter::at(thread).priority))

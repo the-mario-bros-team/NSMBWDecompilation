@@ -4,6 +4,7 @@
 use super::transport::{enter, finish, half};
 use super::wpad::call;
 use super::{branch, fingerprint, pop, push, result, store, word, Cpu, Mem, Native};
+use super::{threads, OsThread};
 use guest_cpu::XER_CA;
 use std::cmp::Ordering;
 
@@ -279,6 +280,37 @@ fn sda_get<const OFF: u32>(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     Some(c.lr & !3)
 }
 
+// Both callers check the writable ranges and any later indirect access
+// before touching the frame. Leave the existing queue pointer and links alone.
+fn initialize_thread(m: &mut Mem, t: u32, entry: Option<(i32, u16)>) {
+    let mut thread = OsThread::default();
+    thread.initialize(entry);
+    m.write_u16(t.wrapping_add(0x2c8), thread.state).unwrap();
+    m.write_u16(t.wrapping_add(0x2ca), thread.attr).unwrap();
+    m.write_u32(t.wrapping_add(0x2d4), thread.base_priority as u32)
+        .unwrap();
+    m.write_u32(t.wrapping_add(0x2d0), thread.priority as u32)
+        .unwrap();
+    m.write_u32(t.wrapping_add(0x2cc), thread.suspend as u32)
+        .unwrap();
+    m.write_u32(t.wrapping_add(0x2d8), thread.retval).unwrap();
+    for off in [0x2f0, 0x2ec, 0x2e8, 0x2f8, 0x2f4] {
+        m.write_u32(t.wrapping_add(off), 0).unwrap();
+    }
+}
+
+fn state(m: &Mem, t: u32) -> Option<u32> {
+    OsThread::observe(m, t)
+        .map(|r| r.state as u32)
+        .or_else(|| half(m, t.wrapping_add(0x2c8)).map(u32::from))
+}
+
+fn suspension(m: &Mem, t: u32) -> Option<u32> {
+    OsThread::observe(m, t)
+        .map(|r| r.suspend as u32)
+        .or_else(|| word(m, t.wrapping_add(0x2cc)))
+}
+
 fn enqueue_head<const THREAD: usize, const PRIO: usize, const TARGET: u32>(
     c: &mut Cpu,
     m: &mut Mem,
@@ -295,7 +327,7 @@ fn enqueue_head<const THREAD: usize, const PRIO: usize, const TARGET: u32>(
     m.ram(a_tail, 4)?;
     m.write_u32(a_prio, prio).unwrap();
     m.write_u32(a_q, q).unwrap();
-    let tail = word(m, a_tail).unwrap();
+    let tail = threads::queue_tail(m, q).unwrap();
     c.gpr[0] = off;
     c.gpr[3] = q;
     c.gpr[4] = tail;
@@ -319,18 +351,17 @@ fn enqueue_tail<const THREAD: usize, const NEXT: u32>(c: &mut Cpu, m: &mut Mem) 
     let a_prev = t.wrapping_add(0x2e4);
     let a_next = t.wrapping_add(0x2e0);
     let a_prio = t.wrapping_add(0x2d0);
-    fields.stage(m, a_prev, 4, c.gpr[4])?;
+    let (prev, next, last) = OsThread::append(t, c.gpr[4], 0);
+    fields.stage(m, a_prev, 4, prev)?;
     let q = u32::from_be_bytes(fields.read(m, t.wrapping_add(0x2dc))?);
     let a_q_tail = q.wrapping_add(4);
     let a_mask = c.gpr[13].wrapping_sub(0x4f78);
     let a_resched = c.gpr[13].wrapping_sub(0x4f7c);
-    fields.stage(m, a_next, 4, 0u32)?;
-    fields.stage(m, a_q_tail, 4, t)?;
+    fields.stage(m, a_next, 4, next)?;
+    fields.stage(m, a_q_tail, 4, last)?;
     let prio = u32::from_be_bytes(fields.read(m, a_prio)?);
     let mask = u32::from_be_bytes(fields.read(m, a_mask)?);
-    let shift = 31u32.wrapping_sub(prio);
-    let n = shift & 0x3f;
-    let bit = if n > 31 { 0 } else { 1u32 << n };
+    let bit = OsThread::run_bit(1, prio);
     let updated = mask | bit;
     fields.stage(m, a_mask, 4, updated)?;
     fields.stage(m, a_resched, 4, 1u32)?;

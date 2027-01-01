@@ -1,7 +1,7 @@
 //! Checked E1 thread queue, scheduler lock, run-queue and priority blocks
 //! (`0x801b_4b20..0x801b_50e4`).
 
-use super::{branch, call, half, pop, push, store, word, Cpu, Mem};
+use super::{branch, call, pop, push, store, threads, word, Cpu, Mem, OsThread};
 use guest_cpu::XER_CA;
 
 pub(super) fn init_queue(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
@@ -42,11 +42,13 @@ pub(super) fn sched_return(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn unset_run_enter(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let t = c.gpr[3];
-    let a = t.wrapping_add(0x2dc);
-    m.ram(a, 12)?;
-    let q = word(m, a).unwrap();
-    let next = word(m, a + 4).unwrap();
-    let prev = word(m, a + 8).unwrap();
+    let (q, next, prev) = if let Some(task) = OsThread::observe(m, t) {
+        (task.queue, task.link_next, task.link_prev)
+    } else {
+        let a = t.wrapping_add(0x2dc);
+        m.ram(a, 12)?;
+        (word(m, a)?, word(m, a + 4)?, word(m, a + 8)?)
+    };
     c.gpr[4] = q;
     c.gpr[5] = next;
     c.gpr[6] = prev;
@@ -70,22 +72,19 @@ pub(super) fn unset_run_head(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn unset_run_empty(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let head = word(m, c.gpr[4])? as i32;
+    let head = threads::queue_head(m, c.gpr[4])? as i32;
     c.gpr[0] = head as u32;
     branch(c, head.cmp(&0), head != 0, 0x801b_4c4c, 12)
 }
 
 pub(super) fn unset_run_clear(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let t = c.gpr[3];
-    let a_prio = t.wrapping_add(0x2d0);
     let a_q = t.wrapping_add(0x2dc);
     let a_mask = c.gpr[13].wrapping_sub(0x4f78);
-    let prio = word(m, a_prio)?;
+    let prio = threads::run_priority(m, t)?;
     let mask = word(m, a_mask)?;
     m.ram(a_q, 4)?;
-    let shift = 31u32.wrapping_sub(prio);
-    let n = shift & 0x3f;
-    let bit = if n > 31 { 0 } else { 1u32 << n };
+    let bit = OsThread::run_bit(1, prio);
     m.write_u32(a_mask, mask & !bit).unwrap();
     m.write_u32(a_q, 0).unwrap();
     c.xer = (c.xer & !XER_CA) | if prio <= 31 { XER_CA } else { 0 };
@@ -101,7 +100,7 @@ pub(super) fn set_prio_enter(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(sp, 24)?;
     m.ram(a_state, 2)?;
     push::<16, 30>(c, m).unwrap();
-    let state = u32::from(half(m, a_state).unwrap());
+    let state = super::state(m, c.gpr[3]).unwrap();
     c.gpr[31] = c.gpr[4];
     c.gpr[30] = c.gpr[3];
     c.gpr[0] = state;
@@ -114,14 +113,14 @@ pub(super) fn promote_enter(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     m.ram(sp, 24)?;
     m.ram(a_susp, 4)?;
     push::<16, 31>(c, m).unwrap();
-    let susp = word(m, a_susp).unwrap() as i32;
+    let susp = super::suspension(m, c.gpr[3]).unwrap() as i32;
     c.gpr[31] = c.gpr[4];
     c.gpr[0] = susp as u32;
     branch(c, susp.cmp(&0), susp > 0, 0x801b_4e8c, 32)
 }
 
 pub(super) fn promote_compare(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let prio = word(m, c.gpr[3].wrapping_add(0x2d0))? as i32;
+    let prio = threads::run_priority(m, c.gpr[3])? as i32;
     let target = c.gpr[31] as i32;
     c.gpr[0] = prio as u32;
     branch(c, prio.cmp(&target), prio <= target, 0x801b_4e8c, 12)
