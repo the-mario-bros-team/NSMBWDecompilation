@@ -117,6 +117,7 @@ pub use bt_host::native::acl_link;
 pub use bt_l2cap::native::runtime as l2cap;
 pub use bt_reports::native::hid_transport;
 pub use ipc::queue::Requests as IpcQueue;
+pub use ipc::records::heap::{Chunk as IpcChunk, Heap as IpcHeap};
 pub use ipc::records::{
     buffer as ipc_buffer, Completion as IsfsCompletion, Reply as IsfsReply, Request as IpcRequest,
     Vector as IpcVector,

@@ -5,6 +5,7 @@ use super::{
     after_store, branch, call, predict, push, store, word, Chunk, Cpu, HeapSlot, Mem, DISABLE,
     HEADER, MAGIC_ALIGNED, MAGIC_FREE, MAGIC_USED, RESTORE,
 };
+use crate::direct_sdk::{IpcChunk, IpcHeap};
 
 pub(super) fn enter(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     push::<32, 28>(c, m)?;
@@ -44,7 +45,9 @@ pub(super) fn heap(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn start_search(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let head = word(m, HeapSlot(c.gpr[4]).head())?;
+    let head = IpcHeap::observe(m, c.gpr[4])
+        .map(|h| h.head)
+        .or_else(|| word(m, HeapSlot(c.gpr[4]).head()))?;
     c.gpr[8] = head;
     c.gpr[6] = c.gpr[30].wrapping_sub(1);
     c.gpr[5] = 0;
@@ -53,10 +56,9 @@ pub(super) fn start_search(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
 
 pub(super) fn inspect(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let node = Chunk(c.gpr[8]);
-    let size = word(m, node.size())?;
+    let size = IpcChunk::length(m, node.0)?;
     let mask = c.gpr[6];
-    let rem = node.0.wrapping_add(HEADER) & mask;
-    let pad = mask & c.gpr[30].wrapping_sub(rem);
+    let pad = IpcChunk::padding(node.0, c.gpr[30], mask);
     c.gpr[7] = size;
     c.gpr[0] = pad;
     let wanted = c.gpr[29];
@@ -71,7 +73,7 @@ pub(super) fn fits(c: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 pub(super) fn better(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
-    let best_size = word(m, Chunk(c.gpr[5]).size())?;
+    let best_size = IpcChunk::length(m, c.gpr[5])?;
     c.gpr[0] = best_size;
     let size = c.gpr[7];
     branch(c, size.cmp(&best_size), size >= best_size, 0x8022_5f98, 12)
@@ -97,9 +99,8 @@ pub(super) fn can_split(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let node = Chunk(c.gpr[5]);
     let align = c.gpr[30];
     let mask = align.wrapping_sub(1);
-    let size = word(m, node.size())?;
-    let rem = node.0.wrapping_add(HEADER) & mask;
-    let pad = mask & align.wrapping_sub(rem);
+    let size = IpcChunk::length(m, node.0)?;
+    let pad = IpcChunk::padding(node.0, align, mask);
     let alloc_size = c.gpr[29].wrapping_add(pad);
     let min_split = alloc_size.wrapping_add(HEADER);
     c.gpr[0] = min_split;

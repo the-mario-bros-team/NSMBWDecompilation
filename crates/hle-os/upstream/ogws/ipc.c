@@ -56,3 +56,30 @@ void ogws_ipc_advance(IPCRequestQueue* responses) {
 u32 ogws_ipc_buffer(u32 buf) {
     return buf != 0 ? buf ^ 0x80000000u : 0;
 }
+
+// src/revolution/IPC/memory.c:6-24, with handles in place of pointers.
+typedef struct IPCHeapChunk {
+    u32 magic, size, prev, next;
+} IPCHeapChunk;
+
+typedef struct IPCHeapDesc {
+    u32 start, reserved, size, head;
+} IPCHeapDesc;
+
+// iosCreateHeap, lines 70-78. The two records are staged independently,
+// since each reload of head may redirect a guest store.
+void ogws_ipc_heap(IPCHeapDesc* desc, IPCHeapChunk* first, u32 base, u32 size) {
+    desc->start = base;
+    desc->size = size;
+    desc->head = base;
+    first->magic = 0xbabe0000u;
+    first->size = size - sizeof(IPCHeapChunk);
+    first->prev = 0;
+    first->next = 0;
+}
+
+// __iosAlloc, lines 121-126. A resumed search already has the mask in r6.
+u32 ogws_ipc_padding(u32 chunk, u32 align, u32 mask) {
+    u32 chunkMem = chunk + sizeof(IPCHeapChunk);
+    return mask & (align - (chunkMem & mask));
+}

@@ -3,6 +3,8 @@
 use super::{word, Mem};
 use guest_cpu::direct::with_native_state;
 
+pub(in crate::direct_sdk) mod heap;
+
 unsafe extern "C" {
     fn ogws_ipc_initialize(out: *mut Request, fd: u32, command: u32, callback: u32, argument: u32);
     fn ogws_ipc_buffer(buf: u32) -> u32;
