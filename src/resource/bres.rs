@@ -11495,8 +11495,10 @@ unsafe fn console_script_format(stream: usize, fmt: u32, args: u32) {
         (staged, capacity)
     };
     let written = platform::call4(FORMAT_INTO_BUFFER, buffer as u32, capacity, fmt, args);
-    let limit = capacity.wrapping_sub(1);
-    let length = if written > limit { limit } else { written };
+    // observed 0x80231B20..0x80231B3C: the capacity is loaded again after the
+    // formatter, and the clamp is a signed `cmp`.
+    let limit = platform::read_u32(CONSOLE_LINE_CAPACITY).wrapping_sub(1) as i32;
+    let length = if written as i32 > limit { limit as u32 } else { written };
     platform::call4(SCRIPT_EXECUTE, stream as u32, buffer as u32, length, 1);
 }
 
@@ -13175,7 +13177,8 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_vstring_rect(
         fallback.as_mut_ptr() as u32
     };
     let written = platform::call4(FORMAT_INTO_BUFFER, buffer, capacity, fmt, args);
-    let limit = capacity.wrapping_sub(1) as i32;
+    // observed 0x80230FA4: the capacity is loaded again after the formatter.
+    let limit = platform::read_u32(CONSOLE_LINE_CAPACITY).wrapping_sub(1) as i32;
     let length = if limit < written as i32 {
         limit
     } else {

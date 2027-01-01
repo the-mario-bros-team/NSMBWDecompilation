@@ -930,8 +930,9 @@ pub unsafe fn initialize_state_world_change_wait(screen: usize) {
 
     platform::write_u8(ptr_at(screen + 0x78) + 0x271, 1);
 
-    let row = DCollectionCoin::at(screen).unk_b44() as u32 as usize;
     for column in 0..12usize {
+        // observed 0x80607D58: the row is loaded again in every round.
+        let row = DCollectionCoin::at(screen).unk_b44() as u32 as usize;
         position_coin_column_80607620(screen, 0xC + column, row, column);
     }
 
