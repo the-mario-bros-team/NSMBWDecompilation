@@ -8101,16 +8101,15 @@ pub unsafe fn nw4r_snd_sound_archive_loader_dtor(this: usize, flag: i32) -> usiz
 /// # Safety
 /// Both objects must be live and expose the slots above.
 unsafe fn open_archive_stream(stream: usize, sink: usize) -> Option<u32> {
-    let vtable = platform::read_u32(stream) as usize;
-    let prepare = Nw4rUtFileStreamUnk0::at(vtable).prepare() as usize;
+    let prepare = Nw4rUtFileStreamUnk0::at(platform::read_u32(stream) as usize).prepare() as usize;
     if platform::call1(prepare, stream as u32) == 0 {
         return None;
     }
-    let open = Nw4rUtFileStreamUnk0::at(vtable).open() as usize;
+    let open = Nw4rUtFileStreamUnk0::at(platform::read_u32(stream) as usize).open() as usize;
     if platform::call1(open, stream as u32) == 0 {
         return None;
     }
-    let size_fn = Nw4rUtFileStreamUnk0::at(vtable).get_size() as usize;
+    let size_fn = Nw4rUtFileStreamUnk0::at(platform::read_u32(stream) as usize).get_size() as usize;
     let size = platform::call1(size_fn, stream as u32);
     let sink_vtable = Nw4rSndSoundMemoryAllocatable::at(sink).unk_0() as usize;
     let reserve = Nw4rSndSoundMemoryAllocatableUnk0::at(sink_vtable).unk_c() as usize;
@@ -8212,15 +8211,14 @@ pub unsafe fn nw4r_snd_sound_archive_loader_load_group(
     };
 
     Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(stream as u32);
-    let vtable = platform::read_u32(stream) as usize;
-    let size_fn = Nw4rUtFileStreamUnk0::at(vtable).get_size() as usize;
-    let read_fn = Nw4rUtFileStreamUnk0::at(vtable).read() as usize;
     // observed 0x80277688 `mr r3,r27`, with r27 written only at 0x802771D0 (the first
     // base); the second base goes only to `second_offset`.
     let result = base;
 
     if chunk == 0 {
+        let size_fn = Nw4rUtFileStreamUnk0::at(platform::read_u32(stream) as usize).get_size() as usize;
         let size = platform::call1(size_fn, stream as u32);
+        let read_fn = Nw4rUtFileStreamUnk0::at(platform::read_u32(stream) as usize).read() as usize;
         if (platform::call3(read_fn, stream as u32, base, size) as i32) < 0 {
             Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
             destroy_archive_stream(stream);
@@ -8228,10 +8226,12 @@ pub unsafe fn nw4r_snd_sound_archive_loader_load_group(
             return 0;
         }
     } else {
+        let size_fn = Nw4rUtFileStreamUnk0::at(platform::read_u32(stream) as usize).get_size() as usize;
         let mut remaining = platform::call1(size_fn, stream as u32);
         let mut cursor = base;
         while remaining != 0 {
             let want = if remaining < chunk { remaining } else { chunk };
+            let read_fn = Nw4rUtFileStreamUnk0::at(platform::read_u32(stream) as usize).read() as usize;
             let done = platform::call3(read_fn, stream as u32, cursor, want);
             if (done as i32) < 0 {
                 Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
@@ -8281,21 +8281,22 @@ pub unsafe fn nw4r_snd_sound_archive_loader_load_group(
         };
 
         Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(second as u32);
-        let second_vtable = platform::read_u32(second) as usize;
-        let second_size = Nw4rUtFileStreamUnk0::at(second_vtable).get_size() as usize;
-        let second_read = Nw4rUtFileStreamUnk0::at(second_vtable).read() as usize;
         let mut failed = false;
 
         if chunk == 0 {
+            let second_size = Nw4rUtFileStreamUnk0::at(platform::read_u32(second) as usize).get_size() as usize;
             let size = platform::call1(second_size, second as u32);
+            let second_read = Nw4rUtFileStreamUnk0::at(platform::read_u32(second) as usize).read() as usize;
             if (platform::call3(second_read, second as u32, second_base, size) as i32) < 0 {
                 failed = true;
             }
         } else {
+            let second_size = Nw4rUtFileStreamUnk0::at(platform::read_u32(second) as usize).get_size() as usize;
             let mut remaining = platform::call1(second_size, second as u32);
             let mut cursor = second_base;
             while remaining != 0 && !failed {
                 let want = if remaining < chunk { remaining } else { chunk };
+                let second_read = Nw4rUtFileStreamUnk0::at(platform::read_u32(second) as usize).read() as usize;
                 let done = platform::call3(second_read, second as u32, cursor, want);
                 if (done as i32) < 0 {
                     failed = true;

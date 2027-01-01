@@ -795,7 +795,7 @@ pub unsafe fn point_result_date_file_execute_state_rank_change(this: usize) {
 
         // observed: `0.0 <= offset` uses `> bound`, the negative arm uses
         // `< bound`; both pin `+0x30` to the bound and zero the offset.
-        if 0.0 <= offset {
+        if !(offset < 0.0) {
             if value > bound {
                 row.set_unk_7ec(0.0);
                 value = bound;
@@ -805,6 +805,7 @@ pub unsafe fn point_result_date_file_execute_state_rank_change(this: usize) {
             value = bound;
         }
 
+        let panel = PointResultDateFileRow4::at(this + index * 4).unk_6ec() as usize;
         LytPane::at(panel as usize).translate().set_x(f32::from_bits(before));
         LytPane::at(panel as usize).translate().set_y(value);
         LytPane::at(panel as usize).translate().set_z(f32::from_bits(after));

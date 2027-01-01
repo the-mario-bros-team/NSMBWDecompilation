@@ -10246,12 +10246,12 @@ pub unsafe fn egg_sound_archive_player_egg_destruct(object: usize, delete_flag: 
 /// `param_1 + 8 != 0` are vacuous guards kept for fidelity.
 pub unsafe fn egg_simple_audio_mgr_destruct(object: usize, delete_flag: i32) -> usize {
     if object != 0 {
-        if object.wrapping_add(0x5DC) != 0 {
-            platform::call2(0x8027_79D0, (object + 0x5DC) as u32, 0);
+        if (object as u32).wrapping_add(0x5DC) != 0 {
+            platform::call2(0x8027_79D0, (object as u32).wrapping_add(0x5DC), 0);
         }
         platform::in_frame(0x802D_7030, || egg_audio_system_destruct(object + 0x5D0, 0));
         platform::call2(0x802D_38A0, (object + 0xF8) as u32, 0);
-        let inner = object + 8;
+        let inner = (object as u32).wrapping_add(8) as usize;
         if inner != 0 {
             platform::write_u32(inner, 0x8035_0778);
             egg_sound_heap_mgr_destroy_sound_heap(inner);

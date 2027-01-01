@@ -44765,13 +44765,14 @@ pub unsafe fn da_enemy_ice_delete_ready() {}
 /// rather than emitted.
 pub unsafe fn destroy_ice_actor_80115440(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        let holder = this + DActorState::OFFSET_UNK_58C;
-        // observed: `addic. r31,r3,0x58C` + `bc 12,2` - the address test is
-        // always true, so the member teardown runs unconditionally.
-        platform::write_u32(holder, W287_VTABLE_80329958 as u32);
-        crate::ui::lyt::layout_unregister(holder);
-        // observed: `cmpwi cr0,r31,0` + `bc 12,2` - second always-taken guard.
-        platform::in_frame(0x802D_7B20u32, || crate::runtime::cpp::egg_effect_destruct(holder, 0));
+        let holder = (this as u32).wrapping_add(DActorState::OFFSET_UNK_58C as u32) as usize;
+        if holder != 0 {
+            platform::write_u32(holder, W287_VTABLE_80329958 as u32);
+            crate::ui::lyt::layout_unregister(holder);
+            if holder != 0 {
+                platform::in_frame(0x802D_7B20u32, || crate::runtime::cpp::egg_effect_destruct(holder, 0));
+            }
+        }
         let _ = platform::in_frame(0x8007_F810u32, || crate::game::stage::d_bg_ctr_destruct(this + DActorState::OFFSET_UNK_460, -1));
         let _ = platform::in_frame(0x8016_76A0u32, || crate::resource::registry::m3d_anm_tex_srt_destroy(this + DActorState::OFFSET_UNK_434, -1));
         let _ = platform::in_frame(0x8016_9D20u32, || crate::resource::registry::m3d_mdl_destroy(this + DActorState::OFFSET_UNK_3F0, -1));
