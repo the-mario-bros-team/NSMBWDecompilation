@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: E1 OS thread, queue and mutex records in `src/runtime/os.rs`, `src/runtime/os/*`, `crates/hle-os/src/direct_sdk{.rs,/threads*,/mutex*,/sdk_os_link*,/sdk_os_rtc*}`, `crates/hle-os/build.rs` and `upstream/ogws/os_*` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -164,10 +163,12 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   change the RAM mirror. HCI command and event handlers share native
   packet records and a command window. Guest copies, callbacks and
   other Bluetooth channels still depend on RAM.
-  Direct OS locks keep owners, recursive counts and links in native
-  records. Threads share the wait handle and held-lock queue across
-  acquisition, contention, retry and unlock. The scheduler and
-  priority changes still use the guest-visible fields.
+  The runtime and direct SDK share native thread, ready and wait
+  queue, saved status, active list, stack and mutex records. Pinned
+  ogws code supplies the boot and new thread defaults, run queue
+  links, priority mask, inherited priority and lock counts. CPU
+  context saves, callbacks and checkpoints can still change the
+  guest copies. Reobserve RAM before using a field across dispatches.
   The OS alarm queue, 64-bit deadlines, handler handles and links
   have native session storage. The decrementer, system time reads,
   context switches and some unrecorded paths still use guest state.
@@ -745,6 +746,46 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 OS threads and mutexes.**
+  - Shared scheduler, active list, wait, join and held-lock records
+    across the runtime and direct blocks. The status and context
+    fields use their original widths. This includes the E1 thread
+    blocks under `sdk_os_rtc`. Retain the staged write overlay for
+    overlapping queue links and the scalar path for partial mappings.
+  - OSLockMutex and OSTryLockMutex now use the SDK's current-thread
+    result. Read the count before publishing the owner. Reload the
+    owner after writing the waiting handle and retry after sleep.
+    The frame 1,100 lock case at seed 2 previously faulted. It now
+    matches. At 2,048 seeds both lock routines passed with no flagged
+    cases, down from 3,547 flagged cases before the change.
+    At 8,192 seeds the two locks matched 10,434 valid cases with zero
+    flagged cases, down from 13,370. The checker excluded 41,191
+    inputs and exercised 11 of 12 branch outcomes.
+  - At 512 seeds, 31 of 32 routines passed with 27,485 matches,
+    14,192 invalid cases including 101 flagged and no mismatches.
+    OSExitThread faulted in the original with random input. At both
+    frame 1,100 and 2,450 it matched 266 valid cases, with 246 invalid
+    and two of eight branch outcomes exercised per snapshot. The two
+    snapshot runs also matched 197 and 215 valid OSLockMutex cases.
+  - Linux passed 9,884 guest-memory tests, both 906-test SDK profiles,
+    1,686 core tests, 107 IOS tests, 37 CPU integration tests, 21
+    checker tests, 186 frontend tests including three GPU checks and
+    49 script tests. The 14 routes matched 413 RAM/GX pairs, 3,440
+    player samples and saves. Neither strict replay used the interpreter.
+    On the 12 other routes all interpreted steps were outside the SDK.
+    The default build retains 26 missing call_registers errors. The
+    source-wide documentation lint still reports 12,833 findings.
+    The separate ignored CPU speed test still stops at PC 0x800.
+  - The unfiltered Budget 16 replays before and after f044b89e
+    matched all 98 RAM hashes, 13,216,297,630 instructions, saves and
+    body results. Both had 52,966 validated checks, zero failures and
+    26,185 inconclusive checks. Host times were 542.38 s and 515.47 s
+    with concurrent tests, so treat those as individual timings.
+  - Next compare the runtime message queues and alarms with the
+    direct SDK records and pinned ogws OSMessage.c and OSAlarm.c.
+    EXIBios.c also has the EXI transfer and lock functions. Validate
+    each caller and the hardware access order before adopting them.
+
 - **2027-01-01, Codex, E1 GX lights.**
   - Native light records cover color, spot and distance coefficients,
     position and direction. The original reads the whole direction before
