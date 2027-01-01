@@ -139,7 +139,6 @@ pub unsafe fn da_en_polter_initialize_state_up_move(actor: usize) {
 pub unsafe fn da_en_polter_execute_state_up_move(actor: usize) {
     let pol = DaEnPolter::at(actor);
     let body = DBaseActor::at(actor);
-    let reference = platform::read_u32(0x8042_9E00) as usize;
 
     let holder = pol.block_anm_addr() as usize;
     call1(vmethod(holder, 0, 0x14), holder as u32);
@@ -176,6 +175,8 @@ pub unsafe fn da_en_polter_execute_state_up_move(actor: usize) {
         );
     }
 
+    // observed 0x80AE4888: the word is loaded here, after the calls above.
+    let reference = platform::read_u32(0x8042_9E00) as usize;
     body.pos().set_y(PolterReference::at(reference).base_y() - pol.height());
 
     let tail = pol.light_st_anm_addr() as usize;
@@ -307,13 +308,14 @@ pub unsafe fn da_en_polter_execute_state_up_wait(actor: usize) {
     let pol = DaEnPolter::at(actor);
     let en = DEn::at(actor);
     let body = DBaseActor::at(actor);
-    let reference = platform::read_u32(0x8042_9E00) as usize;
     let current = call2_ret_f32(ANM_MAT_CLR_GET_FRAME, pol.block_anm_addr(), 0);
     if ro_f32(F_30) != current {
         let holder = pol.block_anm_addr() as usize;
         call1(vmethod(holder, 0, 0x14), holder as u32);
     }
 
+    // observed 0x80AE4E6C: the word is loaded here, after the calls above.
+    let reference = platform::read_u32(0x8042_9E00) as usize;
     body.pos().set_y(PolterReference::at(reference).base_y() - pol.height());
 
     if pol.past_edge() == 0 {
