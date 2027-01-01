@@ -523,8 +523,9 @@
 
 use crate::game::layouts::{GXProjectionParams, GXStageState, GXViewportParams, MVec3, Mtx34, Mtx44, Quaternion};
 use crate::game::layouts::SettingsRecord801dc280;
-use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WpadPositionRecord801de010};
+use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WpadPositionRecord801de010};
 pub(super) mod records;
+use records::light::Light;
 use records::{Command as DiscCommand, File as DiscFile, FstBuffer, Links as DiscLinks, NandFile, NandRequest};
 use super::input::queue::{copied_id, Ring};
 use super::input::records::{buttons_changed, WPADControlBlock};
@@ -12437,9 +12438,7 @@ pub unsafe fn gx_set_draw_sync_callback(value: u32) -> u32 {
 /// medium - three four-byte stores in a 16-byte body prove the parameters are
 /// `f32` (no `frsp` conversion), but the vector's role is inferred.
 pub unsafe fn gx_init_light_pos(x: f32, y: f32, z: f32, this: usize) {
-    GXLightRecord801c6430::at(this).set_unk_28(x);
-    GXLightRecord801c6430::at(this).set_unk_2c(y);
-    GXLightRecord801c6430::at(this).set_unk_30(z);
+    Light::at(this).set_position([x, y, z]);
 }
 
 /// Copies the three words at `this + 0x28` to three output pointers.
@@ -12465,9 +12464,11 @@ pub unsafe fn gx_init_light_pos(x: f32, y: f32, z: f32, this: usize) {
 /// # Confidence
 /// medium - the three transfers are literal; the vector role is inferred.
 pub unsafe fn gx_get_light_pos(this: usize, out_x: usize, out_y: usize, out_z: usize) {
-    platform::write_u32(out_x, GXLightRecord801c6430::at(this).unk_28().to_bits());
-    platform::write_u32(out_y, GXLightRecord801c6430::at(this).unk_2c().to_bits());
-    platform::write_u32(out_z, GXLightRecord801c6430::at(this).unk_30().to_bits());
+    let light = Light::at(this);
+    // Position is copied one component at a time, unlike direction.
+    platform::write_u32(out_x, light.position(0));
+    platform::write_u32(out_y, light.position(1));
+    platform::write_u32(out_z, light.position(2));
 }
 
 /// Stores the negated three floats at `this + 0x34`.
@@ -12493,9 +12494,7 @@ pub unsafe fn gx_get_light_pos(this: usize, out_x: usize, out_y: usize, out_z: u
 /// medium - the three negated stores are literal; the vector role is
 /// inferred.
 pub unsafe fn gx_init_light_dir(x: f32, y: f32, z: f32, this: usize) {
-    GXLightRecord801c6430::at(this).set_unk_34(-x);
-    GXLightRecord801c6430::at(this).set_unk_38(-y);
-    GXLightRecord801c6430::at(this).set_unk_3c(-z);
+    Light::at(this).set_direction([-x, -y, -z]);
 }
 
 /// Copies the negated words at `this + 0x34` to three output pointers.
@@ -12522,9 +12521,11 @@ pub unsafe fn gx_init_light_dir(x: f32, y: f32, z: f32, this: usize) {
 /// medium - the loads, negations and stores are literal; the vector role is
 /// inferred.
 pub unsafe fn gx_get_light_dir(this: usize, out_x: usize, out_y: usize, out_z: usize) {
-    platform::write_f32(out_x, -GXLightRecord801c6430::at(this).unk_34());
-    platform::write_f32(out_y, -GXLightRecord801c6430::at(this).unk_38());
-    platform::write_f32(out_z, -GXLightRecord801c6430::at(this).unk_3c());
+    // 0x801C6730..0x801C673C loads all three components before any store.
+    let [x, y, z] = Light::at(this).direction();
+    platform::write_f32(out_x, -x);
+    platform::write_f32(out_y, -y);
+    platform::write_f32(out_z, -z);
 }
 
 /// Copies the word pointed to by `src` into `this + 0xC`.
@@ -12549,7 +12550,7 @@ pub unsafe fn gx_get_light_dir(this: usize, out_x: usize, out_y: usize, out_z: u
 /// # Confidence
 /// high - the single load/store is literal.
 pub unsafe fn gx_init_light_color(this: usize, src: usize) {
-    GXLightRecord801c6430::at(this).set_unk_c(platform::read_u32(src));
+    Light::at(this).set_color(platform::read_u32(src));
 }
 
 /// Replaces the two low format bits of a descriptor word.
@@ -13399,12 +13400,9 @@ pub unsafe fn gx_clear_bounding_box() {
 /// medium - the six four-byte stores are literal; Ghidra types the sources as
 /// `double`, so the `f32` parameter width is inferred from the store width.
 pub unsafe fn gx_init_light_attn(a: f32, b: f32, c: f32, d: f32, e: f32, f: f32, this: usize) {
-    GXLightRecord801c6430::at(this).set_unk_10(a);
-    GXLightRecord801c6430::at(this).set_unk_14(b);
-    GXLightRecord801c6430::at(this).set_unk_18(c);
-    GXLightRecord801c6430::at(this).set_unk_1c(d);
-    GXLightRecord801c6430::at(this).set_unk_20(e);
-    GXLightRecord801c6430::at(this).set_unk_24(f);
+    let light = Light::at(this);
+    light.set_spot([a, b, c]);
+    light.set_distance([d, e, f]);
 }
 
 /// Stores three floats into the object fields `+0x10`..`+0x18`.
@@ -13430,9 +13428,7 @@ pub unsafe fn gx_init_light_attn(a: f32, b: f32, c: f32, d: f32, e: f32, f: f32,
 /// medium - the three four-byte stores are literal; the `f32` width is inferred
 /// from the store width (Ghidra prints the sources as `double`).
 pub unsafe fn gx_init_light_attn_a(a: f32, b: f32, c: f32, this: usize) {
-    GXLightRecord801c6430::at(this).set_unk_10(a);
-    GXLightRecord801c6430::at(this).set_unk_14(b);
-    GXLightRecord801c6430::at(this).set_unk_18(c);
+    Light::at(this).set_spot([a, b, c]);
 }
 
 /// Stores three floats into the object fields `+0x1C`..`+0x24`.
@@ -13458,9 +13454,7 @@ pub unsafe fn gx_init_light_attn_a(a: f32, b: f32, c: f32, this: usize) {
 /// medium - the three four-byte stores are literal; the `f32` width is inferred
 /// from the store width (Ghidra prints the sources as `double`).
 pub unsafe fn gx_init_light_attn_k(a: f32, b: f32, c: f32, this: usize) {
-    GXLightRecord801c6430::at(this).set_unk_1c(a);
-    GXLightRecord801c6430::at(this).set_unk_20(b);
-    GXLightRecord801c6430::at(this).set_unk_24(c);
+    Light::at(this).set_distance([a, b, c]);
 }
 
 /// Builds a GX `0x65` command word from a scaled coordinate pair.
@@ -20786,30 +20780,37 @@ pub unsafe fn psvec_square_distance(a: usize, b: usize) -> f32 {
 /// # Confidence
 /// medium - every product and store is literal; the field names and the SDA2
 /// constant values are not established.
-pub unsafe fn gx_init_light_dist_attn(a: f32, b: f32, this: usize, mut mode: u32) {
+pub unsafe fn gx_init_light_dist_attn(a: f32, b: f32, this: usize, mode: u32) {
     let low = sda_f32(-0x4EC0);
     let high = sda_f32(-0x4EA8);
-    if a < low {
-        mode = 0;
-    }
-    if b <= low || high <= b {
-        mode = 0;
-    }
-    // observed 0x801C6660..0x801C6674: f3 = (1-b)/(b*a) goes to +0x20 and f4 = 0.0
-    // to +0x24 (f5 = 1.0 goes to +0x1C). Modes 2 and 3 match as written.
-    let (f1, f2) = if mode == 1 {
-        ((high - b) / (b * a), low)
-    } else if mode == 2 {
-        let d = sda_f32(-0x4E94) * (high - b);
-        (d / (b * a), d / (a * (b * a)))
-    } else if mode == 3 {
-        (low, (high - b) / (a * (b * a)))
-    } else {
-        (low, low)
+    #[cfg(feature = "guest-memory")]
+    let coefficients = hle_os::direct_sdk::GxLight::falloff(
+        mode, a, b, [low, high, sda_f32(-0x4E94)],
+    );
+    #[cfg(not(feature = "guest-memory"))]
+    let coefficients = {
+        let mut mode = mode;
+        if a < low {
+            mode = 0;
+        }
+        if b <= low || high <= b {
+            mode = 0;
+        }
+        // observed 0x801C6660..0x801C6674: f3 = (1-b)/(b*a) goes to +0x20 and f4 = 0.0
+        // to +0x24 (f5 = 1.0 goes to +0x1C). Modes 2 and 3 match as written.
+        let (f1, f2) = if mode == 1 {
+            ((high - b) / (b * a), low)
+        } else if mode == 2 {
+            let d = sda_f32(-0x4E94) * (high - b);
+            (d / (b * a), d / (a * (b * a)))
+        } else if mode == 3 {
+            (low, (high - b) / (a * (b * a)))
+        } else {
+            (low, low)
+        };
+        [high, f1, f2]
     };
-    GXLightRecord801c6430::at(this).set_unk_1c(high);
-    GXLightRecord801c6430::at(this).set_unk_20(f1);
-    GXLightRecord801c6430::at(this).set_unk_24(f2);
+    Light::at(this).set_distance(coefficients);
 }
 
 /// Writes two packed fields into a texture-object word.
@@ -23567,14 +23568,15 @@ pub unsafe fn gx_load_light_obj_imm(src: usize, count: u32) {
     let slot = (31u32.wrapping_sub(count.leading_zeros()) << 4) & 0x70;
     platform::write_u8(GX_FIFO, 0x10);
     gx_fifo_write((slot + 0x600) | 0x000F_0000);
+    let (color, values) = Light::at(src).xf();
     gx_fifo_write(0);
     gx_fifo_write(0);
     gx_fifo_write(0);
-    gx_fifo_write(GXLightRecord801c6430::at(src).unk_c());
+    gx_fifo_write(color);
     let state = gx_state_base();
     let mut i = 0usize;
     while i < 12 {
-        platform::write_f32(GX_FIFO + (i & 1) * 4, crate::game::layouts::GXLightRecord801c6430::at(src).arr_10(i));
+        platform::write_f32(GX_FIFO + (i & 1) * 4, values[i]);
         i += 1;
     }
     // observed: this emitter stores one, where the other emitters store zero.
@@ -27893,8 +27895,14 @@ pub unsafe fn gx_init_light_spot(value: f32, target: usize, mode: i32) {
     }
     let cos_value = fp_cos((sda_f32(-0x4EB8) * value) / sda_f32(-0x4EB4));
     let one = sda_f32(-0x4EA8);
-    // observed: the three stored values are the export's `fVar4`, `fVar2` and
-    // `fVar3`, written to +0x10, +0x14 and +0x18.
+    #[cfg(feature = "guest-memory")]
+    let [p10, p14, p18] = hle_os::direct_sdk::GxLight::spotlight(
+        mode, cos_value, [
+            zero, one, sda_f32(-0x4EA4), sda_f32(-0x4E9C),
+            sda_f32(-0x4EB0), sda_f32(-0x4EAC), sda_f32(-0x4EA0), sda_f32(-0x4E98),
+        ],
+    );
+    #[cfg(not(feature = "guest-memory"))]
     let (p10, p14, p18) = match mode {
         1 => (sda_f32(-0x4EB0) * cos_value, sda_f32(-0x4EAC), zero),
         2 => {
@@ -27909,7 +27917,7 @@ pub unsafe fn gx_init_light_spot(value: f32, target: usize, mode: i32) {
             let gap = one - cos_value;
             let f3 = one / (gap * gap);
             (
-                f3 * cos_value * (cos_value - sda_f32(-0x4EA4)),
+                f3 * (cos_value * (cos_value - sda_f32(-0x4EA4))),
                 sda_f32(-0x4EA4) * f3,
                 -f3,
             )
@@ -27922,16 +27930,14 @@ pub unsafe fn gx_init_light_spot(value: f32, target: usize, mode: i32) {
         6 => {
             let f5 = one / ((one - cos_value) * (one - cos_value));
             (
-                one - f5 * sda_f32(-0x4EA4) * cos_value * cos_value,
+                one - f5 * (sda_f32(-0x4EA4) * cos_value * cos_value),
                 sda_f32(-0x4E9C) * cos_value * f5,
                 sda_f32(-0x4E98) * f5,
             )
         }
         _ => (one, zero, zero),
     };
-    GXLightRecord801c6430::at(target).set_unk_10(p10);
-    GXLightRecord801c6430::at(target).set_unk_14(p14);
-    GXLightRecord801c6430::at(target).set_unk_18(p18);
+    Light::at(target).set_spot([p10, p14, p18]);
 }
 
 /// Stores a normalised direction and a scaled copy of a point.
@@ -27971,12 +27977,9 @@ pub unsafe fn gx_init_specular_dir(x: f32, y: f32, z: f32, target: usize) {
         scale = one / (mtx_sqrt(len2 as f64) as f32);
     }
     let gain = sda_f32(-0x4E90);
-    GXLightRecord801c6430::at(target).set_unk_34(dir_x * scale);
-    GXLightRecord801c6430::at(target).set_unk_38(dir_y * scale);
-    GXLightRecord801c6430::at(target).set_unk_3c(dir_z * scale);
-    GXLightRecord801c6430::at(target).set_unk_28(gain * x);
-    GXLightRecord801c6430::at(target).set_unk_2c(gain * y);
-    GXLightRecord801c6430::at(target).set_unk_30(gain * z);
+    let light = Light::at(target);
+    light.set_direction([dir_x * scale, dir_y * scale, dir_z * scale]);
+    light.set_position([gain * x, gain * y, gain * z]);
 }
 
 /// Builds ten fixed-point depth values from a projection matrix.

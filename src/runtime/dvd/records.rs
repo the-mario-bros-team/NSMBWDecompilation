@@ -4,6 +4,7 @@ use crate::platform;
 #[cfg(feature = "guest-memory")]
 use hle_os::direct_sdk;
 
+pub(super) mod light;
 #[cfg(all(test, feature = "guest-memory"))]
 mod tests;
 

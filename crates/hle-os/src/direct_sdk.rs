@@ -119,6 +119,7 @@ pub use bt_reports::native::hid_transport;
 pub use disc::records::{
     Command as DvdCommand, File as DvdFile, FstBuffer as DvdFstBuffer, Links as DvdLinks,
 };
+pub use gx_display::light::record::Light as GxLight;
 pub use ios_isfs::prof::Profile as IpcProfile;
 pub use ipc::queue::Requests as IpcQueue;
 pub use ipc::records::heap::{Chunk as IpcChunk, Heap as IpcHeap};

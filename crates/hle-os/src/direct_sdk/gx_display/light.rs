@@ -1,6 +1,8 @@
 //! E1 light vectors, attenuation defaults and range tests.
 use super::*;
 
+pub(in crate::direct_sdk) mod record;
+
 struct Vector([f64; 3]);
 
 impl Vector {
@@ -23,6 +25,7 @@ pub(super) fn write<const OFFSET: u32, const COUNT: usize>(
     if COUNT == 6 {
         Vector([c.fpr[4][0], c.fpr[5][0], c.fpr[6][0]]).store(m, addr + 12);
     }
+    record::Light::observe(m, c.gpr[3]);
     Some(c.lr & !3)
 }
 
@@ -85,6 +88,7 @@ pub(super) fn default_attenuation<const SPOT: bool>(c: &mut Cpu, m: &mut Mem) ->
     };
     m.ram(addr, 12)?;
     Vector([one[0], zero[0], zero[0]]).store(m, addr);
+    record::Light::observe(m, if SPOT { c.gpr[30] } else { c.gpr[3] });
     if SPOT {
         c.fpr[1] = zero;
         c.fpr[3] = one;
@@ -119,6 +123,7 @@ pub(super) fn direction(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let vector = Vector([-c.fpr[1][0], -c.fpr[2][0], -c.fpr[3][0]]);
     [c.fpr[4][0], c.fpr[1][0], c.fpr[0][0]] = vector.0;
     vector.store(m, addr);
+    record::Light::observe(m, c.gpr[3]);
     Some(c.lr & !3)
 }
 
@@ -126,5 +131,6 @@ pub(super) fn color(c: &mut Cpu, m: &mut Mem) -> Option<u32> {
     let value = word(m, c.gpr[4])?;
     store(m, c.gpr[3].wrapping_add(12), value)?;
     c.gpr[0] = value;
+    record::Light::observe(m, c.gpr[3]);
     Some(c.lr & !3)
 }

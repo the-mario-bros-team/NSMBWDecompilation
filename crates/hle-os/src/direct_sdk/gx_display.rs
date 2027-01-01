@@ -7,7 +7,7 @@ use guest_cpu::{fp, XER_CA};
 
 mod channel;
 mod copy;
-mod light;
+pub(super) mod light;
 mod scale;
 #[cfg(test)]
 mod tests;
