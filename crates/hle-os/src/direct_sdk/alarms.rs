@@ -1,7 +1,9 @@
 //! E1 alarm queue blocks from src/runtime/os.rs::insert_alarm and
 //! src/subsystems/r80180_801c0.rs::run_due_alarm_801ab760. Calls, timer
 //! reads, decrementer writes and context switches stay in generated code.
-//! No alarm fields survive the poll between two blocks.
+//! Recheck the native queue and alarm fields at each block boundary.
+
+mod native;
 
 use super::{compare, store, word, Native};
 use guest_cpu::{Cpu, XER_CA};
@@ -79,7 +81,9 @@ fn positive_period(cpu: &mut Cpu, period: u64, low_reg: usize) -> bool {
 
 fn insert(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let alarm = cpu.gpr[3];
-    let period = ticks(mem, alarm.wrapping_add(PERIOD))?;
+    let period = native::node(mem, alarm, |_| {})
+        .map(|a| a.period)
+        .or_else(|| ticks(mem, alarm.wrapping_add(PERIOD)))?;
     cpu.gpr[29] = 0;
     cpu.gpr[30] = alarm;
     cpu.gpr[31] = cpu.gpr[7];
@@ -91,7 +95,9 @@ fn insert(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 }
 
 fn periodic_start(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let start = ticks(mem, cpu.gpr[30].wrapping_add(START))?;
+    let start = native::node(mem, cpu.gpr[30], |_| {})
+        .map(|a| a.start)
+        .or_else(|| ticks(mem, cpu.gpr[30].wrapping_add(START)))?;
     let now = pair(cpu.gpr[3], cpu.gpr[4]);
     let elapsed = (start as i64) < now as i64;
     cpu.gpr[0] = (start >> 32) as u32 ^ SIGN;
@@ -103,9 +109,22 @@ fn periodic_start(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     Some(if elapsed { 0x801a_b364 } else { 0x801a_b3ac })
 }
 
-struct ArmedAlarm {
-    handler: u32,
-    fire: u64,
+fn head_at(mem: &Mem, base: u32) -> Option<u32> {
+    native::queue(mem, base, |_| {})
+        .map(|q| q.head)
+        .or_else(|| word(mem, base))
+}
+
+fn next_at(mem: &Mem, addr: u32) -> Option<u32> {
+    native::node(mem, addr, |_| {})
+        .map(|a| a.next)
+        .or_else(|| word(mem, addr.wrapping_add(NEXT)))
+}
+
+fn deadline(mem: &Mem, addr: u32) -> Option<u64> {
+    native::node(mem, addr, |_| {})
+        .map(|a| a.fire)
+        .or_else(|| ticks(mem, addr.wrapping_add(FIRE)))
 }
 
 fn reschedule(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
@@ -119,19 +138,17 @@ fn reschedule(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let count = pair(cpu.gpr[3], cpu.gpr[4]).wrapping_add(pair(cpu.gpr[29], 1));
     let product = u64::from(cpu.gpr[25]) * u64::from(count as u32);
     let partial = ((product >> 32) as u32).wrapping_add(cpu.gpr[26].wrapping_mul(count as u32));
-    let high = partial.wrapping_add(cpu.gpr[25].wrapping_mul((count >> 32) as u32));
     let start = pair(cpu.gpr[28], cpu.gpr[27]);
-    let (fire, overflow) = start.overflowing_add(pair(high, product as u32));
-    let alarm = ArmedAlarm {
-        handler: cpu.gpr[31],
-        fire,
-    };
+    let period = pair(cpu.gpr[26], cpu.gpr[25]);
+    let alarm = native::arm(mem, addr, start, period, count, cpu.gpr[31]);
+    let fire = alarm.fire;
+    let overflow = fire < start;
     // The queue head may overlap any of these three tracked stores.
     mem.write_u32(addr, alarm.handler).unwrap();
     mem.write_u32(addr + FIRE + 4, alarm.fire as u32).unwrap();
     mem.write_u32(addr + FIRE, (alarm.fire >> 32) as u32)
         .unwrap();
-    cpu.gpr[7] = mem.read_u32(head).unwrap();
+    cpu.gpr[7] = head_at(mem, head).unwrap();
     cpu.gpr[3] = partial;
     cpu.gpr[4] = product as u32;
     cpu.gpr[5] = (fire >> 32) as u32;
@@ -148,7 +165,7 @@ fn before_fire<const DUE: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     } else {
         (cpu.gpr[7], cpu.gpr[0], cpu.gpr[6])
     };
-    let fire = ticks(mem, addr.wrapping_add(FIRE))?;
+    let fire = deadline(mem, addr)?;
     let earlier = pair(hi, lo) < (fire ^ (1 << 63));
     cpu.gpr[0] = hi;
     cpu.gpr[3] = lo.wrapping_sub(fire as u32);
@@ -166,13 +183,21 @@ fn splice(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let alarm = cpu.gpr[30];
     let prev = alarm.wrapping_add(PREV);
     let cursor_prev = cpu.gpr[7].wrapping_add(PREV);
-    let original = word(mem, cursor_prev)?;
-    mem.ram(prev, 8)?;
-    mem.write_u32(prev, original).unwrap();
-    mem.write_u32(cursor_prev, alarm).unwrap();
-    // The links can partially overlap through a different RAM mirror.
-    let previous = mem.read_u32(prev).unwrap();
-    mem.write_u32(prev + 4, cpu.gpr[7]).unwrap();
+    let (original, previous) = if let Some((a, link)) = native::insert(mem, alarm, cpu.gpr[7]) {
+        mem.write_u32(prev, a.prev).unwrap();
+        mem.write_u32(cursor_prev, link).unwrap();
+        mem.write_u32(prev + 4, a.next).unwrap();
+        (a.prev, a.prev)
+    } else {
+        let original = word(mem, cursor_prev)?;
+        mem.ram(prev, 8)?;
+        mem.write_u32(prev, original).unwrap();
+        mem.write_u32(cursor_prev, alarm).unwrap();
+        // The links can partially overlap through a different RAM mirror.
+        let previous = mem.read_u32(prev).unwrap();
+        mem.write_u32(prev + 4, cpu.gpr[7]).unwrap();
+        (original, previous)
+    };
     cpu.gpr[0] = original;
     cpu.gpr[3] = previous;
     compare(cpu, (previous as i32).cmp(&0));
@@ -184,13 +209,15 @@ fn splice(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 }
 
 fn link_prev<const REG: usize>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    store(mem, cpu.gpr[REG].wrapping_add(NEXT), cpu.gpr[30])?;
+    let next =
+        native::node(mem, cpu.gpr[REG], |a| a.next = cpu.gpr[30]).map_or(cpu.gpr[30], |a| a.next);
+    store(mem, cpu.gpr[REG].wrapping_add(NEXT), next)?;
     Some(0x801a_b528)
 }
 
 fn cursor<const ADVANCE: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     if ADVANCE {
-        cpu.gpr[7] = word(mem, cpu.gpr[7].wrapping_add(NEXT))?;
+        cpu.gpr[7] = next_at(mem, cpu.gpr[7])?;
     }
     let current = cpu.gpr[7];
     compare(cpu, (current as i32).cmp(&0));
@@ -208,9 +235,16 @@ fn append(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let tail = head.wrapping_add(4);
     mem.ram(prev, 8)?;
     mem.ram(tail, 4)?;
-    mem.write_u32(prev + 4, 0).unwrap();
-    let previous = mem.read_u32(tail).unwrap();
-    mem.write_u32(tail, alarm).unwrap();
+    let previous = if let Some((q, a)) = native::update::<false>(mem, head, alarm) {
+        mem.write_u32(prev + 4, a.next).unwrap();
+        mem.write_u32(tail, q.tail).unwrap();
+        a.prev
+    } else {
+        mem.write_u32(prev + 4, 0).unwrap();
+        let previous = mem.read_u32(tail).unwrap();
+        mem.write_u32(tail, alarm).unwrap();
+        previous
+    };
     mem.write_u32(prev, previous).unwrap();
     cpu.gpr[3] = head;
     cpu.gpr[4] = previous;
@@ -226,10 +260,8 @@ fn append(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 // Use only the time returned in r3:r4. The empty-list path uses live r31
 // in both halves of its comparison, even when it isn't zero on entry.
 fn delay<const REG: usize, const EMPTY: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let addr = cpu.gpr[REG].wrapping_add(FIRE);
-    let lo = word(mem, addr.wrapping_add(4))?;
-    let hi = word(mem, addr)?;
-    let diff = pair(hi, lo).wrapping_sub(pair(cpu.gpr[3], cpu.gpr[4]));
+    let fire = deadline(mem, cpu.gpr[REG])?;
+    let diff = fire.wrapping_sub(pair(cpu.gpr[3], cpu.gpr[4]));
     let zero = if EMPTY { cpu.gpr[31] } else { 0 };
     let past = (diff as i64) < pair(zero, zero) as i64;
     cpu.gpr[0] = (diff as u32).wrapping_sub(zero);
@@ -261,7 +293,7 @@ fn check_limit<const EMPTY: bool>(cpu: &mut Cpu, _: &mut Mem) -> Option<u32> {
 }
 
 fn first(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let head = word(mem, queue(cpu))?;
+    let head = head_at(mem, queue(cpu))?;
     cpu.gpr[28] = cpu.gpr[4];
     cpu.gpr[30] = cpu.gpr[3];
     cpu.gpr[31] = head;
@@ -270,7 +302,9 @@ fn first(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 }
 
 fn unlink(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let next = word(mem, cpu.gpr[31].wrapping_add(NEXT))?;
+    let next = native::update::<true>(mem, queue(cpu), cpu.gpr[31])
+        .map(|(q, _)| q.head)
+        .or_else(|| next_at(mem, cpu.gpr[31]))?;
     store(mem, queue(cpu), next)?;
     cpu.gpr[3] = next;
     compare(cpu, (next as i32).cmp(&0));
@@ -279,33 +313,31 @@ fn unlink(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
 
 fn clear_tail(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let head = queue(cpu);
-    store(mem, head.wrapping_add(4), 0)?;
+    let tail = native::queue(mem, head, |q| q.tail = 0).map_or(0, |q| q.tail);
+    store(mem, head.wrapping_add(4), tail)?;
     cpu.gpr[0] = 0;
     cpu.gpr[3] = head;
     Some(0x801a_b864)
-}
-
-struct ExpiredAlarm {
-    handler: u32,
-    period: u64,
 }
 
 fn take_handler<const HAS_NEXT: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
     let addr = cpu.gpr[31];
     mem.ram(addr, 0x20)?;
     if HAS_NEXT {
-        store(mem, cpu.gpr[3].wrapping_add(PREV), 0)?;
+        let prev = native::node(mem, cpu.gpr[3], |a| a.prev = 0).map_or(0, |a| a.prev);
+        store(mem, cpu.gpr[3].wrapping_add(PREV), prev)?;
     }
     // Clearing the successor's link may have changed either field.
-    let handler = mem.read_u32(addr).unwrap();
+    let (handler, period) = native::take(mem, addr).unwrap_or_else(|| {
+        (
+            mem.read_u32(addr).unwrap(),
+            ticks(mem, addr + PERIOD).unwrap(),
+        )
+    });
     mem.write_u32(addr, 0).unwrap();
-    let alarm = ExpiredAlarm {
-        handler,
-        period: ticks(mem, addr + PERIOD).unwrap(),
-    };
-    cpu.gpr[30] = alarm.handler;
+    cpu.gpr[30] = handler;
     cpu.gpr[6] = 0;
-    Some(if positive_period(cpu, alarm.period, 5) {
+    Some(if positive_period(cpu, period, 5) {
         0x801a_b894
     } else {
         0x801a_b8a8
@@ -313,7 +345,7 @@ fn take_handler<const HAS_NEXT: bool>(cpu: &mut Cpu, mem: &mut Mem) -> Option<u3
 }
 
 fn next_head(cpu: &mut Cpu, mem: &mut Mem) -> Option<u32> {
-    let head = word(mem, queue(cpu))?;
+    let head = head_at(mem, queue(cpu))?;
     cpu.gpr[28] = head;
     compare(cpu, (head as i32).cmp(&0));
     Some(if head == 0 { 0x801a_b924 } else { 0x801a_b8b4 })

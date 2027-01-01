@@ -3,6 +3,7 @@ fn main() {
         "upstream/ogws/nand_fs.c",
         "upstream/ogws/wpad.c",
         "upstream/ogws/os_mutex.c",
+        "upstream/ogws/os_alarm.c",
         "upstream/bte/gki_ppc.c",
         "upstream/bte/gki_buffer.c",
         "upstream/bte/gki_time.c",

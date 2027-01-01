@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Codex (WitherBlitz), since 2027-01-01: OS alarm queues and deadlines in `crates/hle-os/src/direct_sdk/{alarms.rs,alarms/native*}` and `crates/hle-os/{build.rs,upstream/ogws/os_alarm.c}` on `local/v38-verification`.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
@@ -158,6 +157,9 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   records. Threads share the wait handle and held-lock queue across
   acquisition, contention, retry and unlock. The scheduler and
   priority changes still use the guest-visible fields.
+  The OS alarm queue, 64-bit deadlines, handler handles and links
+  have native session storage. The decrementer, system time reads,
+  context switches and some unrecorded paths still use guest state.
   Native handlers also cover the recorded physical exception vectors and
   real-mode BAT setup. They handled 1,782,697,918 standard and 2,562,865,562
   four-player instructions in total. The remaining 70,438,006 and 100,256,416
@@ -647,6 +649,21 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Codex, E1 OS alarm queue.**
+  - Adapted [OSAlarm.c from ogws](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/OS/OSAlarm.c#L38)
+    using host records and 32-bit handles. The periodic deadline
+    uses the operands already sampled by E1. Preserve the carry,
+    partial product, link writes and callback order across dispatches.
+    The CPU still handles clock reads and context switches.
+  - Compared insertion and expiry to CPU stepping, including a
+    restored queue, overlapping links and tick wrap. ASan and UBSan
+    passed 65,536 cases. The 103 focused, 851 SDK checks per profile,
+    1,738 library, 37 CPU integration and 186 frontend checks passed.
+    The strict 1-1 replays used no interpreter. Together with the
+    12 map runs they matched 413 RAM/GX pairs, 3,440 player samples
+    and 14 save trees. Map single steps and the existing 7-3 fault
+    remain. Documentation lint passed for direct_sdk. The unchanged
+    root src tree has 12,833 pre-existing doc findings.
 - **2027-01-01, Codex, E1 mutexes.**
   - Reused the [ogws OS mutex routines](https://github.com/doldecomp/ogws/blob/e56d61f9d2ba2396af004d260735d7b736f21399/src/revolution/OS/OSMutex.c#L9).
     A thread can resume from sleep with a different owner or queue
