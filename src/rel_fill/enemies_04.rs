@@ -385,7 +385,7 @@ pub unsafe fn step_through_800964a0_80a9f210(this: usize, arg4: u32, arg5: u32) 
         chosen = result;
         chosen_2 = 1;
     } else {
-        let result_11 = call1(platform::rel(0x80A9_EFE0usize), this as u32);
+        let result_11 = call3(platform::rel(0x80A9_EFE0usize), this as u32, arg4, arg5);
         chosen = result_11;
         chosen_2 = result_11;
     }

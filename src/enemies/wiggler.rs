@@ -1230,10 +1230,10 @@ pub unsafe fn da_en_hanachan_hit_callback_hip_attk(actor: usize, _unused: u32, c
         let index = platform::read_u8(name) as i8 as isize;
         platform::write_u16((actor as isize + 0x504 + index * 2) as usize, 8);
 
-        let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-        call1(platform::read_u32(vtable + vslot::D_EN_ARM_BOYO_SCALE) as usize, actor as u32);
+        // observed 0x80A71448, 0x80A714C8: the vtable is loaded again before each call.
+        call1(vmethod(actor, DActor::OFFSET_VPTR, vslot::D_EN_ARM_BOYO_SCALE), actor as u32);
         call2(
-            platform::read_u32(vtable + vslot::DA_EN_HANACHAN_FORWARD_TO_STATE_MGR) as usize,
+            vmethod(actor, DActor::OFFSET_VPTR, vslot::DA_EN_HANACHAN_FORWARD_TO_STATE_MGR),
             actor as u32,
             other as u32,
         );
@@ -1261,7 +1261,7 @@ pub unsafe fn da_en_hanachan_hit_callback_hip_attk(actor: usize, _unused: u32, c
         );
         if marked != 0 {
             call2(
-                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
+                vmethod(actor, DActor::OFFSET_VPTR, vslot::D_ACTOR_HAND_OFF_TO_MEMBER),
                 actor as u32,
                 rel(STATE_ANGRY_2) as u32,
             );
