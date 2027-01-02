@@ -416,7 +416,7 @@ def rust_integer(path, depth=0, source=None, *, targets=None, rel=None):
             if path == "runtime::cpp::copy_longs_unaligned" and fn == "checked_shr":
                 continue
             if re.fullmatch(
-                r"wrapping_(?:add|add_signed|sub|mul|neg|abs|shl|shr)|leading_zeros|trailing_zeros|rotate_(?:left|right)|clamp|min|max|checked_rem|checked_div|checked_shl|unwrap_or|count_ones",
+                r"wrapping_(?:add|add_signed|sub|mul|neg|abs|shl|shr)|leading_zeros|trailing_zeros|rotate_(?:left|right)|clamp|min|max|checked_rem|checked_div|checked_shl|checked_shr|unsigned_abs|unwrap_or|count_ones",
                 fn,
             ):
                 continue
@@ -638,16 +638,22 @@ def hooks_at(sections):
         denied.update(addresses(source, name))
     gated = addresses(source, "GATED")
     entries = {}
-    # The two reviewed nonstandard ABIs return a pair via r4 or read a
+    # Reviewed nonstandard ABIs returning a pair via r4 or reading a
     # ninth integer argument from the stack. Never infer a hand ABI by PC.
     hand = {
         "bg_get_bg_check_buff": ("Pair", "stage::bg::bg_unit_cell_pair"),
         "d_rot_shake_init": ("Void", "engine::display::d_rot_shake_init_800df860"),
+        "rt_div2u": ("Pair", "runtime::cpp::div2u"),
+        "rt_div2i": ("Pair", "runtime::cpp::div2i"),
+        "rt_mod2u": ("Pair", "runtime::cpp::mod2u"),
+        "rt_mod2i": ("Pair", "runtime::cpp::mod2i"),
+        "rt_shl2i": ("Pair", "runtime::cpp::shl2i"),
+        "rt_shr2i": ("Pair", "runtime::cpp::shr2i"),
     }
     for addr, fn, kind in re.findall(r"\((0x\w+), (\w+), HandKind::(\w+)\)", source):
         pc = int(addr, 16)
         entries[pc] = None
-        if fn not in hand or pc in denied or pc not in gated:
+        if fn not in hand or pc in denied or (not fn.startswith("rt_") and pc not in gated):
             continue
         expected, path = hand[fn]
         body = (

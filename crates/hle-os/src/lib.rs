@@ -3822,8 +3822,9 @@ impl System {
                     | integer_sync::SC_STATUS
                     | integer_sync::SPEAKER_UPDATE
                     | integer_sync::SPEAKER_EXEC
+                    | integer_sync::OS_GET_TIME
                     | threads::INSTALL_CONTEXT => self.try_direct_sync(pc).is_some(),
-                    _ => self.try_direct_interrupt_mask(pc),
+                    _ => self.try_direct_interrupt_mask(pc) || self.try_direct_msr(pc),
                 }
             {
                 return true;
@@ -3997,8 +3998,15 @@ impl System {
     // normal path. It owns fallback accounting, including thread skips.
     #[inline]
     fn nested_function(&mut self, pc: u32) -> Option<NativeFunction> {
+        if self.cpu.msr & guest_cpu::MSR_FP == 0 {
+            return None;
+        }
+        self.nested_function_ignoring_fp(pc)
+    }
+
+    #[inline]
+    fn nested_function_ignoring_fp(&mut self, pc: u32) -> Option<NativeFunction> {
         if !self.direct_body_running()
-            || self.cpu.msr & guest_cpu::MSR_FP == 0
             || !self.link_calls.is_empty()
             || self.display.watching()
             || self.direct.polling
@@ -4057,7 +4065,12 @@ impl System {
         {
             return None;
         }
-        self.nested_function(pc)?;
+        if self.cpu.msr & guest_cpu::MSR_FP == 0
+            && (!self.direct.integer_leaves || self.cpu.msr & MSR_EE != 0)
+        {
+            return None;
+        }
+        self.nested_function_ignoring_fp(pc)?;
         let code = match pc {
             MSR_GET => 0x7c60_00a6_4e80_0020u64,
             MSR_SET => 0x7c60_0124_4e80_0020u64,
@@ -5071,6 +5084,42 @@ impl System {
         self.steps += cycles;
         self.native_validated += 1;
         self.body_stats(pc)[1] += 1;
+        true
+    }
+
+    /// Direct mode for `PPCMfmsr` / `PPCMtmsr` with FP and EE clear.
+    fn try_direct_msr(&mut self, pc: u32) -> bool {
+        if !self.direct.msr_helpers.contains(&pc)
+            || self.cpu.lr == OS_EXIT_THREAD.0
+            || self.cpu.lr & !3 == 0
+            || self.cpu.msr & guest_cpu::MSR_FP_FORCE != 0
+            || self.cpu.cycles.saturating_add(2) >= self.slices.borrow().end
+            || self.interpreter_observes_body(pc, pc + 4)
+        {
+            return false;
+        }
+        let code = match pc {
+            MSR_GET => 0x7c60_00a6_4e80_0020u64,
+            MSR_SET => 0x7c60_0124_4e80_0020u64,
+            _ => return false,
+        };
+        let return_to = self.cpu.lr & !3;
+        let (Some(bytes), Some(ret_word)) = (self.mem.ram(pc, 8), self.mem.ram(return_to, 4))
+        else {
+            return false;
+        };
+        if bytes.as_ptr_range().contains(&ret_word.as_ptr()) || bytes != code.to_be_bytes() {
+            return false;
+        }
+        if pc == MSR_SET {
+            self.cpu.msr = self.cpu.gpr[3];
+        } else {
+            self.cpu.gpr[3] = self.cpu.msr;
+        }
+        self.cpu.cycles += 2;
+        self.cpu.finish_native_leaf(pc + 4);
+        self.steps += 2;
+        self.direct.calls += 1;
         true
     }
 
@@ -6559,7 +6608,12 @@ impl GuestRuntime for System {
         {
             return None;
         }
-        self.nested_function(pc)?;
+        if self.cpu.msr & guest_cpu::MSR_FP == 0
+            && (!self.direct.integer_leaves || self.cpu.msr & MSR_EE != 0)
+        {
+            return None;
+        }
+        self.nested_function_ignoring_fp(pc)?;
         // Bind the offset only when following a non-null node. No writes,
         // interrupts or guest calls can change it during this bounded walk.
         let mut offset = 0;

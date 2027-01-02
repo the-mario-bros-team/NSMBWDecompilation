@@ -751,6 +751,34 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Antigravity, expand E1 FPU-off integer-leaf fast path in `crates/hle-os`.**
+  - Profiled live World 1-1 `fpu_off` skips (`13,234,190` baseline across 7,200
+    frames with `NSMBW_RUST_BODIES_FP_LEAVES=1`) and eliminated four major
+    buckets:
+    1. Added `try_direct_msr` and allowed `nested_msr` with FP+EE clear for
+       `PPCMfmsr` (`0x801A9B20`) and `PPCMtmsr` (`0x801A9B30`) in
+       `crates/hle-os/src/lib.rs` (~3.88M skips).
+    2. Allowed FPU+EE-off checked integer sync paths in
+       `crates/hle-os/src/integer_sync.rs` (`GKI_disable`, `GKI_enable`,
+       `OSSetCurrentContext`, `GKI_read_mbox`, `GKI_freebuf`, `GKI_send_msg`,
+       `GKI_getbuf`, `GKI_getpoolbuf`, `__AXServiceVPB`, `WUD_UPDATE_SC`, etc.)
+       to run top-level (`!in_native`) once modules have linked, while keeping
+       `LOCK`/`UNLOCK` and `checked_nested_sync` ops nested-only (~4.2M skips).
+    3. Added an exact checked integer fast path for `OSGetTime` (`0x801B5FB0`)
+       in `crates/hle-os/src/integer_sync.rs` (~671k skips).
+    4. Added the six pure-integer 64-bit runtime `HandKind::Pair` leaves
+       (`0x802DCDD8` `__div2u`, `0x802DCEC4` `__div2i`, `0x802DCFFC` `__mod2u`,
+       `0x802DD0E0` `__mod2i`, `0x802DD1EC` `__shl2i`, `0x802DD210` `__shr2i`)
+       to `crates/hle-os/src/fp_off.rs` and `tools/check-fpu-leaves.py` (~280k skips).
+  - Verified with `cargo test --profile quick -p hle-os` (1,305/1,305 pass,
+    including new PowerPC parity tests for `OSGetTime`, top-level `GKI_DISABLE`/
+    `INSTALL_CONTEXT`, direct & nested FPU-off MSR helpers, and the 64-bit
+    runtime leaves), `cargo test --profile quick -p native-hooks` (114/114 pass),
+    and 7,200-frame World 1-1 direct-mode comparison: `fpu_off` skips dropped
+    from `13,234,190` to `4,461,438` (**-66.3%**, -8.77M skips), direct-CPU
+    interpreted instructions dropped from `51.4M` to `46.7M` (-9.1%), fields
+    over 16.7 ms dropped from 97 to 34, and player positions matched `FP_LEAVES=0`
+    identically (`field 6400..6600`).
 - **2027-01-01, Antigravity, fix slope traversal in `dBg_c` 64-bit `BGCheckData` returns (`0x800774A0`, `0x80077650`, `0x800776F0`).**
   - `d_bg_cvt_bg_check_from_unit_no` (`0x800774A0`), `d_bg_get_bg_check_data`
     (`0x80077650`), and `d_bg_get_unit_type_info` (`0x800776F0`) in

@@ -9,6 +9,20 @@ use guest_cpu::{MSR_EE, MSR_FP, MSR_FP_FORCE, XER_CA};
 use std::ops::Range;
 
 pub(super) const GKI_DISABLE: u32 = 0x801f_8760;
+pub(super) const OS_GET_TIME: u32 = 0x801b_5fb0;
+const TIME_BASE_ENTRY: u32 = 0x801b_5f80;
+const CLOCK_OFFSET: u32 = 0x8000_30d8;
+#[rustfmt::skip]
+const READ_TIME_BASE: &[u32] = &[
+    0x7c6d42e6, 0x7c8c42e6, 0x7cad42e6, 0x7c032800, 0x4082fff0, 0x4e800020,
+];
+#[rustfmt::skip]
+const OS_GET_TIME_CODE: &[u32] = &[
+    0x9421ffe0, 0x7c0802a6, 0x90010024, 0x93e1001c, 0x93c10018, 0x93a10014, 0x4bffb179, 0x7c7f1b78,
+    0x4bffffb1, 0x3cc08000, 0x80a630dc, 0x800630d8, 0x7fa52014, 0x7fc01914, 0x7fe3fb78, 0x4bffb195,
+    0x7fa4eb78, 0x7fc3f378, 0x83e1001c, 0x83c10018, 0x83a10014, 0x80010024, 0x7c0803a6, 0x38210020,
+    0x4e800020,
+];
 pub(super) const WUD_UPDATE_SC: u32 = 0x801f_63b0;
 #[rustfmt::skip]
 const WUD_UPDATE_SC_CODE: &[u32] = &[
@@ -574,6 +588,8 @@ const TV_TARGETS: &[u32] = &[
 
 #[cfg(test)]
 pub(super) const CODE: &[(u32, &[u32])] = &[
+    (OS_GET_TIME, OS_GET_TIME_CODE),
+    (TIME_BASE_ENTRY, READ_TIME_BASE),
     (FRAME_ALLOC, FRAME_ALLOC_CODE),
     (EXP_FREE, EXP_FREE_CODE),
     (AX_CALLBACK, AX_CALLBACK_CODE),
@@ -1589,7 +1605,12 @@ impl System {
     }
 
     pub(super) fn try_direct_sync(&mut self, pc: u32) -> Option<()> {
-        if !self.in_native
+        let nested_only = matches!(
+            pc,
+            SEND | RECEIVE | WAKE_THREAD | TRY_LOCK | WPAD_INIT | END_PAD | LOCK | UNLOCK
+        );
+        if (nested_only && !self.in_native)
+            || (!self.in_native && self.linked.is_empty())
             || !self.direct.nest
             || !self.direct.integer_leaves
             || self.version != Version::E1
@@ -1658,6 +1679,53 @@ impl System {
         }
         let sp = self.cpu.gpr[1];
         let (cycles, blr, calls) = match pc {
+            OS_GET_TIME => {
+                // 25 body + 5 OSDisableInterrupts + 6 raw timebase + 7 OSRestoreInterrupts(0).
+                const CYCLES: u64 = 43;
+                if self.cpu.cycles.saturating_add(CYCLES) >= end {
+                    return None;
+                }
+                let frame = sp.checked_sub(0x20)?;
+                reserve_span(&self.mem, &mut protected, frame, 0x28)?;
+                reserve_span(&self.mem, &mut protected, CLOCK_OFFSET, 8)?;
+                self.sync_code(&mut protected, OS_GET_TIME, OS_GET_TIME_CODE)?;
+                self.sync_code(&mut protected, DISABLE, &interrupts::DISABLE)?;
+                self.sync_code(&mut protected, TIME_BASE_ENTRY, READ_TIME_BASE)?;
+                self.sync_code(&mut protected, RESTORE, &interrupts::RESTORE)?;
+                let mut probe = self.cpu.clone();
+                probe.cycles += 15;
+                let tb_hi0 = (probe.timebase() >> 32) as u32;
+                probe.cycles += 1;
+                let tb_lo = probe.timebase() as u32;
+                probe.cycles += 1;
+                let tb_hi1 = (probe.timebase() >> 32) as u32;
+                if tb_hi0 != tb_hi1 {
+                    return None;
+                }
+                let base_hi = word(&self.mem, CLOCK_OFFSET)?;
+                let base_lo = word(&self.mem, CLOCK_OFFSET + 4)?;
+                let (sum_lo, c1) = base_lo.overflowing_add(tb_lo);
+                let (sum_hi1, c2) = base_hi.overflowing_add(tb_hi0);
+                let (sum_hi, c3) = sum_hi1.overflowing_add(u32::from(c1));
+                self.mem.write_u32(frame, sp).unwrap();
+                self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+                self.mem.write_u32(frame + 0x1c, self.cpu.gpr[31]).unwrap();
+                self.mem.write_u32(frame + 0x18, self.cpu.gpr[30]).unwrap();
+                self.mem.write_u32(frame + 0x14, self.cpu.gpr[29]).unwrap();
+                self.cpu.tb_reads += 3;
+                self.cpu.gpr[0] = self.cpu.lr;
+                self.cpu.gpr[3] = sum_hi;
+                self.cpu.gpr[4] = sum_lo;
+                self.cpu.gpr[5] = self.cpu.msr;
+                self.cpu.gpr[6] = 0x8000_0000;
+                if c2 || c3 {
+                    self.cpu.xer |= XER_CA;
+                } else {
+                    self.cpu.xer &= !XER_CA;
+                }
+                self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((2 | (self.cpu.xer >> 31)) << 28);
+                (CYCLES, OS_GET_TIME + 0x60, 3)
+            }
             WUD_UPDATE_SC => {
                 // A dirty configuration can submit an asynchronous SC flush.
                 let frame = sp.checked_sub(16)?;
@@ -2117,6 +2185,7 @@ impl System {
         if !matches!(
             pc,
             GKI_DISABLE
+                | OS_GET_TIME
                 | AX_SERVICE
                 | WUD_UPDATE_SC
                 | WPAD_INIT

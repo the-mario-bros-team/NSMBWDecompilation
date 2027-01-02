@@ -7,7 +7,7 @@ use crate::integer_sync::{
     GKI_DISABLE, GKI_ENABLE, GKI_SEND, LOCK, READ_MBOX, RECEIVE, SEND, TRY_LOCK, TV_FORMAT, UNLOCK,
     WAKE_THREAD, WPAD_INIT,
 };
-use crate::integer_sync::{AX_VOICE, DVD_WORK, GX_THREAD};
+use crate::integer_sync::{AX_VOICE, DVD_WORK, GX_THREAD, OS_GET_TIME};
 use crate::threads::{FPU_OWNER, INSTALL_CONTEXT};
 
 const DEPTH: u32 = 0x803a_52c8;
@@ -58,6 +58,7 @@ fn nested(fixture: &DiscFixture, name: &str) -> System {
     ] {
         system.register_native(pc, unexpected_mask_adapter);
     }
+    system.register_native_pair(OS_GET_TIME, unexpected_mask_adapter);
     system.cpu.gpr.fill(0xdead_beef);
     system.cpu.gpr[1] = SP;
     system.cpu.gpr[3] = MUTEX;
@@ -1427,10 +1428,17 @@ fn verified_tail_wrappers_require_the_linked_integer_entry() {
 fn checked_sync_requires_nested_e1_integer_mode_and_unobserved_code() {
     let fixture = DiscFixture::new();
     let mut s = nested(&fixture, "sync-gates");
-    for pc in [GKI_DISABLE, LOCK, AX_SERVICE, INSTALL_CONTEXT] {
-        s.in_native = false;
-        decline(&mut s, pc);
-        s.in_native = true;
+    s.in_native = false;
+    decline(&mut s, LOCK);
+    s.in_native = true;
+    for pc in [GKI_DISABLE, LOCK, AX_SERVICE, INSTALL_CONTEXT, OS_GET_TIME] {
+        if pc != LOCK {
+            s.in_native = false;
+            let saved_links = core::mem::take(&mut s.linked);
+            decline(&mut s, pc);
+            s.linked = saved_links;
+            s.in_native = true;
+        }
         s.direct.integer_leaves = false;
         decline(&mut s, pc);
         s.direct.integer_leaves = true;
@@ -1445,5 +1453,77 @@ fn checked_sync_requires_nested_e1_integer_mode_and_unobserved_code() {
             assert!(s.try_direct_sync(pc).is_none());
             s.cpu.msr &= !flag;
         }
+    }
+}
+
+#[test]
+fn os_get_time_and_top_level_fpu_off_sync_match_powerpc() {
+    let fixture = DiscFixture::new();
+    for (in_native, base_hi, base_lo, cycles) in [
+        (true, 0x0000_0123u32, 0x0000_0456u32, 1000u64),
+        (false, 0x1234_5678u32, 0xffff_fffe, 2000u64),
+    ] {
+        let mut s = nested(&fixture, "os-get-time");
+        s.in_native = in_native;
+        s.cpu.cycles = cycles;
+        s.slices.borrow_mut().end = cycles + SLICE;
+        s.mem.write_u32(0x8000_30d8, base_hi).unwrap();
+        s.mem.write_u32(0x8000_30dc, base_lo).unwrap();
+        let tb_before = s.cpu.tb_reads;
+        compare(&mut s, OS_GET_TIME, 43);
+        assert_eq!(s.cpu.tb_reads, tb_before + 3);
+    }
+    // Top-level interrupt-context GKI_DISABLE and INSTALL_CONTEXT match PowerPC.
+    let mut gki = nested(&fixture, "top-level-gki");
+    gki.in_native = false;
+    compare(&mut gki, GKI_DISABLE, 22);
+    let mut ctx = nested(&fixture, "top-level-ctx");
+    ctx.in_native = false;
+    ctx.mem.write_u32(FPU_OWNER, THREAD).unwrap();
+    compare_arg(&mut ctx, INSTALL_CONTEXT, THREAD, 14);
+}
+
+#[test]
+fn fpu_off_msr_helpers_and_64bit_runtime_leaves_work_with_ee_clear() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "msr-fp-off");
+    s.register_native_msr(MSR_GET, unexpected_mask_adapter);
+    s.register_native_msr(MSR_SET, unexpected_mask_adapter);
+    s.mem.write_u32(MSR_GET, 0x7c60_00a6).unwrap();
+    s.mem.write_u32(MSR_GET + 4, 0x4e80_0020).unwrap();
+    s.mem.write_u32(MSR_SET, 0x7c60_0124).unwrap();
+    s.mem.write_u32(MSR_SET + 4, 0x4e80_0020).unwrap();
+
+    // Direct top-level FPU+EE off calls.
+    s.in_native = false;
+    compare(&mut s, MSR_GET, 2);
+    assert_eq!(s.cpu.gpr[3], 0x1030);
+    compare_arg(&mut s, MSR_SET, 0x1032, 2);
+    assert_eq!(s.cpu.msr, 0x1032);
+    // Slice-end poll defers to PowerPC.
+    s.slices.borrow_mut().end = s.cpu.cycles + 2;
+    decline(&mut s, MSR_GET);
+    decline(&mut s, MSR_SET);
+
+    // Nested MSR fast path also works when FPU+EE are off.
+    s.in_native = true;
+    s.slices.borrow_mut().end = s.cpu.cycles + SLICE;
+    let r = s.nested_msr(MSR_GET, &[0], &[]).expect("nested MSR_GET");
+    assert_eq!(r.r3, 0x1032);
+    let r = s.nested_msr(MSR_SET, &[0x1030], &[]).expect("nested MSR_SET");
+    assert_eq!(r.r3, 0x1030);
+    assert_eq!(s.cpu.msr, 0x1030);
+
+    // Pure-integer 64-bit runtime leaves are in fp_off::DOL.
+    for pc in [
+        0x802d_cdd8,
+        0x802d_cec4,
+        0x802d_cffc,
+        0x802d_d0e0,
+        0x802d_d1ec,
+        0x802d_d210,
+    ] {
+        assert!(!s.direct.needs_fpu_restore(pc, 0));
+        assert!(s.direct.needs_fpu_restore(pc, MSR_EE));
     }
 }
