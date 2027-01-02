@@ -1430,16 +1430,14 @@ fn checked_sync_requires_nested_e1_integer_mode_and_unobserved_code() {
     let fixture = DiscFixture::new();
     let mut s = nested(&fixture, "sync-gates");
     s.in_native = false;
-    decline(&mut s, LOCK);
+    decline(&mut s, SEND);
     s.in_native = true;
-    for pc in [GKI_DISABLE, LOCK, AX_SERVICE, INSTALL_CONTEXT, OS_GET_TIME] {
-        if pc != LOCK {
-            s.in_native = false;
-            let saved_links = core::mem::take(&mut s.linked);
-            decline(&mut s, pc);
-            s.linked = saved_links;
-            s.in_native = true;
-        }
+    for pc in [GKI_DISABLE, AX_SERVICE, INSTALL_CONTEXT, OS_GET_TIME] {
+        s.in_native = false;
+        let saved_links = core::mem::take(&mut s.linked);
+        decline(&mut s, pc);
+        s.linked = saved_links;
+        s.in_native = true;
         s.direct.integer_leaves = false;
         decline(&mut s, pc);
         s.direct.integer_leaves = true;
@@ -1454,6 +1452,18 @@ fn checked_sync_requires_nested_e1_integer_mode_and_unobserved_code() {
             assert!(s.try_direct_sync(pc).is_none());
             s.cpu.msr &= !flag;
         }
+    }
+    // LOCK/UNLOCK accept MSR_FP and MSR_EE, but still reject MSR_FP_FORCE and E2.
+    for pc in [LOCK, UNLOCK] {
+        s.direct.integer_leaves = false;
+        decline(&mut s, pc);
+        s.direct.integer_leaves = true;
+        s.version = Version::E2;
+        decline(&mut s, pc);
+        s.version = Version::E1;
+        s.cpu.msr |= guest_cpu::MSR_FP_FORCE;
+        assert!(s.try_direct_sync(pc).is_none());
+        s.cpu.msr &= !guest_cpu::MSR_FP_FORCE;
     }
 }
 
@@ -1482,6 +1492,35 @@ fn os_get_time_and_top_level_fpu_off_sync_match_powerpc() {
     ctx.in_native = false;
     ctx.mem.write_u32(FPU_OWNER, THREAD).unwrap();
     compare_arg(&mut ctx, INSTALL_CONTEXT, THREAD, 14);
+}
+
+#[test]
+fn mutex_lock_and_unlock_match_powerpc_with_fp_and_ee_enabled_and_top_level() {
+    let fixture = DiscFixture::new();
+    let mutex = STATE + 0x200;
+    for (in_native, msr) in [
+        (true, guest_cpu::MSR_FP | MSR_EE),
+        (false, guest_cpu::MSR_FP | MSR_EE),
+        (false, 0),
+    ] {
+        // Unowned lock -> recursive lock -> recursive unlock -> final release + empty wake.
+        let mut s = nested(&fixture, "mutex-fp-ee");
+        s.in_native = in_native;
+        s.cpu.msr = msr;
+        let thread = s.mem.read_u32(CURRENT_THREAD).unwrap();
+        s.mem.write_u32(thread + 0x2d0, 16).unwrap();
+        s.mem.write_u32(thread + 0x2d4, 16).unwrap();
+        s.mem.write_u32(thread + 0x2f4, 0).unwrap();
+        s.mem.write_u32(thread + 0x2f8, 0).unwrap();
+        for off in (0..0x18).step_by(4) {
+            s.mem.write_u32(mutex + off, 0).unwrap();
+        }
+        let ee_extra = u64::from(msr & MSR_EE != 0);
+        compare_arg(&mut s, LOCK, mutex, 55 + ee_extra);
+        compare_arg(&mut s, LOCK, mutex, 47 + ee_extra);
+        compare_arg(&mut s, UNLOCK, mutex, 42 + ee_extra);
+        compare_arg(&mut s, UNLOCK, mutex, 99 + ee_extra);
+    }
 }
 
 #[test]

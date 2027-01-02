@@ -3742,8 +3742,24 @@ impl System {
         if !self.direct_allowed(pc, self.cpu.lr) {
             return false;
         }
+        // Single-shot atomic uncontended mutex transitions never push a host
+        // Rust frame and never sleep, so they are safe on any thread with
+        // FPU/EE either on or off.
+        if self.direct.integer_leaves
+            && matches!(body, Some(RegisteredBody::Function(_)))
+            && matches!(pc, integer_sync::LOCK | integer_sync::UNLOCK)
+        {
+            return self.try_direct_sync(pc).is_some();
+        }
         let thread = self.mem.read_u32(CURRENT_THREAD).unwrap_or(0);
         if self.in_native && thread != self.direct.thread {
+            if self.direct.integer_leaves
+                && matches!(body, Some(RegisteredBody::Function(_)))
+                && matches!(pc, 0x801B_1140 | 0x801B_1160 | 0x801B_1180)
+                && self.try_direct_interrupt_mask(pc)
+            {
+                return true;
+            }
             self.direct.other_thread += 1;
             return false;
         }
@@ -3754,8 +3770,7 @@ impl System {
         // The general lock adapter can sleep. Only the checked paths may
         // handle these mutex entries on the live host stack.
         if matches!(pc, integer_sync::LOCK | integer_sync::UNLOCK) {
-            return matches!(body, RegisteredBody::Function(_))
-                && self.try_direct_sync(pc).is_some();
+            return false;
         }
         // With the FPU off the FPRs are another thread's (the OS switches
         // them lazily): take the exception that loads this one's, as its
@@ -4156,6 +4171,13 @@ impl System {
         }
         self.set_call_args(addr, gprs, fprs);
         if addr == STRCMP.0 && self.try_direct_strcmp(true) {
+            if self.cpu.cycles >= self.slices.borrow().end && !self.direct.polling {
+                self.poll_in_place();
+            }
+        } else if matches!(addr, integer_sync::LOCK | integer_sync::UNLOCK)
+            && matches!(self.native_body(addr), Some(RegisteredBody::Function(_)))
+            && self.try_direct_sync_with_budget(addr, u64::MAX).is_some()
+        {
             if self.cpu.cycles >= self.slices.borrow().end && !self.direct.polling {
                 self.poll_in_place();
             }

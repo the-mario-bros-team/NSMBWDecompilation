@@ -1616,10 +1616,13 @@ impl System {
     }
 
     pub(super) fn try_direct_sync(&mut self, pc: u32) -> Option<()> {
-        let nested_only = matches!(
-            pc,
-            SEND | RECEIVE | TRY_LOCK | WPAD_INIT | END_PAD | LOCK | UNLOCK
-        ) || (pc == WAKE_THREAD && self.cpu.msr & (MSR_FP | MSR_EE) != 0);
+        let end = self.slices.borrow().end;
+        self.try_direct_sync_with_budget(pc, end)
+    }
+
+    pub(super) fn try_direct_sync_with_budget(&mut self, pc: u32, end: u64) -> Option<()> {
+        let nested_only = matches!(pc, SEND | RECEIVE | TRY_LOCK | WPAD_INIT | END_PAD)
+            || (pc == WAKE_THREAD && self.cpu.msr & (MSR_FP | MSR_EE) != 0);
         if (nested_only && !self.in_native)
             || (!self.in_native && self.linked.is_empty())
             || !self.direct.nest
@@ -1628,14 +1631,13 @@ impl System {
             || self.cpu.msr & MSR_FP_FORCE != 0
             || (!matches!(
                 pc,
-                SEND | RECEIVE | WAKE_THREAD | TRY_LOCK | WPAD_INIT | END_PAD
+                SEND | RECEIVE | WAKE_THREAD | TRY_LOCK | WPAD_INIT | END_PAD | LOCK | UNLOCK
             ) && self.cpu.msr & (MSR_FP | MSR_EE) != 0)
             || self.cpu.lr == OS_EXIT_THREAD.0
             || self.cpu.lr & !3 == 0
         {
             return None;
         }
-        let end = self.slices.borrow().end;
         if pc == threads::INSTALL_CONTEXT {
             if self.interpreter_observes_body(pc, pc + threads::CONTEXT_INSTALL_BOUND)
                 || self.gx_trace_sites.contains(&pc)
@@ -2171,20 +2173,27 @@ impl System {
                         &mut protected,
                         lock,
                     )?;
-                    (stores, cycles, wake, 0)
+                    (
+                        stores,
+                        cycles + u64::from(self.cpu.msr & MSR_EE != 0),
+                        wake,
+                        0,
+                    )
                 };
                 if self.cpu.cycles.saturating_add(cycles) >= end {
                     return None;
                 }
                 if wake {
+                    let current = word(&self.mem, super::CURRENT_THREAD)?;
+                    let old_ee = u32::from(self.cpu.msr & MSR_EE != 0);
                     self.sync_code(&mut protected, WAKE_THREAD, WAKE)?;
                     self.sync_code(&mut protected, EMPTY_QUEUE, WAKE_TAIL)?;
                     reserve_span(&self.mem, &mut protected, frame.checked_sub(16)?, 16)?;
-                    // OSWakeupThread saves the caller's r31 (old EE) and r30.
+                    // OSWakeupThread saves the caller's r31 (old EE) and r30 (current thread).
                     self.mem.write_u32(frame - 16, frame).unwrap();
                     self.mem.write_u32(frame + 4, UNLOCK + 0xa4).unwrap();
-                    self.mem.write_u32(frame - 4, 0).unwrap();
-                    self.mem.write_u32(frame - 8, self.direct.thread).unwrap();
+                    self.mem.write_u32(frame - 4, old_ee).unwrap();
+                    self.mem.write_u32(frame - 8, current).unwrap();
                     self.cpu.gpr[6] = 0;
                     self.cpu.gpr[8] = 0;
                 }

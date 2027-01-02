@@ -753,6 +753,27 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Antigravity, direct-mode uncontended `OSLockMutex`/`OSUnlockMutex` and cross-thread interrupt-mask fast paths in `crates/hle-os`.**
+  - Extended `crates/hle-os/src/integer_sync.rs` and `crates/hle-os/src/lib.rs`:
+    1. Enabled checked uncontended `OSLockMutex` (`0x801B2E60`) and
+       `OSUnlockMutex` (`0x801B2F40`) for top-level and nested calls with
+       `MSR_FP`/`MSR_EE` either on or off, adding live `old_ee` / `current`
+       frame slots and `+ (msr & MSR_EE != 0)` cycle parity for
+       `OSRestoreInterrupts(1)`.
+    2. Added `try_direct_sync_with_budget` and wired `call_in_place()` to run
+       uncontended `LOCK`/`UNLOCK` without slice-boundary fallbacks (polling
+       via `poll_in_place()` on return if a slice boundary was crossed).
+    3. Handled `OSDisableInterrupts`/`OSEnableInterrupts`/`OSRestoreInterrupts`
+       (`0x801B1140`/`0x801B1160`/`0x801B1180`) via `try_direct_interrupt_mask`
+       on `other_thread` calls in `run_native()` as well as FPU-off calls.
+  - Verified with `cargo test --profile quick -p hle-os` (1,308/1,308 pass,
+    including single-step PowerPC parity for top-level/nested `LOCK`/`UNLOCK`
+    with `FP|EE` enabled and disabled) and muted 7,200-frame World 1-1:
+    `0x801b2fec` (`OSUnlockMutex`) dropped `1.3%` -> `0.0%`, `0x801b1140`
+    dropped `0.8%` -> `0.5%`, `native_sdk` dropped `712.1M` -> `672.8M`
+    (-39.3M), `other_thread` skips dropped `357,746` -> `208,534` (-41.7%),
+    `fpu_off` skips dropped `2.949M` -> `2.916M`, with 4 bodies disabled
+    (unchanged).
 - **2027-01-01, Antigravity, full-CPU direct-mode E1 `strcmp` (`0x802E1AB4`) fast path in `crates/hle-os`.**
   - Replaced the nested-only `try_nested_strcmp` with `try_direct_strcmp` in
     `crates/hle-os/src/nested_strcmp.rs` and wired it into both `before()` and
