@@ -459,13 +459,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
       passed `0x80166F10` the zero at `0x807CC900` where the listing loads `0x807CC9A8` (`lfs f1` at `0x8070C84C`; the
       original writes 1.0), and `0x8070C970` passed `0x80166BD0` 0 in r7 where the listing has `li r7, 1`
       (`0x8070C9FC`). Corrected, built and run again in Iggy's castle, each pair alone in the set: `0x8070CF90`
-      validated 1, `0x8070D6A0` 7, `0x8070C7A0` 1, `0x8070C970` 7, failed 0 (local, not pushed).
+      validated 1, `0x8070D6A0` 7, `0x8070C7A0` 1, `0x8070C970` 7, failed 0.
     - `0x80759430` and `0x80758C60`: the bodies equal the listing; the check saw other stack leftovers. They call
       `0x80759790` (and `0x80759860`) as plain Rust. `0x80759790` has a 0x20 frame and calls `0x8008FB60`, whose
       effect code copies stack bytes nobody wrote into the effect (`0x80DFxxxx`, outside the range the check
       ignores), so it ran 0x20 higher than in the original and picked up other leftovers. The three nested calls are
       now inside `platform::in_frame`. `0x80759430` then validated 8, failed 0 in the Coin Battle results (before:
-      8 failed). `0x80758C60` has the same cure and was not called again yet (local, not pushed).
+      8 failed). `0x80758C60` has the same cure and validated 2, failed 0 in a later run.
     - `0x806B5070`: read line by line, equal to the listing. It already runs in its own frame; the differing bytes
       are the original's r30 and r31 (`this`, `r1 + 0x18`) in effect data (`0x8016C890`). Most likely a leftover
       the Rust cannot reproduce; not traced.
@@ -478,7 +478,7 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
     passed before too, because `diff-test` does not reach the branches in question.
   - 1-1 gate, rev 1, budget 8, 39,229 switched, our own save: all 98 RAM hashes and the instruction count equal the
     interpreter-only run; validated 28,633, failed 0, inconclusive 15,150.
-  - Evening build of the same day (local, not pushed), on top of the above:
+  - Evening build of the same day, on top of the above:
     - Four chain walkers return the word `0x8015F930` returns and are `Kind::Word` now: `0x8009A9C0`, `0x8009E750`,
       `0x8014A410`, `0x80067D60`. In play `0x8014A410` validated 8, failed 0 with r3 compared; the other three were
       not called in that scene.
@@ -500,14 +500,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
       never-validated bodies switched: 265 of them validated for the first time, with no failure. Scenes 1 to 18 ran on
       the afternoon build. Failing bodies: the known ones (`0x80759430` before its cure, `0x802D4E8C`, and
       `0x806B5070` once more with the same two words), and two new ones in the ice enemy course 3-33, both corrected
-      from the listing and NOT built yet:
+      from the listing:
       - `0x8014A960` (`daPlyIce_c::create`): the second word of the record at `sp+0x10` handed to `0x8007FAD0` is
         `f0 = -(g1*one*half) + f2` (`0x8014AA28`, `0x8014AA3C`); the body stored the centre offset `f2` there, so the
         low edge of a frozen player's collider sat half a block too high.
       - `0x80024B10`: the offset taken from y and added to z is `r2-0x7D5C` (2.0), not 1.1, and the middle scale word
         of the record is `r2-0x7D50` (1.1), not `r2-0x7D40` (4.0).
-      Both records live on the stack, which `diff-test` does not compare. The other callers of `0x800B8700` are being
-      read against the listing for the same reason.
+      Both records live on the stack, which `diff-test` does not compare. Built in a third build that night and run
+      again in course 3-33 with only these two switched: each validated 1, failed 0 (each had failed once before).
+      `diff-test` and the 1-1 gate were not repeated on that build. For the same reason all 64 bodies that call
+      `0x800B8700` were read against their listings (46 generated ones by a symbolic script over every path, 18 by
+      hand): every record matches.
   - Correction to an earlier version of this entry (same day): it listed 67 bodies as "return a value in r3 while the
     adapter is `Kind::Void`". All 67 were checked by script against their listings: each returns the `this` it was given
     in r3 (`mr rN,r3` at entry, `mr r3,rN` before the epilogue). By the rule in `tools/find-returns.py` ("bodies that
