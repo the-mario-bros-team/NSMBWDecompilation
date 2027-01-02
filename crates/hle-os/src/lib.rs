@@ -3753,12 +3753,19 @@ impl System {
         }
         let thread = self.mem.read_u32(CURRENT_THREAD).unwrap_or(0);
         if self.in_native && thread != self.direct.thread {
-            if self.direct.integer_leaves
-                && matches!(body, Some(RegisteredBody::Function(_)))
-                && matches!(pc, 0x801B_1140 | 0x801B_1160 | 0x801B_1180)
-                && self.try_direct_interrupt_mask(pc)
-            {
-                return true;
+            if self.direct.integer_leaves && matches!(body, Some(RegisteredBody::Function(_))) {
+                if matches!(pc, 0x801B_1140 | 0x801B_1160 | 0x801B_1180)
+                    && self.try_direct_interrupt_mask(pc)
+                {
+                    return true;
+                }
+                if matches!(
+                    pc,
+                    integer_sync::SEND_EVENT | integer_sync::GKI_SEND | integer_sync::BTA_SEND
+                ) && self.try_direct_sync(pc).is_some()
+                {
+                    return true;
+                }
             }
             self.direct.other_thread += 1;
             return false;
@@ -3798,6 +3805,7 @@ impl System {
                     | integer_sync::READ_MBOX
                     | integer_sync::GKI_SEND
                     | integer_sync::BTA_SEND
+                    | integer_sync::SEND_EVENT
                     | integer_sync::FREEBUF
                     | integer_sync::AX_SERVICE
                     | integer_sync::AX_CALLBACK
@@ -4148,7 +4156,17 @@ impl System {
             self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
             return Ok(result);
         }
-        if let Some(function) = self.nested_function(addr) {
+        let nested = if self.cpu.msr & guest_cpu::MSR_FP != 0 {
+            self.nested_function(addr)
+        } else if fprs.is_empty()
+            && self.direct.integer_leaves
+            && !self.direct.needs_fpu_restore(addr, self.cpu.msr)
+        {
+            self.nested_function_ignoring_fp(addr)
+        } else {
+            None
+        };
+        if let Some(function) = nested {
             // Adapters have no mutable CPU access. Their own guest calls and
             // interrupt polls restore the caller. Save only the registers we
             // overwrite and defer a full save until we need guest execution.
@@ -4174,9 +4192,40 @@ impl System {
             if self.cpu.cycles >= self.slices.borrow().end && !self.direct.polling {
                 self.poll_in_place();
             }
-        } else if matches!(addr, integer_sync::LOCK | integer_sync::UNLOCK)
-            && matches!(self.native_body(addr), Some(RegisteredBody::Function(_)))
+        } else if matches!(
+            addr,
+            integer_sync::LOCK
+                | integer_sync::UNLOCK
+                | integer_sync::SEND_EVENT
+                | integer_sync::GKI_SEND
+                | integer_sync::BTA_SEND
+        ) && matches!(self.native_body(addr), Some(RegisteredBody::Function(_)))
             && self.try_direct_sync_with_budget(addr, u64::MAX).is_some()
+        {
+            if self.cpu.cycles >= self.slices.borrow().end && !self.direct.polling {
+                self.poll_in_place();
+            }
+        } else if self.cpu.msr & (guest_cpu::MSR_FP | MSR_EE) == 0
+            && self.direct.integer_leaves
+            && matches!(self.native_body(addr), Some(RegisteredBody::Function(_)))
+            && ((matches!(addr, 0x801B_1140 | 0x801B_1160 | 0x801B_1180)
+                && self.try_direct_interrupt_mask(addr))
+                || (matches!(
+                    addr,
+                    integer_sync::USB_LOG
+                        | integer_sync::OS_GET_TIME
+                        | integer_sync::SC_STATUS
+                        | integer_sync::WUD_UPDATE_SC
+                        | integer_sync::CANCEL
+                        | integer_sync::GKI_DISABLE
+                        | integer_sync::GKI_ENABLE
+                        | integer_sync::READ_MBOX
+                        | integer_sync::FREEBUF
+                        | integer_sync::GETBUF
+                        | integer_sync::GETPOOLBUF
+                        | integer_sync::ENQUEUE
+                        | integer_sync::DEQUEUE
+                ) && self.try_direct_sync_with_budget(addr, u64::MAX).is_some()))
         {
             if self.cpu.cycles >= self.slices.borrow().end && !self.direct.polling {
                 self.poll_in_place();

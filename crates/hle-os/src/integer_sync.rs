@@ -215,7 +215,7 @@ const USB_LOG_CODE: &[u32] = &[
 const BTA_SEND_CODE: &[u32] = &[
     0x808da280, 0x3cc0803d, 0x38c616d8, 0x7c651b78, 0x8866007d, 0x88840002, 0x4bffcb98,
 ];
-const SEND_EVENT: u32 = 0x801f_8670;
+pub(super) const SEND_EVENT: u32 = 0x801f_8670;
 const TASK_READY: u32 = 0x803c_dac8;
 const HEADS: u32 = 0x803c_dba8;
 const GET_TASK: u32 = 0x801f_8720;
@@ -1150,6 +1150,7 @@ impl System {
             return None;
         }
 
+        let old_ee = u32::from(self.cpu.msr & MSR_EE != 0);
         let enter = |system: &mut System| {
             system.mem.write_u32(frame, sp).unwrap();
             system.mem.write_u32(sp + 4, system.cpu.lr).unwrap();
@@ -1165,7 +1166,7 @@ impl System {
             }
             system.mem.write_u32(frame - 16, frame).unwrap();
             system.mem.write_u32(frame + 4, disable_lr).unwrap();
-            system.mem.write_u32(mask, 0).unwrap();
+            system.mem.write_u32(mask, old_ee).unwrap();
             system.mem.write_u8(DEPTH, depth + 1).unwrap();
         };
         let cycles = if alloc {
@@ -1224,7 +1225,7 @@ impl System {
                 };
                 let event = TASK_READY + 8 + 2 * arg;
                 let pending = self.mem.read_u16(event).ok()?;
-                let cycles = prefix + if head == 0 { 172 } else { 174 };
+                let cycles = prefix + if head == 0 { 172 } else { 174 } + 2 * u64::from(old_ee != 0);
                 if self.cpu.cycles.saturating_add(cycles) >= end {
                     return None;
                 }
@@ -1241,7 +1242,7 @@ impl System {
                 self.mem.write_u32(frame + 4, 0x801f_759c).unwrap();
                 self.mem.write_u32(frame - 4, block).unwrap();
                 self.mem.write_u32(frame - 8, MASK_END).unwrap();
-                self.mem.write_u32(mask, 0).unwrap();
+                self.mem.write_u32(mask, old_ee).unwrap();
                 self.mem.write_u8(DEPTH, depth + 1).unwrap();
                 self.mem.write_u16(event, pending | (1 << mailbox)).unwrap();
                 self.mem.write_u8(DEPTH, depth).unwrap();
@@ -1631,7 +1632,16 @@ impl System {
             || self.cpu.msr & MSR_FP_FORCE != 0
             || (!matches!(
                 pc,
-                SEND | RECEIVE | WAKE_THREAD | TRY_LOCK | WPAD_INIT | END_PAD | LOCK | UNLOCK
+                SEND | RECEIVE
+                    | WAKE_THREAD
+                    | TRY_LOCK
+                    | WPAD_INIT
+                    | END_PAD
+                    | LOCK
+                    | UNLOCK
+                    | SEND_EVENT
+                    | GKI_SEND
+                    | BTA_SEND
             ) && self.cpu.msr & (MSR_FP | MSR_EE) != 0)
             || self.cpu.lr == OS_EXIT_THREAD.0
             || self.cpu.lr & !3 == 0
@@ -1663,6 +1673,7 @@ impl System {
                 | FREEBUF
                 | GKI_SEND
                 | BTA_SEND
+                | SEND_EVENT
                 | GETBUF
                 | GETPOOLBUF
                 | ENQUEUE
@@ -1998,6 +2009,60 @@ impl System {
             }
             READ_MBOX | FREEBUF | GKI_SEND | BTA_SEND | GETBUF | GETPOOLBUF | ENQUEUE | DEQUEUE => {
                 self.direct_gki_buffer(pc, end, &mut protected)?
+            }
+            SEND_EVENT => {
+                let task = self.cpu.gpr[3];
+                let event = self.cpu.gpr[4] as u16;
+                let frame = sp.checked_sub(16)?;
+                reserve_span(&self.mem, &mut protected, frame, 24)?;
+                self.sync_code(&mut protected, pc, EVENT_CODE)?;
+                if task >= 8 {
+                    const FAIL_CYCLES: u64 = 17;
+                    if self.cpu.cycles.saturating_add(FAIL_CYCLES) >= end {
+                        return None;
+                    }
+                    self.mem.write_u32(frame, sp).unwrap();
+                    self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+                    self.mem.write_u32(sp - 4, self.cpu.gpr[31]).unwrap();
+                    self.mem.write_u32(sp - 8, self.cpu.gpr[30]).unwrap();
+                    self.cpu.gpr[0] = self.cpu.lr;
+                    self.cpu.gpr[3] = 1;
+                    let cr0 = if task == 8 { 2 } else { 4 };
+                    self.cpu.cr =
+                        (self.cpu.cr & 0x0fff_ffff) | ((cr0 | (self.cpu.xer >> 31)) << 28);
+                    self.cpu.cycles += FAIL_CYCLES;
+                    self.cpu.finish_native_leaf(SEND_EVENT + 0xa0);
+                    self.steps += FAIL_CYCLES;
+                    self.direct.calls += 1;
+                    return Some(());
+                }
+                let old_ee = u32::from(self.cpu.msr & MSR_EE != 0);
+                let cycles = 51 + u64::from(old_ee != 0);
+                if self.cpu.cycles.saturating_add(cycles) >= end {
+                    return None;
+                }
+                self.sync_code(&mut protected, DISABLE, &interrupts::DISABLE)?;
+                self.sync_code(&mut protected, RESTORE, &interrupts::RESTORE)?;
+                reserve_span(&self.mem, &mut protected, DEPTH, MASK_END - DEPTH)?;
+                let depth = self.mem.ram(DEPTH, 1)?[0];
+                let mask = MASKS + 4 * u32::from(depth);
+                if mask >= MASK_END {
+                    return None;
+                }
+                let slot = TASK_READY + 8 + 2 * task;
+                reserve_span(&self.mem, &mut protected, slot, 2)?;
+                let pending = self.mem.read_u16(slot).ok()?;
+                self.mem.write_u32(frame, sp).unwrap();
+                self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+                self.mem.write_u32(sp - 4, self.cpu.gpr[31]).unwrap();
+                self.mem.write_u32(sp - 8, self.cpu.gpr[30]).unwrap();
+                self.mem.write_u32(mask, old_ee).unwrap();
+                self.mem.write_u16(slot, pending | event).unwrap();
+                self.mem.write_u8(DEPTH, depth).unwrap();
+                self.cpu.gpr[0] = self.cpu.lr;
+                self.cpu.gpr[6] = DEPTH;
+                self.cpu.gpr[7] = DEPTH & 0xffff_0000;
+                (cycles, SEND_EVENT + 0xa0, 2)
             }
             AX_SERVICE => {
                 let mut cycles = (AX_CLEAN.len() + AX_EPILOGUE.len()) as u64;

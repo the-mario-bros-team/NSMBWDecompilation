@@ -4,8 +4,8 @@ use crate::integer_sync::{AX_AUX_A, AX_AUX_B, AX_AUX_C, DVD_FIRST, DVD_POP, DVD_
 use crate::integer_sync::{AX_CALLBACK, SC_STATUS, SPEAKER_EXEC, SPEAKER_UPDATE};
 use crate::integer_sync::{
     AX_SERVICE, AX_SHORT, CANCEL, CODE, DEQUEUE, END_PAD, ENQUEUE, FREEBUF, GETBUF, GETPOOLBUF,
-    GKI_DISABLE, GKI_ENABLE, GKI_SEND, LOCK, READ_MBOX, RECEIVE, SEND, TRY_LOCK, TV_FORMAT, UNLOCK,
-    WAKE_THREAD, WPAD_INIT,
+    GKI_DISABLE, GKI_ENABLE, GKI_SEND, LOCK, READ_MBOX, RECEIVE, SEND, SEND_EVENT, TRY_LOCK,
+    TV_FORMAT, UNLOCK, WAKE_THREAD, WPAD_INIT,
 };
 use crate::integer_sync::{AX_VOICE, DVD_WORK, GX_THREAD, OS_GET_TIME};
 use crate::threads::{FPU_OWNER, INSTALL_CONTEXT};
@@ -55,7 +55,7 @@ fn nested(fixture: &DiscFixture, name: &str) -> System {
         system.register_native_void(pc, unexpected_mask_adapter);
     }
     for pc in [
-        SEND, READ_MBOX, GETBUF, GETPOOLBUF, DEQUEUE, TRY_LOCK, TV_FORMAT,
+        SEND, SEND_EVENT, READ_MBOX, GETBUF, GETPOOLBUF, DEQUEUE, TRY_LOCK, TV_FORMAT,
     ] {
         system.register_native(pc, unexpected_mask_adapter);
     }
@@ -1623,4 +1623,56 @@ fn fpu_off_msr_helpers_and_64bit_runtime_leaves_work_with_ee_clear() {
         assert_eq!(s.cpu.pc, 0x8000_1234);
         assert_eq!(s.mem.read_u32(state + active_off), Ok(0x1));
     }
+}
+
+#[test]
+fn gki_send_event_and_send_msg_match_powerpc_with_fp_and_ee_enabled_or_clear() {
+    let fixture = DiscFixture::new();
+    for (in_native, msr, direct_thread) in [
+        (false, 0u32, THREAD),
+        (true, 0u32, THREAD),
+        (true, guest_cpu::MSR_FP | MSR_EE, THREAD ^ 4),
+    ] {
+        let mut s = nested(&fixture, "gki-send-event");
+        s.in_native = in_native;
+        s.cpu.msr = msr;
+        s.direct.thread = direct_thread;
+        let ee_extra = u64::from(msr & MSR_EE != 0);
+        // Valid task (< 8): ORs event halfword into task event mask under GKI interrupt stack.
+        s.mem.write_u16(READY + 8 + 2 * 2, 0x0010).unwrap();
+        s.cpu.gpr[4] = 0x0005;
+        compare_arg(&mut s, SEND_EVENT, 2, 51 + ee_extra);
+        assert_eq!(s.mem.read_u16(READY + 8 + 2 * 2), Ok(0x0015));
+        // Invalid task (>= 8): returns 1 immediately without touching GKI mask stack.
+        for bad_task in [8u32, 9] {
+            s.cpu.gpr[4] = 0x0001;
+            compare_arg(&mut s, SEND_EVENT, bad_task, 17);
+            assert_eq!(s.cpu.gpr[3], 1);
+        }
+        // GKI_send_msg on empty & non-empty mailbox with FP/EE either on or off.
+        s.mem.write_u16(0x803c_dca8 + 16 * 2 + 8, 32).unwrap();
+        s.mem.write_u8(READY + 2, 1).unwrap();
+        for (head, base_cycles) in [(0u32, 172u64), (BLOCK + 0x80, 174u64)] {
+            s.mem.write_u32(MBOX + 12, head).unwrap();
+            s.mem.write_u32(MBOX + 0x8c, BLOCK + 0x80).unwrap();
+            s.mem.write_u32(BLOCK + 0x80, 0).unwrap();
+            s.mem.write_u32(BLOCK + 4, 0x0203_0100).unwrap();
+            s.mem.write_u32(BLOCK + 0x28, 0xddba_ddba).unwrap();
+            s.cpu.gpr[4..6].copy_from_slice(&[3, BLOCK + 8]);
+            compare_arg(&mut s, GKI_SEND, 2, base_cycles + 2 * ee_extra);
+        }
+    }
+    // WPAD/USB/BT pure-integer helpers are in fp_off::DOL, while SEND_EVENT stays out of fp_off::DOL.
+    let s = nested(&fixture, "wpad-fp-off");
+    for pc in [
+        0x801d_d530,
+        0x801d_eb70,
+        0x801e_ec10,
+        0x801f_6480,
+        0x8020_1cd8,
+    ] {
+        assert!(!s.direct.needs_fpu_restore(pc, 0));
+        assert!(s.direct.needs_fpu_restore(pc, MSR_EE));
+    }
+    assert!(s.direct.needs_fpu_restore(SEND_EVENT, 0));
 }

@@ -753,6 +753,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Antigravity, direct-mode BT/WPAD periodic tick & GKI messaging fast paths in `crates/hle-os`.**
+  - Extended `crates/hle-os/src/fp_off.rs`, `crates/hle-os/src/integer_sync.rs`,
+    `crates/hle-os/src/lib.rs`, and `crates/hle-os/src/synthetic_sync.rs`:
+    1. Added 15 audited pure-integer (`fp=0 msr=0`, pure-GPR) WPAD/USB/BT
+       routines to `fp_off::DOL`, including `__wpadManageHandler` (`0x801DEB70`),
+       `_intrBlkCtrlIsoCb` (`0x801EEC10`), and `WUDiHidHostEventCallback`
+       (`0x801F6480`).
+    2. Enabled direct FPU-off Rust-to-Rust nested dispatch in `call_in_place()`
+       via `nested_function_ignoring_fp()` when `!needs_fpu_restore(addr, msr)`
+       and `fprs.is_empty()`, plus direct `try_direct_sync_with_budget` /
+       `try_direct_interrupt_mask` shortcuts for FPU-off SDK callees.
+    3. Added checked direct-mode `GKI_send_event` (`0x801F8670`, 51 + `old_ee`
+       cycles for `task < 8`, 17 cycles for `task >= 8`) and extended
+       `GKI_send_msg` (`0x801F7400`) / `bta_sys_sendmsg` (`0x801FA850`) to
+       support live `MSR_FP | MSR_EE` and `other_thread` calls.
+  - Verified with `cargo test --profile quick -p hle-os` (1,309/1,309 pass,
+    including single-step PowerPC parity for `SEND_EVENT` and `GKI_SEND` with
+    `FP|EE` off and on) and muted 7,200-frame World 1-1: `0x801df44c` (1.2%),
+    `0x801df0c0` (1.1%), `0x801eecdc` (0.8%), `0x801f692c` (0.4%),
+    `0x801b1194` (1.0%), and `0x802dcd98` (0.4%) all dropped to **0.0%**,
+    `native_sdk` dropped `672.8M` -> `617.4M` (-55.3M), `interpreted` dropped
+    `39.10M` -> `37.53M` (-1.56M), `fpu_off` skips dropped `2.916M` ->
+    `2.431M` (-16.6%), total guest instructions dropped `1.103B` -> `1.046B`
+    (-57.0M), with bit-for-bit identical WAV output (`0160f838...`).
 - **2027-01-01, Antigravity, direct-mode uncontended `OSLockMutex`/`OSUnlockMutex` and cross-thread interrupt-mask fast paths in `crates/hle-os`.**
   - Extended `crates/hle-os/src/integer_sync.rs` and `crates/hle-os/src/lib.rs`:
     1. Enabled checked uncontended `OSLockMutex` (`0x801B2E60`) and
