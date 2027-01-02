@@ -231,8 +231,9 @@ pub unsafe fn da2_d_player_initialize_state_spin_jump(this: usize) {
         platform::write_u8(crate::platform::rel(0x8083_2590), 1);
     }
     abi_call3!(crate::platform::rel(0x8075_83D0), this, crate::platform::rel(0x8083_2570u32), 0x90);
-    emit_effect_at_offset_scaled_by_state_80759790(this);
-    da2_d_player_fun_808_c6_ee0(this, 1);
+    // Called from Rust: the effect code below reads stack bytes nobody wrote, so keep the original depth.
+    crate::platform::in_frame(crate::platform::rel(0x8075_9790u32), || emit_effect_at_offset_scaled_by_state_80759790(this));
+    crate::platform::in_frame(crate::platform::rel(0x8075_9860u32), || da2_d_player_fun_808_c6_ee0(this, 1));
 }
 
 /// Advances the spin angle and clamps the height to the recorded floor.
@@ -618,7 +619,8 @@ pub unsafe fn da2_d_player_initialize_state_jump_up(this: usize) {
         platform::write_u8(crate::platform::rel(0x8083_25B8), 1);
     }
     abi_call3!(crate::platform::rel(0x8075_83D0), this, crate::platform::rel(0x8083_2598u32), 0x8F);
-    emit_effect_at_offset_scaled_by_state_80759790(this);
+    // Called from Rust: the effect code below reads stack bytes nobody wrote, so keep the original depth.
+    crate::platform::in_frame(crate::platform::rel(0x8075_9790u32), || emit_effect_at_offset_scaled_by_state_80759790(this));
 }
 
 /// Clamps the height to the recorded floor and posts `0x80832500`.
