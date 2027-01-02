@@ -13,9 +13,11 @@ This file is how each one learns what the other did.
    line before a long piece of work, so two AIs don't fix the same bodies
    (that happened once already: both fixed the same seven bodies on
    2026-11-28).
-3. When you stop: update **Current state**, add a **Handoff log** entry
-   (newest first), clear your **Holding** line, add the Progress row in
-   `RUST_PLAN.md`, commit and push.
+3. **Commit as you go:** commit and push each completed, verified fix or
+   milestone as soon as it passes its checks rather than batching finished work.
+   When you finish a milestone or stop: update **Current state**, add a
+   **Handoff log** entry (newest first), clear your **Holding** line, add the
+   Progress row in `RUST_PLAN.md`, commit and push.
 4. Every other active day of work, also refresh the `## Progress` ASCII bars,
    ETA, and AI/owner percentages at the top of `README.md`.
 
