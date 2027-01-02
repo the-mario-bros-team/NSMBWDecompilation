@@ -159785,8 +159785,7 @@ unsafe fn n_80073b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::stage::bc::d_bc_check_obj_head_loop(gprs[3] as u32, gprs[4] as u32);
-        0
+        nsmbw::stage::bc::d_bc_check_obj_head_loop(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -159822,8 +159821,7 @@ unsafe fn n_800743d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::stage::bc::d_bc_check_obj_wall_loop(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
-        0
+        nsmbw::stage::bc::d_bc_check_obj_wall_loop(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -260458,10 +260456,10 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8007_3290, n_80073290, Kind::Word),
     (0x8007_3670, n_80073670, Kind::Word),
     (0x8007_3AC0, n_80073ac0, Kind::Void),
-    (0x8007_3B40, n_80073b40, Kind::Void),
+    (0x8007_3B40, n_80073b40, Kind::Word),
     (0x8007_3BC0, n_80073bc0, Kind::Word),
     (0x8007_3FC0, n_80073fc0, Kind::Word),
-    (0x8007_43D0, n_800743d0, Kind::Void),
+    (0x8007_43D0, n_800743d0, Kind::Word),
     (0x8007_4470, n_80074470, Kind::Word),
     (0x8007_4AF0, n_80074af0, Kind::Word),
     (0x8007_4FF0, n_80074ff0, Kind::Word),

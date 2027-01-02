@@ -2119,7 +2119,7 @@ pub unsafe fn d_bc_set_ride_on_obj_bg(this: usize, owner: usize, point: usize) {
 /// - `param_1`, `param_2`: forwarded to every probe.
 ///
 /// # Returns
-/// Nothing; the scan result itself is discarded.
+/// The hit flag returned by the first matching `0x80073FC0` probe, or `0`.
 ///
 /// # Side effects
 /// Whatever `0x80073FC0` writes for a hit.
@@ -2128,10 +2128,8 @@ pub unsafe fn d_bc_set_ride_on_obj_bg(this: usize, owner: usize, point: usize) {
 /// The scene owner at `r13-0x58B0` must be live.
 ///
 /// # Confidence
-/// medium - the three probes and the two guards are literal; the export drops
-/// `r4`/`r5` on the *first* probe, so those two arguments are supplied from the
-/// other two call sites.
-pub unsafe fn d_bc_check_obj_head_loop(param_1: u32, param_2: u32) {
+/// high - the three probes, two guards, and propagated `r3` return are literal.
+pub unsafe fn d_bc_check_obj_head_loop(param_1: u32, param_2: u32) -> u32 {
     let mut hit = w91_call_f64_u32_u32(
         W91_CALL_80073FC0,
         read_f32(W91_F_ZERO) as f64,
@@ -2146,8 +2144,9 @@ pub unsafe fn d_bc_check_obj_head_loop(param_1: u32, param_2: u32) {
     if hit == 0 {
         let scene = read_u32(G_CAMERA_OWNER) as usize;
         let bound = DBg::at(scene).max_screen_width() as f64;
-        w91_call_f64_u32_u32(W91_CALL_80073FC0, -bound, param_1, param_2);
+        hit = w91_call_f64_u32_u32(W91_CALL_80073FC0, -bound, param_1, param_2);
     }
+    hit
 }
 
 // ---------------------------------------------------------------------------
@@ -2170,7 +2169,7 @@ pub unsafe fn d_bc_check_obj_head_loop(param_1: u32, param_2: u32) {
 /// - `param_1`, `param_2`, `param_3`: forwarded to every probe.
 ///
 /// # Returns
-/// Nothing.
+/// The hit flag returned by the first matching `0x80074AF0` probe, or `0`.
 ///
 /// # Side effects
 /// Whatever `0x80074AF0` writes for a hit.
@@ -2179,19 +2178,26 @@ pub unsafe fn d_bc_check_obj_head_loop(param_1: u32, param_2: u32) {
 /// The scene owner at `r13-0x58B0` must be live.
 ///
 /// # Confidence
-/// medium - the three probes are literal; the first call in the export omits
-/// `r4`-`r6`, which are taken from the other two call sites.
-pub unsafe fn d_bc_check_obj_wall_loop(param_1: u32, param_2: u32, param_3: u32) {
-    let scene = read_u32(G_CAMERA_OWNER) as usize;
-    let bound = DBg::at(scene).max_screen_width() as f64;
-    let mut hit =
-        w91_call_f64_u32_u32_u32(W91_CALL_80074AF0, read_f32(W91_F_ZERO) as f64, param_1, param_2, param_3);
+/// high - the three probes, two guards, and propagated `r3` return are literal.
+pub unsafe fn d_bc_check_obj_wall_loop(param_1: u32, param_2: u32, param_3: u32) -> u32 {
+    let mut hit = w91_call_f64_u32_u32_u32(
+        W91_CALL_80074AF0,
+        read_f32(W91_F_ZERO) as f64,
+        param_1,
+        param_2,
+        param_3,
+    );
     if hit == 0 {
+        let scene = read_u32(G_CAMERA_OWNER) as usize;
+        let bound = DBg::at(scene).max_screen_width() as f64;
         hit = w91_call_f64_u32_u32_u32(W91_CALL_80074AF0, bound, param_1, param_2, param_3);
     }
     if hit == 0 {
-        w91_call_f64_u32_u32_u32(W91_CALL_80074AF0, -bound, param_1, param_2, param_3);
+        let scene = read_u32(G_CAMERA_OWNER) as usize;
+        let bound = DBg::at(scene).max_screen_width() as f64;
+        hit = w91_call_f64_u32_u32_u32(W91_CALL_80074AF0, -bound, param_1, param_2, param_3);
     }
+    hit
 }
 
 // ---------------------------------------------------------------------------

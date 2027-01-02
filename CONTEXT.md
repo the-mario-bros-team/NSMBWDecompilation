@@ -753,6 +753,23 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Antigravity, fixed title-screen character overlap (`dBc_c::_checkObjWallLoop` `0x800743D0` & `dBc_c::_checkObjHeadLoop` `0x80073B40`).**
+  - Bisected the title-screen running demo overlap (Luigi/P2 and Yellow Toad/P3
+    bunching onto Mario in `NSMBW_RUST_BODIES_NEST=1` direct mode) directly to
+    `0x800743D0` (`dBc_c::_checkObjWallLoop`).
+  - Both `d_bc_check_obj_wall_loop` (`0x800743D0`) and its sibling
+    `d_bc_check_obj_head_loop` (`0x80073B40`) in `src/stage/bc.rs` were
+    discarding the `u32` collision hit mask returned in `r3` and registered as
+    `Kind::Void` in `crates/native-hooks/src/generated.rs`, causing
+    `execute_direct` to overwrite `r3` with `gprs[3]` (`this`, always non-zero)
+    so callers saw phantom wall-collision flags.
+  - Updated both functions to return `hit: u32` (with lazy `G_CAMERA_OWNER`
+    loads matching the original PowerPC) and switched `n_80073b40` and
+    `n_800743d0` to `Kind::Word`.
+  - Verified on 2,400 muted title-screen frames: lockstep passed `108,723 / 0`
+    failures (`0x80073b40` `13/0`), and direct nested mode matched the
+    interpreter's exact 24.0-unit four-player formation (`P1=1389.8, P2=1365.8,
+    P3=1341.8, P4=1317.8`).
 - **2027-01-01, Antigravity, direct-mode BT/WPAD periodic tick & GKI messaging fast paths in `crates/hle-os`.**
   - Extended `crates/hle-os/src/fp_off.rs`, `crates/hle-os/src/integer_sync.rs`,
     `crates/hle-os/src/lib.rs`, and `crates/hle-os/src/synthetic_sync.rs`:
