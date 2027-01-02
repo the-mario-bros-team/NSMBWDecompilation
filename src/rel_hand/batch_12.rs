@@ -272,8 +272,8 @@ pub unsafe fn start_height_jump_80c45480(this: usize) {
 }
 
 /// Adds the `+4` object's heading to the yaw of the joint whose name is at `name`.
-unsafe fn add_yaw_to_joint(owner: usize, xf: usize, resource: usize, name: usize, bias: usize) {
-    let entry = call1(0x8023_B300, resource as u32) as usize;
+unsafe fn add_yaw_to_joint(owner: usize, index: u32, xf: usize, resource: usize, name: usize, bias: usize) {
+    let entry = call2(0x8023_B300, resource as u32, index) as usize;
     let offset = read_u32(entry + 8) as usize;
     let joint_name = if offset == 0 { 0 } else { (entry as u32).wrapping_add(offset as u32) };
     if call2(0x802E_1AB4, joint_name, platform::rel(name) as u32) == 0 {
@@ -293,7 +293,7 @@ unsafe fn add_yaw_to_joint(owner: usize, xf: usize, resource: usize, name: usize
 /// # Original (untabled)
 /// - Address: `0x80C45740` (`d_en_bossNP`), 208 bytes.
 pub unsafe fn add_joint_heading_80c45740(owner: usize, _arg4: u32, xf: usize, resource: usize) {
-    add_yaw_to_joint(owner, xf, resource, 0x80C6_898C, 0x80C5_8B20);
+    add_yaw_to_joint(owner, _arg4, xf, resource, 0x80C6_898C, 0x80C5_8B20);
 }
 
 /// Per-frame update of a falling-and-bouncing state.
@@ -385,7 +385,7 @@ pub unsafe fn start_height_jump_80c491b0(this: usize) {
 /// # Original (untabled)
 /// - Address: `0x80C49470` (`d_en_bossNP`), 208 bytes.
 pub unsafe fn add_joint_heading_80c49470(owner: usize, _arg4: u32, xf: usize, resource: usize) {
-    add_yaw_to_joint(owner, xf, resource, 0x80C6_99F4, 0x80C5_8D88);
+    add_yaw_to_joint(owner, _arg4, xf, resource, 0x80C6_99F4, 0x80C5_8D88);
 }
 
 /// Per-frame update: animation, turning points and the two hit states.
@@ -636,7 +636,7 @@ pub unsafe fn start_height_jump_80c4dc80(this: usize) {
 /// # Original (untabled)
 /// - Address: `0x80C4DF40` (`d_en_bossNP`), 208 bytes.
 pub unsafe fn add_joint_heading_80c4df40(owner: usize, _arg4: u32, xf: usize, resource: usize) {
-    add_yaw_to_joint(owner, xf, resource, 0x80C6_AC2C, 0x80C5_8FB0);
+    add_yaw_to_joint(owner, _arg4, xf, resource, 0x80C6_AC2C, 0x80C5_8FB0);
 }
 
 /// Sets or clears bit 0 of the flag byte of the pane whose pointer is at `pane`.

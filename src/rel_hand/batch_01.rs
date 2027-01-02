@@ -1088,7 +1088,7 @@ pub unsafe fn rotate_node_8064a520(this: usize, _arg4: u32, node: u32, resource:
     // The original's frame of 0x30 bytes; `stack` is its `r1 + 8`.
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 10]);
     let stack = locals.as_mut_ptr() as usize;
-    let data = call1(0x8023_B300, resource);
+    let data = call2(0x8023_B300, resource, _arg4);
     let name_offset = read_u32(data as usize + 8);
     let name = if name_offset != 0 { data.wrapping_add(name_offset) } else { 0 };
     let compared = call2(0x802E_1AB4, name, platform::rel(0x807E_397Cu32));

@@ -7419,7 +7419,7 @@ pub unsafe fn step_through_8023b300_806c4ef0(_arg3: u32, _arg4: u32, arg5: u32, 
     // The original's frame of 0x50 bytes; `stack` is its `r1 + 8`.
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 18]);
     let stack = locals.as_mut_ptr() as usize;
-    let result = call1(0x8023_B300, arg6);
+    let result = call2(0x8023_B300, arg6, _arg4);
     let field_8 = read_u32(result.wrapping_add(8) as usize);
     let chosen: u32;
     if field_8 != 0 {

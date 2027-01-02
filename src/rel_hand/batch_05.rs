@@ -1435,7 +1435,7 @@ pub unsafe fn release_8072bbc0(this: usize) -> u32 {
 pub unsafe fn node_callback_8072c430(this: usize, _arg4: u32, result: u32, node: u32) {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 14]);
     let stack = locals.as_mut_ptr() as usize;
-    let data = call1(0x8023_B300, node);
+    let data = call2(0x8023_B300, node, _arg4);
     let offset = read_u32(data as usize + 8);
     let name = if offset != 0 {
         data.wrapping_add(offset)
@@ -1479,7 +1479,7 @@ pub unsafe fn node_callback_8072e230(this: usize, _arg4: u32, result: u32, node:
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 30]);
     let stack = locals.as_mut_ptr() as usize;
     let names = platform::rel(0x8080_CB70usize);
-    let data = call1(0x8023_B300, node);
+    let data = call2(0x8023_B300, node, _arg4);
     let offset = read_u32(data as usize + 8);
     let name = || {
         if offset != 0 {

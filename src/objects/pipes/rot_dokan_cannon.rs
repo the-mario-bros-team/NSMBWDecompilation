@@ -1186,7 +1186,7 @@ pub unsafe fn move_selected_arm(this: usize) {
 /// inherited from the merged siblings [`add_yaw_offset_to_joint_80722180`]/[`apply_plp_node_pose_807268c0`].
 pub unsafe fn position_gun_part(this: usize, _unused: u32, node: usize, resource: usize) {
     // unknown: 0x8023B300(resource) resolves the resource's root object.
-    let object = abi_call1!(0x8023_B300, resource) as usize;
+    let object = abi_call2!(0x8023_B300, resource, _unused) as usize;
     let name_offset = DaRotDokanCannonObject::at(object).unk_8();
     let name = if name_offset == 0 {
         0

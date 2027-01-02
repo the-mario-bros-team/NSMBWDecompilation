@@ -395,7 +395,7 @@ pub unsafe fn setup_switch_variant_80783400(actor: usize) {
 /// helpers are identified only by address.
 pub unsafe fn bind_skl_root_offset_807836f0(actor: usize, _unused: u32, node: usize, resource: usize) {
     let fbase = FBase::at(actor);
-    let root = abi_call1!(RES_MDL_GET_RES_NODE_8023B300, resource) as usize;
+    let root = abi_call2!(RES_MDL_GET_RES_NODE_8023B300, resource, _unused) as usize;
     let root_obj = RetResMdlGetResNode8023b300::at(root);
     let node_base = if root_obj.unk_8() == 0 {
         0

@@ -1047,7 +1047,7 @@ pub unsafe fn step_tsuta_swing_records_8073ff60(this: usize) {
 /// site as [`light_water_rebuild_raised_transform`].
 pub unsafe fn rotate_tsuta_node_8073f810(this: usize, _unused: u32, out: *mut u32, key: u32) {
     let base = DaTarzanTsutaThis::at(this).unk_4() as usize;
-    let resolved = abi_call1!(0x8023_B300, key) as usize;
+    let resolved = abi_call2!(0x8023_B300, key, _unused) as usize;
     let offset = DaTarzanTsutaResolved::at(resolved).unk_8();
 
     let mut previous = 0i16;

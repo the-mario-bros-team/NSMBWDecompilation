@@ -1031,7 +1031,7 @@ unsafe fn node_name(node: u32, offset: u32) -> u32 {
 pub unsafe fn joint_callback_80c1b190(this: usize, _arg4: u32, model: u32, resource: u32) {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 14]);
     let stack = locals.as_mut_ptr() as usize;
-    let node = call1(0x8023_B300, resource);
+    let node = call2(0x8023_B300, resource, _arg4);
     let offset = read_u32(node as usize + 8);
     let name = node_name(node, offset);
     if call2(0x802E_1AB4, name, platform::rel(0x80C5_F20Cu32)) != 0 {
@@ -1663,7 +1663,7 @@ pub unsafe fn state_fly_curve_80c1f740(this: usize) {
 pub unsafe fn joint_callback_80c1f8a0(this: usize, _arg4: u32, model: u32, resource: u32) {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 14]);
     let stack = locals.as_mut_ptr() as usize;
-    let node = call1(0x8023_B300, resource);
+    let node = call2(0x8023_B300, resource, _arg4);
     let offset = read_u32(node as usize + 8);
     if call2(0x802E_1AB4, node_name(node, offset), platform::rel(0x80C6_00B0u32)) == 0 {
         return;

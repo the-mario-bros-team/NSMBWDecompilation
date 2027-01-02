@@ -763,7 +763,7 @@ pub unsafe fn da_tarzan_ivy_execute_plr_info(this: usize, records: usize) {
 /// out of the raw words.
 pub unsafe fn da_tarzan_ivy_node_callback_timing_b(this: usize, _unused: u32, out: *mut u32, key: u32) {
     let base = FBase::at(this).params() as usize;
-    let resolved = abi_call1!(0x8023_B300, key) as usize;
+    let resolved = abi_call2!(0x8023_B300, key, _unused) as usize;
     let offset = SResDictNodeS::at(resolved as usize).name_offset();
 
     let mut previous = 0i16;

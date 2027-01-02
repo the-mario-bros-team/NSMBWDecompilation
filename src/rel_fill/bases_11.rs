@@ -4455,7 +4455,7 @@ pub unsafe fn step_through_8023b300_80789ed0(this: usize, _arg4: u32, arg5: u32,
     // The original's frame of 0x50 bytes; `stack` is its `r1 + 8`.
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 18]);
     let stack = locals.as_mut_ptr() as usize;
-    let result = call1(0x8023_B300, arg6);
+    let result = call2(0x8023_B300, arg6, _arg4);
     let field_4 = read_u32(this + 4);
     let result_2 = call1(platform::rel(0x8078_9D90usize), field_4);
     if result_2 == 0 {
@@ -7398,7 +7398,7 @@ pub unsafe fn step_through_8023b300_80793b20(this: usize, _arg4: u32, arg5: u32,
     // The original's frame of 0x20 bytes; `stack` is its `r1 + 8`.
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
     let stack = locals.as_mut_ptr() as usize;
-    let result = call1(0x8023_B300, arg6);
+    let result = call2(0x8023_B300, arg6, _arg4);
     let field_8 = read_u32(result.wrapping_add(8) as usize);
     let chosen: u32;
     if field_8 != 0 {
@@ -7616,7 +7616,7 @@ pub unsafe fn step_through_8023b300_80794f10(this: usize, _arg4: u32, arg5: u32,
     // The original's frame of 0x30 bytes; `stack` is its `r1 + 8`.
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 10]);
     let stack = locals.as_mut_ptr() as usize;
-    let result = call1(0x8023_B300, arg6);
+    let result = call2(0x8023_B300, arg6, _arg4);
     let field_8 = read_u32(result.wrapping_add(8) as usize);
     let chosen: u32;
     if field_8 != 0 {

@@ -459,7 +459,7 @@ pub unsafe fn turn_joint_80a5a010(this: usize, _arg4: u32, model: u32, resource:
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 30]);
     let stack = locals.as_mut_ptr() as usize;
 
-    let entry = call1(0x8023_B300, resource);
+    let entry = call2(0x8023_B300, resource, _arg4);
     let offset = read_u32(entry as usize + 8);
     let name = if offset != 0 { entry.wrapping_add(offset) } else { 0 };
     if call2(0x802E_1AB4, name, platform::rel(0x80B4_68C4u32)) != 0 {

@@ -974,7 +974,7 @@ pub unsafe fn aim_angles_at_target_80721800(this: usize) {
 /// literal; only the decompose/recompose contract is inferred from the
 /// register pattern.
 pub unsafe fn add_yaw_offset_to_joint_80722180(this: usize, _unused: u32, xf: usize, model: usize) {
-    let object = abi_call1!(0x8023_B300, model) as usize;
+    let object = abi_call2!(0x8023_B300, model, _unused) as usize;
     let offset = platform::read_u32(object + 8);
     let name = if offset == 0 {
         0

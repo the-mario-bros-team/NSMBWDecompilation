@@ -1065,7 +1065,7 @@ pub unsafe fn ship_cannon_spawn_muzzle_burst(this: usize) {
 /// at `r1+0x1C`; Ghidra printed an 8-byte array.
 pub unsafe fn ship_cannon_rewrite_gun_joints(this: usize, _param_2: u32, joint: usize, resource: u32) {
     let f_base = FBase::at(this);
-    let entry = abi_call1!(0x8023_B300, resource) as usize;
+    let entry = abi_call2!(0x8023_B300, resource, _param_2) as usize;
     let name_offset = crate::game::layouts::RecShipCannonRewriteGunJointsEntry::at(entry as usize).name_offset();
     let name = if name_offset == 0 {
         0

@@ -1229,7 +1229,7 @@ pub unsafe fn execute_projectile_806bb5c0(this: usize) {
 pub unsafe fn turn_joint_node_806c0d40(this: usize, _arg4: u32, matrix: usize, node: u32) {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 22]);
     let stack = locals.as_mut_ptr() as usize;
-    let data = call1(0x8023_B300, node);
+    let data = call2(0x8023_B300, node, _arg4);
     let actor = read_u32(this + 4) as usize;
     let table = rel(0x807C_AF08usize);
     let name_offset = read_u32(data as usize + 8);
@@ -1718,7 +1718,7 @@ fn degrees(angle: i32, bias: f64) -> f32 {
 pub unsafe fn turn_node_806cf5d0(this: usize, _arg4: u32, matrix: u32, node: u32) {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 14]);
     let stack = locals.as_mut_ptr() as usize;
-    let data = call1(0x8023_B300, node);
+    let data = call2(0x8023_B300, node, _arg4);
     let name = node_name(data);
     if call2(0x802E_1AB4, name, rel(0x807F_A5F4u32)) != 0 {
         return;
@@ -1739,7 +1739,7 @@ pub unsafe fn turn_node_806cf5d0(this: usize, _arg4: u32, matrix: u32, node: u32
 pub unsafe fn turn_nodes_806d18f0(this: usize, _arg4: u32, matrix: u32, node: u32) {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 18]);
     let stack = locals.as_mut_ptr() as usize;
-    let data = call1(0x8023_B300, node);
+    let data = call2(0x8023_B300, node, _arg4);
     let name = node_name(data);
     if call2(0x802E_1AB4, name, rel(0x807F_A9C8u32)) == 0 {
         let actor = read_u32(this + 4) as usize;
@@ -1777,7 +1777,7 @@ pub unsafe fn turn_nodes_806d18f0(this: usize, _arg4: u32, matrix: u32, node: u3
 pub unsafe fn turn_nodes_806d3020(this: usize, _arg4: u32, matrix: u32, node: u32) {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 18]);
     let stack = locals.as_mut_ptr() as usize;
-    let data = call1(0x8023_B300, node);
+    let data = call2(0x8023_B300, node, _arg4);
     let name = node_name(data);
     if call2(0x802E_1AB4, name, rel(0x807F_ABCCu32)) == 0 {
         let actor = read_u32(this + 4) as usize;

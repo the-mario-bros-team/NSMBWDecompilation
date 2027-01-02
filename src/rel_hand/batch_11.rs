@@ -851,7 +851,7 @@ pub unsafe fn shift_node_by_angles_80c3bcf0(this: usize, _arg4: u32, matrix: u32
     // The original's frame of 0x50 bytes; `stack` is its `r1 + 8`.
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 18]);
     let stack = locals.as_mut_ptr() as usize;
-    let data = call1(0x8023_B300, node);
+    let data = call2(0x8023_B300, node, _arg4);
     let name_offset = read_u32(data as usize + 8);
     let name = if name_offset != 0 { data.wrapping_add(name_offset) } else { 0 };
     if call2(0x802E_1AB4, name, platform::rel(0x80C6_63D8u32)) != 0 {

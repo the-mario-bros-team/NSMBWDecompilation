@@ -266,7 +266,7 @@ pub unsafe fn chain_collide_80acbc70(this: usize, _arg4: u32, arg5: usize) {
 pub unsafe fn turn_joint_80ad1c90(this: usize, _arg4: u32, arg5: usize, arg6: u32) {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 18]);
     let stack = locals.as_mut_ptr() as usize;
-    let entry = call1(0x8023_B300, arg6);
+    let entry = call2(0x8023_B300, arg6, _arg4);
     let offset = read_u32(entry as usize + 0x8);
     let name = if offset != 0 {
         entry.wrapping_add(offset)
@@ -1660,7 +1660,7 @@ unsafe fn add_joint_roll(model_angle: usize, joint: u32, stack: usize) {
 pub unsafe fn joint_callback_80af4440(this: usize, _arg4: u32, arg5: u32, arg6: u32) {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 14]);
     let stack = locals.as_mut_ptr() as usize;
-    let entry = call1(0x8023_B300, arg6);
+    let entry = call2(0x8023_B300, arg6, _arg4);
     let offset = read_u32(entry as usize + 0x8);
     let name = if offset != 0 {
         entry.wrapping_add(offset)

@@ -1275,7 +1275,7 @@ pub unsafe fn turn_joints_80756af0(this: usize, _arg4: u32, joint: u32, resource
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 18]);
     let stack = locals.as_mut_ptr() as usize;
     let rotation = stack + 8;
-    let entry = call1(0x8023_B300, resource) as usize;
+    let entry = call2(0x8023_B300, resource, _arg4) as usize;
     if call2(0x802E_1AB4, resource_name(entry), platform::rel(0x8081_39C4u32)) == 0 {
         let owner = read_u32(this + 4) as usize;
         let roll = read_u16(owner + 0x104) as i16;
@@ -1404,7 +1404,7 @@ pub unsafe fn set_joint_angle_8075e250(this: usize, _arg4: u32, joint: u32, reso
     // The original's frame of 0x30 bytes; `stack` is its `r1 + 8`.
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 10]);
     let rotation = locals.as_mut_ptr() as usize;
-    let entry = call1(0x8023_B300, resource) as usize;
+    let entry = call2(0x8023_B300, resource, _arg4) as usize;
     if call2(0x802E_1AB4, resource_name(entry), platform::rel(0x8081_4A28u32)) == 0 {
         call2(0x8024_1710, joint, rotation as u32);
         let owner = read_u32(this + 4) as usize;

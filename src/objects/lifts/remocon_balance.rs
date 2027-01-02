@@ -1030,7 +1030,7 @@ pub unsafe fn scan_child_status(this: usize, out: usize) -> u32 {
 pub unsafe fn da_remocon_balance_c_node_callback_a_timing_a(this: usize, _unused: usize, transform: usize, model: usize) {
     // unknown: 0x8023B300 resolves the model handle; `+8` is the offset of the
     // resource name, or 0 when the handle has none.
-    let node = abi_call1!(0x8023_B300, model) as usize;
+    let node = abi_call2!(0x8023_B300, model, _unused as u32) as usize;
     let offset = DaRemoconBalanceNode::at(node).unk_8() as usize;
     let name = if offset != 0 { node + offset } else { 0 };
 
