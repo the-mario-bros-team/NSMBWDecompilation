@@ -1514,8 +1514,14 @@ fn fpu_off_msr_helpers_and_64bit_runtime_leaves_work_with_ee_clear() {
     assert_eq!(r.r3, 0x1030);
     assert_eq!(s.cpu.msr, 0x1030);
 
-    // Pure-integer 64-bit runtime leaves are in fp_off::DOL.
+    // Pure-integer 64-bit runtime leaves and audited AX/cache helpers are in fp_off::DOL.
     for pc in [
+        0x801a_08f0,
+        0x801a_0e90,
+        0x801a_2270,
+        0x801a_2b10,
+        0x801a_c4d0,
+        0x801a_c500,
         0x802d_cdd8,
         0x802d_cec4,
         0x802d_cffc,
@@ -1525,5 +1531,26 @@ fn fpu_off_msr_helpers_and_64bit_runtime_leaves_work_with_ee_clear() {
     ] {
         assert!(!s.direct.needs_fpu_restore(pc, 0));
         assert!(s.direct.needs_fpu_restore(pc, MSR_EE));
+    }
+
+    // `replace` answers AXFXDelay callbacks natively when aux_effects is on,
+    // and returns immediately without touching RAM when aux_effects is off.
+    let addrs = Addrs::with_memcpy(false);
+    for (idx, active_off) in [(DELAY_EXP, 0x34u32), (DELAY_EXP_DPL2, 0x3cu32)] {
+        let pc = addrs.return_at_once[idx];
+        let state = 0x8000_2000u32;
+        s.mem.write_u32(state + active_off, 0x3).unwrap();
+        s.cpu.lr = 0x8000_1234;
+        s.cpu.pc = pc;
+        s.cpu.gpr[3] = 0x8000_2100;
+        s.cpu.gpr[4] = state;
+        assert!(replace(&mut s.cpu, &mut s.mem, &addrs, pc, false));
+        assert_eq!(s.cpu.pc, 0x8000_1234);
+        assert_eq!(s.mem.read_u32(state + active_off), Ok(0x3));
+
+        s.cpu.pc = pc;
+        assert!(replace(&mut s.cpu, &mut s.mem, &addrs, pc, true));
+        assert_eq!(s.cpu.pc, 0x8000_1234);
+        assert_eq!(s.mem.read_u32(state + active_off), Ok(0x1));
     }
 }

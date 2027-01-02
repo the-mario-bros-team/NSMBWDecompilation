@@ -4,6 +4,7 @@
 //! that records where each REL module was placed.
 
 pub mod alarms;
+mod axfx_delay;
 pub mod hook_entry;
 pub mod prologue;
 pub mod camera;
@@ -96,6 +97,8 @@ const RUN_QUEUE_BITS: E1 = E1(0x8042_A708);
 /// The first [`DC_LOOPS`] of [`RETURN_AT_ONCE`] are the cache loops, the
 /// rest the AXFX callbacks.
 const DC_LOOPS: usize = 3;
+const DELAY_EXP: usize = 6;
+const DELAY_EXP_DPL2: usize = 7;
 const RETURN_AT_ONCE: [u32; 12] = [
     0x801A_C440, 0x801A_C470, 0x801A_C4A0, // DC range loops
     0x801A_3450, 0x801A_3880, 0x801A_48F0, // AXFXReverbHi
@@ -261,6 +264,14 @@ fn replace(cpu: &mut Cpu, mem: &mut Mem, a: &Addrs, pc: u32, aux_effects: bool) 
     }
     if let Some(i) = a.return_at_once.iter().position(|&r| r == pc) {
         if !aux_effects || i < DC_LOOPS {
+            cpu.pc = cpu.lr;
+            return true;
+        }
+        if i == DELAY_EXP && axfx_delay::callback_3ch(mem, cpu.gpr[3], cpu.gpr[4]) {
+            cpu.pc = cpu.lr;
+            return true;
+        }
+        if i == DELAY_EXP_DPL2 && axfx_delay::callback_4ch(mem, cpu.gpr[3], cpu.gpr[4]) {
             cpu.pc = cpu.lr;
             return true;
         }
@@ -4130,6 +4141,27 @@ impl System {
             return Err("guest call exceeds the argument registers".into());
         }
         self.direct.guest_calls += 1;
+        // Cache range loops are no-ops (`replace` returns to `lr` immediately):
+        // skip the full register save/restore and `run_in_place` dispatch.
+        if addr != 0
+            && self.link_calls.is_empty()
+            && !self.display.watching()
+            && self.gx_trace_sites.is_empty()
+            && self.addrs.return_at_once[..DC_LOOPS].contains(&addr)
+        {
+            let mut result = self.call_result();
+            if let Some(&r3) = gprs.first() {
+                result.r3 = r3;
+            }
+            if let Some(&r4) = gprs.get(1) {
+                result.r4 = r4;
+            }
+            for (slot, &val) in result.r5_r10.iter_mut().zip(gprs.get(2..).unwrap_or(&[])) {
+                *slot = val;
+            }
+            self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
+            return Ok(result);
+        }
         if let Some(function) = self.nested_function(addr) {
             // Adapters have no mutable CPU access. Their own guest calls and
             // interrupt polls restore the caller. Save only the registers we

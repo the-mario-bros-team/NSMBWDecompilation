@@ -753,6 +753,37 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Antigravity, native AXFXDelay callbacks and FPU-off AX audio mixer helpers in `crates/hle-os`.**
+  - Profiled muted 7,200-frame World 1-1 (`NSMBW_RUST_BODIES=direct`,
+    `NSMBW_RUST_BODIES_NEST=1`, `NSMBW_RUST_BODIES_FP_LEAVES=1`,
+    `NSMBW_DIRECT_SDK=1`) and eliminated the remaining AX audio mixer hotspots:
+    1. Added `crates/hle-os/src/axfx_delay.rs` with stack-only, alias-checked,
+       bit-exact native integer implementations of `AXFXDelayExpCallback`
+       (`0x801A5C10`, 3-channel) and `AXFXDelayExpCallbackDpl2` (`0x801A6580`,
+       4-channel), dispatched from `replace()` in `crates/hle-os/src/lib.rs`
+       when `aux_effects` is enabled (preserving immediate return when
+       `aux_effects` is off and leaving `addrs.special` unchanged).
+    2. Added the six reviewed pure-integer AX/cache helpers to
+       `crates/hle-os/src/fp_off.rs`: `__AXProcessAux` (`0x801A08F0`),
+       `__AXNextFrame` (`0x801A0E90`), `__AXSPBMain` (`0x801A2270`),
+       `__AXSyncPBs` (`0x801A2B10`), `DCFlushRangeNoSync` (`0x801AC4D0`), and
+       `DCStoreRangeNoSync` (`0x801AC500`).
+    3. Short-circuited `DC_LOOPS` (`DCInvalidateRange`/`DCFlushRange`/
+       `DCStoreRange`) in `System::call_in_place` when no observers are active
+       so native Rust AX bodies avoid full register save/restore and
+       `run_in_place` round-trips for cache no-ops.
+  - Verified with `cargo test --profile quick -p hle-os` (1,310/1,310 pass,
+    including new unit tests for `axfx_delay` 3ch/4ch/aliasing/bounds,
+    `replace()` dispatch, and the six `fp_off::DOL` entries) and muted
+    7,200-frame World 1-1 benchmark: `AXFXDelayExpCallback` (`8.6%`),
+    `__AXSyncPBs` (`1.8%`), and `DCFlushRangeNoSync` (`0.6%`) disappeared from
+    the guest profile; `native_sdk` instructions dropped **-31.1%**
+    (`1.130B` -> `778.0M`), `interpreted` dropped **-7.8%** (`45.96M` ->
+    `42.37M`), total guest instructions dropped **-23.9%** (`1.486B` ->
+    `1.131B`), `fpu_off` skips dropped **-6.3%** (`4.508M` -> `4.225M`), host
+    time dropped `59.80s` -> `57.76s`, and the full 7,200-frame `--wav`
+    capture matched the baseline **bit-for-bit** (`cmp` exit 0, SHA-256
+    `bbfb18623ec497b8472bf9e4ad98f76f03a21ff0d0a9a39ca57ffe7df2b58acb`).
 - **2027-01-01, Antigravity, expand E1 FPU-off integer-leaf fast path in `crates/hle-os`.**
   - Profiled live World 1-1 `fpu_off` skips (`13,234,190` baseline across 7,200
     frames with `NSMBW_RUST_BODIES_FP_LEAVES=1`) and eliminated four major
