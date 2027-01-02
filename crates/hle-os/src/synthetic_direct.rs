@@ -512,6 +512,45 @@ fn nested_strcmp_respects_patched_guest_code() {
 }
 
 #[test]
+fn top_level_direct_strcmp_fires_with_strcmp_in_special() {
+    #[rustfmt::skip]
+    const E1_STRCMP_WORDS: [u32; 71] = [
+        0x88a30000, 0x88040000, 0x7c002851, 0x4182000c, 0x7c030378, 0x4e800020, 0x548007be,
+        0x546607be, 0x7c003040, 0x408200c0, 0x2c060000, 0x41820058, 0x2c050000, 0x4082000c,
+        0x38600000, 0x4e800020, 0x20060003, 0x7c0903a6, 0x2c000000, 0x41820030, 0x8ca30001,
+        0x8c040001, 0x7c002851, 0x4182000c, 0x7c030378, 0x4e800020, 0x2c050000, 0x4082000c,
+        0x38600000, 0x4e800020, 0x4200ffd8, 0x38630001, 0x38840001, 0x80e30000, 0x3ca08081,
+        0x38c58080, 0x81040000, 0x3ca7feff, 0x38a5feff, 0x7ca53878, 0x7ca03039, 0x40820028,
+        0x4800001c, 0x84e30004, 0x85040004, 0x3ca7feff, 0x3805feff, 0x7c003039, 0x4082000c,
+        0x7c074040, 0x4182ffe4, 0x88a30000, 0x88040000, 0x7c002851, 0x4182000c, 0x7c030378,
+        0x4e800020, 0x2c050000, 0x4082000c, 0x38600000, 0x4e800020, 0x8ca30001, 0x8c040001,
+        0x7c002851, 0x4182000c, 0x7c030378, 0x4e800020, 0x2c050000, 0x4082ffe4, 0x38600000,
+        0x4e800020,
+    ];
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "top-level-strcmp", |_, _, _| 0);
+    for (i, &w) in E1_STRCMP_WORDS.iter().enumerate() {
+        s.mem.write_u32(STRCMP.0 + 4 * i as u32, w).unwrap();
+    }
+    s.register_native(STRCMP.0, |_, _, _| 0);
+    s.set_native_direct_nest(true);
+    let lhs = STATE;
+    let rhs = STATE + 0x40;
+    s.mem.ram_mut(lhs, 12).unwrap().copy_from_slice(b"hello_world\0");
+    s.mem.ram_mut(rhs, 12).unwrap().copy_from_slice(b"hello_worlD\0");
+    s.cpu.pc = STRCMP.0;
+    s.cpu.lr = PARK;
+    s.cpu.gpr[3] = lhs;
+    s.cpu.gpr[4] = rhs;
+    s.slices.borrow_mut().end = s.cpu.cycles + SLICE;
+    assert!(s.addrs.special.binary_search(&STRCMP.0).is_ok());
+    assert!(s.try_direct_strcmp(true));
+    assert_eq!(s.cpu.gpr[3], u32::from(b'd').wrapping_sub(u32::from(b'D')));
+    assert_eq!(s.cpu.pc, PARK);
+    assert_eq!(s.direct.calls, 1);
+}
+
+#[test]
 fn nested_adapter_declines_unsafe_entries_without_counting_a_call() {
     let fixture = DiscFixture::new();
     let mut s = direct(&fixture, "nested-guards", |_, _, _| 1);

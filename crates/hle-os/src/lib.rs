@@ -4155,7 +4155,11 @@ impl System {
             self.run_in_place(stack_top)?;
         }
         self.set_call_args(addr, gprs, fprs);
-        if addr != STRCMP.0 || !self.try_nested_strcmp() {
+        if addr == STRCMP.0 && self.try_direct_strcmp(true) {
+            if self.cpu.cycles >= self.slices.borrow().end && !self.direct.polling {
+                self.poll_in_place();
+            }
+        } else {
             self.run_in_place(stack_top)
                 .map_err(|e| format!("call to {addr:#010x} {e}"))?;
         }
@@ -5789,16 +5793,22 @@ impl System {
         if self.run_native(pc) {
             return false;
         }
-        let a = &self.addrs;
         // A registered strcmp body is validated in lockstep against this
         // same native shortcut running live (the shadow runs the body), so
         // in lockstep the shortcut must still fire live: letting the PPC
         // strcmp run instead would change volatile registers and cycles
         // versus the baseline replay that defines the gate. In accounted
         // mode the exact-steps contract needs the PPC body (lane CO fix).
-        if pc == a.strcmp && !self.native_lockstep && self.native_body(pc).is_some() {
+        // In direct mode, execute the exact-cycle/register E1 native strcmp
+        // so both top-level and nested callers skip the interpreter loop
+        // while preserving patched guest code and exact RAM/audio parity.
+        if pc == self.addrs.strcmp && !self.native_lockstep && self.native_body(pc).is_some() {
+            if !self.native_accounted {
+                self.try_direct_strcmp(true);
+            }
             return false;
         }
+        let a = &self.addrs;
         if replace(&mut self.cpu, &mut self.mem, a, pc, self.aux_effects) {
             // `replace` already jumped to `lr`, so the interpreter never calls
             // `before(return_to)`: a check opened by `run_native(pc)` above

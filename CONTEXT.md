@@ -753,6 +753,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Antigravity, full-CPU direct-mode E1 `strcmp` (`0x802E1AB4`) fast path in `crates/hle-os`.**
+  - Replaced the nested-only `try_nested_strcmp` with `try_direct_strcmp` in
+    `crates/hle-os/src/nested_strcmp.rs` and wired it into both `before()` and
+    `call_in_place()` in `crates/hle-os/src/lib.rs`:
+    1. Computes bit-exact volatile CPU state (`r0`, `r3..=r8`, `cr0`, `ctr`,
+       `xer`), exact cycle count, and exact final `blr` PC for all E1 `strcmp`
+       paths while preserving the E1 text fingerprint check (patched guest code
+       still executes normally).
+    2. Eliminates slice-boundary fallbacks into the PPC `strcmp` loop (polling
+       via `poll_in_place()` on return if a slice boundary was crossed) and
+       fixes `interpreter_observes_body` to start at `STRCMP + 4` so `STRCMP`
+       in `addrs.special` does not self-block.
+  - Verified with `cargo test --profile quick -p hle-os` (1,307/1,307 pass,
+    including single-step PowerPC parity across 13 alignment/word/high-bit
+    cases and top-level `special` dispatch) and muted 7,200-frame World 1-1:
+    all three `strcmp` profile entries (`0x802e1bc0` 1.3%, `0x802e1ba8` 0.8%,
+    `0x802e1b5c` 0.7%) dropped to **0.0%**, `native_sdk` dropped `722.3M` ->
+    `712.1M` (-10.25M), `other_thread` skips dropped `415,920` -> `357,746`
+    (-14.0%), host wall time dropped `56.53s` -> `53.73s` (-5.0%), and WAV
+    output matched bit-for-bit (`bbfb18623ec497b8472bf9e4ad98f76f03a21ff0d0a9a39ca57ffe7df2b58acb`).
 - **2027-01-01, Antigravity, removed recomp feature additions and game-modifying tweaks from `crates/frontend` and `crates/hle-os` (owner request).**
   - Stripped all WitherBlitz recomp features and in-game patches/modifications
     so the frontend starts clean, keeping only:
