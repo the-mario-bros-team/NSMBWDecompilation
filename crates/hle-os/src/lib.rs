@@ -30,14 +30,10 @@ mod gx_tlut_tail;
 pub mod gx_viewport;
 pub mod heap;
 pub mod interrupts;
-pub mod join;
 pub mod light_texture;
-pub mod menu_layout;
-pub mod menu_settings;
 pub mod message_queue;
 pub mod nw4r_stream;
 pub mod os_state;
-pub mod p1_character;
 mod matrix_tail;
 pub mod ram_affine;
 mod ram_alarm_cancel;
@@ -121,10 +117,9 @@ const MEMCPY_END: u32 = 0x8000_4600;
 /// Its `errno` (r13 - 0x4698) and the NaN it returns for negative inputs.
 const ERRNO: E1 = E1(0x8042_AFE8);
 const EDOM: u32 = 0x21;
-/// [`System::call_guest`]'s data, in low memory the game leaves unused
-/// (up to [`p1_character::STUBS`]), and its 64 KiB stack in MEM2 above the
-/// game's (from 0x93400000: IOS's own memory on a real Wii, which nothing
-/// uses here).
+/// [`System::call_guest`]'s data, in low memory the game leaves unused,
+/// and its 64 KiB stack in MEM2 above the game's (from 0x93400000: IOS's
+/// own memory on a real Wii, which nothing uses here).
 const CALL_SCRATCH: u32 = 0x8000_1800;
 const CALL_SCRATCH_CAPACITY: usize = 0x400;
 /// `OSExitThread`, where `OSCreateThread` has a thread's main function return.
@@ -164,9 +159,6 @@ pub(crate) struct Addrs {
     os_link: u32,
     os_link_fixed: u32,
     draw_and_capture: u32,
-    bg_execute: u32,
-    bg_execute_end: u32,
-    pub(crate) menu_hooks: [u32; 18],
     pub(crate) display_hooks: [u32; 4],
     /// Every address [`System::before`] acts on (`OSLink` returns aside),
     /// and a bit `(pc >> 2) & 255` set for each.
@@ -195,7 +187,6 @@ impl Addrs {
         let mut missing = Vec::new();
         let mut va = |a: u32| va_or_none(E1(a), &mut missing);
         let return_at_once = RETURN_AT_ONCE.map(&mut va);
-        let menu_hooks = menu_settings::HOOKS.map(|h| va(h.0));
         let display_hooks = display::HOOKS.map(|h| va(h.0));
         let mut a = Self {
             return_at_once,
@@ -209,9 +200,6 @@ impl Addrs {
             os_link: va(OS_LINK.0),
             os_link_fixed: va(OS_LINK_FIXED.0),
             draw_and_capture: va(light_texture::DRAW_AND_CAPTURE.0),
-            bg_execute: va(camera::BG_EXECUTE.0),
-            bg_execute_end: va(camera::BG_EXECUTE_END.0),
-            menu_hooks,
             display_hooks,
             special: Vec::new(),
             filter: [0; 4],
@@ -221,8 +209,7 @@ impl Addrs {
             eprintln!("{}: no counterpart of these USA addresses, their hooks are off: {}", game_version::current().describe(), list.join(", "));
         }
         let mut special: Vec<u32> = a.return_at_once.to_vec();
-        special.extend([a.sqrt, a.strcmp, a.memcpy, a.draw_and_capture, a.update_buffer, a.idle_loop, a.os_link, a.os_link_fixed, p1_character::PORTRAIT, a.bg_execute, a.bg_execute_end]);
-        special.extend(a.menu_hooks);
+        special.extend([a.sqrt, a.strcmp, a.memcpy, a.draw_and_capture, a.update_buffer, a.idle_loop, a.os_link, a.os_link_fixed]);
         special.extend(a.display_hooks);
         special.retain(|&x| x != 0);
         special.sort_unstable();
@@ -2203,10 +2190,6 @@ pub struct System {
     pub aux_effects: bool,
     /// Recompiled code (P6), if registered.
     pub recomp: Option<guest_cpu::recomp::Rt>,
-    /// The game menus' Settings buttons ([`menu_settings`]).
-    pub menu: menu_settings::MenuSettings,
-    /// Player 1's character pick ([`p1_character`]), if applied.
-    pub p1: p1_character::P1Character,
     /// Depth Blur and the widened picture ([`display`]).
     pub display: display::Display,
     /// Instructions run by recompiled code (the rest were interpreted).
@@ -2215,10 +2198,6 @@ pub struct System {
     /// thread switch, a hook or interpreted code (calls within recompiled
     /// code stay native).
     pub recomp_entries: u64,
-    /// The shared camera for online play, and this PC's view.
-    pub camera: camera::SharedCamera,
-    /// Players joining a course in progress.
-    pub joins: join::Joins,
     /// The version that runs, and its addresses for the run loop.
     pub version: Version,
     addrs: Addrs,
@@ -2392,17 +2371,12 @@ impl System {
     /// Loads the game from the extracted disc folder `game`; NAND files live
     /// under `nand`.
     pub fn boot(game: &Path, nand: PathBuf) -> Result<Self, String> {
-        Self::boot_with(game, nand, None, Vec::new())
+        Self::boot_with(game, nand, Vec::new())
     }
 
-    /// [`System::boot`], with the menus' additions ([`menu_layout`]) if
-    /// `labels` is `Some`: the pause window, the world map's menu and the
-    /// save-select screen get their Settings button reading its first
-    /// word, and the save files' cards their hidden text reading its second
-    /// ("Cheated"). [`System::menu`] says which got theirs. `mods`: files
-    /// served in place of the disc's (disc path, bytes), before the menus'
-    /// additions are made to them.
-    pub fn boot_with(game: &Path, nand: PathBuf, labels: Option<(&str, &str)>, mods: Vec<(String, Vec<u8>)>) -> Result<Self, String> {
+    /// [`System::boot`] with `mods`: files served in place of the disc's
+    /// (disc path, bytes).
+    pub fn boot_with(game: &Path, nand: PathBuf, mods: Vec<(String, Vec<u8>)>) -> Result<Self, String> {
         let read = |p: &str| fs::read(game.join(p)).map_err(|e| format!("{p}: {e}"));
         let (dol, boot_bin, tmd) = (read("sys/main.dol")?, read("sys/boot.bin")?, read("tmd.bin")?);
         let ios_version = tmd.get(0x18B).copied().ok_or("tmd.bin too short")? as u32;
@@ -2413,15 +2387,10 @@ impl System {
         let addrs = Addrs::new();
 
         let mut ios = Ios::new(game, nand, version.title_id())?;
-        let mut menu = menu_settings::MenuSettings::default();
         for (path, data) in mods {
             if !ios.disc.replace(&path, data) {
                 eprintln!("mods: {path} is not on the disc (only files the disc has can be replaced)");
             }
-        }
-        if let Some((settings, cheated)) = labels {
-            menu.buttons = menu_layout::add_buttons(&mut ios.disc, settings);
-            menu.cheated_label = menu_layout::add_cheated_label(&mut ios.disc, cheated);
         }
         let fst = ios.disc.fst().to_vec();
         let hw = Rc::new(RefCell::new(Hw::new(ios)));
@@ -2445,7 +2414,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, live_fifo, live_fifo_on, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, lockstep_why: std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").filter(|v| v != "0").map(|_| Box::new([0; 31])), cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, live_fifo, live_fifo_on, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, lockstep_why: std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").filter(|v| v != "0").map(|_| Box::new([0; 31])), cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, display: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -5851,13 +5820,6 @@ impl System {
         if self.display.watching() {
             self.display_return(pc);
         }
-        if self.addrs.menu_hooks.contains(&pc) && self.menu_hook(pc) {
-            return false;
-        }
-        // A card picks its picture; the displaced instruction runs after.
-        if pc == p1_character::PORTRAIT && self.p1.on {
-            self.card_portrait();
-        }
         if self.addrs.display_hooks.contains(&pc) && self.display_hook(pc) {
             return false;
         }
@@ -5873,29 +5835,6 @@ impl System {
             self.cpu.cycles += skip;
             self.idle_cycles += skip;
             return true;
-        }
-        if pc == self.addrs.bg_execute {
-            self.camera.restore(&mut self.mem);
-            return false;
-        }
-        if pc == self.addrs.bg_execute_end {
-            if self.joins.returned(&mut self.cpu, &mut self.mem) {
-                return false;
-            }
-            self.camera.apply(&mut self.mem);
-            // The game's draws for this frame come after: nothing of them
-            // is in the FIFO yet.
-            {
-                let mut hw = self.hw.borrow_mut();
-                hw.gpu.set_world(Some(self.camera.drawn));
-                hw.gpu.set_views(self.camera.views);
-            }
-            let near = camera::followed_players(&self.mem).first().copied();
-            if let Some(slot) = self.joins.start(&mut self.cpu, &mut self.mem, near) {
-                // The game turns page scan off in a course.
-                self.hw.borrow_mut().ios.bt.force_connect(slot);
-            }
-            return false;
         }
         if pc == self.addrs.os_link || pc == self.addrs.os_link_fixed {
             self.link_calls.push((self.cpu.gpr[3], self.cpu.lr));
@@ -6559,7 +6498,6 @@ impl System {
             .collect();
         let ok = self.cpu.gpr[3] != 0;
         if ok {
-            self.p1_linked(&sections);
             let pending = core::mem::take(&mut self.native_rel_pending);
             let mut switched = 0;
             for (at, body, kind) in pending {
@@ -6851,7 +6789,7 @@ impl System {
         self.hw.borrow_mut().snap(s);
         {
             let mut sl = self.slices.borrow_mut();
-            guest_mem::snap!(s; self.linked, self.link_calls, self.steps, sl.interrupts, sl.decrementers, self.idle_cycles, self.light_textures, self.camera, self.joins);
+            guest_mem::snap!(s; self.linked, self.link_calls, self.steps, sl.interrupts, sl.decrementers, self.idle_cycles, self.light_textures);
         }
         s.tag(b"END ");
     }

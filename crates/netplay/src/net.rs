@@ -612,7 +612,6 @@ impl Session {
     /// the joiner `p` (deflated on its writer thread).
     fn welcome(&mut self, sys: &mut System, index: u64, p: PendingJoin) -> Result<(), String> {
         self.exit_course = p.exit_course;
-        sys.menu.exit_course = p.exit_course;
         let links = self.links.clone();
         let mut all = links.lock().unwrap();
         // Inputs the readers passed on before this lock are waiting here:
@@ -879,7 +878,6 @@ impl Session {
             let (_, ec) = self.saves.remove(i);
             sys.light_textures.forget();
             self.exit_course = ec;
-            sys.menu.exit_course = ec;
         }
         let mut hw = sys.hw.borrow_mut();
         for (slot, input) in row.iter().enumerate() {

@@ -174,10 +174,12 @@ impl Queue {
         (self.queued_ticks * self.device_rate).saturating_sub(self.pos)
     }
 
+    #[cfg(test)]
     fn queued_ms(&self) -> f32 {
         (self.remaining() as f64 / (PCM_TICKS_PER_MS * self.device_rate) as f64) as f32
     }
 
+    #[cfg(test)]
     fn fade_tail(&mut self, ms: u32) {
         let Some(last) = self.segments.back() else {
             return;
@@ -199,6 +201,7 @@ impl Queue {
         }
     }
 
+    #[cfg(test)]
     fn fill_silence(&mut self, rate: u32) {
         let frame_ticks = pcm_frame_ticks(rate);
         let missing = (TARGET_TICKS * self.device_rate).saturating_sub(self.remaining());
@@ -263,23 +266,6 @@ impl Audio {
         let mut q = self.queue.lock().unwrap();
         let gain = f32::from(VOLUME.load(std::sync::atomic::Ordering::Relaxed)) / 100.0 / 32768.0;
         q.push(samples, rate, gain);
-    }
-
-    /// Sound queued and not yet played, in milliseconds.
-    pub fn queued_ms(&self) -> f32 {
-        self.queue.lock().unwrap().queued_ms()
-    }
-
-    /// Fades the last `ms` of what is queued out to silence (before
-    /// [`Audio::fill_silence`], so the sound stops without a click).
-    pub fn fade_tail(&self, ms: u32) {
-        self.queue.lock().unwrap().fade_tail(ms);
-    }
-
-    /// Silence queued up to the playing level at `rate` (Unlimited speed,
-    /// whose sound is not played): the output keeps going, with no dropout.
-    pub fn fill_silence(&self, rate: u32) {
-        self.queue.lock().unwrap().fill_silence(rate);
     }
 
     /// Whether the output callback played queued audio, and how often playback ran dry.
@@ -509,7 +495,7 @@ mod tests {
         const STALL_FIELD: u64 = 300;
         const STALL: Duration = Duration::from_millis(60);
         let input = [[4096i16, -4096]; 4800];
-        assert!(crate::play::uses_native_presentation(60, false, 100));
+        assert!(crate::play::uses_native_presentation(60, false));
         for (frequency, denominator) in [(60_000, 1001), (60, 1), (50, 1)] {
             let period = Duration::from_nanos(1_000_000_000 * denominator / frequency);
             for rate in [32_000u32, 48_000] {

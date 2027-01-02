@@ -2,13 +2,172 @@
 
 use std::collections::BTreeSet;
 
+use game_version::E1;
 use guest_mem::Mem;
 use hle_ios::wiimote::{button, Input};
 use hle_os::System;
 
 use super::{switch_course, Course, INFO, SCENE_REQUEST, START_RECORD};
-use crate::practice::Practice;
-use crate::say::say;
+use crate::say::{say, say_err};
+
+const SCENE: E1 = E1(0x8042_8730);
+const SCENE_WORLD_MAP: u16 = 3;
+const SCENE_STAGE: u16 = 5;
+const NO_SCENE: u16 = 0x2EE;
+const STAGE_TIMER: E1 = E1(0x8042_A070);
+const TIMER_STEP: i32 = 92;
+const REST: E1 = E1(0x8035_4E90);
+const DEMO_MANAGER: E1 = E1(0x8042_9C94);
+const GOAL_LIST: u32 = 0x20;
+const TREE_ROOT: E1 = E1(0x8037_7A10);
+const PROFILE_OPENING_TITLE: u16 = 0x2BB;
+const TITLE_CHECK: u32 = 60;
+const CHANGE_POWER_UP: E1 = E1(0x8014_5AC0);
+const PLAYER_VTABLE: u32 = 0x60;
+const PLAYER_SET_STAR: u32 = 0x3D8;
+const STAR: u8 = 7;
+const POWER_UPS: [&str; 8] = ["Small", "Super Mushroom", "Fire Flower", "Mini Mushroom", "Propeller Mushroom", "Penguin Suit", "Ice Flower", "Star"];
+
+#[derive(Default)]
+struct CourseMonitor {
+    in_course: bool,
+    frames: u32,
+    goal: bool,
+    deaths: u32,
+    last_scene: u16,
+    checking: Option<u32>,
+    timer: u32,
+    time: i32,
+    rest: Option<[u32; 4]>,
+}
+
+fn sys_read32(sys: &System, a: u32) -> Option<u32> {
+    sys.mem.ram(a, 4).map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
+}
+
+fn sys_ptr(sys: &System, a: u32) -> Option<u32> {
+    sys_read32(sys, a).filter(|p| (0x8000_0000..0x8180_0000).contains(p))
+}
+
+fn now_scene(sys: &System) -> u16 {
+    sys_read32(sys, SCENE.va()).map_or(0, |w| w as u16)
+}
+
+fn rests(sys: &System) -> Option<[u32; 4]> {
+    let mut r = [0; 4];
+    for (i, v) in r.iter_mut().enumerate() {
+        *v = sys_read32(sys, REST.va() + 4 * i as u32)?;
+    }
+    Some(r)
+}
+
+fn has_profile(sys: &System, profile: u16) -> bool {
+    let mut node = sys_read32(sys, TREE_ROOT.va()).unwrap_or(0);
+    for _ in 0..4096 {
+        if node == 0 {
+            break;
+        }
+        let object = sys_read32(sys, node + 0x10).filter(|&o| o != 0);
+        if object.and_then(|o| sys_read32(sys, o + 8)).is_some_and(|w| (w >> 16) as u16 == profile) {
+            return true;
+        }
+        match sys_read32(sys, node + 4) {
+            Some(child) if child != 0 => node = child,
+            _ => loop {
+                if node == 0 {
+                    break;
+                }
+                match sys_read32(sys, node + 0xC) {
+                    Some(next) if next != 0 => {
+                        node = next;
+                        break;
+                    }
+                    _ => node = sys_read32(sys, node).unwrap_or(0),
+                }
+            },
+        }
+    }
+    false
+}
+
+fn give_stage_power_up(sys: &mut System, player: u32, power_up: u8, star_frames: u32) -> Option<()> {
+    if power_up == STAR {
+        let set_star = sys_ptr(sys, player + PLAYER_VTABLE).and_then(|v| sys_ptr(sys, v + PLAYER_SET_STAR))?;
+        sys.call_guest(set_star, &[player, 0, star_frames], &[]).ok()?;
+    } else {
+        sys.call_guest(CHANGE_POWER_UP.va(), &[player, u32::from(power_up)], &[]).ok()?;
+    }
+    Some(())
+}
+
+impl CourseMonitor {
+    fn can_retry_actor_course(&self, sys: &System) -> bool {
+        sys_read32(sys, SCENE.va()) == Some((u32::from(NO_SCENE) << 16) | u32::from(SCENE_WORLD_MAP))
+    }
+
+    fn can_exercise_actors(&self, sys: &System) -> bool {
+        self.in_course
+            && self.checking.is_none()
+            && self.frames > 0
+            && !self.goal
+            && sys_read32(sys, SCENE.va()) == Some((u32::from(NO_SCENE) << 16) | u32::from(SCENE_STAGE))
+            && sys.mem.ram(START_RECORD.va() + 7, 1).is_some_and(|b| b[0] == 0)
+            && self.timer != 0
+            && sys.mem.ram(self.timer + 12, 1).is_some_and(|b| b[0] == 0)
+    }
+
+    fn after_field(&mut self, sys: &System) {
+        let scene = now_scene(sys);
+        let last = std::mem::replace(&mut self.last_scene, scene);
+        if scene != SCENE_STAGE {
+            self.in_course = false;
+            self.rest = None;
+            self.timer = 0;
+            return;
+        }
+        if last != SCENE_STAGE {
+            self.in_course = true;
+            self.frames = 0;
+            self.goal = false;
+            self.checking = Some(0);
+        }
+        if let Some(n) = self.checking {
+            if has_profile(sys, PROFILE_OPENING_TITLE) {
+                self.checking = None;
+                self.in_course = false;
+            } else if n >= TITLE_CHECK {
+                self.checking = None;
+            } else {
+                self.checking = Some(n + 1);
+            }
+        }
+        if !self.in_course {
+            self.rest = None;
+            self.timer = 0;
+            return;
+        }
+        let timer = sys_ptr(sys, STAGE_TIMER.va());
+        if let Some(t) = timer.filter(|&t| t == self.timer) {
+            let now = sys_read32(sys, t + 4).map_or(self.time, |v| v as i32);
+            if (1..=4 * TIMER_STEP).contains(&(self.time - now)) && !self.goal {
+                self.frames += 1;
+            }
+        }
+        if !self.goal {
+            let manager = sys_ptr(sys, DEMO_MANAGER.va());
+            self.goal = manager.is_some_and(|m| (0..4).any(|i| sys_read32(sys, m + GOAL_LIST + 4 * i).is_some_and(|p| p != u32::MAX)));
+        }
+        if let (Some(before), Some(now)) = (self.rest, rests(sys)) {
+            let lost: u32 = before.iter().zip(now).map(|(&b, n)| b.saturating_sub(n).min(1)).sum();
+            self.deaths += lost;
+        }
+        self.rest = rests(sys);
+        self.timer = timer.unwrap_or(0);
+        if self.timer != 0 {
+            self.time = sys_read32(sys, self.timer + 4).map_or(0, |v| v as i32);
+        }
+    }
+}
 
 // E1: dBaseActor_c's intrusive list (src/actors/base/base_actor.rs),
 // daPyMng_c's primary slot IDs, and dBg_c::m_bg_p (hle-os camera.rs).
@@ -117,6 +276,7 @@ pub(super) struct Exercise {
     course: Option<Course>,
     retrying: bool,
     retry_map_start: Option<u64>,
+    monitor: CourseMonitor,
 }
 
 impl Exercise {
@@ -163,22 +323,48 @@ impl Exercise {
         self.deaths = deaths;
     }
 
-    pub(super) fn check_course(
+    pub(super) fn step_before_field(
         &mut self,
         sys: &mut System,
-        practice: &Practice,
+        field: u64,
+        inputs: &mut [Input; 4],
+    ) {
+        let running = self.monitor.can_exercise_actors(sys);
+        if let Err(error) = self.check_course(sys, running, field, &mut inputs[0]) {
+            say_err!("snap-to-sprites: could not re-enter the course: {error}");
+        }
+        if running {
+            self.multiplayer_inputs(&sys.mem, field, inputs);
+        }
+        if let Some((player, form)) = self.before_field(&mut sys.mem, field, running, &mut inputs[0]) {
+            // A short Star leaves later forms free to exercise their own hits.
+            let applied = give_stage_power_up(sys, player, form, 60).is_some();
+            self.finish_form(field, applied);
+            if applied {
+                say!("snap-combat: field {field} grants {}", POWER_UPS[form as usize]);
+            }
+        }
+    }
+
+    pub(super) fn after_field(&mut self, sys: &System) {
+        self.monitor.after_field(sys);
+    }
+
+    fn check_course(
+        &mut self,
+        sys: &mut System,
         running: bool,
         field: u64,
         input: &mut Input,
     ) -> Result<(), String> {
-        self.check_deaths(practice.stats.deaths);
-        self.goals += usize::from(practice.stats.goal && !self.at_goal);
-        self.at_goal = practice.stats.goal;
-        let on_map = practice.can_retry_actor_course(sys);
+        self.check_deaths(self.monitor.deaths);
+        self.goals += usize::from(self.monitor.goal && !self.at_goal);
+        self.at_goal = self.monitor.goal;
+        let on_map = self.monitor.can_retry_actor_course(sys);
         if on_map {
             self.last_area = None;
         }
-        if self.players.is_some() && (running || practice.stats.goal) {
+        if self.players.is_some() && (running || self.monitor.goal) {
             // Individual multiplayer deaths usually lead to a bubble, not
             // to the map. Keep observing the course while teammates play.
             self.retrying = false;

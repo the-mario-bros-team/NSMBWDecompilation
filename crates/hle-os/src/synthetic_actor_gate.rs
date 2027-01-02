@@ -1669,6 +1669,8 @@ fn mapped_strcmp_audits_the_ppc_body_at_the_legacy_hook_address() {
     for mode in ["legacy", "direct", "reference", "accounted", "lockstep"] {
         let mut system = fixture.boot(mode);
         system.addrs.strcmp = CALL;
+        let bit = (CALL >> 2) & 255;
+        system.addrs.filter[(bit >> 6) as usize] |= 1 << (bit & 63);
         if mode != "legacy" {
             system.register_ram_libc(CALL, RamLibc::Strcmp);
         }

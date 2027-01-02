@@ -26,10 +26,6 @@
 //!   with one of them are generated, and every profiled address in a
 //!   function becomes a place it can be entered (switch-table targets, the
 //!   points where threads resume).
-//! - `--p1-character`: the image gets Player 1's character pick
-//!   (`hle_os::p1_character`), as a player's game has it, and each of its
-//!   inserts' returns is an entry; a run without it interprets the
-//!   functions it changes.
 //!
 //! Each function becomes `fn f_<addr>(c, m, rt)`: a `loop { match pc }` over
 //! its basic blocks. The functions are split by address into [`SHARDS`]
@@ -66,13 +62,6 @@ impl Ram {
         };
         let b = self.0.get(off..off + 4)?;
         Some(u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
-    }
-
-    /// A byte of MEM1 (the image's first part).
-    fn put(&mut self, a: u32, v: u8) {
-        if let Some(b) = a.checked_sub(MEM1).and_then(|o| self.0.get_mut(o as usize)) {
-            *b = v;
-        }
     }
 }
 
@@ -562,7 +551,7 @@ fn main() {
 
 fn run() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
-    let (mut ram, mut map, mut profiles, mut out, mut empty, mut max, mut p1) = (None, None, Vec::new(), None, false, usize::MAX, false);
+    let (mut ram, mut map, mut profiles, mut out, mut empty, mut max) = (None, None, Vec::new(), None, false, usize::MAX);
     let mut version = game_version::Version::E1;
     let mut direct_profiles = Vec::new();
     while let Some(a) = args.next() {
@@ -574,7 +563,6 @@ fn run() -> Result<(), String> {
             "--direct-profile" => direct_profiles.push(PathBuf::from(val("--direct-profile")?)),
             "--out" => out = Some(PathBuf::from(val("--out")?)),
             "--empty" => empty = true,
-            "--p1-character" => p1 = true,
             "--max" => max = val("--max")?.parse().map_err(|_| "--max: not a number")?,
             "--version" => {
                 let v = val("--version")?;
@@ -584,7 +572,7 @@ fn run() -> Result<(), String> {
         }
     }
     if !direct_profiles.is_empty() {
-        if empty || ram.is_some() || map.is_some() || !profiles.is_empty() || p1 {
+        if empty || ram.is_some() || map.is_some() || !profiles.is_empty() {
             return Err("--direct-profile cannot be mixed with whole-function inputs".into());
         }
         let out = out.unwrap_or_else(|| PathBuf::from("crates/game-recomp/gen/direct"));
@@ -606,18 +594,8 @@ fn run() -> Result<(), String> {
     if empty {
         return write_all(&out, &module, &special, &[], &[], &vec![String::new(); SHARDS]);
     }
-    let mut ram = Ram(std::fs::read(ram.ok_or("--ram is required")?).map_err(|e| format!("RAM image: {e}"))?);
-    let mut entries = Vec::new();
-    if p1 {
-        let (writes, returns) = hle_os::p1_character::writes_for(version);
-        for w in &writes {
-            for (i, &b) in w.bytes.iter().enumerate() {
-                ram.put(w.addr + i as u32, b);
-            }
-        }
-        println!("P1 character pick: {} writes, {} inserts", writes.len(), returns.len());
-        entries = returns;
-    }
+    let ram = Ram(std::fs::read(ram.ok_or("--ram is required")?).map_err(|e| format!("RAM image: {e}"))?);
+    let entries: Vec<u32> = Vec::new();
     let map_path = map.ok_or("--map is required")?;
     let mut syms: Vec<(u32, String)> = std::fs::read_to_string(&map_path)
         .map_err(|e| format!("{}: {e}", map_path.display()))?

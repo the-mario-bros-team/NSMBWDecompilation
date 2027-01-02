@@ -51,24 +51,8 @@ pub struct GameFrame {
     /// The game read the EFB recently: send a snapshot back.
     pub wants_efb: bool,
     pub remotes: [RemoteStatus; REMOTES],
-    /// The player the main window shows (0-based): this machine's remote
-    /// online, `--view-player`, or player 1.
-    pub main_player: usize,
-    /// Online: other players have their own machines, so no window opens
-    /// for them here.
-    pub online: bool,
-    /// The video interface shows a picture (not black): the startup screen
-    /// lifts a second after the first such field.
-    pub visible: bool,
     /// [`hle_os::System::call_counts`] when this field ended.
     pub calls: (u64, u64),
-    /// The field's length at the game speed now: [`FIELD`] at 100%, zero
-    /// at Unlimited (as fast as it runs).
-    pub period: Duration,
-    /// The players' controls the field ran with (the input display).
-    pub inputs: [Input; REMOTES],
-    /// The Practice tab's counts after the field.
-    pub practice: crate::practice::Stats,
 }
 
 /// Scripted input (`--press`): `input` is held on remote `player` (0-based)
@@ -82,8 +66,6 @@ pub struct Press {
     pub input: Input,
     /// An explicit aim, an explicit hide, or no pointer override.
     pub ir: Option<Option<IrPointer>>,
-    /// `restart`: Restart Course at field `start` (instead of buttons).
-    pub restart: bool,
 }
 
 /// Wii Remote buttons by name, for scripted input (`--press`): a b 1 2 up
@@ -129,7 +111,7 @@ fn parse_actions(names: &str) -> Result<(Input, Option<Option<IrPointer>>), Stri
 }
 
 /// One scripted press: `[p<n>:]<frame>:<buttons>[:<frames>]` (6 frames
-/// when not given); `<frame>:restart` restarts the course then.
+/// when not given).
 pub fn parse_press(v: &str) -> Result<Press, String> {
     let (player, rest) = match v.strip_prefix('p').and_then(|r| r.split_once(':')) {
         Some((n, rest)) => match n.parse::<usize>() {
@@ -141,15 +123,12 @@ pub fn parse_press(v: &str) -> Result<Press, String> {
     let mut parts = rest.split(':');
     let start = parts.next().and_then(|s| s.parse().ok()).ok_or(format!("--press {v}: expected <frame>:<buttons>[:<frames>]"))?;
     let buttons = parts.next().unwrap_or("");
-    if buttons.eq_ignore_ascii_case("restart") {
-        return Ok(Press { player, start, count: 0, input: Input::default(), ir: None, restart: true });
-    }
     let (input, ir) = parse_actions(buttons)?;
     let count = match parts.next() {
         Some(n) => n.parse().map_err(|_| format!("--press {v}: bad frame count"))?,
         None => 6,
     };
-    Ok(Press { player, start, count, input, ir, restart: false })
+    Ok(Press { player, start, count, input, ir })
 }
 
 /// A press file (`--press-file`; the Android app's `press`): one press per
@@ -172,65 +151,11 @@ pub enum ToEmu {
     /// Whether the renderer transforms triangles' vertices itself
     /// (`gx::Gpu::gpu_vertices`: the Vulkan renderer).
     GpuVertices(bool),
-    /// Stop running fields until `Pause(false)` (the Settings window is
-    /// open). Ignored in a net game, which the other players keep running.
-    Pause(bool),
-    /// The Settings window that a game menu's Settings button opened has
-    /// closed: that menu opens again (`hle_os::menu_settings`).
-    SettingsClosed,
-    /// The Settings window's Gameplay options (not in a net game, which
-    /// keeps what its players agreed on at the start).
-    Gameplay(crate::gameplay::Options),
-    /// Replace textures as this says from now on (the Mods tab).
-    TexturePack(crate::mods::PackSpec),
-    /// Give player 1 this power-up (`gameplay::POWER_UPS`) in a course or on
-    /// the world map, as soon as the game is in one.
-    PowerUp(u8),
-    /// A sound of the Settings window's: the game's system sound `id`,
-    /// played through the game after the next field (not while paused, and
-    /// not in a net game).
-    Sound(u32),
-    /// A click on the game's picture (`crate::click`; not in a net game).
-    Click(crate::click::Click),
-    /// The save select's Back button was clicked (`Clicker::back`).
-    FileBack,
     /// The Music, Sound Effects and Menu Sounds volumes (percent), applied
-    /// per voice by the mixer (`hw::ax`). Not in a net game, whose players
-    /// must mix the same: there only the master volume (host side) counts.
+    /// per voice by the mixer (`hw::ax`).
     Volumes([u32; 3]),
-    /// A real Wii Remote for this player (0-3) in place of the emulated one,
-    /// or (`None`) the emulated one again.
-    RealRemote(usize, Option<Box<dyn hle_ios::bt::HidRemote>>),
-    /// Bluetooth passthrough: the console's sync button pressed (pair
-    /// remotes), or (`true`) held 10 s (forget them all).
-    SyncButton(bool),
-    /// The picture's shape and the Graphics tab's options.
+    /// The picture's shape and display options.
     Display(DisplayOptions),
-    /// Write the machine to this file (a state file, as `--save-state`
-    /// writes it) before the next field, if `Pause(true)` paused the game;
-    /// then say how it went. The Android app's backup when it leaves the
-    /// screen (the desktop never sends it).
-    #[allow(dead_code)]
-    SaveState(PathBuf, Sender<Result<(), String>>),
-    /// The picture was tapped (the Android app's touch screen, off the
-    /// on-screen remote's buttons): it skips the opening cutscene or a hint
-    /// movie, as a click does (`gameplay::MovieSkip`).
-    #[allow(dead_code)]
-    Tap,
-    /// The game's speed in percent (0: unlimited), the Practice tab's or
-    /// Fast Forward's. Ignored in a net game, which runs at 100%.
-    Speed(u32),
-    /// Restart Course (`practice`). Ignored in a net game.
-    RestartCourse,
-}
-
-/// A field's length at `speed` percent; zero for unlimited.
-fn field_period(speed: u32) -> Duration {
-    if speed == 0 {
-        Duration::ZERO
-    } else {
-        FIELD * 100 / speed
-    }
 }
 
 pub(crate) fn take_field_slot(due: &mut Instant, now: Instant, period: Duration) -> Instant {
@@ -243,31 +168,13 @@ pub(crate) fn take_field_slot(due: &mut Instant, now: Instant, period: Duration)
     delivered
 }
 
-fn wait_for_field(due: &mut Instant, speed: u32) -> Instant {
+fn wait_for_field(due: &mut Instant) -> Instant {
     let now = Instant::now();
     if *due > now {
         std::thread::sleep(*due - now);
     }
     // Include oversleep in the same late-field check as an emulation stall.
-    take_field_slot(due, Instant::now(), field_period(speed))
-}
-
-/// The save cards' "Cheated", in the language the Settings buttons read.
-fn cheated_word(settings: &str) -> &'static str {
-    ["fr", "es", "de", "it"].into_iter().find(|l| crate::ui::text::tr(l, "Settings") == settings).map_or("Cheated", |l| crate::ui::text::tr(l, "Cheated"))
-}
-
-/// The Settings window's sounds, played as the game plays its menus' own:
-/// `SndAudioMgr::startSystemSe(SndAudioMgr::sInstance, id, 1)`.
-fn play_menu_sounds(sys: &mut System, sounds: &mut Vec<u32>) {
-    const SND_AUDIO_MGR: E1 = E1(0x8042_A488);
-    const START_SYSTEM_SE: E1 = E1(0x8019_5380);
-    let Ok(manager) = sys.mem.read_u32(SND_AUDIO_MGR.va()) else { return sounds.clear() };
-    for id in sounds.drain(..) {
-        if manager != 0 {
-            let _ = sys.call_guest(START_SYSTEM_SE.va(), &[manager, id, 1], &[]);
-        }
-    }
+    take_field_slot(due, Instant::now(), FIELD)
 }
 
 /// What the game thread does for the picture.
@@ -331,24 +238,11 @@ pub struct Totals {
     pub texture_pack: Option<std::sync::Arc<gx::replace::Stats>>,
 }
 
-/// What the game thread shares with the window's for the game's menus: the
-/// Settings and Multiplayer buttons picked, and the save select's buttons.
-type MenuShare = (Arc<AtomicBool>, Arc<AtomicBool>, Arc<std::sync::Mutex<Option<crate::click::SaveSelect>>>);
-
 pub struct Emu {
     /// `Ok(None)` signals an orderly guest shutdown.
     pub frames: Receiver<Result<Option<GameFrame>, String>>,
     pub to_emu: Sender<ToEmu>,
-    /// Set when a game menu's Settings button was picked and the menu has
-    /// gone: the Settings window should open.
-    pub settings_button: Arc<AtomicBool>,
-    /// Set when the save select's Multiplayer button was picked: the
-    /// Multiplayer screen should open.
-    pub multiplayer_button: Arc<AtomicBool>,
-    /// The save select's buttons the port draws, after the last field
-    /// (`None` when it is not up, and in net games).
-    pub save_select: Arc<std::sync::Mutex<Option<crate::click::SaveSelect>>>,
-    /// This machine's player after the last field ([`player_motion`],
+    /// Player 1 after the last field ([`player_motion`],
     /// packed: the state in the high half, the move's bits in the low; 0
     /// for no player), for Space Smart Spin.
     player: Arc<AtomicU64>,
@@ -576,15 +470,7 @@ fn apply(sys: &mut System, live: &mut Controls, msg: ToEmu) {
         ToEmu::Recycle(out) => sys.hw.borrow_mut().gpu.recycle(*out),
         ToEmu::Interpolate(on) => sys.hw.borrow_mut().gpu.set_records(on),
         ToEmu::GpuVertices(on) => sys.hw.borrow_mut().gpu.set_gpu_vertices(on),
-        ToEmu::RealRemote(i, remote) => sys.hw.borrow_mut().ios.bt.set_real(i, remote),
-        ToEmu::SyncButton(held) => {
-            let mut hw = sys.hw.borrow_mut();
-            if hw.ios.bt.passthrough.is_some() {
-                hw.ios.sync_button(held);
-                say!("Bluetooth passthrough: {}", if held { "forgetting every paired Wii Remote" } else { "pairing: press the red SYNC button on each Wii Remote (under its battery cover)" });
-            }
-        }
-        ToEmu::Pause(_) | ToEmu::SettingsClosed | ToEmu::Gameplay(_) | ToEmu::PowerUp(_) | ToEmu::Sound(_) | ToEmu::Volumes(_) | ToEmu::Click(_) | ToEmu::FileBack | ToEmu::Display(_) | ToEmu::TexturePack(_) | ToEmu::SaveState(..) | ToEmu::Tap | ToEmu::Speed(_) | ToEmu::RestartCourse => {}
+        ToEmu::Volumes(_) | ToEmu::Display(_) => {}
     }
 }
 
@@ -602,7 +488,7 @@ fn controls(live: &Controls, script: &[Press], index: u64, exercise_players: usi
     for remote in out.iter_mut().take(exercise_players) {
         remote.connected = true;
     }
-    for p in script.iter().filter(|p| index >= p.start && !p.restart) {
+    for p in script.iter().filter(|p| index >= p.start) {
         out[p.player].connected = true;
         if index - p.start < p.count {
             out[p.player].buttons |= p.input.buttons;
@@ -631,7 +517,6 @@ pub struct EmuOptions {
     pub snap_combat: bool,
     pub snap_goal: bool,
     pub snap_players: Option<usize>,
-    pub snap_worldmap: bool,
     pub benchmark: bool,
     /// As fast as possible instead of 59.94 fields per second.
     pub unpaced: bool,
@@ -658,20 +543,8 @@ pub struct EmuOptions {
     pub hash_gx: bool,
     /// Ignore what the renderer sends back (EFB copies to RAM, EFB
     /// snapshots for CPU peeks), so a paced run is as deterministic as an
-    /// unpaced one; peeks then read zero. Net sessions need this.
+    /// unpaced one; peeks then read zero.
     pub no_feedback: bool,
-    /// Online multiplayer (`--host`, `--join`).
-    pub net: crate::net::Mode,
-    /// The player the main window shows (0-based; `--view-player`; a net
-    /// session uses its own remote). Other local players get windows of
-    /// their own.
-    pub view_player: Option<usize>,
-    /// Show 1/n of the game camera's width and height around that player
-    /// (`--view-zoom`, for testing the view on one player).
-    pub view_zoom: f32,
-    /// Keep the game's own camera in multiplayer instead of a box around
-    /// every player (`--game-camera`, for comparisons; not online).
-    pub game_camera: bool,
     /// Write MEM1 and MEM2 (0x80000000 and 0x90000000, back to back) to a
     /// file at the start of these fields, for reverse engineering.
     pub dump_ram: Vec<(u64, PathBuf)>,
@@ -699,42 +572,15 @@ pub struct EmuOptions {
     /// with `--frames`): a windowed `--frames` run gets through the same
     /// fields, the last while the window closes.
     pub stop_after: Option<u64>,
-    /// Give the pause window and the world map's menu their Settings
-    /// button, reading this (`hle_os::menu_layout`). Never in a net game
-    /// or a scripted run, which keep the game's own menus.
-    pub settings_label: Option<String>,
-    /// The Settings buttons in a scripted run too (`--settings-buttons`).
-    pub force_settings_buttons: bool,
-    /// No window (`--headless`): a Settings window a game menu asks for
-    /// counts as closed 30 fields later, so a scripted run carries on.
-    pub auto_close_settings: bool,
-    /// The save files' "Cheated" marks, shared with the window's thread.
-    pub cheats: Arc<crate::gameplay::Cheats>,
-    /// Scripted clicks on the game's menus (`--click`): the field and where,
-    /// in layout units.
-    pub clicks: Vec<(u64, crate::click::Click)>,
-    /// The Gameplay options to start with (a window's from settings.toml;
-    /// a headless run's all off, the game's own rules, unless
-    /// `--gameplay-options`). A net host offers its Exit Course to joiners.
-    pub gameplay: crate::gameplay::Options,
-    /// `--gameplay-options`: player 1's character pick in a scripted or
-    /// headless run too (otherwise, like the Settings buttons, only a
-    /// player's).
-    pub force_gameplay_options: bool,
-    /// Player 1's character on each save file, shared with the window's thread.
-    pub characters: Arc<crate::gameplay::Characters>,
     /// The picture's aspect until the window says otherwise (`--wide`, for
     /// headless runs).
     pub wide: Option<f32>,
-    /// Textures replaced from a texture pack (the Mods tab).
+    /// Textures replaced from a texture pack.
     pub texture_pack: crate::mods::PackSpec,
-    /// The file mods turned on (`crate::mods`; not in a net game).
+    /// The file mods turned on (`crate::mods`).
     pub mods: Vec<String>,
     /// Start this course when the game next starts one (`--course`).
     pub course: Option<Course>,
-    /// Bluetooth passthrough (`bt_passthrough`): a real adapter runs the
-    /// game's Bluetooth (not in a net game or a scripted run).
-    pub bt_passthrough: bool,
 }
 
 /// A state file: this magic, the field it was saved at, then
@@ -801,12 +647,10 @@ fn run(
     frames: SyncSender<Result<Option<GameFrame>, String>>,
     to_emu: Receiver<ToEmu>,
     stop: Arc<AtomicBool>,
-    menus: MenuShare,
     player: Arc<AtomicU64>,
     wake_window: Option<&EventLoopProxy<()>>,
 ) -> Totals {
-    let (settings_button, multiplayer_button, save_select) = menus;
-    let EmuOptions { snap_to_sprites, snap_combat, snap_goal, snap_players, snap_worldmap, benchmark, unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
+    let EmuOptions { snap_to_sprites, snap_combat, snap_goal, snap_players, benchmark, unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, load_state, hash_every, hash_gx, no_feedback, dump_ram, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, wide, texture_pack, mods, mut course } = opts;
     // Sound: to the device in real time, and to a WAV file if asked.
     let audio = if audio && !unpaced {
         let a = crate::audio::Audio::open().map_err(|e| eprintln!("audio: {e}; continuing without sound")).ok();
@@ -827,45 +671,9 @@ fn run(
     };
     crate::win::raise_this_thread();
     let cpu_at_start = crate::win::thread_cpu_time();
-    let light_textures = hle_os::light_texture::LightTextures::default().on();
-    let mut nand = PathBuf::from("saves/nand");
-    // A joiner gets the host's machine before booting, and boots on the
-    // host's NAND files.
-    let mut session = None;
-    let mut joined: Option<(u64, Vec<u8>)> = None;
-    match &net {
-        crate::net::Mode::Off => {}
-        crate::net::Mode::Host { port, wait_join } => match crate::net::Session::host(*port, *wait_join, &game, light_textures, nand.clone(), gameplay_options.exit_course) {
-            Ok(s) => session = Some(s),
-            Err(e) => {
-                let _ = frames.send(Err(e));
-                return totals;
-            }
-        },
-        crate::net::Mode::Join { addr } => match crate::net::Session::join(addr, &game, light_textures, gameplay_options.exit_course) {
-            Ok((s, field, state)) => {
-                nand = crate::net::joiner_nand();
-                session = Some(s);
-                joined = Some((field, state));
-                load_state = None;
-            }
-            Err(e) => {
-                let _ = frames.send(Err(e));
-                return totals;
-            }
-        },
-    }
-    // Each machine draws its own view, and only the game's own state may
-    // differ by nothing: nothing from the renderer reaches the game.
-    no_feedback |= session.is_some();
-    game_camera &= session.is_none();
-    if let Some(s) = &session {
-        view_player = Some(s.slot);
-    }
-    let settings_label = settings_label.filter(|_| session.is_none() && (script.is_empty() || force_settings_buttons));
-    // Every player in a net game would need the same mods.
-    let mods = if session.is_none() { crate::mods::mod_files(&mods) } else { Vec::new() };
-    let mut sys = match System::boot_with(&game, nand, settings_label.as_deref().map(|s| (s, cheated_word(s))), mods) {
+    let nand = PathBuf::from("saves/nand");
+    let mods = crate::mods::mod_files(&mods);
+    let mut sys = match System::boot_with(&game, nand, mods) {
         Ok(s) => s,
         Err(e) => {
             let _ = frames.send(Err(e));
@@ -883,11 +691,6 @@ fn run(
         let _ = frames.send(Err("--snap-to-sprites requires USA revision 1 (E1)".into()));
         return totals;
     }
-    if snap_worldmap && sys.version != game_version::Version::E1 {
-        let _ = frames.send(Err("--snap-worldmap requires USA revision 1 (E1)".into()));
-        return totals;
-    }
-    let mut map_exercise = snap_worldmap.then(crate::click::WorldMapExercise::default);
     let mut sprite_exercise = snap_to_sprites::Exercise::enabled(snap_to_sprites, snap_combat, snap_goal, snap_players);
     // Opt-in switch table (NSMBW_RUST_BODIES=1): Rust bodies from the
     // reconstruction replace chosen guest functions in interpreted runs.
@@ -898,18 +701,9 @@ fn run(
     let game_profile = sys.native_game_profile().map(|(budget, profile)| {
         (budget, port_update::install::sha256(&profile))
     });
-    // Exit Course: a net game's as its players agreed.
-    sys.menu.exit_course = session.as_ref().map_or(gameplay_options.exit_course, |s| s.exit_course);    if settings_label.is_some() {
-        let (pause, map, files) = sys.menu.buttons;
-        let yes = |b| if b { "yes" } else { "no" };
-        println!("Settings buttons: pause window {}, world map menu {}, save select {}; save cards' \"Cheated\" text {}", yes(pause), yes(map), yes(files), yes(sys.menu.cheated_label));
-    }
     // Reverb, delay and chorus: the game's own effect callbacks, mixed back
     // by the DSP (NSMBW_AUXFX=off skips both).
     sys.aux_effects = std::env::var("NSMBW_AUXFX").map_or(true, |v| v != "off");
-    sys.camera.enabled = !game_camera;
-    sys.camera.view_zoom = view_zoom;
-    let mut fields_without_camera = 0u32;
     // `NSMBW_INPUT_LOG=1`: each change of a remote's buttons, shake or tilt
     // (in tenths) as it goes to the emulated remote.
     let mut input_log = std::env::var("NSMBW_INPUT_LOG")
@@ -963,25 +757,13 @@ fn run(
         let ram = sys.mem.view();
         sys.hw.borrow_mut().gpu.start_thread(ram, crate::win::raise_this_thread);
     }
-    // Render-only, so a net game allows it.
-    let mut pack_stats = set_texture_pack(&mut sys, &texture_pack);
+    let pack_stats = set_texture_pack(&mut sys, &texture_pack);
     if trace_ios {
         let mut hw = sys.hw.borrow_mut();
         hw.ios.trace = true;
         hw.ios.bt.trace = true;
     }
-    if bt_passthrough {
-        let off = if session.is_some() { Some("net games use the usual controls") } else if !script.is_empty() { Some("a scripted run") } else { None };
-        start_passthrough(&mut sys, off);
-    }
     let mut index = 0;
-    if let Some((field, state)) = joined {
-        index = field;
-        if let Err(e) = sys.load_state(state) {
-            let _ = frames.send(Err(format!("net: the host's game: {e}")));
-            return totals;
-        }
-    }
     if let Some(path) = &load_state {
         let loaded = read_state(path).and_then(|(i, bytes)| {
             index = i;
@@ -998,13 +780,6 @@ fn run(
             Ok(()) => say!("E1 stream binding: queued at field {index}"),
             Err(error) => say!("E1 stream binding: declined ({error})"),
         }
-    }
-    // Player 1's character pick: a player's game (not a scripted one unless
-    // asked, nor a net game), from the start: after a loaded state, whose
-    // modules are placed already.
-    if gameplay_options.p1_character && session.is_none() && (script.is_empty() || force_gameplay_options) {
-        let on = sys.enable_p1_character();
-        println!("player 1's character pick: {}", if on { "on" } else { "not applied (main.dol is not the one it is for)" });
     }
     let initial_guest_steps = sys.steps;
     let last_field = stop_after.map(|n| index + n);
@@ -1038,105 +813,21 @@ fn run(
     // Wii Remote 1 is on from the start, as when the game is launched with it.
     let mut live = ([Input::default(); REMOTES], [None; REMOTES]);
     live.0[0].connected = true;
-    let mut paused = false;
-    // The Settings window's sounds still to play.
-    let mut sounds = Vec::new();
-    // Clicks on the game's menus: the last one not taken yet, and the
-    // buttons they press during the next field.
-    let mut clicker = crate::click::Clicker::default();
-    let mut click = None;
-    let mut click_buttons = 0u16;
-    let mut gameplay = crate::gameplay::Gameplay::default();
-    // `NSMBW_POWER_UP=<0..7>` (scripted coverage runs): give player 1 that power-up once a course
-    // or the map is up, as the Settings window's Power-Up does (0 small .. 6 ice, 7 the Star).
-    gameplay.pending = std::env::var("NSMBW_POWER_UP").ok().and_then(|v| v.trim().parse().ok()).filter(|&p: &u8| p <= 7);
-    // Skipping the opening cutscene and the hint movies with any button, a
-    // click or a tap: a player's game (not a scripted one unless asked, nor
-    // a net game).
-    let skip_movies = session.is_none() && (script.is_empty() || force_gameplay_options);
-    let mut movie_skip = crate::gameplay::MovieSkip::default();
-    let mut tapped = false;
     let mut display = DisplayOptions { aspect: wide.unwrap_or(hle_os::display::ASPECT_16_9), ..Default::default() };
     // What the GX decoder was last told: the projections' widening and the
     // animated tiles.
     let mut sent_display = (0.0f32, true);
-    // With `auto_close_settings`: the field the Settings window "closes" at.
-    let mut close_settings_at = None;
-    // The Practice tab: the game's speed (always 100 in a net game), a
-    // Restart Course asked for, and the counts.
-    let mut speed = 100u32;
-    let mut restart = false;
-    let mut practice = crate::practice::Practice::default();
-    // Sound away from 100%: stretched to last real time (`stretch`), or
-    // silent at Unlimited (and faded in again after).
-    let mut stretch: Option<crate::stretch::Stretch> = None;
-    let mut silent = false;
-    let mut sound = Vec::new();
     'fields: while !stop.load(Ordering::Relaxed) && last_field.is_none_or(|l| index <= l) {
-        loop {
-            while let Ok(msg) = to_emu.try_recv() {
-                match msg {
-                    ToEmu::Pause(p) => paused = p && session.is_none(),
-                    ToEmu::SettingsClosed => sys.menu.reopen(),
-                    ToEmu::Gameplay(o) => {
-                        gameplay_options = o;
-                        if session.is_none() {
-                            sys.menu.exit_course = o.exit_course;
-                        }
-                    }
-                    ToEmu::PowerUp(p) => gameplay.pending = Some(p),
-                    // A sound waiting out a pause would play late.
-                    ToEmu::Sound(id) => {
-                        if !paused && session.is_none() {
-                            sounds.push(id);
-                        }
-                    }
-                    ToEmu::Click(c) => {
-                        click = Some(c);
-                        tapped = true;
-                    }
-                    ToEmu::Tap => tapped = true,
-                    ToEmu::FileBack => {
-                        if session.is_none() {
-                            clicker.back(&sys);
-                        }
-                    }
-                    ToEmu::Volumes(v) => {
-                        let gains = if session.is_none() { v.map(|p| (p.min(100) * 0x8000 / 100) as u16) } else { [0x8000; 3] };
-                        sys.hw.borrow_mut().dsp.ax.gains = gains;
-                    }
-                    ToEmu::Display(d) => display = d,
-                    ToEmu::TexturePack(spec) => pack_stats = set_texture_pack(&mut sys, &spec),
-                    ToEmu::SaveState(path, done) => {
-                        // Written beside it first, so a process ended
-                        // meanwhile leaves no half a state behind.
-                        let result = if paused {
-                            let state = sys.save_state();
-                            let part = path.with_extension("part");
-                            write_state(&part, index, &state).and_then(|()| std::fs::rename(&part, &path).map_err(|e| format!("{}: {e}", path.display())))
-                        } else {
-                            Err("the game is not paused".into())
-                        };
-                        let _ = done.send(result);
-                    }
-                    ToEmu::Speed(s) => {
-                        if session.is_none() && s != speed {
-                            speed = s;
-                            due = Instant::now() + field_period(speed);
-                        }
-                    }
-                    ToEmu::RestartCourse => restart |= session.is_none(),
-                    ToEmu::Writebacks(_) | ToEmu::Efb(_) if no_feedback => {}
-                    msg => apply(&mut sys, &mut live, msg),
+        while let Ok(msg) = to_emu.try_recv() {
+            match msg {
+                ToEmu::Volumes(v) => {
+                    let gains = v.map(|p| (p.min(100) * 0x8000 / 100) as u16);
+                    sys.hw.borrow_mut().dsp.ax.gains = gains;
                 }
+                ToEmu::Display(d) => display = d,
+                ToEmu::Writebacks(_) | ToEmu::Efb(_) if no_feedback => {}
+                msg => apply(&mut sys, &mut live, msg),
             }
-            if !paused || stop.load(Ordering::Relaxed) {
-                break;
-            }
-            // Paused: no field runs, and the schedule starts again from the
-            // end of the pause.
-            std::thread::sleep(Duration::from_millis(5));
-            due = Instant::now() + field_period(speed);
         }
         for (_, path) in save_states.iter().filter(|s| s.0 == index) {
             let state = sys.save_state();
@@ -1172,75 +863,12 @@ fn run(
             }
         }
         let (mut inputs, ir) = controls(&live, &script, index, snap_players.unwrap_or(0));
-        inputs[0].buttons |= click_buttons;
-        if course.is_none() {
-            if let Some(exercise) = &mut map_exercise {
-                exercise.before_field(&sys, index, &mut inputs[0]);
-                exercise.stage_pause(&sys, index, practice.can_exercise_actors(&sys), &mut inputs[0]);
-            }
-        }
-        restart |= session.is_none() && script.iter().any(|p| p.restart && p.start == index);
-        if std::mem::take(&mut restart) {
-            say!("field {index}: {}", practice.restart(&mut sys));
-        }
-        if skip_movies {
-            let mut buttons = inputs.map(|i| i.buttons);
-            if let Some(line) = movie_skip.before_field(&mut sys, &mut buttons, std::mem::take(&mut tapped)) {
-                say!("field {index}: {line}");
-                // The click that skipped presses nothing afterwards.
-                click = None;
-            }
-            for (input, b) in inputs.iter_mut().zip(buttons) {
-                input.buttons = b;
-            }
-        }
         if let Some(exercise) = &mut sprite_exercise {
-            let running = practice.can_exercise_actors(&sys);
-            if let Err(error) = exercise.check_course(&mut sys, &practice, running, index, &mut inputs[0]) {
-                say_err!("snap-to-sprites: could not re-enter the course: {error}");
-            }
-            if running {
-                exercise.multiplayer_inputs(&sys.mem, index, &mut inputs);
-            }
-            if let Some((player, form)) = exercise.before_field(&mut sys.mem, index, running, &mut inputs[0]) {
-                // A short Star leaves later forms free to exercise their own hits.
-                let applied = crate::gameplay::give_stage_power_up(&mut sys, player, form, 60).is_some();
-                exercise.finish_form(index, applied);
-                if applied {
-                    say!("snap-combat: field {index} grants {}", crate::gameplay::POWER_UPS[form as usize]);
-                }
-            }
-        }
-        if let Some(session) = &mut session {
-            // Online, this machine's player 1 controls (and `p1` presses)
-            // are its own remote; the others come from the network.
-            let local = crate::net::RemoteInput {
-                controls: inputs[0],
-                ir_lights: ir[0].map(IrPointer::lights),
-            };
-            match session.inputs(&mut sys, index, local, &|| stop.load(Ordering::Relaxed)) {
-                Ok(i) => {
-                    inputs = i;
-                    for slot in session.joining_at(index) {
-                        sys.joins.request(slot);
-                    }
-                    // Time sync: this machine's fields a little later.
-                    due += session.take_shift();
-                }
-                Err(e) => {
-                    let _ = frames.send(Err(e));
-                    break;
-                }
-            }
+            exercise.step_before_field(&mut sys, index, &mut inputs);
         }
         {
             let mut hw = sys.hw.borrow_mut();
-            if let Some(p) = &mut hw.ios.bt.passthrough {
-                for line in p.take_log() {
-                    say!("[bluetooth] {line}");
-                }
-            }
-            for (i, mut input) in inputs.into_iter().enumerate() {
+            for (i, input) in inputs.into_iter().enumerate() {
                 if let Some(log) = &mut input_log {
                     let now = (input.buttons, input.shake, (input.tilt * 10.0).round() as i32);
                     if now != log[i] {
@@ -1248,30 +876,12 @@ fn run(
                         say!("input: field {index} player {}: buttons {:#06x}{} tilt {:+.2}", i + 1, input.buttons, if input.shake { " shake" } else { "" }, input.tilt);
                     }
                 }
-                // A real remote is on while Windows has it connected.
-                input.connected |= hw.ios.bt.has_real(i);
                 hw.ios.bt.set_input(i, input);
-                if session.is_none() {
-                    hw.ios.bt.set_ir_lights(i, ir[i].map(IrPointer::lights));
-                }
-            }
-            // The world camera and the players' windows are set each time the
-            // game's camera runs; outside a course (no camera for a few
-            // fields) there are no world draws, and every window shows the
-            // whole screen.
-            if std::mem::take(&mut sys.camera.ran) {
-                fields_without_camera = 0;
-            } else {
-                fields_without_camera += 1;
-                if fields_without_camera == 4 {
-                    hw.gpu.set_world(None);
-                }
+                hw.ios.bt.set_ir_lights(i, ir[i].map(IrPointer::lights));
             }
         }
         {
-            // The picture: net games keep the game's 16:9, which decides
-            // what the game wakes and so must be the same on every machine.
-            let aspect = if session.is_some() { hle_os::display::ASPECT_16_9 } else { display.aspect };
+            let aspect = display.aspect;
             let wide = if (aspect - hle_os::display::ASPECT_16_9).abs() < 1e-4 { 0.0 } else { aspect };
             sys.set_screen_aspect(aspect);
             sys.display.wide = wide;
@@ -1331,59 +941,11 @@ fn run(
         // Bulk writes the GX thread watches (`gx::texture::CHUNKED`) count
         // again now they are done.
         sys.mem.settle();
-        // Before the Gameplay options fix up lives and the clock.
-        for line in practice.count(&mut sys) {
-            say!("field {index}: {line}");
+        if let Some(exercise) = &mut sprite_exercise {
+            exercise.after_field(&sys);
         }
-        // Net games keep the game's own rules.
-        if session.is_none() {
-            for line in gameplay.after_field(&mut sys, gameplay_options, &cheats, &characters) {
-                say!("{line}");
-            }
-            play_menu_sounds(&mut sys, &mut sounds);
-            if let Some(&(_, c)) = clicks.iter().find(|c| c.0 == index) {
-                click = Some(c);
-                tapped = true;
-            }
-            click_buttons = clicker.field(&mut sys, click.take());
-            // A game menu's Settings button: the Settings window once the
-            // pause window has closed (the map menu's is gone already).
-            let closed = !sys.menu.waiting_for_pause() || sys.pause_window_closed();
-            if closed && sys.menu.take_open() {
-                say!("field {index}: a game menu's Settings button");
-                if let Some(exercise) = &mut map_exercise {
-                    exercise.settings_opened();
-                }
-                if auto_close_settings {
-                    close_settings_at = Some(index + 30);
-                } else {
-                    settings_button.store(true, Ordering::Relaxed);
-                }
-            }
-            if closed && sys.menu.take_open_multiplayer() {
-                say!("field {index}: the save select's Multiplayer button");
-                if auto_close_settings {
-                    close_settings_at = Some(index + 30);
-                } else {
-                    multiplayer_button.store(true, Ordering::Relaxed);
-                }
-            }
-            if close_settings_at == Some(index) {
-                close_settings_at = None;
-                sys.menu.reopen();
-            }
-            let view = crate::click::save_select(&mut sys);
-            *save_select.lock().unwrap_or_else(|e| e.into_inner()) = view;
-        }
-        // Menu calls can consume their own error after run_field. Surface
-        // any strict stop before publishing even the last requested frame.
-        if let Some(Err(error)) = direct.as_ref().map(DirectExecution::check) {
-            let _ = frames.send(Err(error));
-            break;
-        }
-        practice.settle(&sys);
-        // This machine's player for Space Smart Spin (reading changes nothing).
-        let motion = player_motion(&sys.mem, view_player.unwrap_or(0));
+        // Player 1 for Space Smart Spin (reading changes nothing).
+        let motion = player_motion(&sys.mem, 0);
         player.store(motion.map_or(0, |(state, vertical)| u64::from(state) << 32 | u64::from(vertical.to_bits())), Ordering::Relaxed);
         let emu = started.elapsed();
         let gx_wait = sys.hw.borrow().gpu.waited() - waited;
@@ -1393,67 +955,19 @@ fn run(
         totals.gx_wait += gx_wait;
         {
             let mut hw = sys.hw.borrow_mut();
-            let fallback_rate = hw.dsp.audio_rate();
-            let mut played = hw.dsp.drain_audio().peekable();
-            // What is heard: at 100% the game's sound as it is; at other
-            // speeds stretched to last real time (`stretch`); at Unlimited
-            // nothing, the device kept playing silence, and faded in again
-            // after. The WAV file gets the same.
+            let played = hw.dsp.drain_audio();
             if audio.is_some() || wav.is_some() {
-                if speed == 0 {
-                    if !std::mem::replace(&mut silent, true) {
-                        if let Some(a) = &audio {
-                            a.fade_tail(10);
-                        }
-                        stretch = None;
-                    }
+                for batch in played {
                     if let Some(a) = &audio {
-                        a.fill_silence(fallback_rate);
+                        a.push(&batch.samples, batch.rate);
                     }
-                } else {
-                    // Stretch can still have samples to process in an empty field.
-                    let empty = played
-                        .peek()
-                        .is_none()
-                        .then_some((fallback_rate, Vec::new()));
-                    for (rate, mut samples) in
-                        played.map(|batch| (batch.rate, batch.samples)).chain(empty)
-                    {
-                        let pcm: &mut [i16] = if speed != 100 || stretch.is_some() {
-                            sound.clear();
-                            // Steered to the playing level, so the queue neither runs
-                            // dry nor grows when the PC can't keep up.
-                            let level = audio.as_ref().map_or(1.0, |a| {
-                                f64::from(a.queued_ms()) / crate::audio::TARGET_MS as f64
-                            });
-                            let ratio = f64::from(speed) / 100.0 * level.clamp(0.5, 1.5);
-                            stretch
-                                .get_or_insert_with(Default::default)
-                                .process(&samples, rate, ratio, &mut sound);
-                            &mut sound
-                        } else {
-                            &mut samples
-                        };
-                        if std::mem::take(&mut silent) {
-                            crate::stretch::fade_in(pcm, rate as usize / 100);
-                        }
-                        if let Some(a) = &audio {
-                            a.push(pcm, rate);
-                        }
-                        if let Some(w) = &mut wav {
-                            if let Err(e) = w.write(pcm, rate) {
-                                say_err!("WAV: {e}");
-                                wav = None;
-                            }
+                    if let Some(w) = &mut wav {
+                        if let Err(e) = w.write(&batch.samples, batch.rate) {
+                            say_err!("WAV: {e}");
+                            wav = None;
                         }
                     }
                 }
-            }
-        }
-        if let Some(session) = &mut session {
-            if let Err(e) = session.after_field(&sys, index) {
-                let _ = frames.send(Err(e));
-                break;
             }
         }
         if watch_player && index % 10 == 0 {
@@ -1470,24 +984,21 @@ fn run(
         totals.recomp_entries = sys.recomp_entries;
         totals.recomp_changed = sys.recomp.as_ref().map_or(0, |r| r.changed);
         (totals.light_texture_calls, totals.light_texture_skips) = (sys.light_textures.calls, sys.light_textures.skips);
-        let (xfb, now_peeks, remotes, visible) = {
+        let (xfb, now_peeks, remotes) = {
             let mut hw = sys.hw.borrow_mut();
             let remotes = std::array::from_fn(|i| hw.ios.bt.remote_status(i));
             // The GX threads finish the field's output (transform, and the
             // interpolation records above 60 fps) while this thread sleeps
             // until the field's slot ends; it used to wait for them first.
             hw.gpu.request_output();
-            (hw.xfb_addr(), hw.efb_peeks, remotes, hw.display_on())
+            (hw.xfb_addr(), hw.efb_peeks, remotes)
         };
         let wants_efb = now_peeks != peeks && !no_feedback;
         peeks = now_peeks;
-        // Paced at the game speed (Unlimited: as fast as it runs).
-        let unlimited = unpaced || speed == 0;
-        let period = field_period(speed);
-        let time = if unlimited {
+        let time = if unpaced {
             Instant::now()
         } else {
-            wait_for_field(&mut due, speed)
+            wait_for_field(&mut due)
         };
         let (out, output_wait, gx_model_replacements, gx_layout_replacements) = {
             let mut hw = sys.hw.borrow_mut();
@@ -1518,12 +1029,6 @@ fn run(
             gx_layout_replacements,
             wants_efb,
             remotes,
-            main_player: view_player.unwrap_or(0),
-            online: session.is_some(),
-            visible,
-            period,
-            inputs,
-            practice: practice.stats,
         };
         if frames.send(Ok(Some(frame))).is_err() {
             break;
@@ -1569,10 +1074,6 @@ fn run(
         bench.native_bodies_run = sys.call_counts().0 + sys.native_game_report().0;
         bench.ppc_instructions = sys.steps.saturating_sub(initial_guest_steps);
     }
-    if let Some((stats, counts)) = sys.hw.borrow_mut().ios.stop_passthrough() {
-        let counts: Vec<String> = counts.iter().map(|(op, n)| format!("{op:#06x} x{n}")).collect();
-        say!("[bluetooth] totals: {}; the game's commands: {}", stats.summary(), counts.join(", "));
-    }
     totals.thread_cpu = crate::win::thread_cpu_time() - cpu_at_start;
     totals.texture_pack = pack_stats;
     if let Some((calls, bytes)) = sys.native_memcpy_commits() {
@@ -1582,9 +1083,6 @@ fn run(
         let (validated, failed) = sys.native_game_report();
         let profile = port_update::install::hex(&profile);
         say!("native game bodies v1: mode=accounted profile={profile} budget={budget} validated={validated} failed={failed}");
-    }
-    if let Some(exercise) = map_exercise {
-        say!("snap-worldmap: reached {} screens", exercise.screens());
     }
     if let Some(exercise) = sprite_exercise {
         say!("{}", exercise.summary());
@@ -1676,37 +1174,6 @@ fn run(
     totals
 }
 
-/// Bluetooth passthrough (experimental): the first usable USB Bluetooth
-/// adapter (or with `NSMBW_BT_FAKE_ADAPTER=1` one that answers every
-/// command itself) in place of the emulated remotes; off, with the reason
-/// said, otherwise.
-fn start_passthrough(sys: &mut System, off: Option<&str>) {
-    use hle_ios::bt_passthrough::{Adapter, FakeAdapter};
-    if let Some(why) = off {
-        say!("Bluetooth passthrough: off ({why})");
-        return;
-    }
-    let opened: Result<(Box<dyn Adapter>, String, bool), String> = if std::env::var("NSMBW_BT_FAKE_ADAPTER").is_ok_and(|v| v == "1") {
-        Ok((Box::<FakeAdapter>::default(), "a fake adapter (NSMBW_BT_FAKE_ADAPTER=1)".into(), false))
-    } else {
-        #[cfg(windows)]
-        let opened = input::bt_usb::open().map(|o| (Box::new(o.adapter) as Box<dyn Adapter>, o.name, o.wii_module));
-        #[cfg(not(windows))]
-        let opened = Err("Windows only".to_string());
-        opened
-    };
-    match opened {
-        Ok((adapter, name, wii_module)) => match sys.hw.borrow_mut().ios.start_passthrough(adapter, wii_module, PathBuf::from("saves/bt-passthrough")) {
-            Ok(()) => say!(
-                "Bluetooth passthrough: {name}{}. The game's own Bluetooth drives real Wii Remotes; the keyboard and controllers don't. F8 pairs remotes (held 10 s, it forgets them all).",
-                if wii_module { " (a Wii's own Bluetooth module)" } else { "" }
-            ),
-            Err(e) => say_err!("Bluetooth passthrough: {e}; the emulated remotes play"),
-        },
-        Err(e) => say_err!("Bluetooth passthrough couldn't start: {e}. The keyboard and controllers play as usual."),
-    }
-}
-
 /// Runs the game thread without a window until it stops by itself
 /// (`opts.stop_after`). With `efb`, render every field and sample EFB and XFB hashes.
 /// The guest gets no renderer feedback or host input in either case.
@@ -1784,11 +1251,8 @@ impl Emu {
         let (frames_tx, frames) = mpsc::sync_channel(4);
         let (to_emu, to_emu_rx) = mpsc::channel();
         let stop = Arc::new(AtomicBool::new(false));
-        let settings_button = Arc::new(AtomicBool::new(false));
-        let multiplayer_button = Arc::new(AtomicBool::new(false));
-        let save_select = Arc::new(std::sync::Mutex::new(None));
         let player = Arc::new(AtomicU64::new(0));
-        let (s, m, p) = (stop.clone(), (settings_button.clone(), multiplayer_button.clone(), save_select.clone()), player.clone());
+        let (s, p) = (stop.clone(), player.clone());
         let thread = std::thread::Builder::new()
             .name("game".into())
             .stack_size(64 << 20)
@@ -1799,7 +1263,6 @@ impl Emu {
                     frames_tx,
                     to_emu_rx,
                     s,
-                    m,
                     p,
                     wake_window.as_ref(),
                 );
@@ -1809,7 +1272,7 @@ impl Emu {
                 totals
             })
             .expect("spawn the game thread");
-        Self { frames, to_emu, settings_button, multiplayer_button, save_select, player, stop, thread: Some(thread) }
+        Self { frames, to_emu, player, stop, thread: Some(thread) }
     }
 
     /// This machine's player after the last field: their state and vertical
@@ -1952,7 +1415,7 @@ mod press_tests {
     fn stalled_native_field_uses_the_rebased_timestamp() {
         let now = Instant::now();
         let mut due = now - FIELD * 4;
-        let slot = wait_for_field(&mut due, 100);
+        let slot = wait_for_field(&mut due);
         assert!(slot >= now);
         assert_eq!(due - slot, Duration::from_nanos(16_683_333));
     }
@@ -1964,7 +1427,7 @@ mod press_tests {
         let mut due = start + NTSC_FIELD;
         for _ in 0..4 {
             let expected = due;
-            let slot = wait_for_field(&mut due, 100);
+            let slot = wait_for_field(&mut due);
             assert!(slot >= expected);
             assert_eq!(due - slot, NTSC_FIELD);
             assert!(Instant::now() + Duration::from_micros(100) >= slot);

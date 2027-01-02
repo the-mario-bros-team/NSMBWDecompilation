@@ -26,11 +26,8 @@ hle-ios = { path = "../hle-ios" }
 hw = { path = "../hw" }
 input = { path = "../input" }
 port-update = { path = "../port-update" }
-netplay = { path = "../netplay" }
 cpal = "0.15"
-egui = "0.36"
-egui-winit = { version = "0.36", default-features = false }
-# The Mods tab's HD texture pack download is a 7z archive (LZMA2 only).
+# The HD texture pack download is a 7z archive (LZMA2 only).
 sevenz-rust2 = { version = "0.25", default-features = false }
 
 [target.'cfg(windows)'.dependencies]

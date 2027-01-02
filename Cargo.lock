@@ -1163,8 +1163,6 @@ version = "0.1.0"
 dependencies = [
  "cpal",
  "d3d-render",
- "egui",
- "egui-winit",
  "game-files",
  "game-recomp",
  "game-version",
@@ -1176,7 +1174,6 @@ dependencies = [
  "hw",
  "input",
  "native-hooks",
- "netplay",
  "port-update",
  "raw-window-handle",
  "render",

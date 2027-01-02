@@ -1,7 +1,5 @@
-//! Display settings, kept in `settings.toml` next to `port.toml` and changed
-//! with hotkeys while playing. Modelled on WitherBlitz's
-//! NSMB-Wii-Recompilation display settings (frame interpolation, V-Sync,
-//! fullscreen, resolution, aspect ratio, performance monitor, battery saver).
+//! Port settings, kept in `settings.toml` next to `port.toml`: display,
+//! graphics, audio, language, mods, and keyboard/controller keybinds.
 
 use std::path::Path;
 
@@ -9,31 +7,12 @@ use input::keymap::{Keymap, ACTIONS};
 use input::padmap::Padmap;
 
 /// Frame-rate choices: 60 is the game's own rate; 30 shows every other
-/// field (as the battery saver), the game still running at 60; the others
-/// draw interpolated frames in between; 0 is unlocked.
+/// field (as the battery saver), the game still running at 60.
 pub const FPS_CHOICES: [u32; 2] = [30, 60];
 
 pub const FILE: &str = "settings.toml";
 
-/// Game speeds in percent (the Practice tab); 0 is unlimited, as fast as
-/// the PC runs it. Off in net games, which run at 100%.
-pub const SPEEDS: [u32; 6] = [50, 100, 150, 200, 300, 0];
-/// The speeds Fast Forward can be set to.
-pub const FAST_FORWARD_SPEEDS: [u32; 4] = [150, 200, 300, 0];
-
-/// A speed as shown: "150%", or "Unlimited".
-pub fn speed_label(speed: u32) -> String {
-    if speed == 0 {
-        "Unlimited".into()
-    } else {
-        format!("{speed}%")
-    }
-}
-
-/// Input Display's choices: off, player 1, every player.
-pub const INPUT_DISPLAYS: [&str; 3] = ["Off", "Player 1", "All Players"];
-
-/// What the widescreen picture is (after WitherBlitz's port's aspect modes).
+/// What the widescreen picture is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WideMode {
     /// The game's 16:9, with bars on a screen of another shape.
@@ -57,9 +36,6 @@ pub enum RendererChoice {
 }
 
 impl RendererChoice {
-    /// The choices the Settings window cycles through on this platform.
-    pub const ALL: &'static [RendererChoice] = if cfg!(windows) { &[Self::Auto, Self::D3d12, Self::Vulkan, Self::D3d11] } else { &[Self::Auto, Self::Vulkan] };
-
     /// As `settings.toml` and `--renderer` spell it.
     pub fn key(self) -> &'static str {
         match self {
@@ -79,15 +55,6 @@ impl RendererChoice {
             _ => return None,
         })
     }
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Auto => "Automatic",
-            Self::Vulkan => "Vulkan",
-            Self::D3d12 => "Direct3D 12",
-            Self::D3d11 => "Direct3D 11",
-        }
-    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -104,7 +71,7 @@ pub struct Settings {
     pub fps: u32,
     pub vsync: bool,
     pub fullscreen: bool,
-    /// EFB resolution multiplier (480 lines each; [`SCALES`]), 0 = the
+    /// EFB resolution multiplier (480 lines each), 0 = the window's own.
     /// window's own height. Applies at the next start.
     pub scale: f32,
     /// 16:9, else 4:3. The game reads it at boot, so a change applies at the
@@ -132,39 +99,8 @@ pub struct Settings {
     /// The game's language (the console's, which it reads at boot): "en",
     /// "es", "fr", "de" or "it".
     pub language: String,
-    /// Gameplay: the course timer stands still.
-    pub no_time_limit: bool,
-    /// Gameplay: a miss costs no life.
-    pub infinite_lives: bool,
-    /// Gameplay: the power-up last picked to give player 1 (`gameplay::POWER_UPS`).
-    pub power_up: u32,
-    /// Save files 1-3 marked "Cheated": Infinite Lives or the Power-Up was
-    /// used on them.
-    pub cheated: [bool; 3],
-    /// Gameplay: the game is saved after every course cleared.
-    pub autosave: bool,
-    /// Gameplay: the pause window's Exit Course in every course, cleared or
-    /// not (in a net game only if every player has it).
-    pub exit_course: bool,
-    /// Gameplay: player 1 picks a character too, on the game's own screen
-    /// (applies from the next start; never in scripted, headless or net
-    /// runs).
-    pub p1_character: bool,
-    /// Player 1's last character on each save file (0 Mario, 1 Luigi,
-    /// 2 Blue Toad, 3 Yellow Toad), where the character screen starts.
-    pub file_characters: [u32; 3],
-    /// Gameplay: everything stops for a moment while a player grows,
-    /// shrinks, changes power-up or dies (the game's own rule; off, the
-    /// level keeps moving). Net games keep the game's rules.
-    pub power_up_freeze: bool,
-    /// Gameplay: players bump into and stand on each other (the game's own
-    /// rule; off, they pass through each other). Net games keep the game's
-    /// rules.
-    pub player_collision: bool,
     /// The keys for the remote's buttons (`[keyboard]`).
     pub keymap: Keymap,
-    // The controls (the Keybinds tab), after WitherBlitz's
-    // NSMB-Wii-Recompilation; in `[keyboard]` and `[controller]`.
     /// The controllers' buttons for the remote's (`[controller]`).
     pub padmap: Padmap,
     /// `[controller] rumble`: controllers rumble when the game rumbles the remote.
@@ -177,17 +113,7 @@ pub struct Settings {
     /// `[keyboard] reverse_tilt`: every remote's tilt mirrored, so platforms
     /// lean the way the keys or stick go.
     pub reverse_tilt: bool,
-    /// `[controller] wii_remotes`: Wii Remotes paired with Windows play in
-    /// place of players' emulated remotes (Windows only).
-    pub wii_remotes: bool,
-    /// `[controller] motion_sensors`: a controller's own motion sensors
-    /// tilt (turned like a steering wheel) and shake (a jolt) its remote.
-    pub motion_sensors: bool,
-    /// `[controller] bt_passthrough` (experimental): a USB Bluetooth adapter
-    /// on the WinUSB driver runs real Wii Remotes through the game's own
-    /// Bluetooth stack (from the next start; Windows only).
-    pub bt_passthrough: bool,
-    /// Mods tab (`crate::mods`): HD textures from a texture pack.
+    /// HD textures from a texture pack.
     pub hd_textures: bool,
     /// The pack's folder under `texture_packs/` ("": the first there).
     pub texture_pack: String,
@@ -195,27 +121,42 @@ pub struct Settings {
     pub texture_dumps: bool,
     /// The file mods under `mods/` turned on (from the next start).
     pub mods: Vec<String>,
-    /// Practice tab: the game's speed ([`SPEEDS`]; 100 the game's own, 0
-    /// unlimited), and Fast Forward's while its key is held
-    /// ([`FAST_FORWARD_SPEEDS`]). Net games always run at 100%.
-    pub game_speed: u32,
-    pub fast_forward_speed: u32,
-    /// Practice tab: the course's time (game frames, split at the goal), the
-    /// misses in this course and this session, and the players' buttons
-    /// ([`INPUT_DISPLAYS`] index), drawn over the picture.
-    pub level_timer: bool,
-    pub death_counter: bool,
-    pub input_display: u32,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { renderer: RendererChoice::Auto, gpu_vertex_pull: false, ir_pointer: false, swap_jump_run: [false; input::PLAYERS], fps: 60, vsync: false, fullscreen: false, scale: 2.0, widescreen: true, wide_mode: WideMode::Fill, spinning_coins: true, depth_blur: true, perf_monitor: false, battery_saver: false, efb_copies_to_ram: false, perf_size: 50, volume: [100; 4], language: "en".into(), no_time_limit: false, infinite_lives: false, power_up: 1, cheated: [false; 3], autosave: true, exit_course: true, p1_character: true, file_characters: [0; 3], power_up_freeze: true, player_collision: true, keymap: Keymap::default(), padmap: Padmap::default(), rumble: true, smart_spin: true, mouse_gyro: false, reverse_tilt: true, wii_remotes: false, motion_sensors: true, bt_passthrough: false, hd_textures: false, texture_pack: String::new(), texture_dumps: false, mods: Vec::new(), game_speed: 100, fast_forward_speed: 300, level_timer: false, death_counter: false, input_display: 0 }
+        Self {
+            renderer: RendererChoice::Auto,
+            gpu_vertex_pull: false,
+            ir_pointer: false,
+            swap_jump_run: [false; input::PLAYERS],
+            fps: 60,
+            vsync: false,
+            fullscreen: false,
+            scale: 2.0,
+            widescreen: true,
+            wide_mode: WideMode::Fill,
+            spinning_coins: true,
+            depth_blur: true,
+            perf_monitor: false,
+            battery_saver: false,
+            efb_copies_to_ram: false,
+            perf_size: 50,
+            volume: [100; 4],
+            language: "en".into(),
+            keymap: Keymap::default(),
+            padmap: Padmap::default(),
+            rumble: true,
+            smart_spin: true,
+            mouse_gyro: false,
+            reverse_tilt: true,
+            hd_textures: false,
+            texture_pack: String::new(),
+            texture_dumps: false,
+            mods: Vec::new(),
+        }
     }
 }
-
-/// Resolution choices (times 480 lines), then 0 for the window's own.
-pub const SCALES: [f32; 10] = [0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 0.0];
 
 /// A resolution multiplier from a file or the command line: 0.5 to 8.
 pub fn clamp_scale(s: f32) -> f32 {
@@ -250,7 +191,7 @@ pub fn fps_label(fps: u32) -> String {
     }
 }
 
-/// Parses `30`..`400` or `unlocked` into one of [`FPS_CHOICES`].
+/// Parses `30` or `60` into one of [`FPS_CHOICES`].
 pub fn parse_fps(s: &str) -> Option<u32> {
     let v = if s.eq_ignore_ascii_case("unlocked") { 0 } else { s.parse().ok()? };
     FPS_CHOICES.contains(&v).then_some(v)
@@ -317,26 +258,6 @@ impl Settings {
         if let Some(l) = t.get("language").and_then(toml::Value::as_str).filter(|l| ["en", "es", "fr", "de", "it"].contains(l)) {
             s.language = l.into();
         }
-        s.no_time_limit = flag("no_time_limit", s.no_time_limit);
-        s.infinite_lives = flag("infinite_lives", s.infinite_lives);
-        if let Some(n) = number("power_up") {
-            s.power_up = n.clamp(0, crate::gameplay::POWER_UPS.len() as i64 - 1) as u32;
-        }
-        if let Some(marks) = t.get("cheated").and_then(toml::Value::as_array) {
-            for (mark, v) in s.cheated.iter_mut().zip(marks) {
-                *mark = v.as_bool().unwrap_or(false);
-            }
-        }
-        s.autosave = flag("autosave", s.autosave);
-        s.exit_course = flag("exit_course", s.exit_course);
-        s.p1_character = flag("p1_character", s.p1_character);
-        for (i, c) in s.file_characters.iter_mut().enumerate() {
-            if let Some(n) = number(&format!("file{}_character", i + 1)) {
-                *c = n.clamp(0, 3) as u32;
-            }
-        }
-        s.power_up_freeze = flag("power_up_freeze", s.power_up_freeze);
-        s.player_collision = flag("player_collision", s.player_collision);
         s.hd_textures = flag("hd_textures", s.hd_textures);
         if let Some(p) = t.get("texture_pack").and_then(toml::Value::as_str) {
             s.texture_pack = p.into();
@@ -345,17 +266,7 @@ impl Settings {
         if let Some(mods) = t.get("mods").and_then(toml::Value::as_array) {
             s.mods = mods.iter().filter_map(toml::Value::as_str).map(str::to_string).collect();
         }
-        let speed = |k: &str, choices: &[u32]| number(k).and_then(|n| u32::try_from(n).ok()).filter(|n| choices.contains(n));
-        s.game_speed = speed("game_speed", &SPEEDS).unwrap_or(s.game_speed);
-        s.fast_forward_speed = speed("fast_forward_speed", &FAST_FORWARD_SPEEDS).unwrap_or(s.fast_forward_speed);
-        s.level_timer = flag("level_timer", s.level_timer);
-        s.death_counter = flag("death_counter", s.death_counter);
-        if let Some(n) = number("input_display") {
-            s.input_display = n.clamp(0, INPUT_DISPLAYS.len() as i64 - 1) as u32;
-        }
         if let Some(keyboard) = t.get("keyboard").and_then(toml::Value::as_table) {
-            // An action the file does not have yet (newer than the file)
-            // keeps its default keys and combinations.
             for (i, (key, _)) in ACTIONS.iter().enumerate() {
                 if let Some(label) = keyboard.get(*key).and_then(toml::Value::as_str) {
                     s.keymap.set_label(i, label);
@@ -370,9 +281,6 @@ impl Settings {
         if let Some(controller) = t.get("controller").and_then(toml::Value::as_table) {
             let flag = |k: &str, d: bool| controller.get(k).and_then(toml::Value::as_bool).unwrap_or(d);
             s.rumble = flag("rumble", s.rumble);
-            s.wii_remotes = flag("wii_remotes", s.wii_remotes);
-            s.motion_sensors = flag("motion_sensors", s.motion_sensors);
-            s.bt_passthrough = flag("bt_passthrough", s.bt_passthrough);
             for (i, (key, _)) in ACTIONS.iter().enumerate() {
                 if let Some(label) = controller.get(*key).and_then(toml::Value::as_str) {
                     s.padmap.set_label(i, label);
@@ -386,8 +294,8 @@ impl Settings {
     pub fn save(&self, path: &Path) {
         let fps = if self.fps == 0 { "\"unlocked\"".to_string() } else { self.fps.to_string() };
         let scale = if self.scale == 0.0 { "\"native\"".to_string() } else { self.scale.to_string() };
-        let text = format!(
-            "# NSMBW port display settings (hotkeys change them while playing; see F1).\n\
+        let mut text = format!(
+            "# NSMBW port settings (hotkeys change display settings while playing; see F1).\n\
              # fps: 60 (the game's own) or 30, which shows every other field.\n\
              # Renderer: \"auto\" (Vulkan, else Direct3D 12, else Direct3D 11), \"vulkan\", \"d3d12\" or \"d3d11\" (next start).\n\
              renderer = \"{}\"\n\
@@ -406,19 +314,7 @@ impl Settings {
              # Volumes in percent.\n\
              volume = {}\nmusic_volume = {}\nsound_volume = {}\nmenu_volume = {}\n\
              # The game's language: \"en\", \"es\" or \"fr\"; the European disc also has \"de\" and \"it\" (the game reads it at boot).\n\
-             language = \"{}\"\n\
-             # Gameplay options (the Settings window's Gameplay tab).\n\
-             no_time_limit = {}\ninfinite_lives = {}\npower_up = {}\n\
-             # Save files 1-3 marked \"Cheated\" (Infinite Lives or the Power-Up was used on them).\n\
-             cheated = [{}, {}, {}]\n\
-             # Save after every course cleared; Exit Course in every course (net games: if every player has it).\n\
-             autosave = {}\nexit_course = {}\n\
-             # Player 1 picks a character too (from the next start), and each save file's last one\n\
-             # (0 Mario, 1 Luigi, 2 Blue Toad, 3 Yellow Toad).\n\
-             p1_character = {}\nfile1_character = {}\nfile2_character = {}\nfile3_character = {}\n\
-             # The game's own rules (net games keep them): everything stops while a player changes size or dies;\n\
-             # players bump into and stand on each other. false: the level keeps going; players pass through each other.\n\
-             power_up_freeze = {}\nplayer_collision = {}\n",
+             language = \"{}\"\n",
             self.renderer.key(),
             self.gpu_vertex_pull,
             self.vsync,
@@ -435,43 +331,16 @@ impl Settings {
             self.volume[2],
             self.volume[3],
             self.language,
-            self.no_time_limit,
-            self.infinite_lives,
-            self.power_up,
-            self.cheated[0],
-            self.cheated[1],
-            self.cheated[2],
-            self.autosave,
-            self.exit_course,
-            self.p1_character,
-            self.file_characters[0],
-            self.file_characters[1],
-            self.file_characters[2],
-            self.power_up_freeze,
-            self.player_collision
         );
-        let mut text = text;
         let mods: Vec<String> = self.mods.iter().map(|m| toml::Value::String(m.clone()).to_string()).collect();
         text.push_str(&format!(
-            "# Mods tab. HD textures from a Dolphin texture pack in texture_packs/<folder> (texture_pack: its folder, \"\" the first);\n\
+            "# Mods: HD textures from a Dolphin texture pack in texture_packs/<folder> (texture_pack: its folder, \"\" the first);\n\
              # texture_dumps writes the textures no pack replaces to texture_dumps/; mods: the folders in mods/ turned on (next start).\n\
              hd_textures = {}\ntexture_pack = {}\ntexture_dumps = {}\nmods = [{}]\n",
             self.hd_textures,
             toml::Value::String(self.texture_pack.clone()),
             self.texture_dumps,
             mods.join(", ")
-        ));
-        text.push_str(&format!(
-            "# Practice tab. game_speed: 50, 100, 150, 200 or 300 percent, or 0 for unlimited; fast_forward_speed: the speed while
-             # the Fast Forward key is held (150, 200, 300 or 0). Net games run at 100%. The level timer, death counter and
-             # input display (0 off, 1 player 1, 2 all players) are drawn over the picture.
-             game_speed = {}
-fast_forward_speed = {}
-level_timer = {}
-death_counter = {}
-input_display = {}
-",
-            self.game_speed, self.fast_forward_speed, self.level_timer, self.death_counter, self.input_display
         ));
         text.push_str(&format!(
             "# Aim the virtual Wii Remote with the mouse or right stick.\nir_pointer = {}\n",
@@ -494,12 +363,6 @@ input_display = {}
         text.push_str(&format!("reverse_tilt = {}\n", self.reverse_tilt));
         text.push_str("\n# Controller buttons for the Wii Remote's, by their Xbox names (A, B, X, Y, LB, RB, LT, RT,\n# View, Menu, LS, RS, D-Pad Up, Left Stick Up, Right Stick Left...), separated by commas.\n# rumble: controllers rumble when the game rumbles the Wii Remote.\n[controller]\n");
         text.push_str(&format!("rumble = {}\n", self.rumble));
-        text.push_str("# Wii Remotes paired with Windows (Settings > Bluetooth) play as players 1-4 in turn.\n");
-        text.push_str(&format!("wii_remotes = {}\n", self.wii_remotes));
-        text.push_str("# Motion Sensors: a controller's own sensors tilt (turn it like a steering wheel) and shake (jolt it).\n");
-        text.push_str(&format!("motion_sensors = {}\n", self.motion_sensors));
-        text.push_str("# Bluetooth passthrough (experimental, from the next start): a USB Bluetooth adapter on the WinUSB\n# driver (Zadig) runs real Wii Remotes through the game's own Bluetooth. F8 pairs them.\n");
-        text.push_str(&format!("bt_passthrough = {}\n", self.bt_passthrough));
         for (i, (key, _)) in ACTIONS.iter().enumerate() {
             text.push_str(&format!("{key} = {}\n", toml::Value::String(self.padmap.label(i))));
             text.push_str(&combo_line(key, self.padmap.combo_names(i)));
@@ -577,33 +440,52 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("nsmbw-settings-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(FILE);
-        let s = Settings { renderer: RendererChoice::D3d11, gpu_vertex_pull: true, ir_pointer: true, swap_jump_run: [false, true, false, true], fps: 30, vsync: true, fullscreen: true, scale: 0.0, widescreen: false, wide_mode: WideMode::Fill, spinning_coins: false, depth_blur: false, perf_monitor: true, battery_saver: true, efb_copies_to_ram: true, perf_size: 120, volume: [80, 70, 60, 50], language: "fr".into(), no_time_limit: true, infinite_lives: true, power_up: 7, cheated: [true, false, true], autosave: false, exit_course: false, p1_character: false, file_characters: [1, 3, 2], power_up_freeze: false, player_collision: false, keymap: {
-            let mut k = Keymap::default();
-            k.bind(input::keymap::JUMP, winit::keyboard::KeyCode::Backslash);
-            k.bind(input::keymap::RUN, input::keymap::Key::Mouse(5));
-            k.take(input::keymap::A, vec![winit::keyboard::KeyCode::ControlLeft.into(), winit::keyboard::KeyCode::KeyX.into()]);
-            k.take(input::keymap::A, vec![winit::keyboard::KeyCode::ShiftLeft.into(), input::keymap::Key::Mouse(1), winit::keyboard::KeyCode::KeyQ.into()]);
-            k.keys[input::keymap::SHAKE].clear();
-            k
-        }, padmap: {
-            let mut p = Padmap::default();
-            p.bind(input::keymap::A, input::padmap::by_name("RS").unwrap());
-            p.buttons[input::keymap::TILT_LEFT].clear();
-            p.take(input::keymap::PLUS, vec![input::padmap::by_name("LB").unwrap(), input::padmap::by_name("RB").unwrap()]);
-            p
-        }, rumble: false, smart_spin: false, mouse_gyro: true, reverse_tilt: false, wii_remotes: true, motion_sensors: false, bt_passthrough: true, hd_textures: true, texture_pack: "My \"Pack\"".into(), texture_dumps: true, mods: vec!["One".into(), "Two \\ Three".into()], game_speed: 0, fast_forward_speed: 150, level_timer: true, death_counter: true, input_display: 2 };
+        let s = Settings {
+            renderer: RendererChoice::D3d11,
+            gpu_vertex_pull: true,
+            ir_pointer: true,
+            swap_jump_run: [false, true, false, true],
+            fps: 30,
+            vsync: true,
+            fullscreen: true,
+            scale: 0.0,
+            widescreen: false,
+            wide_mode: WideMode::Fill,
+            spinning_coins: false,
+            depth_blur: false,
+            perf_monitor: true,
+            battery_saver: true,
+            efb_copies_to_ram: true,
+            perf_size: 120,
+            volume: [80, 70, 60, 50],
+            language: "fr".into(),
+            keymap: {
+                let mut k = Keymap::default();
+                k.bind(input::keymap::JUMP, winit::keyboard::KeyCode::Backslash);
+                k.bind(input::keymap::RUN, input::keymap::Key::Mouse(5));
+                k.take(input::keymap::A, vec![winit::keyboard::KeyCode::ControlLeft.into(), winit::keyboard::KeyCode::KeyX.into()]);
+                k.take(input::keymap::A, vec![winit::keyboard::KeyCode::ShiftLeft.into(), input::keymap::Key::Mouse(1), winit::keyboard::KeyCode::KeyQ.into()]);
+                k.keys[input::keymap::SHAKE].clear();
+                k
+            },
+            padmap: {
+                let mut p = Padmap::default();
+                p.bind(input::keymap::A, input::padmap::by_name("RS").unwrap());
+                p.buttons[input::keymap::TILT_LEFT].clear();
+                p.take(input::keymap::PLUS, vec![input::padmap::by_name("LB").unwrap(), input::padmap::by_name("RB").unwrap()]);
+                p
+            },
+            rumble: false,
+            smart_spin: false,
+            mouse_gyro: true,
+            reverse_tilt: false,
+            hd_textures: true,
+            texture_pack: "My \"Pack\"".into(),
+            texture_dumps: true,
+            mods: vec!["One".into(), "Two \\ Three".into()],
+        };
         s.save(&path);
         assert_eq!(Settings::load(&path), s);
-        // A file from before Fast Forward and Restart Course keeps their
-        // defaults, Restart's controller combination too.
-        std::fs::write(&path, "[keyboard]
-jump = \"X\"
-[controller]
-jump = \"A\"
-").unwrap();
-        let old = Settings::load(&path);
-        assert!(!old.gpu_vertex_pull);
-        assert_eq!((old.keymap.keys[input::keymap::RESTART].clone(), old.padmap.combos[input::keymap::RESTART].len()), (Settings::default().keymap.keys[input::keymap::RESTART].clone(), 1));
         for fps in [0, 144] {
             let legacy = Settings {
                 fps,

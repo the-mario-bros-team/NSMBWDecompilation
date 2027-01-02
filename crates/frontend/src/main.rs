@@ -9,14 +9,12 @@ mod audio;
 mod bench;
 mod boot;
 mod capture_parity;
-mod click;
 // The processor check before main (Windows x86-64 only).
 #[cfg(all(windows, target_arch = "x86_64"))]
 mod cpu_guard;
 mod e1_stream_binding;
 mod efb_hash;
 mod emu;
-mod gameplay;
 mod gamefiles;
 mod gfx;
 mod mods;
@@ -25,19 +23,13 @@ mod overlay;
 mod perf;
 mod play;
 mod probe;
-mod practice;
 mod replay;
 mod save_backup;
 mod say;
 #[cfg(test)]
 mod sdk_lockstep;
 mod settings;
-mod stretch;
-mod ui;
 mod win;
-
-// Online multiplayer and finding rooms: shared with the Android app.
-use netplay::{lan, net};
 
 use std::num::NonZeroU64;
 use std::path::{Path, PathBuf};
@@ -83,8 +75,6 @@ nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.b
   --ir-pointer       aim the Wii Remote with the mouse or right stick
   --controller-profile <player>:<configured|swap-jump-run>
                      select the gamepad bindings for player 1..4 (repeatable)
-  --click <f>:<x>:<y>  click the game's picture after frame f, at (x, y) in layout units (456 high,
-                     origin at the centre, y up), as a mouse click would (repeatable)
   --shot <f>:<png>   save game frame f's XFB (repeatable)
   --trace-ios        print every IOS request and the Bluetooth conversation
   --profile-guest    sample the guest PC and print the hottest functions at exit
@@ -106,14 +96,7 @@ nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.b
   --hash-efb         with --headless and nonzero --hash-every: render at 1x without guest feedback and hash
                      EFB color, EFB depth and the selected XFB after each sampled field
   --dump-ram <f>:<file>  write MEM1 then MEM2 to a file at the start of game frame f (repeatable)
-  --view-player <n>  the main window shows player n (default 1; online: your own); other local players get their own windows
-  --view-zoom <z>    with --view-player: show 1/z of the camera around the player (for testing)
-  --game-camera      keep the game's own multiplayer camera instead of a box around every player (not online)
   --no-feedback      ignore EFB copies and snapshots from the renderer (deterministic when paced too)
-  --host <port>      host an online game: you are player 1, others join at any time with --join
-  --wait-join <f>    with --host: at game frame f, wait until someone joins (for scripted tests)
-  --join <host>:<port>  join an online game in progress as the next free player
-  --net-latency <ms> online: hold every message this machine sends for ms first (for testing long connections)
   --wav <file>       also write the sound the game plays (16-bit stereo, 32 kHz) to a WAV file
   --no-audio         no sound output (unpaced runs never play sound)
   --interpreter      do not run recompiled code (crates/game-recomp), only the interpreter
@@ -136,12 +119,8 @@ nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.b
   --snap-combat      with --snap-to-sprites: cycle power-ups and exercise combat inputs
   --snap-goal        with --snap-to-sprites: approach entrances and goal actors
   --snap-multiplayer --players <2..4>  exercise joined local players in a headless course
-  --snap-worldmap    exercise the E1 map menu, inventory, Star Coins, save dialog, settings and world select
   --gx-trace <file> <first>:<count> <pc,pc,...>  record raw FIFO bursts and selected hex PCs in interpreter runs
   --gx-trace-ram <pc>:rN:<offset>:<bytes>  capture guest RAM at a watched GX PC (decimal offset and length, repeatable)
-  --settings-buttons the game menus' Settings buttons in a scripted (--press) or headless run too
-  --gameplay-options with --headless: settings.toml's Gameplay options, as a window has them (else all off);
-                     with --press or --headless: player 1's character pick too (otherwise a player's game only)
   --course <w>-<l>[:<area>[:<entrance>]][:guide|:title|:hint=S|U|C|G]  when the game next starts a course, start this one instead
                                           (:guide: the Super Guide plays it from its recording;
                                           :title: a 4-player title attract demo, Replay/title/<w>-<l>_1..4.bin;
@@ -150,10 +129,6 @@ nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.b
   flags override settings.toml for this run only";
 
 struct Args {
-    /// `--settings-buttons`.
-    settings_buttons: bool,
-    /// `--gameplay-options`.
-    gameplay_options: bool,
     check: bool,
     boot: bool,
     steps: u64,
@@ -165,7 +140,6 @@ struct Args {
     snap_to_sprites: bool,
     snap_combat: bool,
     snap_goal: bool,
-    snap_worldmap: bool,
     snap_multiplayer: bool,
     players: Option<usize>,
     controller_profiles: [Option<bool>; input::PLAYERS],
@@ -176,7 +150,6 @@ struct Args {
     compare: Option<PathBuf>,
     min_psnr: f64,
     script: Vec<emu::Press>,
-    clicks: Vec<(u64, click::Click)>,
     shots: Vec<(u64, PathBuf)>,
     trace_ios: bool,
     profile: bool,
@@ -193,11 +166,7 @@ struct Args {
     hash_gx: bool,
     efb_hash_interval: Option<NonZeroU64>,
     no_feedback: bool,
-    net: net::Mode,
     dump_ram: Vec<(u64, PathBuf)>,
-    view_player: Option<usize>,
-    view_zoom: f32,
-    game_camera: bool,
     wav: Option<PathBuf>,
     no_audio: bool,
     code_profile: Option<PathBuf>,
@@ -312,7 +281,7 @@ fn parse_args_from(
     mut it: impl Iterator<Item = String>,
     settings: settings::Settings,
 ) -> Result<Args, String> {
-    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, gpu_vertex_pull: false, ir_pointer: false, snap_to_sprites: false, snap_combat: false, snap_goal: false, snap_worldmap: false, snap_multiplayer: false, players: None, controller_profiles: [None; input::PLAYERS], game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, bench_json: None, bench_assertions: Default::default(), gx_inline: false, watch_player: false, save_states: Vec::new(), stop_on_save_state: false, load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
+    let mut args = Args { check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, gpu_vertex_pull: false, ir_pointer: false, snap_to_sprites: false, snap_combat: false, snap_goal: false, snap_multiplayer: false, players: None, controller_profiles: [None; input::PLAYERS], game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, bench_json: None, bench_assertions: Default::default(), gx_inline: false, watch_player: false, save_states: Vec::new(), stop_on_save_state: false, load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, dump_ram: Vec::new(), wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
     let mut hash_efb = false;
     let mut gx_ram_watches = Vec::new();
     while let Some(a) = it.next() {
@@ -377,7 +346,6 @@ fn parse_args_from(
             "--snap-to-sprites" => args.snap_to_sprites = true,
             "--snap-combat" => args.snap_combat = true,
             "--snap-goal" => args.snap_goal = true,
-            "--snap-worldmap" => args.snap_worldmap = true,
             "--snap-multiplayer" => args.snap_multiplayer = true,
             "--players" => {
                 let value = it.next().ok_or("--players needs 2, 3 or 4")?;
@@ -444,8 +412,6 @@ fn parse_args_from(
                 };
                 args.wide = Some(ratio.filter(|r| r.is_finite() && (1.0..=5.0).contains(r)).ok_or(format!("--wide: expected <w:h> such as 21:9, not {v}"))?);
             }
-            "--settings-buttons" => args.settings_buttons = true,
-            "--gameplay-options" => args.gameplay_options = true,
             "--headless" => args.headless = true,
             "--code-profile" => args.code_profile = Some(it.next().ok_or("--code-profile needs a file")?.into()),
             "--gx-trace" => {
@@ -457,14 +423,6 @@ fn parse_args_from(
             "--gx-trace-ram" => {
                 let spec = it.next().ok_or("--gx-trace-ram needs <pc>:rN:<offset>:<bytes>")?;
                 gx_ram_watches.push(parse_gx_ram_watch(&spec)?);
-            }
-            "--click" => {
-                let v = it.next().ok_or("--click needs <frame>:<x>:<y>")?;
-                let n: Vec<&str> = v.split(':').collect();
-                let bad = || format!("--click {v}: expected <frame>:<x>:<y>");
-                let [f, x, y] = n[..] else { return Err(bad()) };
-                let c = click::Click { x: x.parse().map_err(|_| bad())?, y: y.parse().map_err(|_| bad())?, half_width: 228.0 * 16.0 / 9.0 };
-                args.clicks.push((f.parse().map_err(|_| bad())?, c));
             }
             "--press" => args.script.push(emu::parse_press(&it.next().ok_or("--press needs <frame>:<buttons>")?)?),
             "--press-file" => {
@@ -483,36 +441,11 @@ fn parse_args_from(
                 let (f, p) = v.split_once(':').ok_or(format!("--dump-ram {v}: expected <frame>:<file>"))?;
                 args.dump_ram.push((f.parse().map_err(|_| format!("--dump-ram {v}: bad frame"))?, PathBuf::from(p)));
             }
-            "--view-player" => {
-                let n: usize = number(&mut it, "--view-player")?;
-                if !(1..=4).contains(&n) {
-                    return Err("--view-player: 1..4".into());
-                }
-                args.view_player = Some(n - 1);
-            }
-            "--view-zoom" => args.view_zoom = number(&mut it, "--view-zoom")?,
-            "--game-camera" => args.game_camera = true,
             "--load-state" => args.load_state = Some(it.next().ok_or("--load-state needs a file")?.into()),
             "--hash-every" => args.hash_every = number(&mut it, "--hash-every")?,
             "--hash-gx" => args.hash_gx = true,
             "--hash-efb" => hash_efb = true,
             "--no-feedback" => args.no_feedback = true,
-            "--host" => {
-                let wait_join = match &args.net {
-                    net::Mode::Host { wait_join, .. } => *wait_join,
-                    _ => None,
-                };
-                args.net = net::Mode::Host { port: number(&mut it, "--host")?, wait_join };
-            }
-            "--wait-join" => {
-                let f = number(&mut it, "--wait-join")?;
-                args.net = match args.net {
-                    net::Mode::Host { port, .. } => net::Mode::Host { port, wait_join: Some(f) },
-                    _ => return Err("--wait-join comes after --host".into()),
-                };
-            }
-            "--join" => args.net = net::Mode::Join { addr: it.next().ok_or("--join needs <host>:<port>")? },
-            "--net-latency" => net::LATENCY_MS.store(number(&mut it, "--net-latency")?, std::sync::atomic::Ordering::Relaxed),
             "--shot" => {
                 let v = it.next().ok_or("--shot needs <frame>:<file.png>")?;
                 let (f, p) = v.split_once(':').ok_or(format!("--shot {v}: expected <frame>:<file.png>"))?;
@@ -552,22 +485,15 @@ fn parse_args_from(
     }
     if args.snap_to_sprites
         && (!args.headless || args.check || args.boot || args.replay.is_some()
-            || !matches!(args.net, net::Mode::Off) || args.course.is_some_and(|course| course.guide || course.title || course.hint.is_some()))
+            || args.course.is_some_and(|course| course.guide || course.title || course.hint.is_some()))
     {
         return Err("--snap-to-sprites requires a local --headless course run with --frames and no Super Guide".into());
-    }
-    if args.snap_worldmap
-        && (!args.headless || args.check || args.boot || args.replay.is_some()
-            || !matches!(args.net, net::Mode::Off))
-    {
-        return Err("--snap-worldmap requires a local --headless game run with --frames".into());
     }
     if args.stop_on_save_state
         && (!args.headless
             || args.check
             || args.boot
             || args.replay.is_some()
-            || !matches!(args.net, net::Mode::Off)
             || args.save_states.len() != 1)
     {
         return Err(
@@ -583,7 +509,7 @@ fn parse_args_from(
         );
     }
     if args.sdk_hooks.is_some()
-        && (args.check || args.boot || args.replay.is_some() || !matches!(args.net, net::Mode::Off))
+        && (args.check || args.boot || args.replay.is_some())
     {
         return Err("--sdk-hooks only applies to local game runs".into());
     }
@@ -605,7 +531,7 @@ fn parse_args_from(
     if args.native_ax_fixed_src1 && (args.check || args.boot || args.replay.is_some()) {
         return Err("--native-ax-fixed-src1 applies to game runs".into());
     }
-    if args.check || args.boot || args.replay.is_some() || !matches!(args.net, net::Mode::Off) {
+    if args.check || args.boot || args.replay.is_some() {
         if args.ax_main_dsp_coefficients.is_some() {
             return Err("--ax-main-dsp-coefficients only applies to local game runs".into());
         }
@@ -614,9 +540,7 @@ fn parse_args_from(
         }
     }
     if args.e1_stream_binding.is_some() {
-        if args.check || args.boot || args.replay.is_some() || !matches!(args.net, net::Mode::Off)
-            || args.load_state.is_none()
-        {
+        if args.check || args.boot || args.replay.is_some() || args.load_state.is_none() {
             return Err("--e1-stream-binding requires a local game run with --load-state".into());
         }
         args.interpreter = true;
@@ -852,8 +776,6 @@ mod cli_tests {
         for mode in [
             &["--check"][..],
             &["--boot"],
-            &["--host", "22021"],
-            &["--join", "127.0.0.1:22021"],
             &["--course", "1-1:guide"],
         ] {
             let mut conflicting = enabled.clone();
@@ -884,21 +806,6 @@ mod cli_tests {
             assert!(parse(&[base.as_slice(), extra].concat()).is_err());
         }
         assert!(parse(&["--headless", "--frames", "180", "--snap-goal"]).is_err());
-    }
-
-    #[test]
-    fn world_map_exerciser_requires_local_bounded_headless_play() {
-        let base = ["--headless", "--frames", "240"];
-        assert!(!parse(&base).unwrap().snap_worldmap);
-        let opted_in = [base.as_slice(), &["--snap-worldmap"]].concat();
-        assert!(parse(&opted_in).unwrap().snap_worldmap);
-        for extra in [&["--check"][..], &["--boot"], &["--host", "21021"]] {
-            assert!(parse(&[opted_in.as_slice(), extra].concat())
-                .err()
-                .unwrap()
-                .contains("--snap-worldmap"));
-        }
-        assert!(parse(&["--frames", "240", "--snap-worldmap"]).is_err());
     }
 
     #[test]
@@ -979,7 +886,6 @@ mod cli_tests {
         for flags in [
             &[FLAG][..],
             &[FLAG, "coeff.bin", "--check"],
-            &[FLAG, "coeff.bin", "--host", "16000"],
         ] {
             assert!(parse(flags).err().unwrap().contains(FLAG));
         }
@@ -1004,7 +910,6 @@ mod cli_tests {
         for flags in [
             &[FLAG][..],
             &[FLAG, "coeff.bin", "--check"],
-            &[FLAG, "coeff.bin", "--host", "16000"],
         ] {
             assert!(parse(flags).err().unwrap().contains(FLAG));
         }
@@ -1025,7 +930,6 @@ mod cli_tests {
         for flags in [
             &[FLAG, "binding.toml"][..],
             &[FLAG, "binding.toml", "--load-state", "seed.bin", "--check"],
-            &[FLAG, "binding.toml", "--load-state", "seed.bin", "--host", "16000"],
         ] {
             assert!(parse(flags).err().unwrap().contains(FLAG));
         }
@@ -1181,8 +1085,6 @@ mod cli_tests {
             &["--check"],
             &["--boot"],
             &["--replay", "demo.dff"],
-            &["--host", "16000"],
-            &["--join", "127.0.0.1:16000"],
         ] {
             let mut args = checkpoint.to_vec();
             args.extend_from_slice(extra);
@@ -1199,7 +1101,6 @@ mod cli_tests {
             &["--sdk-hooks", "SDK map.txt", "--check"][..],
             &["--sdk-hooks", "SDK map.txt", "--boot"][..],
             &["--sdk-hooks", "SDK map.txt", "--replay", "demo.dff"][..],
-            &["--sdk-hooks", "SDK map.txt", "--host", "16000"][..],
         ] {
             assert!(parse(args).err().unwrap().contains("--sdk-hooks"));
         }
@@ -1614,12 +1515,10 @@ fn main() -> ExitCode {
         }
     };
 
-    // A window always applies settings.toml's Gameplay options (play.rs).
-    let gameplay = if args.gameplay_options { play::gameplay_options(&args.settings) } else { Default::default() };
     let (texture_pack, mods) = (mods::PackSpec::from_settings(&args.settings), args.settings.mods.clone());
     let mut benchmark = (args.bench_json.is_some() || args.bench_assertions.enabled())
         .then(|| bench::Run::new(args.headless, args.unpaced));
-    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, gpu_vertex_pull: args.gpu_vertex_pull, ir_pointer: args.ir_pointer || args.settings.ir_pointer, controller_profiles: args.controller_profiles, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { snap_to_sprites: args.snap_to_sprites, snap_combat: args.snap_combat, snap_goal: args.snap_goal, snap_players: args.players, snap_worldmap: args.snap_worldmap, benchmark: benchmark.is_some(), unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, stop_on_save_state: args.stop_on_save_state, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, settings_label: (args.settings_buttons || args.snap_worldmap).then(|| "Settings".into()), force_settings_buttons: args.settings_buttons || args.snap_worldmap, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
+    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, gpu_vertex_pull: args.gpu_vertex_pull, ir_pointer: args.ir_pointer || args.settings.ir_pointer, controller_profiles: args.controller_profiles, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { snap_to_sprites: args.snap_to_sprites, snap_combat: args.snap_combat, snap_goal: args.snap_goal, snap_players: args.players, benchmark: benchmark.is_some(), unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, stop_on_save_state: args.stop_on_save_state, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, dump_ram: args.dump_ram, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, wide: args.wide, texture_pack, mods, course: args.course } };
     if args.headless {
         let efb = match args
             .efb_hash_interval
@@ -1633,14 +1532,16 @@ fn main() -> ExitCode {
             }
         };
         // As a window would, before the game boots: the game reads its
-        // aspect ratio from SYSCONF once.
+        // aspect ratio and language from SYSCONF once.
         if let Err(e) = hle_ios::nand::set_widescreen(Path::new("saves/nand"), opts.settings.widescreen) {
+            eprintln!("SYSCONF: {e}");
+        }
+        if let Err(e) = hle_ios::nand::set_language(Path::new("saves/nand"), play::language_code(&opts.settings.language)) {
             eprintln!("SYSCONF: {e}");
         }
         win::tune_process();
         let emu = emu::EmuOptions {
             stop_after: opts.max_frames,
-            auto_close_settings: true,
             no_feedback: opts.emu.no_feedback || efb.is_some(),
             ..opts.emu
         };

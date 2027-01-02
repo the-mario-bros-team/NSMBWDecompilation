@@ -24,8 +24,12 @@
 //!   for the same limits) keep the zone's edges.
 
 use game_version::E1;
+use guest_cpu::{MSR_EE, MSR_FP};
 
 use crate::System;
+
+const NESTED_RETURN: u32 = 0x8000_1800;
+const NESTED_LIMIT: u64 = 20_000_000;
 
 /// `EGG::DrawPathDOF::internalDraw(this, step)`, reached through the draw
 /// path's vtable.
@@ -163,6 +167,49 @@ impl System {
             self.cpu.pc = self.cpu.lr;
         }
         ran
+    }
+
+    /// Calls guest function `addr` with `args` in r3.. from a hook, with its
+    /// stack at `sp`, interrupts off and the FPU on, and returns its r3. The
+    /// CPU is then put back as it was (the clock keeps the time the call
+    /// took), so a hook changes no register but those it sets itself.
+    pub fn call_nested(&mut self, addr: u32, args: &[u32], sp: u32) -> u32 {
+        self.call_nested_cpu(addr, args, sp).gpr[3]
+    }
+
+    /// [`System::call_nested`], returning the CPU as the call left it (its
+    /// results: r3, f1).
+    pub fn call_nested_cpu(&mut self, addr: u32, args: &[u32], sp: u32) -> guest_cpu::Cpu {
+        let saved = self.cpu.clone();
+        self.cpu.gpr[1] = sp;
+        for (i, &a) in args.iter().enumerate() {
+            self.cpu.gpr[3 + i] = a;
+        }
+        self.cpu.lr = NESTED_RETURN;
+        self.cpu.pc = addr;
+        self.cpu.msr = (self.cpu.msr & !MSR_EE) | MSR_FP;
+        let mut n = 0;
+        while self.cpu.pc != NESTED_RETURN && n < NESTED_LIMIT {
+            let pc = self.cpu.pc;
+            if self.addrs.may_be_special(pc) {
+                self.before(pc);
+                if self.cpu.pc != pc {
+                    continue;
+                }
+            }
+            if let Err(e) = self.cpu.step(&mut self.mem) {
+                eprintln!("display hook: call to {addr:#010x} stopped at {:#010x}: {e:?}", self.cpu.pc);
+                break;
+            }
+            n += 1;
+        }
+        if n == NESTED_LIMIT {
+            eprintln!("display hook: call to {addr:#010x} did not return");
+        }
+        self.steps += n;
+        let after = std::mem::replace(&mut self.cpu, saved);
+        self.cpu.cycles = after.cycles;
+        after
     }
 
     /// The game's own `addr` (a hooked function) past its hook, on the

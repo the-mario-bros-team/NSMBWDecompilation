@@ -753,6 +753,44 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Antigravity, removed recomp feature additions and game-modifying tweaks from `crates/frontend` and `crates/hle-os` (owner request).**
+  - Stripped all WitherBlitz recomp features and in-game patches/modifications
+    so the frontend starts clean, keeping only:
+    - Display/Graphics settings (`renderer`, `gpu_vertex_pull`, `fps`, `vsync`,
+      `fullscreen`, `scale`, `widescreen`, `wide_mode`, `spinning_coins`,
+      `depth_blur`, `perf_monitor`, `perf_size`, `battery_saver`,
+      `efb_copies_to_ram`, plus `F1`/`F3`/`F4`/`F5`/`F6`/`F7`/`F9`/`F11` hotkeys
+      and `hle-os/src/display.rs` + `hle-os/src/light_texture.rs`).
+    - Audio settings (`volume[4]` master/music/SFX/menu gains, `audio.rs`).
+    - Mods (`hd_textures`, `texture_pack`, `texture_dumps`, `mods`, `mods.rs`
+      and `System::boot_with(game, nand, mods)` disc file replacement).
+    - Keybinds & input (`keymap`, `padmap`, `rumble`, `smart_spin`,
+      `mouse_gyro`, `reverse_tilt`, `ir_pointer`, `swap_jump_run`).
+    - Language (`language` in `settings.toml` applied to NAND SYSCONF).
+  - Removed:
+    - `crates/frontend/src/ui/` (F10 egui Settings window, startup splash,
+      button prompts, save-select overlay buttons), `egui` & `egui-winit` deps.
+    - `crates/hle-os/src/{menu_settings,menu_layout,p1_character,join}.rs` and
+      `p1_character_codes.txt`; reduced `crates/hle-os/src/camera.rs` to
+      read-only `player_actor`/`player_position` helpers (no guest writes or
+      `BG_EXECUTE` hooks).
+    - `crates/frontend/src/{click,gameplay,practice,stretch}.rs` (clickable
+      menus, gameplay tweaks/cheats/autosave/exit-course/power-ups/movie-skip,
+      practice HUD/speed/restart/timer/deaths/input display, WSOLA speed
+      stretch).
+    - LAN/online multiplayer wiring (`netplay` dep in `frontend`, multi-window
+      co-op, `--host`/`--join`/`--wait-join`/`--net-latency`/`--view-player`/
+      `--view-zoom`/`--game-camera`), real Wii Remotes / BT passthrough /
+      motion sensors toggles, and in-game auto-updater prompts.
+    - Inlined minimal read-only course/actor monitor in test-only
+      `crates/frontend/src/snap_to_sprites.rs`, removed `--p1-character` from
+      `crates/ppc-recomp`, moved `call_nested`/`call_nested_cpu` into
+      `crates/hle-os/src/display.rs`, and fixed a pre-existing bloom-filter
+      dependency in `synthetic_actor_gate::mapped_strcmp_audits_the_ppc_body_at_the_legacy_hook_address`.
+  - Verified: `hle-os` (1,305/1,305 pass), `frontend` (170/170 pass, 0
+    warnings), `ppc-recomp` (3/3 pass), `netplay` tests pass, and muted
+    headless 7,200-frame World 1-1 smoke run completed cleanly (`7201` fields,
+    valid WAV output).
 - **2027-01-01, Antigravity, second pass on remaining E1 FPU-off skips in `crates/hle-os`.**
   - Eliminated another 1.28M FPU-off skips across 7,200 frames of World 1-1:
     1. Added exact checked integer fast path for `USB_LOG` (`0x801EE9A0`,

@@ -1,16 +1,14 @@
-//! The Settings window's Mods tab, after WitherBlitz's NSMB-Wii-Recompilation
-//! (`runtime/src/hd_texture_pack.cpp`): HD texture packs and file mods, in
-//! folders beside `port.toml`.
+#![allow(dead_code)]
+//! HD texture packs and file mods, in folders beside `port.toml`.
 //!
 //! - `texture_packs/<name>/`: a Dolphin texture pack ([`gx::replace`]), its
 //!   files anywhere under that folder (Dolphin's `Load/Textures/SMN` as it
-//!   is). One pack at a time. Render-only, so net games allow it.
+//!   is). One pack at a time.
 //! - `texture_dumps/`: with `texture_dumps` on, every texture no pack
 //!   replaces is written there under its pack name, to make a pack from.
 //! - `mods/<name>/`: files laid out as the disc's `files/` folder, served in
 //!   place of the disc's own from the next start ([`hle_ios::Disc::replace`]).
-//!   Mods load in name order, a later one's file winning. Not in net games:
-//!   every player would need the same.
+//!   Mods load in name order, a later one's file winning.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
