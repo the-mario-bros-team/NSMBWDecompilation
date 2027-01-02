@@ -751,6 +751,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Antigravity, fix flagpole crash in `dAcPy_c::setDemoGoal` (`0x8013FCE0`).**
+  - `d_ac_py_set_demo_goal` in `src/game/worldmap.rs` previously discarded the
+    `r3` return value from `partner->vslot(0x130)` / `daPlBase_c::setDemoGoal`
+    (`0x80050E60`), and `n_8013fce0` in `crates/native-hooks/src/generated.rs`
+    was registered as `Kind::Void`. In direct mode that left `r3` holding the
+    player pointer (`this`), so `daEnGlpole_c` (`0x80A68170`) treated it as a
+    carried player slot index (`!= 0xFFFFFFFF`) and passed it to
+    `daPyMng_c::getPlayer` (`0x8005FB90`), immediately faulting on guest RAM.
+  - Updated `d_ac_py_set_demo_goal` and its `e236_*_f32_u32_u32` helpers to
+    preserve `f1` as `f64` and return the forwarded `u32` result, and switched
+    `n_8013fce0` to `Kind::Word`.
+  - Verified with `diff-test --seeds 512` (`0x8013fce0`: 512/512 pass, 2/2
+    branches; `0x80050e60`, `0x80152cf0`, `0x80a68170`, `0x80a684f0` all pass),
+    direct-mode + Vulkan EFB + autosave replay through 1-1's flagpole to the
+    World 1 map (`EXIT=0`, 0 bodies left to original), and lockstep validation
+    through the flagpole sequence (133,378 validated, 0 failed).
 - **2027-01-01, Codex, v0.0.1 BYOG launcher.**
   - The two import choices follow NSMB-Wii-Recompilation. The Rust launcher
     verifies local images or extracted folders and remembers the selection.

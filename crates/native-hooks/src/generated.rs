@@ -256209,8 +256209,7 @@ unsafe fn n_8013fce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::d_ac_py_set_demo_goal(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32);
-        0
+        nsmbw::game::worldmap::d_ac_py_set_demo_goal(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0])
     })
 }
 
@@ -268150,7 +268149,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8013_EDF0, n_8013edf0, Kind::Void),
     (0x8013_EFE0, n_8013efe0, Kind::Void),
     (0x8013_F4C0, n_8013f4c0, Kind::Void),
-    (0x8013_FCE0, n_8013fce0, Kind::Void),
+    (0x8013_FCE0, n_8013fce0, Kind::Word),
     (0x8013_FE00, n_8013fe00, Kind::Word),
     (0x8013_FE80, n_8013fe80, Kind::Void),
     (0x8013_FF70, n_8013ff70, Kind::Void),

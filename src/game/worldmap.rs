@@ -18836,11 +18836,11 @@ pub(crate) unsafe fn e236_vcall60_f32_u32_u32(
     slot: usize,
     a: u32,
     b: u32,
-    scale: f32,
+    scale: f64,
 ) -> u32 {
     let vtable = RecE236Vcall60F32U32U32Object::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
-    let f = crate::platform::guest_fn!(entry, fn(usize, u32, u32, f32) -> u32);
+    let f = crate::platform::guest_fn!(entry, fn(usize, u32, u32, f64) -> u32);
     f(object, a, b, scale)
 }
 
@@ -18856,8 +18856,8 @@ pub(crate) unsafe fn e236_vcall60_f32_u32_u32(
 /// # Confidence
 /// high - mechanical wrapper.
 #[inline]
-pub(crate) unsafe fn e236_call_f32_u32_u32(addr: usize, object: usize, a: u32, b: u32, scale: f32) -> u32 {
-    let f = crate::platform::guest_fn!(addr, fn(usize, u32, u32, f32) -> u32);
+pub(crate) unsafe fn e236_call_f32_u32_u32(addr: usize, object: usize, a: u32, b: u32, scale: f64) -> u32 {
+    let f = crate::platform::guest_fn!(addr, fn(usize, u32, u32, f64) -> u32);
     f(object, a, b, scale)
 }
 
@@ -19151,7 +19151,9 @@ pub unsafe fn d_ac_py_set_hide_not_goal_player(this: usize) -> u32 {
 /// - `scale`: the `f1` argument, saved in `f31` across the resolution.
 ///
 /// # Returns
-/// Nothing; the forwarded answer is discarded.
+/// The forwarded `r3` answer from the partner's `+0x130` slot or from
+/// [`E236_FUN_80050E60`] (`0xFFFFFFFF` when no carried player sub-slot is
+/// returned).
 ///
 /// # Side effects
 /// One partner virtual call or one shared-helper call.
@@ -19161,13 +19163,14 @@ pub unsafe fn d_ac_py_set_hide_not_goal_player(this: usize) -> u32 {
 /// with slot `+0x130`.
 ///
 /// # Confidence
-/// high - the resolver, both argument replays and the null test are literal.
-pub unsafe fn d_ac_py_set_demo_goal(this: usize, a: u32, b: u32, scale: f32) {
+/// high - the resolver, both argument replays, the null test and the preserved
+/// `r3` return are literal.
+pub unsafe fn d_ac_py_set_demo_goal(this: usize, a: u32, b: u32, scale: f64) -> u32 {
     let partner = d_ac_py_get_ride_yoshi(this) as usize;
     if partner != 0 {
-        e236_vcall60_f32_u32_u32(partner, 0x130, a, b, scale);
+        e236_vcall60_f32_u32_u32(partner, 0x130, a, b, scale)
     } else {
-        e236_call_f32_u32_u32(E236_FUN_80050E60, this, a, b, scale);
+        e236_call_f32_u32_u32(E236_FUN_80050E60, this, a, b, scale)
     }
 }
 
