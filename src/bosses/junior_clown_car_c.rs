@@ -1007,22 +1007,29 @@ pub unsafe fn da_jr_clown_c_execute_state_damaged(this: usize) {
         DaJrClownC::at(this).set_unk_d8c(DaJrClownC::at(this).unk_d8c() - 1);
         let owner = actor_method0(this, 0x2DC) as usize;
         let quiet = platform::read_i32(RecJuniorClownCarCSlot2dc::at(owner).unk_5f8() as usize + 4) < 1;
-        let pressed = abi_call3!(0x8015_F4F0, this + DBaseActor::OFFSET_ANGLE + 0x2, 0, 0x1000) != 0;
-        if quiet && pressed && DaJrClownC::at(this).unk_d8c() == 0 {
-            let owner = actor_method0(this, 0x2DC) as usize;
-            actor_method1(owner, 0xD4, 0x8035_7AB4);
-            actor_method1(this, 0xD4, 0x8035_7F9C);
+        if quiet {
+            // 0x806A037C: only this arm turns the heading, and the result of 0x8015F4F0 is not read
+            // (`lwz r0,0xd8c(r31)` follows the call at 0x806A0390).
+            abi_call3!(0x8015_F4F0, this + DBaseActor::OFFSET_ANGLE + 0x2, 0, 0x1000);
+            if DaJrClownC::at(this).unk_d8c() == 0 {
+                let owner = actor_method0(this, 0x2DC) as usize;
+                actor_method1(owner, 0xD4, 0x8035_7AB4);
+                actor_method1(this, 0xD4, 0x8035_7F9C);
+            }
         } else if DaJrClownC::at(this).unk_d8c() == 0 {
-            DActor::at(this).set_action_state(state + 1);
+            // 0x806A03F4: the state word is loaded again.
+            DActor::at(this).set_action_state(DActor::at(this).action_state() + 1);
         }
     } else if state == 2 {
         abi_call1!(0x8009_55F0, this);
         let context_id = platform::read_u32(this);
+        // 0x806A0414 / 0x806A04A0: the manager word is loaded before 0x8006A4B0.
+        let manager = platform::read_u32(0x8042_9D5C);
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
         abi_call5!(
             0x8019_8660,
-            platform::read_u32(0x8042_9D5C),
+            manager,
             0x5AC,
             context_id,
             position.as_mut_ptr() as u32,
@@ -1031,18 +1038,21 @@ pub unsafe fn da_jr_clown_c_execute_state_damaged(this: usize) {
         if DaJrClownC::at(this).unk_d88() == 0x0F {
             let owner = actor_method0(this, 0x2DC) as usize;
             actor_method1(owner, 0xD4, 0x8035_79B4);
-            DActor::at(this).set_action_state(state + 1);
+            // 0x806A0474: loaded again after the calls.
+            DActor::at(this).set_action_state(DActor::at(this).action_state() + 1);
         } else {
             DaJrClownC::at(this).set_unk_d88(DaJrClownC::at(this).unk_d88() - 1);
         }
     } else if state == 3 {
         abi_call1!(0x8009_55F0, this);
         let context_id = platform::read_u32(this);
+        // 0x806A0414 / 0x806A04A0: the manager word is loaded before 0x8006A4B0.
+        let manager = platform::read_u32(0x8042_9D5C);
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
         abi_call5!(
             0x8019_8660,
-            platform::read_u32(0x8042_9D5C),
+            manager,
             0x5AC,
             context_id,
             position.as_mut_ptr() as u32,
@@ -1050,7 +1060,8 @@ pub unsafe fn da_jr_clown_c_execute_state_damaged(this: usize) {
         );
         DBaseActor::at(this as usize).speed().set_x(DBaseActor::at(this as usize).speed().x() * platform::read_f32(crate::platform::rel(0x807C_A1A8)));
         let target = actor_method0(this, 0x370) as u16 as i16;
-        let delta = ((DBaseActor::at(this as usize).angle().y() as u16) as i16).wrapping_sub(target);
+        // 0x806A04F0: `lha`, `extsh`, `subf`: a 32-bit difference of two sign-extended halves.
+        let delta = (DBaseActor::at(this as usize).angle().y() as u16 as i16 as i32) - (target as i32);
         // observed: the export's `0x4330` ladder is a signed short -> float
         // conversion, and the receiver is `this` (not the vtable owner).
         let rotate = actor_method(this, 0x374);
@@ -1061,7 +1072,8 @@ pub unsafe fn da_jr_clown_c_execute_state_damaged(this: usize) {
             DaJrClownC::at(this).set_unk_d86(0);
             DBaseActor::at(this as usize).angle().set_y((target as u16) as i16);
             actor_method0(this, 0x394);
-            DActor::at(this).set_action_state(state + 1);
+            // 0x806A056C: loaded again after the calls.
+            DActor::at(this).set_action_state(DActor::at(this).action_state() + 1);
         }
     } else if state == 4 {
         let owner = actor_method0(this, 0x2DC) as usize;

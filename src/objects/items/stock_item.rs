@@ -1969,7 +1969,7 @@ pub unsafe fn step_column_cursor(this: usize, cursor: usize) {
             }
             let next = index - 1;
             ActUnk80643260Cursor::at(cursor).set_unk_0(next);
-            if next >= 0 && platform::read_u32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + next as usize * 4) != 0 {
+            if next >= 0 && DStockItem::at(this).arr_8b4(next as usize) != 0 {
                 return;
             }
         }
@@ -1981,7 +1981,7 @@ pub unsafe fn step_column_cursor(this: usize, cursor: usize) {
             }
             let next = index + 1;
             ActUnk80643260Cursor::at(cursor).set_unk_0(next);
-            if next < 7 && platform::read_u32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + next as usize * 4) != 0 {
+            if next < 7 && DStockItem::at(this).arr_8b4(next as usize) != 0 {
                 return;
             }
         }
