@@ -437,6 +437,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
       inconclusive all six times. `0x80A188A0` (a fireball on one of Morton's piles) and `0x8078CE70` (the Bros on the
       World 3 map taking a turn) were aimed at and not reached. `0x80A9F360` needs Yoshi touching a Dry Bones: no scene
       found. `0x8067E160`: its object is in no course file. `0x80231AC0`/`0x802319B0`: no caller found.
+    - Later the same day, with the replay switch, one address per run: `0x80A188A0` validated 5, failed 0 (a fireball
+      thrown while the left pile comes down; the callback `0x80095950` calls it at `0x80095BC4` for an actor that is
+      no enemy, player or Yoshi; 17 fields earlier or later the ball misses), `0x8078CE70` validated 6, failed 0, and
+      its gate `0x8078CDD0` validated 8 (reached through `0x800F7B40` only while the Bros chases the player: 3-1 and
+      3-2 cleared, the first-visit window of World 3 closed, then a walk from 3-1 over 3-2, which is on the Bros'
+      path). With `0x80A9F210` that is three of the seven. For `0x80A9F360` a run needs the player on Yoshi in a
+      course with a Dry Bones; no course or frontend option gives that. Untested idea: set bit 2 in the
+      `mCreateItem` word of the player (`0x80354E80`), as `give_on_map` in `crates/frontend/src/gameplay.rs` sets bit
+      1 for the Star.
     - Module functions are logged under their load address; to compare with link addresses subtract per module
       (load minus link): d_profile `0x2684C0`, d_bases `0x16D680`, d_enemies `-0x5D340`, d_en_boss `-0xE36C0`.
   - The same 39 scenes (`scripts/scenes/bossroom-sweep.txt`) over the bodies no list has as validated in play (14,104
