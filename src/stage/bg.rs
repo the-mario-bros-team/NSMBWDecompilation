@@ -271,7 +271,8 @@ pub unsafe fn d_bg_destruct(this: usize, flag: i32) -> usize {
 /// - `index`: cell index with the flag bits in `10..15`.
 ///
 /// # Returns
-/// The flag word from `0x80081960`, with bit `0x400` removed on the deep path.
+/// The 64-bit `(r3:r4)` BGCheckData pair from `0x80081960`, with bit `0x400`
+/// of the high word cleared on the deep path.
 ///
 /// # Side effects
 /// None.
@@ -282,16 +283,15 @@ pub unsafe fn d_bg_destruct(this: usize, flag: i32) -> usize {
 /// # Confidence
 /// medium - all offsets and masks are literal; the flag names and the meaning of
 /// `0x80081960` are inferred.
-pub unsafe fn d_bg_cvt_bg_check_from_unit_no(this: usize, index: u32) -> u32 {
+pub unsafe fn d_bg_cvt_bg_check_from_unit_no(this: usize, index: u32) -> u64 {
     let cell = bg_unit_cell_pair(this, index & 0x3ff);
-    let mut flags = platform::call3(
-        0x8008_1960,
-        (cell >> 32) as u32,
-        cell as u32,
-        index,
-    );
-    if (index & 0x3ff) > 0x100 && (flags & 0x400) != 0 && (index >> 10) & 0x3f != 0 {
-        flags &= !0x400;
+    let rescore = crate::platform::guest_fn!(0x8008_1960, fn(u32, u32, u32) -> u64);
+    let mut flags = rescore((cell >> 32) as u32, cell as u32, index);
+    if (index & 0x3ff) > 0x100
+        && ((flags >> 32) as u32 & 0x400) != 0
+        && ((index >> 10) & 0x3f) != 0
+    {
+        flags &= !(0x400u64 << 32);
     }
     flags
 }
@@ -1514,7 +1514,7 @@ pub unsafe fn d_bg_get_unit_pointer(
 /// # Confidence
 /// medium - the conversion chain and both calls are literal; the wrap helper's
 /// exact rounding is not visible in the export.
-pub unsafe fn d_bg_get_bg_check_data(this: usize, index: u32, param_3: u32, param_4: u32) -> u32 {
+pub unsafe fn d_bg_get_bg_check_data(this: usize, index: u32, param_3: u32, param_4: u32) -> u64 {
     // observed: `CONCAT44(0x43300000, index) - 2^52` at `0x8042BD20` is the
     // unsigned-int-to-double bias, and `fsubs f1,f0,f1` at `0x80077688` then
     // rounds it to a single before the wrap helper sees it.
@@ -1562,7 +1562,7 @@ pub unsafe fn d_bg_get_bg_check_data(this: usize, index: u32, param_3: u32, para
 /// # Confidence
 /// high - the 4-byte `b 0x80077650` is verified in the ELF and the export is
 /// the target body verbatim.
-pub unsafe fn d_bg_get_unit_type_info(this: usize, index: u32, param_3: u32, param_4: u32) -> u32 {
+pub unsafe fn d_bg_get_unit_type_info(this: usize, index: u32, param_3: u32, param_4: u32) -> u64 {
     d_bg_get_bg_check_data(this, index, param_3, param_4)
 }
 

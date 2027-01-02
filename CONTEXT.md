@@ -751,6 +751,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Antigravity, fix slope traversal in `dBg_c` 64-bit `BGCheckData` returns (`0x800774A0`, `0x80077650`, `0x800776F0`).**
+  - `d_bg_cvt_bg_check_from_unit_no` (`0x800774A0`), `d_bg_get_bg_check_data`
+    (`0x80077650`), and `d_bg_get_unit_type_info` (`0x800776F0`) in
+    `src/stage/bg.rs` previously truncated the 64-bit `BGCheckData` (`r3:r4`)
+    return value to `u32` (and `0x800774A0` called `0x80081960` through
+    `platform::call3`), and `crates/native-hooks/src/generated.rs` registered
+    all three as `Kind::Word`. In direct nested mode (`NSMBW_RUST_BODIES_NEST=1`),
+    `0x80077650` wrote only `r3`, leaving `r4` holding the `x` coordinate
+    argument; `dBg_c::GetUnitKindInfo` (`0x80077700`) read `r4` as the tile
+    kind, breaking slope detection and stopping or snapping the player on both
+    uphill and downhill slopes.
+  - Updated all three functions to return `u64` (preserving `r3:r4` from
+    `0x80081960` with `flags &= !(0x400u64 << 32)` on the deep-tile branch) and
+    moved their adapters from `generated.rs` (`Kind::Word`) to `HAND_GATED`
+    (`HandKind::Pair`) in `crates/native-hooks/src/lib.rs`.
+  - Verified with `cargo test --profile quick -p native-hooks` (114/114 pass),
+    `diff-test --seeds 512` across `0x80077470`, `0x800774A0` (512/512, 6/6
+    branches), `0x80077650`, `0x800776F0`, `0x80077700`, and `0x80081960`
+    (all pass, 0 failures), full direct-mode headless runs on World 1-2 steep
+    slopes (downhill and back uphill, 15.6M bodies, 0 disabled) and World
+    1-1:0:5 hills (downhill and uphill in both directions, 27.1M bodies, 0
+    disabled) matching the pure interpreter, plus lockstep validation on 1-2
+    (132,530 validated, 0 failed) and 1-1:0:5 (132,408 validated, 0 failed).
 - **2027-01-01, Antigravity, fix flagpole crash in `dAcPy_c::setDemoGoal` (`0x8013FCE0`).**
   - `d_ac_py_set_demo_goal` in `src/game/worldmap.rs` previously discarded the
     `r3` return value from `partner->vslot(0x130)` / `daPlBase_c::setDemoGoal`

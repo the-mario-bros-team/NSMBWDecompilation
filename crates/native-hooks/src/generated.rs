@@ -160180,18 +160180,6 @@ unsafe fn n_80077490(
     })
 }
 
-/// `dBg_c::CvtBgCheckFromUnitNo( unsigned short )` (`0x800774a0`).
-unsafe fn n_800774a0(
-    runtime: &mut (dyn GuestRuntime + 'static),
-    gprs: &[u32; 32],
-    fprs: &[[f64; 2]; 32],
-) -> u32 {
-    let _ = (gprs, fprs);
-    nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::stage::bg::d_bg_cvt_bg_check_from_unit_no(gprs[3] as usize, gprs[4] as u32) as u32
-    })
-}
-
 /// `dBg_c::__GetUnitPointer( unsigned short, unsigned short, unsigned char, int*, bool )` (`0x80077520`).
 unsafe fn n_80077520(
     runtime: &mut (dyn GuestRuntime + 'static),
@@ -160225,30 +160213,6 @@ unsafe fn n_80077610(
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
         nsmbw::stage::bg::d_bg_get_masked_unit_number(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
-    })
-}
-
-/// `dBg_c::GetBgCheckData( unsigned short, unsigned short, unsigned char )` (`0x80077650`).
-unsafe fn n_80077650(
-    runtime: &mut (dyn GuestRuntime + 'static),
-    gprs: &[u32; 32],
-    fprs: &[[f64; 2]; 32],
-) -> u32 {
-    let _ = (gprs, fprs);
-    nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::stage::bg::d_bg_get_bg_check_data(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32)
-    })
-}
-
-/// `dBg_c::GetUnitTypeInfo( unsigned short, unsigned short, unsigned char )` (`0x800776f0`).
-unsafe fn n_800776f0(
-    runtime: &mut (dyn GuestRuntime + 'static),
-    gprs: &[u32; 32],
-    fprs: &[[f64; 2]; 32],
-) -> u32 {
-    let _ = (gprs, fprs);
-    nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::stage::bg::d_bg_get_unit_type_info(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32)
     })
 }
 
@@ -260527,12 +260491,9 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8007_73A0, n_800773a0, Kind::Word),
     (0x8007_73E0, n_800773e0, Kind::Word),
     (0x8007_7490, n_80077490, Kind::Word),
-    (0x8007_74A0, n_800774a0, Kind::Word),
     (0x8007_7520, n_80077520, Kind::Word),
     (0x8007_75A0, n_800775a0, Kind::Word),
     (0x8007_7610, n_80077610, Kind::Word),
-    (0x8007_7650, n_80077650, Kind::Word),
-    (0x8007_76F0, n_800776f0, Kind::Word),
     (0x8007_7700, n_80077700, Kind::Word),
     (0x8007_7730, n_80077730, Kind::Void),
     (0x8007_77B0, n_800777b0, Kind::Void),

@@ -16758,6 +16758,55 @@ unsafe fn bg_get_bg_check_buff(
     })
 }
 
+/// `0x800774A0`: `dBg_c::CvtBgCheckFromUnitNo(ushort)` returns a 64-bit pair in `r3:r4`.
+unsafe fn bg_cvt_bg_check_from_unit_no(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let pair = nsmbw::stage::bg::d_bg_cvt_bg_check_from_unit_no(gprs[3] as usize, gprs[4]);
+        hle_os::set_native_r4(pair as u32);
+        (pair >> 32) as u32
+    })
+}
+
+/// `0x80077650`: `dBg_c::GetBgCheckData(ushort, ushort, uchar)` returns a 64-bit pair in `r3:r4`.
+unsafe fn bg_get_bg_check_data(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let pair = nsmbw::stage::bg::d_bg_get_bg_check_data(
+            gprs[3] as usize,
+            gprs[4],
+            gprs[5],
+            gprs[6],
+        );
+        hle_os::set_native_r4(pair as u32);
+        (pair >> 32) as u32
+    })
+}
+
+/// `0x800776F0`: `dBg_c::GetUnitTypeInfo(ushort, ushort, uchar)` tail-branches to `0x80077650` (`r3:r4`).
+unsafe fn bg_get_unit_type_info(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let pair = nsmbw::stage::bg::d_bg_get_unit_type_info(
+            gprs[3] as usize,
+            gprs[4],
+            gprs[5],
+            gprs[6],
+        );
+        hle_os::set_native_r4(pair as u32);
+        (pair >> 32) as u32
+    })
+}
+
 /// `0x8007FAD0`: `dBg_ctr_c::set` takes 10 int args (`r3..r10`, `*(u8*)(r1+0xb)`, `*(u32*)(r1+0xc)`).
 unsafe fn bg_ctr_set(
     runtime: &mut (dyn GuestRuntime + 'static),
@@ -17988,6 +18037,9 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
     (0x800E_2580, d_screen_get_screen_size, HandKind::Pair),
     (0x800E_28A0, d_screen_get_screen_capture_size, HandKind::Pair),
     (0x8007_7470, bg_get_bg_check_buff, HandKind::Pair),
+    (0x8007_74A0, bg_cvt_bg_check_from_unit_no, HandKind::Pair),
+    (0x8007_7650, bg_get_bg_check_data, HandKind::Pair),
+    (0x8007_76F0, bg_get_unit_type_info, HandKind::Pair),
     (0x8007_FAD0, bg_ctr_set, HandKind::Void),
     (0x8008_2410, bg_tex_create, HandKind::Word),
     (0x8008_26E0, bg_tex_get_buffer_offset, HandKind::Pair),
