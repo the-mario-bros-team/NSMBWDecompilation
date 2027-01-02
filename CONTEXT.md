@@ -493,14 +493,28 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
       bodies depended on that. Checked per body by script: no write to r4 and no other call before the `bl`.
     - `diff-test` and the 1-1 gate repeated on that build: not one status differs, and the gate numbers are the same
       (validated 28,633, failed 0).
+    - Second round in play on that build, only the corrected bodies switched: `0x80758C60` validated 2, `0x8009A9C0`
+      validated 8, `0x8009E750` validated 8, failed 0. `0x806A0290`, `0x80643260` and `0x80067D60` were still not
+      called.
+    - A sweep of 66 new scenes (castle and tower bosses, enemy courses, results screens, cannons, map scenes), 13,726
+      never-validated bodies switched: 265 of them validated for the first time, with no failure. Scenes 1 to 18 ran on
+      the afternoon build. Failing bodies: the known ones (`0x80759430` before its cure, `0x802D4E8C`, and
+      `0x806B5070` once more with the same two words), and two new ones in the ice enemy course 3-33, both corrected
+      from the listing and NOT built yet:
+      - `0x8014A960` (`daPlyIce_c::create`): the second word of the record at `sp+0x10` handed to `0x8007FAD0` is
+        `f0 = -(g1*one*half) + f2` (`0x8014AA28`, `0x8014AA3C`); the body stored the centre offset `f2` there, so the
+        low edge of a frozen player's collider sat half a block too high.
+      - `0x80024B10`: the offset taken from y and added to z is `r2-0x7D5C` (2.0), not 1.1, and the middle scale word
+        of the record is `r2-0x7D50` (1.1), not `r2-0x7D40` (4.0).
+      Both records live on the stack, which `diff-test` does not compare. The other callers of `0x800B8700` are being
+      read against the listing for the same reason.
   - Correction to an earlier version of this entry (same day): it listed 67 bodies as "return a value in r3 while the
     adapter is `Kind::Void`". All 67 were checked by script against their listings: each returns the `this` it was given
     in r3 (`mr rN,r3` at entry, `mr r3,rN` before the epilogue). By the rule in `tools/find-returns.py` ("bodies that
     return what they were given in r3 are fine: the adapter leaves r3 alone") nothing is to do for them.
   - Still open for the owner of `crates/native-hooks` (NOT changed here; body and adapter have to change together):
-    - Return something else than they were given: the walkers `0x8009A9C0`, `0x8009E750`, `0x8014A410` and `0x80067D60`
-      end with `bl 0x8015F930` and keep its r3 (the `+8` word) through the epilogue; bodies return nothing, adapters are
-      `Kind::Void`. `0x80231AC0` and `0x802319B0` leave the float result of `0x802323E0` in f1.
+    - Return something else than they were given: `0x80231AC0` and `0x802319B0` leave the float result of
+      `0x802323E0` in f1. (The four walkers that end with `bl 0x8015F930` are done, see the evening build above.)
     - Seen while trying: `generated_untabled.rs` can not simply be regenerated with the command in its first line; the
       output differs from the checked-in file in hand-edited adapters (aligned frames, `va_list` bodies, argument
       registers), so a change there has to be made by hand.
