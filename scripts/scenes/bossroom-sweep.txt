@@ -1,0 +1,43 @@
+# Towers, castles and other rooms entered directly through `--course W-L:area:entrance`, Select Players
+# with four remotes, the HOME menu and world maps. For scripts/rust-sweep.ps1 -Scenes; add
+# env:NSMBW_RUST_LOCKSTEP_REPLAY=1 to a scene to let the check follow a call across a slice end.
+# Replace <repo> with the checkout path before use.
+room-morton-fire map --course 6-22:1:1 --frames 3200 env:NSMBW_POWER_UP=2 --press 6530:shake:2 --press 6590:shake:2 --press 6650:shake:2 --press 6710:shake:2 --press 6770:shake:2 --press 6830:shake:2 --press 6890:shake:2 --press 6950:shake:2 --press 7010:shake:2 --press 7070:shake:2 --press 7130:shake:2 --press 7200:1:2 --press 7260:1:2 --press 7320:1:2 --press 7380:1:2 --press 7440:1:2 --press 7500:1:2 --press 7560:1:2 --press 7620:1:2 --press 7680:1:2 --press 7740:1:2 --press 7800:1:2 --press 7860:1:2 --press 7920:1:2 --press 7980:1:2 --press 8040:1:2 --press 8100:1:2 --press 8160:1:2 --press 8220:1:2 --press 8280:1:2 --press 8340:1:2 --press 8400:1:2 --press 8460:1:2 --press 8520:1:2 --press 8580:1:2 --press 8640:1:2 --press 8700:1:2 --press 8760:1:2 --press 8820:1:2 --press 8880:1:2 --press 8940:1:2 --press 9000:1:2 --press 9060:1:2 --press 9120:1:2 --press 9180:1:2
+room-players fresh --frames 4400 --press 600:a --press 1550:2 --press 2600:2 --press p2:2000: --press p3:2000: --press p4:2000: --press 2800:left --press 2840:down --press 2880:down --press 2950:2 --press p2:3050:2 --press 3150:shake:6 --press p2:3200:shake:6 --press p3:3450:2 --press p4:3850:2
+room-karon-3-24 map --course 3-24:0:2 env:NSMBW_POWER_UP=1
+room-karon-2-22 map --course 2-22:0:1 env:NSMBW_POWER_UP=1
+room-wm-bros map --course 3-1 --frames 4200 --press-file <repo>\scripts\scenes\map-walk.press --press 8900:down:40 --press 9050:down:40 --press 9200:up:40 --press 9350:up:40 --press 9500:down:40 --press 9650:up:40 --press 9800:right:40 --press 9950:left:40
+room-larry-castle map --course 1-24:1:1 --frames 3600 env:NSMBW_POWER_UP=1
+room-ludwig map --course 7-22:1:1 --frames 2600 env:NSMBW_POWER_UP=1
+room-lemmy map --course 3-22:1:1 --frames 3200 env:NSMBW_POWER_UP=1
+room-larry map --course 1-22:1:1 --frames 4000 env:NSMBW_POWER_UP=1
+room-roy map --course 2-22:1:1 --frames 3200 env:NSMBW_POWER_UP=1
+room-wendy-castle map --course 4-24:1:1 --frames 3600 env:NSMBW_POWER_UP=1
+room-lemmy-castle map --course 3-24:1:1 --frames 3600 env:NSMBW_POWER_UP=1
+room-iggy-castle map --course 5-24:1:0 --frames 3600 env:NSMBW_POWER_UP=1
+room-jr-c map --course 8-38:0:2 --frames 2400 env:NSMBW_POWER_UP=1
+room-koopa map --course 8-24:3:6 --frames 3000 env:NSMBW_POWER_UP=1
+room-pakkun-2-3 map --course 2-3:3:7 --frames 1800 env:NSMBW_POWER_UP=1
+room-bros-3-35 map --course 3-35 env:NSMBW_POWER_UP=1
+room-boomerang map --course 2-1:0:1 --frames 1600 env:NSMBW_POWER_UP=1
+room-hammer map --course 1-3:0:4 --frames 1600 env:NSMBW_POWER_UP=1
+room-large-kuribo map --course 1-35 --frames 1600 env:NSMBW_POWER_UP=1
+room-togezo map --course 2-33 env:NSMBW_POWER_UP=1
+room-net map --course 4-24:0:0 --frames 1800 env:NSMBW_POWER_UP=1
+room-bigpile map --course 4-24:2:8 env:NSMBW_POWER_UP=1
+room-downlift map --course 9-4:0:1 env:NSMBW_POWER_UP=1
+room-remo-lift map --course 7-22:0:0 env:NSMBW_POWER_UP=1
+room-gear map --course 1-24:0:7 --frames 1600 env:NSMBW_POWER_UP=1
+room-cannon map --course 1-36
+room-polter map --course 4-21:2:2 --frames 1800 env:NSMBW_POWER_UP=1
+room-hanachan map --course 5-2:0:1 --frames 1600 env:NSMBW_POWER_UP=1 --press 6530:left:6 --press 6570:left:6 --press 6610:left:6 --press 6650:left:6 --press 6690:left:6 --press 6730:left:6 --press 6770:left:6 --press 6810:left:6 --press 6850:left:6 --press 6890:left:6 --press 6930:left:6 --press 6970:left:6 --press 7010:left:6 --press 7050:left:6 --press 7090:left:6 --press 7130:left:6
+room-ice-goomba map --course 1-33 --frames 2000 env:NSMBW_POWER_UP=6 --press 6470:shake:2 --press 6500:shake:2 --press 6530:shake:2 --press 6560:shake:2 --press 6590:shake:2 --press 6620:shake:2 --press 6650:shake:2 --press 6680:shake:2 --press 6710:shake:2 --press 6740:shake:2 --press 6770:shake:2 --press 6800:shake:2 --press 6830:shake:2 --press 6860:shake:2 --press 6890:shake:2 --press 6920:shake:2 --press 6950:shake:2 --press 6980:shake:2 --press 7010:shake:2 --press 7040:shake:2 --press 7070:shake:2 --press 7100:shake:2 --press 7200:1:2 --press 7260:1:2 --press 7320:1:2 --press 7380:1:2 --press 7440:1:2 --press 7500:1:2 --press 7560:1:2 --press 7620:1:2 --press 7680:1:2 --press 7740:1:2 --press 7800:1:2 --press 7860:1:2
+room-bubble-star map --course 8-33 env:NSMBW_POWER_UP=7
+room-water-5-1 map --course 5-1:1:0
+room-castle-demo map --course 1-24:1:3 --frames 2400
+room-wm-5 map --course 5-1 --frames 2800 --press-file <repo>\scripts\scenes\map-walk.press
+room-wm-8 map --course 8-5 --frames 2800 --press-file <repo>\scripts\scenes\map-walk.press
+room-look fresh --frames 8000 --press 600:a --press 1550:2 --press 2600:2 --press 3000:2 --press 3400:2 --press 5150:down:900 --press 6300:a --press 6420:down:60 --press 6540:left:30 --press 6660:a --press 6900:minus --press 7050:b --press 7200:a --press 7320:b
+room-select-exit fresh --press-file <repo>\scripts\scenes\map-players.press --frames 7600
+room-results fresh --press-file <repo>\scripts\scenes\mp-coin.press --frames 9000
+room-home fresh --press-file <repo>\scripts\scenes\map-home.press --frames 8000

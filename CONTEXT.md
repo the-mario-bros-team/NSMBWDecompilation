@@ -425,13 +425,40 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
     - Called, every call inconclusive (number of calls): `0x8008F640` (5), `0x800B9230` (1), `0x802770D0` (5),
       `0x8068EB80` (5), `0x8069DB90` (1), `0x806B7B70` (3), `0x806C2530` (8), `0x8075D300` (9), `0x807B23B0` (41),
       `0x80A9F210` (6), `0x80AE4790` (8), `0x80AE4E20` (8), `0x80C04EF0` (8), `0x80C15E50` (6), `0x80C215C0` (1),
-      `0x80C32350` (1), `0x80C38FD0` (6), `0x80C3DAB0` (8). Why they never reach a verdict was not looked into.
+      `0x80C32350` (1), `0x80C38FD0` (6), `0x80C3DAB0` (8).
+    - Why no verdict (`NSMBW_RUST_LOCKSTEP_STATS=1`, one address per run): `slice_no_replay` for every one of them. With
+      `NSMBW_RUST_LOCKSTEP_REPLAY=1` 13 of the 18 validate, 0 failed: `0x8068EB80`, `0x8069DB90`, `0x806B7B70`,
+      `0x806C2530`, `0x80A9F210` (4 calls, the Dry Bones correction), `0x80AE4790`, `0x80AE4E20`, `0x80C04EF0`,
+      `0x80C15E50`, `0x80C215C0`, `0x80C32350`, `0x80C38FD0`, `0x80C3DAB0`. So 62 of the 67 are validated. Still
+      inconclusive: `0x807B23B0` (`thread_switch`), `0x8075D300` (`slice_cycles`, `extend_irq`), `0x8008F640` and
+      `0x802770D0` (`extend_ios`), `0x800B9230` (`thread_switch` or `extend_irq`). `scripts/rust-sweep.ps1` does not set
+      the replay switch itself: add `env:NSMBW_RUST_LOCKSTEP_REPLAY=1` to the scene line.
     - Of the seven that change behaviour: `0x80A9F210` is called by a Dry Bones the player touches (3-tower, 2-tower),
       inconclusive all six times. `0x80A188A0` (a fireball on one of Morton's piles) and `0x8078CE70` (the Bros on the
       World 3 map taking a turn) were aimed at and not reached. `0x80A9F360` needs Yoshi touching a Dry Bones: no scene
       found. `0x8067E160`: its object is in no course file. `0x80231AC0`/`0x802319B0`: no caller found.
     - Module functions are logged under their load address; to compare with link addresses subtract per module
       (load minus link): d_profile `0x2684C0`, d_bases `0x16D680`, d_enemies `-0x5D340`, d_en_boss `-0xE36C0`.
+  - The same 39 scenes (`scripts/scenes/bossroom-sweep.txt`) over the bodies no list has as validated in play (14,104
+    link addresses: the unvalidated list of bin-v37 minus the three `docs/rust-plan/phase2-*-validated.txt` of
+    `local/v38-verification`), replay on, budget 8, three rounds. A caller in the set hides its callees from the check,
+    so each round leaves out what was called without a verdict the round before. 316 are validated at least once and
+    never failed (227 + 75 + 14): `docs/rust-plan/phase2-bossroom-validated.txt`, live PCs. A fourth round would bring
+    few. One game takes 0.20 GB at most; a round is 25 to 40 minutes.
+  - Six bodies failed in those rounds:
+    - `0x8070CF90` and `0x8070D6A0` (Iggy's Chain Chomp, wait and attack): real, in the binds they call. `0x8070C7A0`
+      passed `0x80166F10` the zero at `0x807CC900` where the listing loads `0x807CC9A8` (`lfs f1` at `0x8070C84C`; the
+      original writes 1.0), and `0x8070C970` passed `0x80166BD0` 0 in r7 where the listing has `li r7, 1`
+      (`0x8070C9FC`). The correction is not on this branch yet: it comes with the next build.
+    - `0x806B5070`, `0x80759430`, `0x80758C60`: read line by line, equal to the listing (also `0x80759790`, which the
+      last two call). The first differing bytes are outside the stack (`0x80DFxxxx`) and are register or scratch
+      leftovers: the original's r30 and r31 (`this`, `r1 + 0x18`) in one, `0x43300000...` in the other two. All three
+      submit an effect (`0x8016C890`, `0x8008FB60`). Most likely the effect code copies stack bytes it never wrote;
+      not traced.
+    - `0x802D4E8C`: a panic, guest memory fault. It is an arm of the jump table inside `0x802D4DA0` and needs the live
+      r29 and r30; `nx_802d4e8c` in `generated_extra.rs` passes r3 and r4. The arms `0x802D4E14` to `0x802D4EA4` and
+      `0x802D4EB8` have the same adapter. They cannot validate either way: the check waits for a return to the LR of
+      the entry, and an arm does not return. Left as it is, for the native-hooks owner.
   - `diff-test`, USA rev 1, all 39,291 addresses: 39,064 pass, 174 untested, 49 FAIL, 2 alias, 1 suspect, 1 crash. Not one
     status differs from the run at `ee4b6fec`. That is "nothing got worse", not proof of the corrections: these bodies
     passed before too, because `diff-test` does not reach the branches in question.
