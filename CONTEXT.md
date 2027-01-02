@@ -458,12 +458,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
     - `0x8070CF90` and `0x8070D6A0` (Iggy's Chain Chomp, wait and attack): real, in the binds they call. `0x8070C7A0`
       passed `0x80166F10` the zero at `0x807CC900` where the listing loads `0x807CC9A8` (`lfs f1` at `0x8070C84C`; the
       original writes 1.0), and `0x8070C970` passed `0x80166BD0` 0 in r7 where the listing has `li r7, 1`
-      (`0x8070C9FC`). The correction is not on this branch yet: it comes with the next build.
-    - `0x806B5070`, `0x80759430`, `0x80758C60`: read line by line, equal to the listing (also `0x80759790`, which the
-      last two call). The first differing bytes are outside the stack (`0x80DFxxxx`) and are register or scratch
-      leftovers: the original's r30 and r31 (`this`, `r1 + 0x18`) in one, `0x43300000...` in the other two. All three
-      submit an effect (`0x8016C890`, `0x8008FB60`). Most likely the effect code copies stack bytes it never wrote;
-      not traced.
+      (`0x8070C9FC`). Corrected, built and run again in Iggy's castle, each pair alone in the set: `0x8070CF90`
+      validated 1, `0x8070D6A0` 7, `0x8070C7A0` 1, `0x8070C970` 7, failed 0 (local, not pushed).
+    - `0x80759430` and `0x80758C60`: the bodies equal the listing; the check saw other stack leftovers. They call
+      `0x80759790` (and `0x80759860`) as plain Rust. `0x80759790` has a 0x20 frame and calls `0x8008FB60`, whose
+      effect code copies stack bytes nobody wrote into the effect (`0x80DFxxxx`, outside the range the check
+      ignores), so it ran 0x20 higher than in the original and picked up other leftovers. The three nested calls are
+      now inside `platform::in_frame`. `0x80759430` then validated 8, failed 0 in the Coin Battle results (before:
+      8 failed). `0x80758C60` has the same cure and was not called again yet (local, not pushed).
+    - `0x806B5070`: read line by line, equal to the listing. It already runs in its own frame; the differing bytes
+      are the original's r30 and r31 (`this`, `r1 + 0x18`) in effect data (`0x8016C890`). Most likely a leftover
+      the Rust cannot reproduce; not traced.
     - `0x802D4E8C`: a panic, guest memory fault. It is an arm of the jump table inside `0x802D4DA0` and needs the live
       r29 and r30; `nx_802d4e8c` in `generated_extra.rs` passes r3 and r4. The arms `0x802D4E14` to `0x802D4EA4` and
       `0x802D4EB8` have the same adapter. They cannot validate either way: the check waits for a return to the LR of
@@ -473,6 +478,21 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
     passed before too, because `diff-test` does not reach the branches in question.
   - 1-1 gate, rev 1, budget 8, 39,229 switched, our own save: all 98 RAM hashes and the instruction count equal the
     interpreter-only run; validated 28,633, failed 0, inconclusive 15,150.
+  - Evening build of the same day (local, not pushed), on top of the above:
+    - Four chain walkers return the word `0x8015F930` returns and are `Kind::Word` now: `0x8009A9C0`, `0x8009E750`,
+      `0x8014A410`, `0x80067D60`. In play `0x8014A410` validated 8, failed 0 with r3 compared; the other three were
+      not called in that scene.
+    - `0x806A0290` (Junior's clown car, state Damaged), from a second reading and checked against the listing: in
+      state 1 `0x8015F4F0` is called only when the owner's count is not positive (`0x806A037C`) and its result is
+      not read; the state word advances only on the other arm. Also a 32-bit angle difference (`0x806A04F0`) and
+      three loads in the listing's order. Can change the Junior fights. Not reached in play yet: no scene hits the
+      car.
+    - `0x80643260`: the slot index wraps at 32 bits. Cannot occur in play.
+    - 36 node callbacks gave `0x8023B300` one argument; it reads r4 (`0x8023B324`), and their originals leave the
+      entry r4 in place. No change in the running port (a guest call sets only the registers it is given), but the
+      bodies depended on that. Checked per body by script: no write to r4 and no other call before the `bl`.
+    - `diff-test` and the 1-1 gate repeated on that build: not one status differs, and the gate numbers are the same
+      (validated 28,633, failed 0).
   - Correction to an earlier version of this entry (same day): it listed 67 bodies as "return a value in r3 while the
     adapter is `Kind::Void`". All 67 were checked by script against their listings: each returns the `this` it was given
     in r3 (`mr rN,r3` at entry, `mr r3,rN` before the epilogue). By the rule in `tools/find-returns.py` ("bodies that
