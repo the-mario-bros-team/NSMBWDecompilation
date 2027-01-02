@@ -14093,19 +14093,21 @@ pub unsafe fn rebuild_ice_render_record_80024b10(this: usize) -> u32 {
     let x = ice_mng.unk_ac();
     let y = ice_mng.unk_b0();
     let z = ice_mng.unk_b4();
-    let one_point_one = read_f32(C262_F32_1P1_7D50);
+    // 0x80024B28: the offset taken from y and added to z is r2-0x7D5C (2.0).
+    let two = read_f32(C261_F32_SDA2_7D5C);
     let one_point_three = read_f32(C262_F32_1P3_7D54);
-    let four = read_f32(C262_F32_4_7D40);
+    // 0x80024B58/0x80024BC0: the middle scale word is r2-0x7D50 (1.1).
+    let one_point_one = read_f32(C262_F32_1P1_7D50);
     let one_point_one_three = read_f32(C262_F32_1P13_7D4C);
     let zero = read_f32(C262_F32_ZERO_7D80);
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
     record[0] = 1;
     record[1] = x.to_bits();
-    record[2] = (y - one_point_one).to_bits();
-    record[3] = (z + one_point_one).to_bits();
+    record[2] = (y - two).to_bits();
+    record[3] = (two + z).to_bits();
     record[4] = one_point_three.to_bits();
-    record[5] = four.to_bits();
+    record[5] = one_point_one.to_bits();
     record[6] = one_point_one_three.to_bits();
     for word in record.iter_mut().skip(7) {
         *word = zero.to_bits();

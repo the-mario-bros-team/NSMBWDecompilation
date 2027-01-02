@@ -120,14 +120,18 @@ pub unsafe fn wm_map_object_refresh(object: usize) -> u32 {
     let mut values = crate::platform::GuestLocal::new( [0.0f32; 8]);
     values[0] = g0 * one * half;
                           // local_40
-    values[1] = read_f32(R2_567C_NEG4) + g1 * one * half; // local_3c
+    // 0x8014AA10: f2 = r2-0x567C + g1*one*half is the centre offset and is stored to
+    // +0xD4 only. 0x8014AA28/0x8014AA3C: the word at sp+0x14 is f0 = -(g1*one*half) + f2.
+    let centre_y = read_f32(R2_567C_NEG4) + g1 * one * half;
+    let low = -g1 * one * half + centre_y;
+    values[1] = low; // local_3c
     values[2] = -values[0];
                                // local_38
-    values[3] = g1 * one * half + values[1];
+    values[3] = g1 * one * half + centre_y;
               // local_34
     values[4] = values[0];
                                 // local_30
-    values[5] = -g1 * one * half + values[1];
+    values[5] = low;
              // local_2c
     values[6] = values[2];
                                 // local_28
@@ -136,7 +140,7 @@ pub unsafe fn wm_map_object_refresh(object: usize) -> u32 {
     let zero = platform::read_u32(R2_5680_ZERO);
     DBaseActor::at(object).center_offset().set_x(f32::from_bits(zero));
     DBaseActor::at(object).center_offset().set_z(f32::from_bits(zero));
-    DBaseActor::at(object).center_offset().set_y(values[1]);
+    DBaseActor::at(object).center_offset().set_y(centre_y);
     // 0x8007FAD0 reads param_3[0..1] and param_4[0..1]; the original passes
     // &local_38 (values[2]) and &local_40 (values[0]).
     let bind = crate::platform::guest_fn!(FUN_8007FAD0, fn(usize, usize, usize, usize, usize, usize, usize, u32, u8, u32));
