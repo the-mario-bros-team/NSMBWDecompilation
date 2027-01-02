@@ -485,8 +485,7 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
     - `0x806A0290` (Junior's clown car, state Damaged), from a second reading and checked against the listing: in
       state 1 `0x8015F4F0` is called only when the owner's count is not positive (`0x806A037C`) and its result is
       not read; the state word advances only on the other arm. Also a 32-bit angle difference (`0x806A04F0`) and
-      three loads in the listing's order. Can change the Junior fights. Not reached in play yet: no scene hits the
-      car.
+      three loads in the listing's order. Can change the Junior fights. Validated later in play, see below.
     - `0x80643260`: the slot index wraps at 32 bits. Cannot occur in play.
     - 36 node callbacks gave `0x8023B300` one argument; it reads r4 (`0x8023B324`), and their originals leave the
       entry r4 in place. No change in the running port (a guest call sets only the registers it is given), but the
@@ -494,8 +493,9 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
     - `diff-test` and the 1-1 gate repeated on that build: not one status differs, and the gate numbers are the same
       (validated 28,633, failed 0).
     - Second round in play on that build, only the corrected bodies switched: `0x80758C60` validated 2, `0x8009A9C0`
-      validated 8, `0x8009E750` validated 8, failed 0. `0x806A0290`, `0x80643260` and `0x80067D60` were still not
-      called.
+      validated 8, `0x8009E750` validated 8, failed 0. `0x80643260` and `0x80067D60` were still not called.
+    - `0x806A0290` validated 8, failed 0 in the sweep below (course 8-38 with the sprite exerciser, which gets the
+      car hit). Those are the first 8 calls of the state; which of its arms they took was not looked at.
     - A sweep of 66 new scenes (castle and tower bosses, enemy courses, results screens, cannons, map scenes), 13,726
       never-validated bodies switched: 265 of them validated for the first time, with no failure. Scenes 1 to 18 ran on
       the afternoon build. Failing bodies: the known ones (`0x80759430` before its cure, `0x802D4E8C`, and
