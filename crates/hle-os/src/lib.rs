@@ -2062,6 +2062,43 @@ struct Direct {
     /// In [`System::poll_in_place`], within one of the body's memory
     /// accesses: no other body can open its scope now.
     polling: bool,
+    /// Current direct-mode Rust body nesting depth (guards against runaway
+    /// recursion on the host stack).
+    depth: u16,
+}
+
+const MAX_DIRECT_DEPTH: u16 = 128;
+const PTMF_SCALL: u32 = 0x802d_cbfc;
+#[rustfmt::skip]
+const PTMF_SCALL_CODE: [u32; 10] = [
+    0x800c_0000, // lwz r0, 0(r12)
+    0x816c_0004, // lwz r11, 4(r12)
+    0x818c_0008, // lwz r12, 8(r12)
+    0x7c63_0214, // add r3, r3, r0
+    0x2c0b_0000, // cmpwi r11, 0
+    0x4180_000c, // blt 0x802dcc1c
+    0x7d83_602e, // lwzx r12, r3, r12
+    0x7d8c_582e, // lwzx r12, r12, r11
+    0x7d89_03a6, // mtctr r12
+    0x4e80_0420, // bctr
+];
+
+/// Privileged SPR/MSR wrapper shims whose Rust bodies call their own guest
+/// address to execute one PowerPC instruction Rust has no native form for.
+#[inline]
+fn is_self_forwarding_shim(pc: u32) -> bool {
+    matches!(
+        pc,
+        0x801a_9b20
+            | 0x801a_9b30
+            | 0x801a_9b40
+            | 0x801a_9b50
+            | 0x801a_9b60
+            | 0x801a_9b70
+            | 0x801a_9c70
+            | 0x801a_9c80
+            | 0x801a_d610
+    )
 }
 
 impl Direct {
@@ -3887,9 +3924,16 @@ impl System {
         {
             return false;
         }
-        // A body that calls its own address wants the original: that is how
-        // the hand-written ones reach an instruction Rust has no form for.
-        if self.in_native && pc == self.native_frame.0 && lr == CALL_RETURN {
+        // Privileged SPR/MSR wrapper shims call their own address to reach an
+        // instruction Rust has no form for; ordinary recursive bodies (e.g.
+        // nw4r::lyt::Pane tree walks, std::sort) may recurse natively up to
+        // MAX_DIRECT_DEPTH.
+        if self.in_native
+            && ((pc == self.native_frame.0
+                && lr == CALL_RETURN
+                && (is_self_forwarding_shim(pc) || self.direct.msr_helpers.contains(&pc)))
+                || self.direct.depth >= MAX_DIRECT_DEPTH)
+        {
             return false;
         }
         // A body called by a body runs the original unless nesting is asked
@@ -3923,6 +3967,7 @@ impl System {
         let saved_frame = self.native_frame;
         self.native_frame = (pc, gprs[1], 0);
         let nested = core::mem::replace(&mut self.in_native, true);
+        self.direct.depth = self.direct.depth.saturating_add(1);
         self.direct.thread = thread;
         let outer_entry = (!short).then(|| set_hook_entry(self.cpu.hook_entry_regs()));
         let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
@@ -3931,6 +3976,7 @@ impl System {
         if let Some(entry) = outer_entry {
             set_hook_entry(entry);
         }
+        self.direct.depth = self.direct.depth.saturating_sub(1);
         self.in_native = nested;
         self.native_frame = saved_frame;
         let ret = match panicked {
@@ -4017,7 +4063,9 @@ impl System {
             || self.direct.polling
             || !self.direct.nest
             || self.linked.is_empty()
-            || self.native_frame.0 == pc
+            || self.direct.depth >= MAX_DIRECT_DEPTH
+            || (self.native_frame.0 == pc
+                && (is_self_forwarding_shim(pc) || self.direct.msr_helpers.contains(&pc)))
             || matches!(pc, CALL_RETURN | integer_sync::LOCK | integer_sync::UNLOCK)
         {
             return None;
@@ -4371,7 +4419,7 @@ impl System {
                 || self.display.watching()
                 || self.addrs.may_be_special(pc)
                 || self.native_body(pc).is_some()
-                || (pc == integer_sync::RECEIVE && self.direct.integer_leaves)
+                || (matches!(pc, integer_sync::RECEIVE | PTMF_SCALL) && self.direct.integer_leaves)
             {
                 if self.before(pc) {
                     self.finish_slice(&mut end);
@@ -5857,10 +5905,80 @@ impl System {
         true
     }
 
+    /// Direct-mode single-shot E1 `__ptmf_scall` (`0x802DCBFC`) resolver.
+    /// Validates the 10-word thunk text, resolves direct or virtual member
+    /// descriptors with exact volatile register & cycle parity, and sets
+    /// `cpu.pc` to the resolved target so `before()` can immediately dispatch
+    /// into a registered Rust body.
+    fn try_direct_ptmf(&mut self, ignore_slice_end: bool) -> Option<u32> {
+        if self.native_lockstep
+            || self.native_accounted
+            || !self.direct.integer_leaves
+            || self.version != Version::E1
+            || self.linked.is_empty()
+            || self.interpreter_observes_body(PTMF_SCALL, PTMF_SCALL + 36)
+        {
+            return None;
+        }
+        let code_bytes = self.mem.ram(PTMF_SCALL, 4 * PTMF_SCALL_CODE.len())?;
+        if !code_bytes
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .copied()
+            .map(u32::from_be_bytes)
+            .eq(PTMF_SCALL_CODE.iter().copied())
+        {
+            return None;
+        }
+        let desc = self.mem.ram(self.cpu.gpr[12], 12)?;
+        let [delta_b, index_b, target_b] = desc.as_chunks::<4>().0 else {
+            return None;
+        };
+        let this_delta = i32::from_be_bytes(*delta_b);
+        let vtable_index = i32::from_be_bytes(*index_b);
+        let raw_target = u32::from_be_bytes(*target_b);
+        let new_r3 = self.cpu.gpr[3].wrapping_add_signed(this_delta);
+        let (cr0_cond, resolved, cycles) = if vtable_index < 0 {
+            (8u32, raw_target, 8u64)
+        } else {
+            let cond = if vtable_index == 0 { 2u32 } else { 4u32 };
+            let table_bytes = self.mem.ram(new_r3.wrapping_add(raw_target), 4)?;
+            let table = u32::from_be_bytes(table_bytes.try_into().ok()?);
+            let fn_bytes = self.mem.ram(table.wrapping_add(vtable_index as u32), 4)?;
+            let resolved = u32::from_be_bytes(fn_bytes.try_into().ok()?);
+            (cond, resolved, 10u64)
+        };
+        if !ignore_slice_end && self.cpu.cycles.saturating_add(cycles) >= self.slices.borrow().end {
+            return None;
+        }
+        self.cpu.gpr[0] = this_delta as u32;
+        self.cpu.gpr[11] = vtable_index as u32;
+        self.cpu.gpr[12] = resolved;
+        self.cpu.gpr[3] = new_r3;
+        self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((cr0_cond | (self.cpu.xer >> 31)) << 28);
+        self.cpu.ctr = resolved;
+        self.cpu.cycles += cycles;
+        self.steps += cycles;
+        let saved_lr = self.cpu.lr;
+        self.cpu.lr = resolved;
+        self.cpu.finish_native_leaf(PTMF_SCALL + 36);
+        self.cpu.lr = saved_lr;
+        let next = self.cpu.pc;
+        self.direct.calls += 1;
+        Some(next)
+    }
+
     /// Bookkeeping before the instruction at `pc`: `OSLink` calls and
     /// returns. Returns true when the scheduler is idle with interrupts on;
     /// the clock then jumps to the next video line and the slice should end.
     fn before(&mut self, pc: u32) -> bool {
+        if pc == PTMF_SCALL {
+            if let Some(target) = self.try_direct_ptmf(true) {
+                let _ = self.run_native(target);
+            }
+            return false;
+        }
         if self.run_native(pc) {
             return false;
         }
@@ -6290,7 +6408,14 @@ impl System {
             if VALIDATE_MEMCPY && pc == MEMCPY.0 && native_body.is_none() {
                 self.memcpy_validator.as_mut().unwrap().begin(&self.cpu, &self.mem);
             }
-            if (!self.link_calls.is_empty() || self.display.watching() || self.addrs.may_be_special(pc) || native_body.is_some() || self.native_pending.is_some()) && self.before(pc) {
+            if (!self.link_calls.is_empty()
+                || self.display.watching()
+                || self.addrs.may_be_special(pc)
+                || native_body.is_some()
+                || self.native_pending.is_some()
+                || (pc == PTMF_SCALL && self.direct.integer_leaves))
+                && self.before(pc)
+            {
                 // Idle: the clock jumped; end the slice here.
                 if self.finish_slice(&mut end) {
                     return Ok(());

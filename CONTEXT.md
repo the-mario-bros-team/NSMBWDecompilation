@@ -753,6 +753,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Antigravity, direct-mode E1 `__ptmf_scall` (`0x802DCBFC`) resolver and native self-recursion for `nw4r::lyt::Pane` (`0x802ABA60`/`0x802ABD60`/`0x802ABE00`) in `crates/hle-os`.**
+  - Extended `crates/hle-os/src/lib.rs` and `crates/hle-os/src/synthetic_direct.rs`:
+    1. Added checked single-shot E1 `__ptmf_scall` (`0x802DCBFC`) resolver
+       (`try_direct_ptmf`) validating the 10-word thunk text, resolving both
+       direct (`8` cycles) and virtual (`10` cycles) member descriptors with
+       exact volatile register/CIA parity, and chaining immediately into
+       `run_native(target)` in `before()`.
+    2. Replaced the blanket `pc == self.native_frame.0` self-recursion guard in
+       `direct_allowed()` and `nested_function_ignoring_fp()` with a shim-only
+       check covering the 9 privileged SPR/MSR self-forwarding shims
+       (`0x801A9B20..0x801A9C80`, `0x801AD610`) plus a `MAX_DIRECT_DEPTH = 128`
+       nesting cap, unlocking native Rust recursion for `nw4r::lyt::Pane` tree
+       walks (`0x802ABA60`, `0x802ABD60`, `0x802ABE00`), `std::sort`, and
+       other recursive bodies.
+  - Verified with `cargo test --profile quick -p hle-os` (1,310/1,310 pass,
+    including single-step PowerPC parity for direct/virtual PTMF descriptors,
+    patched-thunk fallback, target chaining, and depth/shim recursion tests)
+    and muted 7,200-frame World 1-1: `0x802dcbfc` (0.7%), `0x802dcc14` (0.5%),
+    `0x802abd14` (0.6%), `0x802abe64` (0.6%), and `0x802abdbc` (0.4%) all
+    dropped to **0.0%**, `native_sdk` dropped `617.4M` -> `506.5M` (-110.9M,
+    -18.0%), `interpreted` dropped `37.53M` -> `36.10M` (-1.44M), total guest
+    instructions dropped `1.046B` -> `971.6M` (-74.1M), and `other_thread`
+    skips dropped `208,176` -> `189,922`.
 - **2027-01-01, Antigravity, fixed title-screen character overlap (`dBc_c::_checkObjWallLoop` `0x800743D0` & `dBc_c::_checkObjHeadLoop` `0x80073B40`).**
   - Bisected the title-screen running demo overlap (Luigi/P2 and Yellow Toad/P3
     bunching onto Mario in `NSMBW_RUST_BODIES_NEST=1` direct mode) directly to

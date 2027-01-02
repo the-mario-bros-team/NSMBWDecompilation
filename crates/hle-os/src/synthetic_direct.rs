@@ -568,8 +568,17 @@ fn nested_adapter_declines_unsafe_entries_without_counting_a_call() {
     s.direct.polling = true;
     assert!(s.nested_function(BODY).is_none());
     s.direct.polling = false;
+    // Ordinary recursive bodies may recurse natively up to MAX_DIRECT_DEPTH,
+    // while privileged SPR/MSR self-forwarding shims still fall back.
     s.native_frame.0 = BODY;
+    assert!(s.nested_function(BODY).is_some());
+    s.direct.depth = MAX_DIRECT_DEPTH;
     assert!(s.nested_function(BODY).is_none());
+    s.direct.depth = 0;
+    const HID0_SHIM: u32 = 0x801a_9b40;
+    s.register_native(HID0_SHIM, |_, _, _| 0);
+    s.native_frame.0 = HID0_SHIM;
+    assert!(s.nested_function(HID0_SHIM).is_none());
     s.native_frame.0 = 0;
     s.cpu.msr = 0;
     assert!(s.nested_function(BODY).is_none());
@@ -1247,4 +1256,78 @@ mod si_snapshot {
         let system = run("si-snapshot-bad", wrong);
         assert_eq!(system.native_report(), (0, 1));
     }
+}
+
+#[test]
+fn direct_ptmf_scall_matches_powerpc_and_chains_native_target() {
+    let fixture = DiscFixture::new();
+    let mut s = direct(&fixture, "direct-ptmf", |_, g, _| g[3].wrapping_add(0x55));
+    s.cpu.msr = guest_cpu::MSR_FP;
+    s.set_native_direct_nest(true);
+    s.direct.integer_leaves = true;
+    s.cpu.gpr[3] = 1;
+    s.record_link(HEADER);
+    s.slices.borrow_mut().end = s.cpu.cycles + SLICE;
+    for (i, &w) in PTMF_SCALL_CODE.iter().enumerate() {
+        s.mem.write_u32(PTMF_SCALL + 4 * i as u32, w).unwrap();
+    }
+
+    const OBJ: u32 = STATE + 0x200;
+    const DESC: u32 = STATE + 0x300;
+    const VTABLE: u32 = STATE + 0x400;
+    const TARGET: u32 = BODY;
+    s.mem.write_u32(OBJ + 0x10, VTABLE).unwrap();
+    s.mem.write_u32(VTABLE + 0x0c, TARGET | 2).unwrap();
+
+    // 1. Direct PTMF (vtable_index = -1, 8 cycles) and virtual PTMF (vtable_index = 0 and 12, 10 cycles).
+    for (delta, index, raw_target, cycles) in [
+        (4i32, -1i32, TARGET | 1, 8u64),
+        (0i32, 0i32, 0x10u32, 10u64),
+        (8i32, 12i32, 0x08u32, 10u64),
+    ] {
+        if index == 0 {
+            s.mem.write_u32(VTABLE, TARGET).unwrap();
+        }
+        s.mem.write_u32(DESC, delta as u32).unwrap();
+        s.mem.write_u32(DESC + 4, index as u32).unwrap();
+        s.mem.write_u32(DESC + 8, raw_target).unwrap();
+
+        s.cpu.pc = PTMF_SCALL;
+        s.cpu.lr = PARK;
+        s.cpu.gpr[3] = OBJ;
+        s.cpu.gpr[12] = DESC;
+        s.cpu.cr = 0x0123_4567;
+        s.cpu.xer = guest_cpu::XER_SO;
+
+        let mut ppc = s.cpu.clone();
+        for _ in 0..cycles {
+            ppc.step(&mut s.mem).unwrap();
+        }
+        assert_eq!(ppc.pc, TARGET);
+        let resolved = s.try_direct_ptmf(true).expect("PTMF should resolve");
+        assert_eq!(resolved, TARGET);
+        assert!(same_cpu_state(&mut ppc, &mut s.cpu));
+    }
+
+    // 2. Patched thunk declines without mutating CPU state.
+    s.mem.write_u32(PTMF_SCALL + 4, 0x6000_0000).unwrap();
+    s.cpu.pc = PTMF_SCALL;
+    s.cpu.gpr[3] = OBJ;
+    s.cpu.gpr[12] = DESC;
+    let mut snap = s.cpu.clone();
+    assert!(s.try_direct_ptmf(true).is_none());
+    assert!(same_cpu_state(&mut snap, &mut s.cpu));
+
+    // 3. Restored thunk in `before()` chains immediately into the registered target body.
+    s.mem.write_u32(PTMF_SCALL + 4, PTMF_SCALL_CODE[1]).unwrap();
+    s.mem.write_u32(DESC, 0).unwrap();
+    s.mem.write_u32(DESC + 4, (-1i32) as u32).unwrap();
+    s.mem.write_u32(DESC + 8, TARGET).unwrap();
+    s.cpu.pc = PTMF_SCALL;
+    s.cpu.lr = PARK;
+    s.cpu.gpr[3] = OBJ;
+    s.cpu.gpr[12] = DESC;
+    assert!(!s.before(PTMF_SCALL));
+    assert_eq!(s.cpu.pc, PARK);
+    assert_eq!(s.cpu.gpr[3], OBJ.wrapping_add(0x55));
 }
