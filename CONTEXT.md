@@ -753,6 +753,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Do **not** revert `0x800C9F90` or `0x801AF5D0` to match the AP-patched words.
 
 ## Handoff log (newest first)
+- **2027-01-01, Antigravity, second pass on remaining E1 FPU-off skips in `crates/hle-os`.**
+  - Eliminated another 1.28M FPU-off skips across 7,200 frames of World 1-1:
+    1. Added exact checked integer fast path for `USB_LOG` (`0x801EE9A0`,
+       ~446k skips) in `crates/hle-os/src/integer_sync.rs` and
+       `crates/hle-os/src/lib.rs`: runs in 22 cycles when `cr1.EQ == 0`
+       (no FP varargs, skipping the 8 `stfd` stores) and the log-enable byte
+       at `r13 - 0x4b58` is 0; declines cleanly otherwise.
+    2. Allowed top-level FPU+EE-off dispatch of the existing empty-queue
+       `OSWakeupThread` (`0x801B5D80`, `WAKE_THREAD`, ~113k skips) in
+       `crates/hle-os/src/integer_sync.rs` and `crates/hle-os/src/lib.rs`.
+    3. Added four reviewed pure-integer functions to
+       `crates/hle-os/src/fp_off.rs`: `insert_alarm` (`0x801AB2F0`),
+       `forward_to_gki_send_msg_801f9c10` (`0x801F9C10`),
+       `bta_hh_get_acl_queue_info` (`0x801FF91C`), and
+       `ios_ioctlv_80225770` (`0x80225770`).
+  - Verified with `cargo test --profile quick -p hle-os` (1,310/1,310 pass,
+    including single-step PowerPC parity tests for `USB_LOG` and top-level
+    FPU+EE-off `WAKE_THREAD`) and muted 7,200-frame World 1-1 direct-mode
+    benchmark: `fpu_off` skips dropped from `4,224,784` to `2,948,833`
+    (**-30.2%**, -1.28M skips; **-77.7%** vs original 13.23M), `native_sdk`
+    dropped `778.0M` -> `722.2M` (-7.2%), `interpreted` dropped `42.37M` ->
+    `41.91M`, total guest instructions dropped `1.131B` -> `1.082B` (-4.3%),
+    and WAV output matched bit-for-bit (`bbfb18623ec497b8472bf9e4ad98f76f03a21ff0d0a9a39ca57ffe7df2b58acb`).
 - **2027-01-01, Antigravity, native AXFXDelay callbacks and FPU-off AX audio mixer helpers in `crates/hle-os`.**
   - Profiled muted 7,200-frame World 1-1 (`NSMBW_RUST_BODIES=direct`,
     `NSMBW_RUST_BODIES_NEST=1`, `NSMBW_RUST_BODIES_FP_LEAVES=1`,

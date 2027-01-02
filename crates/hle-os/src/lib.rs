@@ -3834,6 +3834,8 @@ impl System {
                     | integer_sync::SPEAKER_UPDATE
                     | integer_sync::SPEAKER_EXEC
                     | integer_sync::OS_GET_TIME
+                    | integer_sync::USB_LOG
+                    | integer_sync::WAKE_THREAD
                     | threads::INSTALL_CONTEXT => self.try_direct_sync(pc).is_some(),
                     _ => self.try_direct_interrupt_mask(pc) || self.try_direct_msr(pc),
                 }

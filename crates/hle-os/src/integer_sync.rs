@@ -202,6 +202,16 @@ pub(super) const CANCEL: u32 = 0x801a_b640;
 const CANCEL_END: u32 = 0x801a_b73c;
 pub(super) const GKI_SEND: u32 = 0x801f_7400;
 pub(super) const BTA_SEND: u32 = 0x801f_a850;
+pub(super) const USB_LOG: u32 = 0x801e_e9a0;
+#[rustfmt::skip]
+const USB_LOG_CODE: &[u32] = &[
+    0x9421ff80, 0x7c0802a6, 0x90010084, 0x93e1007c, 0x7c7f1b78, 0x40860024, 0xd8210028,
+    0xd8410030, 0xd8610038, 0xd8810040, 0xd8a10048, 0xd8c10050, 0xd8e10058, 0xd9010060,
+    0x880db4a8, 0x90610008, 0x2c000000, 0x9081000c, 0x90a10010, 0x90c10014, 0x90e10018,
+    0x9101001c, 0x91210020, 0x91410024, 0x41820034, 0x386da228, 0x4cc63182, 0x4bf70d25,
+    0x38a10088, 0x38010008, 0x3c600100, 0x90610068, 0x38810068, 0x90a1006c, 0x7fe3fb78,
+    0x90010070, 0x480f2b31, 0x80010084, 0x83e1007c, 0x7c0803a6, 0x38210080, 0x4e800020,
+];
 const BTA_SEND_CODE: &[u32] = &[
     0x808da280, 0x3cc0803d, 0x38c616d8, 0x7c651b78, 0x8866007d, 0x88840002, 0x4bffcb98,
 ];
@@ -625,6 +635,7 @@ pub(super) const CODE: &[(u32, &[u32])] = &[
     (CANCEL_END, CANCEL_END_CODE),
     (GKI_SEND, GKI_SEND_CODE),
     (BTA_SEND, BTA_SEND_CODE),
+    (USB_LOG, USB_LOG_CODE),
     (SEND_EVENT, EVENT_CODE),
     (SEND, SEND_CODE),
     (RECEIVE, RECEIVE_CODE),
@@ -1607,8 +1618,8 @@ impl System {
     pub(super) fn try_direct_sync(&mut self, pc: u32) -> Option<()> {
         let nested_only = matches!(
             pc,
-            SEND | RECEIVE | WAKE_THREAD | TRY_LOCK | WPAD_INIT | END_PAD | LOCK | UNLOCK
-        );
+            SEND | RECEIVE | TRY_LOCK | WPAD_INIT | END_PAD | LOCK | UNLOCK
+        ) || (pc == WAKE_THREAD && self.cpu.msr & (MSR_FP | MSR_EE) != 0);
         if (nested_only && !self.in_native)
             || (!self.in_native && self.linked.is_empty())
             || !self.direct.nest
@@ -1679,6 +1690,36 @@ impl System {
         }
         let sp = self.cpu.gpr[1];
         let (cycles, blr, calls) = match pc {
+            USB_LOG => {
+                // Varargs logger: when cr1.EQ (bit 6, mask 1<<25) is clear, `bne cr1` skips all
+                // 8 `stfd` instructions; when the log-enable byte at `r13 - 0x4b58` is 0, it
+                // writes its 0x80-byte frame and returns immediately in 22 cycles.
+                const CYCLES: u64 = 22;
+                if self.cpu.cycles.saturating_add(CYCLES) >= end
+                    || self.cpu.cr & (1 << 25) != 0
+                {
+                    return None;
+                }
+                let frame = sp.checked_sub(0x80)?;
+                let flag = self.cpu.gpr[13].checked_sub(0x4b58)?;
+                reserve_span(&self.mem, &mut protected, frame, 0x88)?;
+                reserve_span(&self.mem, &mut protected, flag, 1)?;
+                self.sync_code(&mut protected, USB_LOG, USB_LOG_CODE)?;
+                if self.mem.ram(flag, 1)?[0] != 0 {
+                    return None;
+                }
+                self.mem.write_u32(frame, sp).unwrap();
+                self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+                self.mem.write_u32(frame + 0x7c, self.cpu.gpr[31]).unwrap();
+                for i in 0..8u32 {
+                    self.mem
+                        .write_u32(frame + 8 + 4 * i, self.cpu.gpr[3 + i as usize])
+                        .unwrap();
+                }
+                self.cpu.gpr[0] = self.cpu.lr;
+                self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((2 | (self.cpu.xer >> 31)) << 28);
+                (CYCLES, USB_LOG + 0xa4, 0)
+            }
             OS_GET_TIME => {
                 // 25 body + 5 OSDisableInterrupts + 6 raw timebase + 7 OSRestoreInterrupts(0).
                 const CYCLES: u64 = 43;
@@ -2186,6 +2227,7 @@ impl System {
             pc,
             GKI_DISABLE
                 | OS_GET_TIME
+                | USB_LOG
                 | AX_SERVICE
                 | WUD_UPDATE_SC
                 | WPAD_INIT

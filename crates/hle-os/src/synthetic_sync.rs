@@ -50,6 +50,7 @@ fn nested(fixture: &DiscFixture, name: &str) -> System {
         UNLOCK,
         AX_SERVICE,
         INSTALL_CONTEXT,
+        integer_sync::USB_LOG,
     ] {
         system.register_native_void(pc, unexpected_mask_adapter);
     }
@@ -1514,14 +1515,18 @@ fn fpu_off_msr_helpers_and_64bit_runtime_leaves_work_with_ee_clear() {
     assert_eq!(r.r3, 0x1030);
     assert_eq!(s.cpu.msr, 0x1030);
 
-    // Pure-integer 64-bit runtime leaves and audited AX/cache helpers are in fp_off::DOL.
+    // Pure-integer 64-bit runtime leaves and audited AX/cache/BT/alarm helpers are in fp_off::DOL.
     for pc in [
         0x801a_08f0,
         0x801a_0e90,
         0x801a_2270,
         0x801a_2b10,
+        0x801a_b2f0,
         0x801a_c4d0,
         0x801a_c500,
+        0x801f_9c10,
+        0x801f_f91c,
+        0x8022_5770,
         0x802d_cdd8,
         0x802d_cec4,
         0x802d_cffc,
@@ -1531,6 +1536,32 @@ fn fpu_off_msr_helpers_and_64bit_runtime_leaves_work_with_ee_clear() {
     ] {
         assert!(!s.direct.needs_fpu_restore(pc, 0));
         assert!(s.direct.needs_fpu_restore(pc, MSR_EE));
+    }
+
+    // Checked USB_LOG (0x801EE9A0) matches PowerPC when cr1.EQ == 0 and log flag == 0,
+    // and declines without writing when cr1.EQ != 0 (FP varargs) or log flag != 0.
+    {
+        let mut s = nested(&fixture, "usb-log");
+        s.in_native = false;
+        s.cpu.msr = 0;
+        s.cpu.cr = 0x8000_0000; // cr1.EQ (bit 25) == 0
+        s.mem.write_u8(s.cpu.gpr[13] - 0x4b58, 0).unwrap();
+        compare(&mut s, integer_sync::USB_LOG, 22);
+
+        // Declines when cr1.EQ == 1 (FP varargs present)
+        s.cpu.cr = 1 << 25;
+        decline(&mut s, integer_sync::USB_LOG);
+
+        // Declines when log byte != 0
+        s.cpu.cr = 0;
+        s.mem.write_u8(s.cpu.gpr[13] - 0x4b58, 1).unwrap();
+        decline(&mut s, integer_sync::USB_LOG);
+
+        // Top-level FPU+EE-off WAKE_THREAD on an empty queue matches PowerPC.
+        s.mem.write_u32(MUTEX, 0).unwrap();
+        s.mem.write_u32(MUTEX + 4, 0).unwrap();
+        s.mem.write_u32(HINT, 0).unwrap();
+        compare(&mut s, integer_sync::WAKE_THREAD, 39);
     }
 
     // `replace` answers AXFXDelay callbacks natively when aux_effects is on,
